@@ -191,8 +191,8 @@ class AssembleModuleCliTest(unittest.TestCase):
     def run_cli(self, *args: str) -> subprocess.CompletedProcess:
         return run_cli(ASSEMBLE_SCRIPT, *args, cwd=str(self.tmp))
 
-    def test_base_imports_survive_once_and_layer_imports_are_stripped(self) -> None:
-        """Only the base header survives; the layer header is peeled off; output is LF."""
+    def test_layer_external_imports_are_hoisted_to_the_header(self) -> None:
+        """External layer imports move into the base header; layer bodies keep only code (#43)."""
         base = write_text_file(self.tmp / "Base.lean", self.BASE)
         layer = write_text_file(self.tmp / "Layer.lean", self.LAYER, newline="\r\n")
         footer = write_text_file(self.tmp / "Footer.lean", self.FOOTER)
@@ -208,10 +208,35 @@ class AssembleModuleCliTest(unittest.TestCase):
         self.assertNotIn("\r", merged)
         self.assertEqual(merged.count("import Mathlib"), 1)
         self.assertEqual(merged.count("import Toolkit.Base"), 1)
-        self.assertNotIn("import GoldbachCircleToolkit.Sibling", merged)
+        # #43: a layer-only external import is hoisted once, before the body
+        self.assertEqual(merged.count("import GoldbachCircleToolkit.Sibling"), 1)
+        self.assertLess(merged.index("import GoldbachCircleToolkit.Sibling"), merged.index("theorem base_ok"))
         self.assertLess(merged.index("theorem base_ok"), merged.index("theorem layer_ok"))
         self.assertLess(merged.index("theorem layer_ok"), merged.index("theorem footer_ok"))
         self.assertTrue(merged.endswith("\n"))
+
+    def test_inlined_module_imports_are_not_hoisted(self) -> None:
+        """Imports of modules that are themselves inlined are dropped, not hoisted (#43)."""
+        lean = self.tmp / "lean" / "Toolkit"
+        lean.mkdir(parents=True)
+        base = lean / "Base.lean"
+        base.write_text("import Mathlib\n\ntheorem base_ok : True := trivial\n", encoding="utf-8", newline="\n")
+        layer = lean / "Layer.lean"
+        layer.write_text(
+            "import Mathlib\nimport Toolkit.Base\nimport GoldbachCircleToolkit.External\n\n"
+            "theorem layer_ok : True := trivial\n",
+            encoding="utf-8",
+            newline="\n",
+        )
+        out = self.tmp / "Merged.lean"
+
+        proc = self.run_cli("--base", str(base), "--layers", str(layer), "--out", str(out))
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+
+        merged = out.read_text(encoding="utf-8")
+        self.assertEqual(merged.count("import GoldbachCircleToolkit.External"), 1)
+        self.assertNotIn("import Toolkit.Base", merged)
+        self.assertLess(merged.index("import GoldbachCircleToolkit.External"), merged.index("theorem base_ok"))
 
     def test_matching_statement_hash_is_accepted(self) -> None:
         """A correct --expected-sha256 lets the merge through and is echoed."""
