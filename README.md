@@ -160,7 +160,7 @@ Agent 程序入口见[工具目录](docs/tool_catalog.json)与[调用和交接�
 | [`scripts/verify_full_mathlib.py`](./scripts/verify_full_mathlib.py) | 独立原创 | 提交前模拟 CI 全量 `import Mathlib`、校验严苛 LF 行尾、解析 `#print axioms` 并按白名单拦截非法公理。 |
 | [`scripts/check_guards.py`](./scripts/check_guards.py) | 薄封装脚本独立原创；内部调用上游 `goldbach.py` 与 `outside-guard.mjs` | 一键串行运行 `local_check_proof`、`outside-guard.mjs imports` 与 `outside-guard.mjs closure`（检查 `comm_deps ≤ 16`）。 |
 | [`scripts/assemble_module.py`](./scripts/assemble_module.py) | 独立原创 | 将本地分层开发的多个 `.lean` 模块剥离中间 `import` 合并为严格 LF 单文件，并可选核对目标命题 SHA-256。 |
-| [`scripts/scan_open_gaps.py`](./scripts/scan_open_gaps.py) | 独立原创（读取上游 `gaps.json` 格式） | 扫描本地尚未落地的非 cut 命题，并计算任意社区模块的传递 `Conjectures.*` 依赖闭包大小。 |
+| [`scripts/scan_open_gaps.py`](./scripts/scan_open_gaps.py) | 独立原创（读取上游 `gaps.json` 格式） | 扫描本地尚未落地的非 cut 命题，并计算任意社区模块的传递 `Conjectures.*` 依赖闭包大小。gap 元数据按 `gaps.json` → `research/gaps.json` 顺序探测，也可用 `--gaps PATH` 显式指定。 |
 
 ---
 

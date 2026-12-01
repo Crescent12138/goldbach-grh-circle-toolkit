@@ -357,7 +357,7 @@
         "--repo",
         "UPSTREAM"
       ],
-      "requires": "本地上游 checkout",
+      "requires": "本地上游 checkout（自动探测 gaps.json 与 research/gaps.json，可用 --gaps 覆盖）",
       "output": "stdout"
     },
     {
