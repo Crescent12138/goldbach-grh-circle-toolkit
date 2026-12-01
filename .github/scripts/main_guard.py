@@ -11,7 +11,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 
 LF_EXTS = {".lean", ".py", ".sh", ".yml", ".yaml"}
-FORBIDDEN_EXTS = {".olean", ".ilean", ".exe", ".dll", ".so", ".dylib", ".pem", ".key", ".p12", ".pfx"}
+FORBIDDEN_EXTS = {".olean", ".ilean", ".exe", ".dll", ".so", ".dylib", ".pem", ".key", ".p12", ".pfx", ".pyc", ".pyo"}
 FORBIDDEN_FILENAMES = {".env", ".env.local", ".env.production", "id_rsa", "id_ed25519", "credentials.json"}
 MAX_FILE_BYTES = 10 * 1024 * 1024  # 10 MB
 
@@ -170,6 +170,8 @@ def main() -> int:
             continue
         rel = path.relative_to(ROOT).as_posix()
         if rel.startswith(".git/"):
+            continue
+        if "__pycache__" in path.parts:
             continue
         checked["files"] += 1
 

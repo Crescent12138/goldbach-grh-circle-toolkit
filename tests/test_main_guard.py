@@ -256,6 +256,7 @@ class ForbiddenPathTest(GuardTestCase):
             "bin/tool.exe",
             "lib/native.so",
             "keys/signing.pem",
+            "tools/cache.pyc",
         ):
             with self.subTest(rel=rel):
                 result = self.scan({rel: b""})
@@ -417,6 +418,16 @@ class ScanScopeTest(GuardTestCase):
         self.assert_guard_passes(result)
         # the copied guard plus README.md; the .git/ blob is never counted
         self.assertIn("main-guard scanned 2 files", result.stdout)
+
+    def test_pycache_directory_is_skipped(self) -> None:
+        files = {
+            "__pycache__/leftover.py": "def broken(:\n",
+            "__pycache__/leftover.cpython-311.pyc": b"\x00binary",
+        }
+        result = self.scan(files)
+        self.assert_guard_passes(result)
+        # only the copied guard is counted; everything under __pycache__ is skipped
+        self.assertIn("main-guard scanned 1 files", result.stdout)
 
     def test_binary_blob_skips_text_checks(self) -> None:
         payload = b"\x00\x01" + ("gh" + "p_" + "A" * 24).encode("utf-8")
