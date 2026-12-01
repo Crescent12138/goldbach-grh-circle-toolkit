@@ -19,4 +19,6 @@ python scripts/tool_catalog.py --id verify_full_mathlib
 
 `argv` 是从仓库根启动的参数模板。把 `UPSTREAM` 换成已准备的上游 checkout，把样例文件名和定理名换成实际输入。缓存路径应绑定到对应 checkout 与工具链。对纯 Mathlib 目标运行单文件审计时传入 `--allowed-axioms propext,Classical.choice,Quot.sound`。
 
+`scan_open_gaps` 默认依次探测 `UPSTREAM/gaps.json` 与 `UPSTREAM/research/gaps.json`（当前上游布局是后者）；也可用 `--gaps PATH` 显式指定。两者都不存在时返回退出码 2 并在 stderr 列出尝试过的路径，不再抛 traceback。
+
 [实战手册](TOOLKIT_GUIDE.md)按数学场景选工具，[技法手册](MASTER_TECHNIQUES_HANDBOOK.md)按证明步骤找引理。[讨论草稿](discussions/)和[研究报告](../research_handoff/reports/)记录研究路线与计算依据。复用时以对应 Lean 声明和调用方环境中的核验结果为准。

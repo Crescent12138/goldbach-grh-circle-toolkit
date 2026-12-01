@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Local gap & community-import closure scanner for goldbach-proofs checkouts.
 
-Reads `gaps.json` and `lean/Conjectures/` in a local checkout to list unresolved
-named (non-cut) gaps and inspect transitive community-module import counts.
+Reads the gaps metadata (`gaps.json` or `research/gaps.json`) and
+`lean/Conjectures/` in a local checkout to list unresolved named (non-cut) gaps
+and inspect transitive community-module import counts.
 
 Independently authored; reads upstream metadata format from `CGandGameEngineLearner/goldbach-proofs`.
 """
@@ -11,9 +12,30 @@ from __future__ import annotations
 import argparse
 import json
 import re
+import sys
 from pathlib import Path
 
 IMPORT_RE = re.compile(r"^\s*import\s+([A-Za-z0-9_.]+)", re.MULTILINE)
+
+
+def locate_gaps(repo: Path, explicit: Path | None) -> tuple[Path | None, list[Path]]:
+    """Return the first existing gaps file and every path that was tried.
+
+    Upstream keeps the metadata at `research/gaps.json`; older checkouts and the
+    tool's original contract used `gaps.json` at the repository root. An
+    explicit `--gaps` path always wins.
+    """
+    if explicit is not None:
+        candidates = [explicit]
+    else:
+        candidates = [repo / "gaps.json", repo / "research" / "gaps.json"]
+    tried: list[Path] = []
+    for candidate in candidates:
+        tried.append(candidate)
+        if candidate.is_file():
+            return candidate, tried
+    return None, tried
+
 
 
 def module_to_path(lean_dir: Path, mod: str) -> Path:
@@ -45,6 +67,12 @@ def community_closure(lean_dir: Path, root_mod: str, cache: dict[str, set[str]])
 def main() -> int:
     ap = argparse.ArgumentParser(description="List unresolved non-cut gaps and inspect community closure sizes")
     ap.add_argument("--repo", required=True, type=Path, help="Path to local goldbach-proofs checkout")
+    ap.add_argument(
+        "--gaps",
+        type=Path,
+        default=None,
+        help="Explicit gaps metadata path (default: <repo>/gaps.json, then <repo>/research/gaps.json)",
+    )
     ap.add_argument("--include-cuts", action="store_true", help="Include L-goldbach-cut-* tasks")
     ap.add_argument("--check-module", default=None, help="Print transitive Conjectures.* import closure for one module")
     args = ap.parse_args()
@@ -59,7 +87,13 @@ def main() -> int:
             print(" ", m)
         return 0
 
-    gaps_path = repo / "gaps.json"
+    gaps_path, tried = locate_gaps(repo, args.gaps)
+    if gaps_path is None:
+        print("error: gaps metadata not found", file=sys.stderr)
+        for path in tried:
+            print(f"  tried {path}", file=sys.stderr)
+        print("hint: pass --gaps PATH, or point --repo at a goldbach-proofs checkout", file=sys.stderr)
+        return 2
     raw = json.loads(gaps_path.read_text(encoding="utf-8"))
     gaps = raw["gaps"] if isinstance(raw, dict) and "gaps" in raw else raw
 
