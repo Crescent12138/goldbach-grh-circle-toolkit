@@ -302,6 +302,7 @@ AUDIT_DECLS = [
     "GoldbachCircleToolkitExamples.junkValueDemo",
     "GoldbachCircleToolkit.ResidueGoldbachMoment.residue_second_moment",
     "GoldbachCircleToolkitExamples.residueSecondMomentDemo",
+    "GoldbachCircleToolkit.f03_anchor_prime",
 ]
 
 
