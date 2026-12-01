@@ -81,3 +81,20 @@ class WheelCertificateTest(unittest.TestCase):
         p[0][-1] = 9
         with self.assertRaisesRegex(ValueError, "inconclusive"):
             cert.verify_inner_polydisc(candidate, Fraction(1, 6), max_depth=3)
+
+    def test_sixth_moment_retains_the_translation_phase(self):
+        # For x^2*y^4 the character is 2*2-6 = 1 mod 3. The triple
+        # doubles in class 1. Swapping x,y exchanges classes 1 and 2.
+        row = [0, 0, 10**6, 0, 0, 0, 0]
+
+        def bound(residue, coeffs):
+            return cert.phased_fibre_bounds(
+                {"residue": residue, "P": [[0] * 5, [0] * 6, coeffs]}, 10**6, divisions=16
+            )[2]
+
+        resonant, other = bound(1, row), bound(2, row)
+        self.assertGreater(resonant, Fraction(1999, 1000) * other)
+        self.assertLess(resonant, Fraction(2001, 1000) * other)
+        self.assertEqual(resonant, bound(2, row[::-1]))
+        # At x=-y=1 the scaled denominator is 18 and the numerator is 2.
+        self.assertGreaterEqual(resonant, Fraction(2, 18))

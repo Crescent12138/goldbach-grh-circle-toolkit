@@ -131,6 +131,8 @@ def fibre_bounds(candidate, scale, cells=256):
 def enclosure(candidate, scale, minimum, basis, sixth):
     t4, t6 = TRACE4_UPPER - basis[0], TRACE6_UPPER - sixth
     c4, c5, c6, cb = fibre_bounds(candidate, scale)
+    phase4, phase5, phase6 = phased_fibre_bounds(candidate, scale)
+    c4, c5, c6 = min(c4, phase4), min(c5, phase5), min(c6, phase6)
     lost = 2 * (c4 * t4 + c5 * upper_sqrt(t4 * t6) + c6 * t6)
     finite_cost = (C1 - 2) * sum(
         F(weight, scale) * value for weight, value in zip(candidate["B"], basis)
@@ -163,6 +165,39 @@ def taylor_upper(row, u, v, d):
 def distance_sq(i, j, n):
     # Minimum |w|^2 in the square [i,i+1]/n x [j,j+1]/n (j>=0).
     return F(max(i, -1 - i, 0) ** 2 + j * j, n * n)
+
+
+def phased_fibre_bounds(candidate, scale, divisions=64):
+    """Bound each signed translation triple on both charts of the unit disc."""
+    rows = [
+        [c * (2 if (2 * a - k - candidate["residue"]) % 3 == 0 else 1)
+         for a, c in enumerate(row)]
+        for k, row in enumerate(candidate["P"], start=4)
+    ]
+    fourth = fifth_sq = sixth = F(0)
+    for i in range(-divisions, divisions):
+        for j in range(divisions):
+            r2 = distance_sq(i, j, divisions)
+            if r2 > 1:
+                continue
+            s2 = distance_sq(i + divisions, j, divisions)
+            # D4 and D6 here are multiplied by 4/3, just like the numerator.
+            d4 = s2**2 + 1 + 4 * r2 + r2**2
+            # Lower-bound Re(w^3) = u^3 - 3*u*v^2 on this upper-half-plane box.
+            right = i + 1
+            uv2_max = right * ((j + 1)**2 if right >= 0 else j**2)
+            re3 = F(i**3 - 3 * uv2_max, divisions**3)
+            d6 = s2**3 + max(0, 1 + 2 * re3 + r2**3) + 9 * r2 + 9 * r2**2
+            for reverse in (False, True):
+                p4, p5, p6 = [
+                    taylor_upper(row[::-1] if reverse else row,
+                                 2 * i + 1, 2 * j + 1, 2 * divisions) / scale
+                    for row in rows
+                ]
+                fourth = max(fourth, p4 / d4)
+                fifth_sq = max(fifth_sq, p5**2 / (d4 * d6))
+                sixth = max(sixth, p6 / d6)
+    return fourth, upper_sqrt(fifth_sq), sixth
 
 
 def verify_inner_polydisc(candidate, h, max_depth=16):

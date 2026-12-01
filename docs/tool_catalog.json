@@ -681,6 +681,24 @@
       ]
     },
     {
+      "id": "certify_k6_markov_witness",
+      "kind": "experiment",
+      "stage": "sieve-linnik",
+      "summary": "用平稳四进制整数边流给出固定 K=6 候选在压力凸体内的逐点比值下界",
+      "path": "research_handoff/tools/certify_k6_markov_witness.py",
+      "argv": [
+        "python",
+        "research_handoff/tools/certify_k6_markov_witness.py",
+        "research_handoff/tools/k6_wheel_candidates.json",
+        "research_handoff/tools/k6_markov_flow.json"
+      ],
+      "requires": "Python 3.10+（标准库）",
+      "output": "熵检验和向外舍入的比值区间；证实严格超出指定因子时退出 0",
+      "references": [
+        "research_handoff/reports/k6_full_modulus_margin.md"
+      ]
+    },
+    {
       "id": "test_k6_zero_diag_re",
       "kind": "experiment",
       "stage": "sieve-linnik",

@@ -39,7 +39,8 @@ This repository explicitly distinguishes between **components authored independe
 | `scripts/build_grh_stub.py` | 原创工程脚本（内嵌上游签名镜像） | 本地增量编译加速桩生成器本身由我们独立编写；其生成的 `Statements.lean` / `New/Reduction/OneSidedBound.lean` / `New/Main.lean` / `Main.lean` 8 条命题签名镜像自上游 `lsernau/grh-lean`（见下方第 2 节致谢）。 |
 | `scripts/compile_fast.py` / `verify_full_mathlib.py` / `assemble_module.py` / `scan_open_gaps.py` / `to_delivery_fragment.py` | 原创工程脚本 | 秒级增量类型检查、全量 Mathlib 公理核验、多模块严格 LF 单文件拼装、基于 `gaps.json` 的未解决任务与 `comm_deps` 扫描，以及响应 Issue `#2` 的无头交付片段生成与 `local_check_proof` 批量复检脚本。 |
 | `scripts/check_guards.py` | 原创薄封装脚本（调用上游守卫） | CLI 封装脚本由我们独立编写；其内部调用的 `tools/goldbach.py` 与 `.github/scripts/outside-guard.mjs` 均为上游 `CGandGameEngineLearner/goldbach-proofs` 原作（见下方第 2 节）。 |
-| [K=6 全模裕度核算](./research_handoff/reports/k6_full_modulus_margin.md) | 解析文献输入与整数验证 | 普通四、六次迹界和素数差筛的归一化取自 Huixi Li、Zhixin Liu 的[预印本，第 3–4 节](https://arxiv.org/html/2610.15784v1)。偶奇三点分组、固定系数和验证器在本仓独立实现。 |
+| [K=6 全模裕度核算](./research_handoff/reports/k6_full_modulus_margin.md) | 解析文献输入与整数验证 | 普通四、六次迹界和素数差筛的归一化取自 Huixi Li、Zhixin Liu 的[预印本，第 3–4 节](https://arxiv.org/html/2610.15784v1)。奇偶三点分组、保留相位的四至六次尾界、固定系数及轮模测试均在本仓独立实现。 |
+| [K=6 体内反例](./research_handoff/reports/k6_full_modulus_margin.md#全域因子的一个必要下界) | 独立构造与区间验证 | 在本仓既有平稳四进制链检验点的基础上构造二阶整数边流，独立实现标准库验证器和回归测试。 |
 | `docs/LINNIK_GRH_ROADMAP.md` & `docs/tooling/WINDOWS_WORKFLOW.md` | 原创分析与工程文档 | 2026-12-01 题库冲刺路线图、硬障碍排雷与跨平台工作流笔记。 |
 
 > **附：已在主干公开合并的我们独立完成的 GRH 底座模块与研究工具（不在本仓库重复拷贝）**
