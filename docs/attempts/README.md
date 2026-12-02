@@ -13,6 +13,7 @@
 | 2026-12-01 | `L-goldbach-cut-56fe4d3c93ba2d0b10e28a6b`（bulk-288 的 `n≡4 mod 6` 下界，1245 pt） | 未完成，13 刀拆分后释放 | [2026-12-01-cut-56fe4d3c.md](./2026-12-01-cut-56fe4d3c.md) |
 | 2026-12-01 | `L-goldbach-cut-4d63a19702e4921661ef4543`（按奇偶拆带的 child 1，1349 pt） | 坏题（常数倒挂 0.59%），已释放 | [2026-12-01-cut-4d63a197.md](./2026-12-01-cut-4d63a197.md) |
 | 2026-12-01 | `L-goldbach-cut-b664f921e8f212184b4e75cd`（窗口 Goldbach 质量下界，1477 pt） | 真但不可证（dyadic Goldbach），`missing_lemma` 归还 | [2026-12-01-cut-b664f921.md](./2026-12-01-cut-b664f921.md) |
+| 2026-12-02 | `L-goldbach-mertens-mid-range-upper`（Mertens 倒数素数和上界，65 pt） | 真但常数倒挂 16.1 倍（Abel 桥端点项），`missing_lemma` 归还 | [2026-12-02-mertens-mid-range-upper/](./2026-12-02-mertens-mid-range-upper/README.md) |
 
 ### #10 的一个短区间特例
 
