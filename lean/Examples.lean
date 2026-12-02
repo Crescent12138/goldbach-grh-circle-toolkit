@@ -24,6 +24,7 @@ Worked examples for all pure-Mathlib modules in `GoldbachCircleToolkit`:
 - `OscillatoryIntegralSmoothingKit`
 - `WeilDispersionKit`
 - `WindowCorrectionKit`
+- `FiniteCosetSpectralKit`
 Pure Mathlib (zero GRH or external axioms).
 -/
 import GoldbachCircleToolkit.FareySobolevKit
@@ -48,6 +49,7 @@ import GoldbachCircleToolkit.OscillatoryIntegralSmoothingKit
 import GoldbachCircleToolkit.WeilDispersionKit
 import GoldbachCircleToolkit.WindowCorrectionKit
 import GoldbachCircleToolkit.JunkValueKit
+import GoldbachCircleToolkit.FiniteCosetSpectralKit
 
 namespace GoldbachCircleToolkitExamples
 
@@ -603,5 +605,29 @@ theorem junkValueDemo {δ : ℝ} (hδ : 0 < δ) :
     (∀ a : ℝ, ∫ t, (a * JunkValueKit.spike δ t) ^ 2 = 0) ∧
       MeasureTheory.eLpNorm (JunkValueKit.spike δ) 2 MeasureTheory.volume = ⊤ :=
   ⟨JunkValueKit.unguarded_l2_holds_at_every_scale hδ, JunkValueKit.spike_eLpNorm_two hδ⟩
+
+/-- Example 23a: a single unitary frequency has the same energy on every coset of a finite
+subgroup. -/
+theorem singleFrequencyCosetEnergyDemo {G : Type*} [AddCommGroup G]
+    (H : AddSubgroup G) [Fintype H] (χ : AddChar G ℂ) (z : ℂ) (a : G)
+    (unitary : ∀ x : G, ‖χ x‖ = 1) :
+    (∑ h : H, Complex.normSq (CosetSpectralCorrelation.polynomial {χ} (fun _ => z) (a + h))) =
+      (Fintype.card H : ℝ) * Complex.normSq z := by
+  have h : ∀ ψ ∈ ({χ} : Finset (AddChar G ℂ)), ∀ x : G, ‖ψ x‖ = 1 := by
+    intro ψ hψ
+    rw [Finset.mem_singleton.mp hψ]
+    exact unitary
+  rw [CosetSpectralCorrelation.coset_energy_eq_restricted_energy H {χ} (fun _ => z) a h]
+  simp [CosetSpectralCorrelation.fiberCoefficient, Finset.filter_singleton, Complex.normSq_mul,
+    Complex.normSq_eq_norm_sq (χ a), unitary a]
+
+/-- Example 23b: leaving all frequencies in the tail bounds the pointwise cyclic convolution
+using the squared moduli of its Fourier factors. -/
+theorem cyclicConvolutionPointwiseBoundDemo {m : ℕ} [NeZero m]
+    (f g : ZMod m → ℂ) (a : ZMod m) :
+    Complex.normSq ((m : ℂ) * CyclicSpectralTail.cyclicConvolution f g a) ≤
+      (m : ℝ) * ∑ j : ZMod m, Complex.normSq (ZMod.dft f j) * Complex.normSq (ZMod.dft g j) := by
+  simpa [CyclicSpectralTail.spectralSum] using
+    CyclicSpectralTail.convolution_spectral_tail_pointwise (∅ : Finset (ZMod m)) f g a
 
 end GoldbachCircleToolkitExamples

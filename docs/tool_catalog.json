@@ -324,6 +324,25 @@
       ]
     },
     {
+      "id": "FiniteCosetSpectralKit",
+      "kind": "lean",
+      "stage": "harmonic",
+      "summary": "有限陪集交叉矩、频率在限制映射下叠加的能量界与循环卷积截断误差",
+      "path": "lean/GoldbachCircleToolkit/FiniteCosetSpectralKit.lean",
+      "symbols": [
+        "GoldbachCircleToolkit.CosetSpectralCorrelation.coset_cross_moment",
+        "GoldbachCircleToolkit.CosetSpectralCorrelation.coset_energy_le_multiplicity",
+        "GoldbachCircleToolkit.SpectralMultiplicity.grouping_deficit",
+        "GoldbachCircleToolkit.SpectralMultiplicity.grouping_eq_iff_const_and_saturated",
+        "GoldbachCircleToolkit.CyclicSpectralTail.convolution_spectral_split",
+        "GoldbachCircleToolkit.CyclicSpectralTail.convolution_spectral_tail_pointwise"
+      ],
+      "import": "GoldbachCircleToolkit.FiniteCosetSpectralKit",
+      "imports": [
+        "Mathlib"
+      ]
+    },
+    {
       "id": "JunkValueKit",
       "kind": "lean",
       "stage": "verify",

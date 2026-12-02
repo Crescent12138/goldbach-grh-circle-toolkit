@@ -260,6 +260,18 @@ AUDIT_DECLS = [
     "JunkValueKit.zeta_at_one",
     "JunkValueKit.gamma_at_zero",
     "JunkValueKit.gamma_at_neg_nat",
+    "GoldbachCircleToolkit.CosetSpectralCorrelation.character_pair_sum",
+    "GoldbachCircleToolkit.CosetSpectralCorrelation.coset_cross_moment",
+    "GoldbachCircleToolkit.CosetSpectralCorrelation.coset_cross_moment_eq_zero_of_disjoint",
+    "GoldbachCircleToolkit.CosetSpectralCorrelation.coset_energy_eq_restricted_energy",
+    "GoldbachCircleToolkit.CosetSpectralCorrelation.coset_energy_le_multiplicity",
+    "GoldbachCircleToolkit.SpectralMultiplicity.grouping_deficit",
+    "GoldbachCircleToolkit.SpectralMultiplicity.grouping_energy_le",
+    "GoldbachCircleToolkit.SpectralMultiplicity.grouping_eq_iff_const_and_saturated",
+    "GoldbachCircleToolkit.CyclicSpectralTail.convolution_spectral_split",
+    "GoldbachCircleToolkit.CyclicSpectralTail.spectral_sum_energy",
+    "GoldbachCircleToolkit.CyclicSpectralTail.spectral_sum_pointwise",
+    "GoldbachCircleToolkit.CyclicSpectralTail.convolution_spectral_tail_pointwise",
     "GoldbachCircleToolkitExamples.shortWindowSobolevDemo",
     "GoldbachCircleToolkitExamples.greedyHittingSetDemo",
     "GoldbachCircleToolkitExamples.vinogradovHalfDemo",
@@ -300,6 +312,8 @@ AUDIT_DECLS = [
     "GoldbachCircleToolkitExamples.weilDispersionOneThirdMarginDemo",
     "GoldbachCircleToolkitExamples.windowCorrectionDemo",
     "GoldbachCircleToolkitExamples.junkValueDemo",
+    "GoldbachCircleToolkitExamples.singleFrequencyCosetEnergyDemo",
+    "GoldbachCircleToolkitExamples.cyclicConvolutionPointwiseBoundDemo",
 ]
 
 
