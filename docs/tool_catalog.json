@@ -345,6 +345,30 @@
       ]
     },
     {
+      "id": "ArithmeticDivisorConstantsKit",
+      "kind": "lean",
+      "stage": "polynomial-energy",
+      "summary": "显式除数亚多项式界 τ(n) ≤ C(δ)n^δ、高斯整数两平方和计数 r₂(n) ≤ 4τ(n)、Hadamard 四元组对称幂纤维界 R₄(S,Q,T) ≤ 12(τ|K|+τ|R|+1)、孪生素数常数 C₂ 真收敛与 1/2 < C₂ < 7/10 上下界及 Meissel-Mertens 素数级数可和性",
+      "path": "lean/GoldbachCircleToolkit/ArithmeticDivisorConstantsKit.lean",
+      "symbols": [
+        "divisor_card_le_rpow",
+        "divisor_card_pow_le_rpow",
+        "gaussianInt_normSet_card_le_four_mul_divisors",
+        "sum_two_squares_pairs_card_le",
+        "hadamard_quad_fibre_card_le",
+        "twinPrimeFactor_primes_multipliable",
+        "twinPrimeConstant_bounds",
+        "mertensPrimeSeries_summable"
+      ],
+      "references": [
+        "README.md"
+      ],
+      "import": "GoldbachCircleToolkit.ArithmeticDivisorConstantsKit",
+      "imports": [
+        "Mathlib"
+      ]
+    },
+    {
       "id": "TwistedPrimeSumGRH",
       "kind": "lean",
       "stage": "explicit-bounds",

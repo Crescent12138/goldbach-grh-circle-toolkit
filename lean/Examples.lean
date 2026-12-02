@@ -24,6 +24,8 @@ Worked examples for all pure-Mathlib modules in `GoldbachCircleToolkit`:
 - `OscillatoryIntegralSmoothingKit`
 - `WeilDispersionKit`
 - `WindowCorrectionKit`
+- `JunkValueKit`
+- `ArithmeticDivisorConstantsKit`
 Pure Mathlib (zero GRH or external axioms).
 -/
 import GoldbachCircleToolkit.FareySobolevKit
@@ -48,6 +50,7 @@ import GoldbachCircleToolkit.OscillatoryIntegralSmoothingKit
 import GoldbachCircleToolkit.WeilDispersionKit
 import GoldbachCircleToolkit.WindowCorrectionKit
 import GoldbachCircleToolkit.JunkValueKit
+import GoldbachCircleToolkit.ArithmeticDivisorConstantsKit
 
 namespace GoldbachCircleToolkitExamples
 
@@ -603,5 +606,18 @@ theorem junkValueDemo {δ : ℝ} (hδ : 0 < δ) :
     (∀ a : ℝ, ∫ t, (a * JunkValueKit.spike δ t) ^ 2 = 0) ∧
       MeasureTheory.eLpNorm (JunkValueKit.spike δ) 2 MeasureTheory.volume = ⊤ :=
   ⟨JunkValueKit.unguarded_l2_holds_at_every_scale hδ, JunkValueKit.spike_eLpNorm_two hδ⟩
+
+/-- Example 23: Arithmetic divisor growth, Gaussian two-squares counting, Hadamard 4-tuple
+fibre bounds, twin-prime constant convergence, and Meissel-Mertens prime series
+(`ArithmeticDivisorConstantsKit`): bundles exact two-squares bound `r₂(n) ≤ 4 · τ(n)`,
+genuine convergence and quantitative bracket `1/2 < C₂ < 7/10` of the twin-prime constant,
+and genuine summability of the Meissel-Mertens prime series. -/
+theorem arithmeticDivisorConstantsDemo :
+    (gaussNormSet 1).card = 4 ∧
+      (1 / 2 : ℝ) < (∏' p : ℕ, twinPrimeFactor p) ∧
+      (∏' p : ℕ, twinPrimeFactor p) < (7 / 10 : ℝ) ∧
+      Summable (fun p : Nat.Primes => Real.log (1 - 1 / (p.1 : ℝ)) + 1 / (p.1 : ℝ)) :=
+  ⟨gaussianInt_norm_one_card, twinPrimeConstant_bounds.1, twinPrimeConstant_bounds.2,
+    mertensPrimeSeries_summable⟩
 
 end GoldbachCircleToolkitExamples
