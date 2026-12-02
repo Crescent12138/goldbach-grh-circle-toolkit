@@ -10,7 +10,7 @@ This repository (`goldbach-grh-circle-toolkit`) is designed to evolve cleanly un
 | :--- | :--- | :--- |
 | **Tier 1 (Certified Core)** | `lean/GoldbachCircleToolkit/*.lean`, `lean/Examples.lean` | Pure Mathlib (`Lean 4.36.0`), zero `sorry`/`admit`/`axiom`/`unsafe`/`native_decide`/`sorryAx`/meta-RCE, strictly `[propext, Classical.choice, Quot.sound]`, must pass `verify.py` and upstream `local_check_proof`. |
 | **Tier 2 (Conditional Core)** | `lean/TwistedPrimeSumGRH/*.lean` | Same static soundness & anti-RCE rules as Tier 1; explicitly declares its upstream GRH closure dependency. |
-| **Tier 3 (Research Sandbox)** | `research_handoff/`, `docs/attempts/` | Experimental proofs, numerical verifiers, and negative results. Never imported by Tier 1/2. Still subject to Tier-2 safety rules (no `run_cmd` / `#eval` / `initialize` / `IO.Process` / `unsafe` / `extern` / secrets). |
+| **Tier 3 (Research Sandbox)** | `research_handoff/`, `docs/attempts/` | Experimental proofs, numerical verifiers, and negative results. Never imported by Tier 1/2. Subject to sandbox safety rules in `main_guard.py` (no `run_cmd` / `#eval` / `initialize` / `IO.Process` / `IO.FS` / `IO.getEnv` / `unsafe` / `extern` / `sorryAx` / secrets). |
 
 ---
 

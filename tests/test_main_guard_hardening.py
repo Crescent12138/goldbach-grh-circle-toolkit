@@ -42,6 +42,8 @@ HASH_EVAL = "#ev" + "al"
 INIT_KW = "initial" + "ize"
 BUILTIN_INIT = "builtin_initial" + "ize"
 IO_PROCESS = "IO." + "Process"
+IO_FS = "IO." + "FS"
+IO_GET_ENV = "IO." + "getEnv"
 WORKFLOW_RUN = "workflow_" + "run"
 PINNED_SHA = "11d5960a326750d5838078e36cf38b85af677262"
 DOCKER_DIGEST = "sha256:" + "a" * 64
@@ -132,6 +134,18 @@ class StackInterpolationLexerTest(unittest.TestCase):
         stripped = mg.strip_lean_comments_and_strings(src)
         self.assertEqual(src.count("\n"), stripped.count("\n"))
 
+    def test_guillemet_cannot_hide_forbidden_identifiers(self) -> None:
+        cases = [
+            f"theorem evil : False := \u00ab{SORRY_AX}\u00bb False false\n",
+            f"theorem t : True := Lean.\u00ab{OF_REDUCE_BOOL}\u00bb rfl\n",
+            f"theorem t : True := Lean.\u00ab{TRUST_COMPILER}\u00bb rfl\n",
+            "def rce := IO.\u00abPro" + "cess\u00bb.output\n",
+            "def rce := \u00abIO\u00bb.\u00abPro" + "cess\u00bb.output\n",
+        ]
+        for src in cases:
+            with self.subTest(src=src.strip()):
+                self.assertTrue(lean_has_forbidden(src))
+
 
 class HardenedSoundnessAndRceTest(unittest.TestCase):
     """Modifier-prefixed axioms, direct kernel escapes, and compile-time RCE must fail."""
@@ -160,6 +174,8 @@ class HardenedSoundnessAndRceTest(unittest.TestCase):
             f"{INIT_KW} pure ()\n",
             f"{BUILTIN_INIT} pure ()\n",
             f"def x := {IO_PROCESS}.output\n",
+            f"def x := {IO_FS}.readFile\n",
+            f"def x := {IO_GET_ENV}\n",
         ]
         for src in cases:
             with self.subTest(src=src.strip()):
@@ -173,17 +189,20 @@ class HardenedSoundnessAndRceTest(unittest.TestCase):
         })
         self.assertEqual(safe.returncode, 0, safe.stdout + safe.stderr)
 
-        for src in (
-            f"{RUN_CMD} {IO_PROCESS}.spawn\n",
-            f"{UNSAFE} def bad : Nat := 0\n",
-            f"theorem bad : False := {SORRY_AX} False false\n",
-            f"@[{IMPLEMENTED_BY} foo] def f : Nat := 0\n",
-            f"{EXTERN} def g : Nat\n",
-        ):
-            with self.subTest(src=src.strip()):
-                res = run_guard({"research_handoff/demo/Evil.lean": src})
-                self.assertEqual(res.returncode, 1, res.stdout + res.stderr)
-                self.assertIn("[LEAN SAFETY]", res.stderr)
+        for target_path in ("research_handoff/demo/Evil.lean", "docs/attempts/demo/Evil.lean"):
+            for src in (
+                f"{RUN_CMD} {IO_PROCESS}.spawn\n",
+                f"def leak := {IO_FS}.readFile\n",
+                f"def env := {IO_GET_ENV}\n",
+                f"{UNSAFE} def bad : Nat := 0\n",
+                f"theorem bad : False := {SORRY_AX} False false\n",
+                f"@[{IMPLEMENTED_BY} foo] def f : Nat := 0\n",
+                f"{EXTERN} def g : Nat\n",
+            ):
+                with self.subTest(path=target_path, src=src.strip()):
+                    res = run_guard({target_path: src})
+                    self.assertEqual(res.returncode, 1, res.stdout + res.stderr)
+                    self.assertIn("[LEAN SAFETY]", res.stderr)
 
 
 class HardenedSecretAndWorkflowTest(unittest.TestCase):
@@ -231,9 +250,16 @@ class HardenedSecretAndWorkflowTest(unittest.TestCase):
 
         for perm_block in (
             "permissions: write-all\n",
+            'permissions: "write-all"\n',
+            "permissions: 'write-all'\n",
             "permissions:\n  contents: write\n",
+            'permissions:\n  contents: "write"\n',
             "permissions:\n  pull-requests: write\n",
             "permissions:\n  id-token: write\n",
+            "permissions:\n  issues: write\n",
+            "permissions:\n  pages: write\n",
+            "permissions:\n  discussions: write\n",
+            "permissions: { contents: write }\n",
         ):
             with self.subTest(perm=perm_block.strip()):
                 wf = (

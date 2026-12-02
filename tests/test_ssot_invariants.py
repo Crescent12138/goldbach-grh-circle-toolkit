@@ -75,6 +75,26 @@ class SsotModuleDiscoveryTest(unittest.TestCase):
             with self.assertRaises(RuntimeError):
                 verify_mod.discover_ordered_modules(lean_root)
 
+    def test_discover_ordered_modules_deduplicates_repeated_imports(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            lean_root = Path(tmp) / "lean"
+            kit = lean_root / "GoldbachCircleToolkit"
+            kit.mkdir(parents=True)
+            (kit / "A.lean").write_text("import Mathlib\n", encoding="utf-8", newline="\n")
+            (kit / "Z.lean").write_text("import Mathlib\n", encoding="utf-8", newline="\n")
+            (kit / "B.lean").write_text(
+                "import GoldbachCircleToolkit.A\n"
+                "import GoldbachCircleToolkit.A\n"
+                "import GoldbachCircleToolkit.Z\n",
+                encoding="utf-8",
+                newline="\n",
+            )
+            ordered = [name for name, _ in verify_mod.discover_ordered_modules(lean_root)]
+            self.assertEqual(
+                ordered,
+                ["GoldbachCircleToolkit.A", "GoldbachCircleToolkit.Z", "GoldbachCircleToolkit.B"],
+            )
+
     def test_governance_files_protect_ci_guard(self) -> None:
         codeowners = (REPO_ROOT / ".github" / "CODEOWNERS").read_text(encoding="utf-8")
         self.assertIn("/.github/ @Crescent12138", codeowners)

@@ -1,0 +1,510 @@
+# Junk-value and vacuous-range audit (generated)
+
+Statements scanned: 7438 ({'open-task': 1286, 'named': 1246, 'child': 3199, 'refute': 127, 'task': 1580}).
+
+| Rule | Meaning | Statements |
+|---|---|---|
+| J1 | Unguarded `∑'` (tsum): a divergent series has value 0. | 326 |
+| J1D | `∑'` of a Dirichlet-type series in a free exponent: value 0 wherever it diverges. | 2 |
+| J2 | Unguarded `∏'` (tprod): a non-multipliable product has value 1. | 140 |
+| J2D | `∏'` of an Euler-type product in a free complex exponent: value 1 wherever it fails to converge. | 5 |
+| J3 | Integral norm hypothesis on a quantified function with no integrability guard: for a non-integrable g the integral is 0, so the hypothesis holds at every scale. | 2 |
+| J3B | Integral of a quantified function with no integrability guard: value 0 if not integrable. | 19 |
+| J4 | `deriv`/`fderiv`/`iteratedDeriv`: value 0 where the function is not differentiable. | 17 |
+| J4L | `logDeriv` = f'/f: value 0 at zeros of f and where f is not differentiable. | 9 |
+| J5 | Value at a pole: `riemannZeta 1`, `LFunction` at s = 1 and `Gamma` at 0, -1, -2, ... are finite junk constants. | 206 |
+| J6 | Cast of a natural-number subtraction: `↑(a - b) = 0` when b > a. | 234 |
+| J7 | Cast of a natural-number division: `↑(a / b)` rounds down, and `a / 0 = 0`. | 73 |
+| J8 | Division or inverse by a term that can vanish (`x / 0 = 0`, `0⁻¹ = 0`). | 884 |
+| J9 | `Real.log`/`Real.sqrt`/real power of an argument that may be nonpositive (`log 0 = 0`, `log (-x) = log x`, `sqrt (-1) = 0`, negative bases use a cosine factor). | 293 |
+| J10 | `sSup`/`sInf`/`⨆`/`⨅`: value 0 on unbounded or empty sets of reals. | 0 |
+| J11 | `limUnder`/`lim`/`limsup`/`liminf`: junk value when the limit does not exist. | 0 |
+| J12 | `toReal`/`toNNReal`/`toNat`: `(⊤ : ℝ≥0∞).toReal = 0`, `(-3 : ℤ).toNat = 0`. | 22 |
+| J13 | `Classical.choose`/`Classical.epsilon` in a statement: the chosen value is unspecified. | 0 |
+| V1 | Existential threshold under a fixed cap: in `∃ x1, ∀ x2, x1 ≤ x2 → x2 ≤ C → …` the witness x1 = C + 1 empties the range, so the statement holds vacuously. | 190 |
+| V2 | Contradictory constant bounds on a quantified variable (`10^15 ≤ x → x ≤ 10^10 → …`): the range is empty, so the statement holds vacuously. | 84 |
+| P1 | A proof closes its statement by refuting one of the statement's own premises (vacuous closure): check whether the contradiction is mathematical or a junk value. | 0 |
+
+## HIGH findings (281)
+
+- `L-goldbach-ratios-prescribed-classes` (open-task, open=True, proved=False): J2D … `ℕ) (a b c d : ℂ) => ∏' p : ℕ, if Nat.Prime p ∧ ¬ p ∣ q then ((1 - (p : ℂ) ^ (-c - d)) * (1`
+- `L-goldbach-li-liu-spectral-norm-region` (named, open=False, proved=False): J1D … `: ℂ → ℂ := fun w => ∑' k : ℕ, if 0 < k then ((SS (k * N) : ℝ) : ℂ) / ((k : ℂ) ^ w) else 0 `; J3 … ` → ℂ, (∑ i : Fin 2, ∫ t : ℝ, ‖g (i, t)‖ ^ 2) ≤ 1 → (∑ i : Fin 2, ∫ t : ℝ, ‖∑ j : Fin 2, ∫ t' : ℝ, K (line i t) (line j t`
+- `L-goldbach-ratios-prescribed-classes` (named, open=None, proved=False): J2D … `ℕ) (a b c d : ℂ) => ∏' p : ℕ, if Nat.Prime p ∧ ¬ p ∣ q then ((1 - (p : ℂ) ^ (-c - d)) * (1`
+- `L-goldbach-ratios-conditional-pointwise` (named, open=False, proved=True): J2D … `ℕ) (a b c d : ℂ) => ∏' p : ℕ, if Nat.Prime p ∧ ¬ p ∣ q then ((1 - (p : ℂ) ^ (-c - d)) * (1`
+- `L-goldbach-ratios-prime-conductor-pointwise` (named, open=False, proved=True): J2D … `ℕ) (a b c d : ℂ) => ∏' p : ℕ, if Nat.Prime p ∧ ¬ p ∣ q then ((1 - (p : ℂ) ^ (-c - d)) * (1`
+- `L-goldbach-ratios-uniform-prime-pairs` (named, open=False, proved=True): J2D … `un (a b c d : ℂ) => ∏' p : ℕ, if Nat.Prime p then ((1 - (p : ℂ) ^ (-c - d)) * (1 - (p : ℂ)`
+- `lean/Conjectures/Cuts/Cut0074729cfc075839a043fcc0.lean#h1` (child, open=None, proved=None): V1 … `, 0 < e → ∃ N : ℕ, ∀ n : ℕ, N ≤ n → n ≤ 2^20 → Even n → ‖Jdeep n (τ₁ n) (τ₂ n)‖ ≤ e * (n : ℝ))`
+- `lean/Conjectures/Cuts/Cut026f1d9027ad6529b3e772f0.lean#h1` (child, open=None, proved=None): V1 … `ℝ) < x2 ∧ ∃ (x3 : ℕ), ∀ x4 ≥ x3, x4 % (4 : ℕ) = (2 : ℕ) → x4 ≤ (1000 : ℕ) → ∀ [x7 : DecidablePred (x1 (2 : ℕ))`
+- `lean/Conjectures/Cuts/Cut02a51192c860a975315f60ba.lean#h1` (child, open=None, proved=None): V1 … ` x12 x13; ∃ (x13 : ℕ), ∀ x14 ≥ x13, x14 ≤ (10 : ℕ) ^ (12 : ℕ) → Even x14 → x12 x14 ≤ (↑x14 : ℝ) / (442368 : ℝ)`
+- `lean/Conjectures/Cuts/Cut0912306edf597dd016f950b7.lean#h1` (child, open=None, proved=None): V1 … ` 5 : ℝ) ∧ ∃ (x3 : ℕ), ∀ (x4 : ℕ), x3 ≤ x4 → Even x4 → x4 ≤ (10 : ℕ) ^ (6 : ℕ) → ∑ x7 ∈ x1 x4, ↑(ArithmeticFunc`
+- `lean/Conjectures/Cuts/Cut0ab39f317d05e6b98d47dfc0.lean#h1` (child, open=None, proved=None): V1 … `ℝ) < x4 → ∃ (x7 : ℕ), ∀ (x8 x9 : ℕ), x7 ≤ x8 → (x8 : ℝ) ≤ (10 : ℝ) ^ (12 : ℕ) → x9 ≤ x8 → (x8 : ℝ) ^ (7 / 120 `
+- `lean/Conjectures/Cuts/Cut0b4373de4d017b7e5cf63960.lean#h2` (child, open=None, proved=None): V2 … `∀ (x1 : ℝ), (((10 : ℝ) ^ (17 : ℕ)) + ((10 : ℝ) ^ (19 : ℕ))) / 2 < x1 → x1 ≤ (10 : ℝ) ^ (19 : ℕ) → x1 ≤ (10 : ℝ`
+- `lean/Conjectures/Cuts/Cut0b465b4b70a3132beba4f319.lean#h1` (child, open=None, proved=None): V2 … `∀ (x1 : ℕ), x1 ≤ (6 : ℕ) → Nat.Prime x1 → (7 : ℕ) ≤ x1 → ∃ (x4 : ℝ), ∀ (x5 x6 : ℕ), (0 : ℕ) < x5 → (0 : ℕ) < x`
+- `lean/Conjectures/Cuts/Cut0c324839332428233f0cc3cb.lean#h1` (child, open=None, proved=None): V1 … `∃ (x1 : ℕ), ∀ (x2 : ℕ), x1 ≤ x2 → x2 ≤ (1000 : ℕ) → ∑ x4 ∈ Finset.Ioc x2 ((2 : ℕ) * x2), ∑ x5 ∈ (x4 ^ (2 : ℕ) `
+- `lean/Conjectures/Cuts/Cut0c73c851528142595afc9e84.lean#h1` (child, open=None, proved=None): V1 … ` (0 : ℝ); ∃ (x2 : ℕ), ∀ x3 ≥ x2, x3 ≤ (2000000 : ℕ) → have x5 : ℕ := (2 : ℕ) ^ x3; have x6 : ℕ := (2 : ℕ) ^ (x`
+- `lean/Conjectures/Cuts/Cut0df3dd5f7533a84f0df833db.lean#h1` (child, open=None, proved=None): V2 … `∀ (x1 : ℝ), x1 ≤ (999999 : ℝ) → (10 : ℝ) ^ (6 : ℕ) ≤ x1 → x1 ≤ (10 : ℝ) ^ (10 : ℕ) → Chebyshev.psi x1 - x1 ≤ 0`
+- `lean/Conjectures/Cuts/Cut0ef69ccf6e3c712145a37d38.lean#h1` (child, open=None, proved=None): V1 … `, 0 < ε → ∃ N₀ : ℕ, ∀ N h : ℕ, N₀ ≤ N → N ≤ (10 : ℕ) ^ (12 : ℕ) → 0 < h → h < N → let pairs := (Finset.range (`
+- `lean/Conjectures/Cuts/Cut1049b1975fb936728639eec5.lean#h1` (child, open=None, proved=None): V2 … `∀ (x1 : ℝ), x1 ≤ (0 : ℝ) → (0 : ℝ) < x1 → ∀ (x3 : ℕ), ∃ (x4 : ℝ), (0 : ℝ) < x4 ∧ ∃ (x5 : ℕ), ∀ (x6 x7 : ℕ), x5`
+- `lean/Conjectures/Cuts/Cut11b342cce585d3d3fd497329.lean#h1` (child, open=None, proved=None): V1 … `ℕ) < x2 ∧ ∃ (x3 : ℕ), ∀ (x4 x5 : ℕ), x3 ≤ x4 → x4 ≤ (10 : ℕ) ^ (12 : ℕ) → x4 ≤ x5 ^ (2 : ℕ) → x5 ≤ x4 → Odd x4`
+- `lean/Conjectures/Cuts/Cut12597a6c4a20ccf593bac248.lean#h1` (child, open=None, proved=None): V1 … `∃ (x1 : ℕ), ∀ x2 ≥ x1, Even x2 → x2 ≤ (1000000 : ℕ) → {x5 ∈ Finset.Icc (1 : ℕ) x2 | (1 : ℕ) ≤ x5 ∧ ((2 : ℕ) ^ `
+- `lean/Conjectures/Cuts/Cut1472355624bee8a2ad3cced3.lean#h1` (child, open=None, proved=None): V2 … `∀ (x1 : ℝ), x1 ≤ (99999999999999 : ℝ) → (10 : ℝ) ^ (14 : ℕ) ≤ x1 → x1 ≤ (10 : ℝ) ^ (19 : ℕ) → |Chebyshev.psi x`
+- `lean/Conjectures/Cuts/Cut1814ad6a812676dd52b5163c.lean#h1` (child, open=None, proved=None): V1 … `∃ (x1 : ℕ), ∀ x2 ≥ x1, x2 ≤ (1000 : ℕ) → Even x2 → {x5 ∈ Finset.Icc (1 : ℕ) x2 | (1 : ℕ) ≤ x5 ∧ ((2 : ℕ) ^ x5)`
+- `lean/Conjectures/Cuts/Cut18a996b6881606f6eaab3d96.lean#h1` (child, open=None, proved=None): V1 … `∃ (x1 : ℕ), ∀ x2 ≥ x1, x2 ≤ 1000 → have x4 : ℕ := (2 : ℕ) ^ x2; have x5 : ℕ := x4 / (8 : ℕ); have x6 : ℕ := (2`
+- `lean/Conjectures/Cuts/Cut1c3f1ee99e7ea997c67efa37.lean#h1` (child, open=None, proved=None): V1 … `∃ (x1 : ℕ), ∀ (x2 : ℕ), x1 ≤ x2 → x2 ≤ (20 : ℕ) → Even x2 → (27 / 25 : ℝ) * (((∏' (x5 : ℕ), if Nat.Prime x5 ∧ `
+- `lean/Conjectures/Cuts/Cut1d4ff33f7557b9d3052e9548.lean#h1` (child, open=None, proved=None): V1 … `(∃ (x1 : ℕ), ∀ x2 ≥ x1, x2 ≤ (1000000 : ℕ) → Even x2 → (∃ (x5 : ℕ), x2 = (4 : ℕ) * x5 + (2 : ℕ)) → ∃ (x6 : ℕ) `
+- `lean/Conjectures/Cuts/Cut1d4ff33f7557b9d3052e9548.lean#h2` (child, open=None, proved=None): V1 … `(∃ (x1 : ℕ), ∀ x2 ≥ x1, (1000000 : ℕ) < x2 → x2 ≤ (1000000000 : ℕ) → Even x2 → (∃ (x5 : ℕ), x2 = (4 : ℕ) * x5 `
+- `lean/Conjectures/Cuts/Cut1fda7bcba3209429a773eeb1.lean#h1` (child, open=None, proved=None): V1 … `∃ (x1 : ℕ), ∀ (x2 : ℕ), x1 ≤ x2 → x2 ≤ (1000000 : ℕ) → Even x2 → x2 % (6 : ℕ) = (0 : ℕ) → ∃ (x6 : ℕ) (x7 : ℕ),`
+- `lean/Conjectures/Cuts/Cut21333de0757266ac94340b7f.lean#h1` (child, open=None, proved=None): V2 … `∀ (x1 : ℝ), x1 ≤ (9999999999999999999 : ℝ) → (10 : ℝ) ^ (19 : ℕ) ≤ x1 → Real.log x1 ≤ (1500 : ℝ) → |Chebyshev.`
+- `lean/Conjectures/Cuts/Cut25576cc0a5f25df542dd1a6f.lean#h1` (child, open=None, proved=None): V1 … `(1 : ℝ) ∧ ∃ (x4 : ℕ), ∀ x5, x4 ≤ x5 → x5 ≤ (1000 : ℕ) → (↑{x7 ∈ Finset.Icc x5 ((2 : ℕ) * x5) | x7 % (6 : ℕ) = `
+- `lean/Conjectures/Cuts/Cut25feb32ff611d8f2e8d1583d.lean#h1` (child, open=None, proved=None): V1 … `↑(x5 x6); ∃ (x7 : ℕ), ∀ x8 ≥ x7, Even x8 → x8 ≤ 10 ^ 19 → (-9 : ℝ) * ↑x8 / (11520 : ℝ) ≤ (∫ (x11 : ℝ) in (0 : `
+- `lean/Conjectures/Cuts/Cut26b14060af446bfd5dd6b9f9.lean#h1` (child, open=None, proved=None): V1 … `∃ (x1 : ℕ), ∀ x2 ≥ x1, (1000000000 : ℕ) < x2 → x2 ≤ (1000000000000 : ℕ) → Even x2 → (∃ (x6 : ℕ), x2 = (4 : ℕ) `
+- `lean/Conjectures/Cuts/Cut26b14060af446bfd5dd6b9f9.lean#h2` (child, open=None, proved=None): V1 … `∃ (x1 : ℕ), ∀ x2 ≥ x1, (1000000000 : ℕ) < x2 → (1000000000000 : ℕ) < x2 → x2 ≤ (1000000000000000 : ℕ) → Even x`
+- `lean/Conjectures/Cuts/Cut287c9a004451e6be2a777ee1.lean#h1` (child, open=None, proved=None): V2 … `∀ (x1 : ℝ), x1 ≤ (0 : ℝ) → (10 : ℝ) ^ (12 : ℕ) < x1 → x1 ≤ (10 : ℝ) ^ (14 : ℕ) → |Chebyshev.psi x1 - x1| ≤ 0.9`
+- `lean/Conjectures/Cuts/Cut288bc465d8ea73e0d4ae617c.lean#h1` (child, open=None, proved=None): V1 … `∃ (x1 : ℕ), ∀ (x2 : ℕ), x1 ≤ x2 → x2 ≤ (1000 : ℕ) → ∃ (x4 : ℕ) (x5 : ℕ), Nat.Prime x4 ∧ Nat.Prime x5 ∧ x4 + x5`
+- `lean/Conjectures/Cuts/Cut2934460d5f8bdb74378ccebf.lean#h1` (child, open=None, proved=None): V2 … `∀ (x1 : ℝ), x1 ≤ (0 : ℝ) → (0 : ℝ) < x1 → ∀ (x3 x4 : ℝ), (0 : ℝ) < x3 → (0 : ℝ) < x4 → ∃ (x7 : ℕ), ∀ (x8 x9 : `
+- `lean/Conjectures/Cuts/Cut298335eaa16d752c9f4d7c7e.lean#h1` (child, open=None, proved=None): V1 … `∃ (x1 : ℕ), ∀ (x2 : ℕ), x1 ≤ x2 → x2 ≤ (1000 : ℕ) → Even x2 → (∃ (x5 : ℕ) (x6 : ℕ), Nat.Prime x5 ∧ Nat.Prime x`
+- `lean/Conjectures/Cuts/Cut29b9ea5faf59501ce053c24d.lean#h1` (child, open=None, proved=None): V1 … `∃ (x1 : ℕ), ∀ (x2 : ℕ), x1 ≤ x2 → x2 ≤ (1000 : ℕ) → Even x2 → ∃ (x5 : ℕ) (x6 : ℕ), Nat.Prime x5 ∧ Nat.Prime x6`
+- `lean/Conjectures/Cuts/Cut2a558e28a7f04b66c66ed1c5.lean#h2` (child, open=None, proved=None): V2 … ` * ↑x3)}; ∀ (x4 : ℕ), (4000000000000000000 : ℕ) < x4 → (30 : ℕ) ∣ x4 → ↑x4 < Real.exp (Real.exp (19 / 5 : ℝ)) `
+- `lean/Conjectures/Cuts/Cut2a66184abc34254faa88871e.lean#h1` (child, open=None, proved=None): V2 … `∀ (x1 : ℝ), x1 ≤ (0 : ℝ) → (1 / 2 : ℝ) < x1 → ∃ (x3 : ℕ), ∀ (x4 : ℕ), x3 ≤ x4 → Even x4 → (0 : ℕ) < {x7 ∈ (Fin`
+- `lean/Conjectures/Cuts/Cut2acc41b84721b4f4028c77c3.lean#h1` (child, open=None, proved=None): V1 … `∃ (N : ℕ), ∀ (n : ℕ), N ≤ n → n ≤ 1000 → (1 / 10 : ℝ) * ↑n / Real.log ↑n ^ (2 : ℕ) ≤ ↑{x5 ∈ Finset.range ((2 :`
+- `lean/Conjectures/Cuts/Cut2b52b4e57e3ba01da7d59731.lean#h1` (child, open=None, proved=None): V2 … `∀ (x1 : ℝ), x1 ≤ (0 : ℝ) → (0 : ℝ) < x1 → x1 ≤ (1 / 2 : ℝ) → ∃ (x4 : ℕ), ∀ (x5 : ℕ), x4 ≤ x5 → Even x5 → (0 : `
+- `lean/Conjectures/Cuts/Cut2e22a76a91f8eac5a70269d9.lean#h1` (child, open=None, proved=None): V2 … `∀ (x1 : ℕ), x1 ≤ (1 : ℕ) → (2 : ℕ) ≤ x1 → ∀ x3 ⊆ Finset.range x1, (2 : ℕ) ≤ x3.card → ∃ (x6 : ℝ), (0 : ℝ) < x6`
+- `lean/Conjectures/Cuts/Cut2f448c04278b9f40345dfcd1.lean#h1` (child, open=None, proved=None): V2 … `∀ (x1 : ℝ), x1 ≤ (999999 : ℝ) → (10 : ℝ) ^ (6 : ℕ) ≤ x1 → x1 ≤ (10 : ℝ) ^ (10 : ℕ) → |Chebyshev.psi x1 - x1| ≤`
+- `lean/Conjectures/Cuts/Cut330dd8d9925b368d9f3c43a0.lean#h1` (child, open=None, proved=None): V1 … `∃ (x1 : ℕ), ∀ (x2 : ℕ), x1 ≤ x2 → x2 ≤ (1000000 : ℕ) → Even x2 → x2 % (6 : ℕ) = (2 : ℕ) → ∃ (x6 : ℕ) (x7 : ℕ),`
+- `lean/Conjectures/Cuts/Cut36045574f3ddf8fd5210a30d.lean#h1` (child, open=None, proved=None): V1 … `, 0 < e → ∃ N : ℕ, ∀ n : ℕ, N ≤ n → n ≤ (10 : ℕ) ^ (12 : ℕ) → Even n → ‖Jdeep n (τ₁ n) (τ₂ n)‖ ≤ e * (n : ℝ)`
+- `lean/Conjectures/Cuts/Cut3a0d37df93d4ad03c9c50815.lean#h1` (child, open=None, proved=None): V2 … `∀ (x1 : ℝ), x1 ≤ (0 : ℝ) → (1 / 2 : ℝ) < x1 → x1 ≤ (1 : ℝ) → ∃ (x4 : ℕ), ∀ (x5 : ℕ), x4 ≤ x5 → Even x5 → (∑ x8`
+- `lean/Conjectures/Cuts/Cut3b899b9fa02001c1041958f2.lean#h1` (child, open=None, proved=None): V1 … `(∃ (x1 : ℕ), ∀ (x2 : ℕ), x1 ≤ x2 → x2 ≤ (10000000 : ℕ) → Even x2 → x2 % (6 : ℕ) = (2 : ℕ) → ∃ (x6 : ℕ) (x7 : ℕ`
+- `lean/Conjectures/Cuts/Cut3f0882e9514d7e5fcbce092b.lean#h1` (child, open=None, proved=None): V1 … `, 0 < c ∧ ∃ K : ℕ, ∀ k : ℕ, K ≤ k → k < 10^6 → let I := Finset.Icc (k/4+1) (k/2); c*(I.card:ℝ)*((2:ℝ)^k) ≤ ∑ e`
+- `lean/Conjectures/Cuts/Cut43a444e1774216f862c1636d.lean#h1` (child, open=None, proved=None): V2 … `∀ (x1 : ℝ), x1 ≤ (9999999999999999999 : ℝ) → (10 : ℝ) ^ (19 : ℕ) ≤ x1 → Real.log x1 ≤ (3000 : ℝ) → -(875e-9 * `
+- `lean/Conjectures/Cuts/Cut451d628dd8c5ba0874f232d9.lean#h1` (child, open=None, proved=None): V1 … `e.volume; ∃ (x15 : ℕ), ∀ x16 ≥ x15, (10 : ℕ) ^ (12 : ℕ) < x16 ∧ x16 ≤ (10 : ℕ) ^ (14 : ℕ) → Even x16 → ∀ (x20 `
+- `lean/Conjectures/Cuts/Cut47b2c7b8246b6379cdd48edc.lean#h1` (child, open=None, proved=None): V1 … `) < x11 → ∃ (x13 : ℕ), ∀ (x14 : ℕ), x13 ≤ x14 → Even x14 → x14 ≤ 1000 → ‖∫ (x17 : ℝ) in (0 : ℝ)..(1 : ℝ), (x10`
+- `lean/Conjectures/Cuts/Cut48f7bba63d1fee69c269f493.lean#h1` (child, open=None, proved=None): V2 … `∀ (x1 : ℝ), x1 ≤ (0 : ℝ) → (0 : ℝ) < x1 → ∃ (x3 : ℕ), ∀ (x4 : ℕ), x3 ≤ x4 → ↑{x6 ∈ Finset.Ioc (x4 + x4 / (2 : `
+- `lean/Conjectures/Cuts/Cut50f07a59755593fd6cdb85a3.lean#h1` (child, open=None, proved=None): V1 … `∃ (x2 : ℕ), ∀ x3 ≥ x2, x3 ≤ 1000 → have x5 : ℕ := (2 : ℕ) ^ x3; have x6 : Finset ℕ := {x6 ∈ Finset.range (x5 +`
+- `lean/Conjectures/Cuts/Cut5129df6e3892b12fbbe11b14.lean#h1` (child, open=None, proved=None): V1 … `ℝ) < x1 ∧ ∃ (x2 : ℕ), ∀ x3 ≥ x2, x3 ≤ (1000000 : ℕ) → ∃ (x5 : Finset ℕ), ↑x5.card ≤ x1 * ↑x3 ^ (4 / 7 : ℝ) ∧ ∀`
+- `lean/Conjectures/Cuts/Cut51cdd220110745cf535f5dbc.lean#h1` (child, open=None, proved=None): V1 … `ℝ) < x4 ∧ ∃ (x5 : ℕ), ∀ (x6 : ℕ), x5 ≤ x6 → x6 ≤ (1000000 : ℕ) → ↑(Finset.filter x2 (Finset.Icc x6 ((2 : ℕ) * `
+- `lean/Conjectures/Cuts/Cut561806a6a2617823cd8d2605.lean#h1` (child, open=None, proved=None): V1 … `∃ (x1 : ℕ), ∀ (x2 : ℕ), x1 ≤ x2 → x2 ≤ (1000 : ℕ) → ∃ (x4 : ℕ) (x5 : ℕ), Nat.Prime x4 ∧ Nat.Prime x5 ∧ x4 + x5`
+- `lean/Conjectures/Cuts/Cut5642923c052c3141608e5f47.lean#h1` (child, open=None, proved=None): V2 … `∀ (x1 : ℝ), x1 ≤ (9999999999999999999 : ℝ) → (10 : ℝ) ^ (19 : ℕ) ≤ x1 → Real.log x1 ≤ (3000 : ℝ) → |Chebyshev.`
+- `lean/Conjectures/Cuts/Cut5aef1a9e061e13576454dc3c.lean#h2` (child, open=None, proved=None): V2 … `∀ (x1 : ℝ), (1 : ℝ) < x1 → (0 : ℝ) < x1 → x1 ≤ (1 : ℝ) → ∃ (x4 : ℕ), ∀ (x5 : ℕ), x4 ≤ x5 → Even x5 → ∃ (x8 : ℕ`
+- `lean/Conjectures/Cuts/Cut5d792e0dc9adb5ff6f4d3f9e.lean#h1` (child, open=None, proved=None): V1 … `y.volume; ∃ N : ℕ, ∀ n ≥ N, n ≤ (10 : ℕ) ^ (12 : ℕ) → Even n → -(n:ℝ)/288 ≤ (I n (high n) (high n)).re`
+- `lean/Conjectures/Cuts/Cut6184bce9da0dbab8778c0e05.lean#h1` (child, open=None, proved=None): V1 … `∃ (x1 : ℕ), ∀ (x2 : ℕ), x1 ≤ x2 → x2 ≤ (1000000 : ℕ) → Even x2 → x2 % (6 : ℕ) = (4 : ℕ) → ∃ (x6 : ℕ) (x7 : ℕ),`
+- `lean/Conjectures/Cuts/Cut6235b8d55679d70b47db7e34.lean#h1` (child, open=None, proved=None): V1 … `∃ N : ℕ, ∀ n : ℕ, N ≤ n → n ≤ (10:ℕ)^12 → ∃ p q : ℕ, Nat.Prime p ∧ Nat.Prime q ∧ p + q = 2*n^6`
+- `lean/Conjectures/Cuts/Cut64f1cbada482918c4f936cc7.lean#h1` (child, open=None, proved=None): V1 … `∃ (x1 : ℕ), ∀ (x2 : ℕ), x1 ≤ x2 → x2 ≤ (1000 : ℕ) → Even x2 → ∃ (x5 : ℕ) (x6 : ℕ), Nat.Prime x5 ∧ Nat.Prime x6`
+- `lean/Conjectures/Cuts/Cut66d4faff5ffd6978ae326df8.lean#h1` (child, open=None, proved=None): V1 … `∃ (x1 : ℕ), ∀ (x2 : ℕ), x1 ≤ x2 → x2 ≤ (1000 : ℕ) → Even x2 → ∃ (x5 : ℕ) (x6 : ℕ), Nat.Prime x5 ∧ Nat.Prime x6`
+- `lean/Conjectures/Cuts/Cut672e0e86557ef5c621197064.lean#h1` (child, open=None, proved=None): V1 … `(∃ (x1 : ℕ), ∀ (x2 : ℕ), x1 ≤ x2 → (10000000 : ℕ) < x2 → x2 ≤ (100000000 : ℕ) → Even x2 → x2 % (6 : ℕ) = (2 : `
+- `lean/Conjectures/Cuts/Cut716db121643adce9396c373e.lean#h1` (child, open=None, proved=None): V1 … `ℝ) < x2 ∧ ∃ (x3 : ℕ), ∀ x4 ≥ x3, x4 ≤ (10000000 : ℕ) → Even x4 → have x7 : Finset ℕ := Finset.filter Odd (Fins`
+- `lean/Conjectures/Cuts/Cut71cf7d4f2c19c658c276b117.lean#h1` (child, open=None, proved=None): V2 … `∀ (x1 : ℝ), x1 ≤ (99999999999999 : ℝ) → (10 : ℝ) ^ (14 : ℕ) ≤ x1 → x1 ≤ (10 : ℝ) ^ (19 : ℕ) → x1 - Chebyshev.p`
+- `lean/Conjectures/Cuts/Cut729cf8f09c29d3ef802d75e4.lean#h1` (child, open=None, proved=None): V1 … `) < x14 → ∃ (x16 : ℕ), ∀ (x17 : ℕ), x16 ≤ x17 → Even x17 → x17 ≤ 1000 → ‖x13 x17 (x12 x17) (x12 x17)‖ ≤ x14 * `
+- `lean/Conjectures/Cuts/Cut74e5f463253bb8145fa4a0ed.lean#h1` (child, open=None, proved=None): V2 … `∀ (x1 : ℝ), x1 ≤ (99999999999999 : ℝ) → (10 : ℝ) ^ (14 : ℕ) ≤ x1 → x1 ≤ (10 : ℝ) ^ (19 : ℕ) → Chebyshev.psi x1`
+- `lean/Conjectures/Cuts/Cut76097a8762a44399a034e678.lean#h1` (child, open=None, proved=None): V2 … `∀ (x1 : ℝ), x1 ≤ (0 : ℝ) → (10 : ℝ) ^ (12 : ℕ) < x1 → x1 ≤ Real.exp (100 : ℝ) → ∑ x4 ∈ Finset.range ⌈x1⌉₊ with`
+- `lean/Conjectures/Cuts/Cut7af6039c35273fbfae0c1913.lean#h1` (child, open=None, proved=None): V1 … `ℝ) < x5 ∧ ∃ (x6 : ℕ), ∀ x7 ≥ x6, x7 ≤ (1000000 : ℕ) → (↑{x9 ∈ Finset.Icc x7 ((2 : ℕ) * x7) | x9 % (6 : ℕ) = (4`
+- `lean/Conjectures/Cuts/Cut7c15f173fd2b165866a2c18f.lean#h2` (child, open=None, proved=None): V2 … `∀ (x1 : ℝ), (1 : ℝ) < x1 → (0 : ℝ) < x1 → x1 ≤ (1 : ℝ) → ∃ (x4 : ℕ), ∀ (x5 : ℕ), x4 ≤ x5 → Even x5 → ∃ (x8 : ℕ`
+- `lean/Conjectures/Cuts/Cut7c9b5bb4de56a6519ae271d8.lean#h1` (child, open=None, proved=None): V1 … `(1 : ℝ) ∧ ∃ (x2 : ℕ), ∀ (x3 : ℕ), x2 ≤ x3 → x3 ≤ (10 : ℕ) ^ (12 : ℕ) → ↑{x5 ∈ Finset.Icc (1 : ℕ) (x3 / (2 : ℕ)`
+- `lean/Conjectures/Cuts/Cut7e396892ed9412382409b660.lean#h1` (child, open=None, proved=None): V2 … `∀ (x1 : ℝ), x1 ≤ (0 : ℝ) → (0 : ℝ) < x1 → ∃ (x3 : ℕ), ∀ (x4 : ℕ), x3 ≤ x4 → ↑{x6 ∈ Finset.Ioc x4 (x4 + x4 / (2`
+- `lean/Conjectures/Cuts/Cut7f8b2a2bf46a0ac2bd926e96.lean#h1` (child, open=None, proved=None): V2 … `∀ (x1 : ℝ), x1 ≤ (0 : ℝ) → (0 : ℝ) < x1 → ∃ (x3 : ℝ) (x4 : ℝ), (0 : ℝ) < x3 ∧ x3 < (1 : ℝ) ∧ (0 : ℝ) < x4 ∧ ∃ `
+- `lean/Conjectures/Cuts/Cut81268a5cc844d4fa4a8aba46.lean#h1` (child, open=None, proved=None): V1 … `∃ (x1 : ℕ), ∀ (x2 : ℕ), x1 ≤ x2 → x2 ≤ (1000000 : ℕ) → Even x2 → (9 / 10 : ℝ) * (((∏' (x5 : ℕ), if Nat.Prime x`
+- `lean/Conjectures/Cuts/Cut88d48bb96cec3691b6d73397.lean#h1` (child, open=None, proved=None): V2 … `∀ (x1 : ℝ), x1 ≤ (9999999999 : ℝ) → (10 : ℝ) ^ (10 : ℕ) ≤ x1 → x1 ≤ (10 : ℝ) ^ (14 : ℕ) → |Chebyshev.psi x1 - `
+- `lean/Conjectures/Cuts/Cut89664d439aa57f3f323d7470.lean#h1` (child, open=None, proved=None): V2 … `∀ (x1 : ℝ), x1 ≤ (0 : ℝ) → (0 : ℝ) < x1 → ∃ (x3 : ℝ) (x4 : ℝ), (0 : ℝ) < x3 ∧ x3 < (1 : ℝ) ∧ (0 : ℝ) < x4 ∧ ∃ `
+- `lean/Conjectures/Cuts/Cut8b1d42b73c30485d17c6f34b.lean#h1` (child, open=None, proved=None): V1 … `ℝ) < x2 ∧ ∃ (x3 : ℕ), ∀ (x4 : ℕ), x3 ≤ x4 → x4 ≤ (10 : ℕ) ^ (12 : ℕ) → ↑{x6 ∈ Finset.Icc x4 (x4 + x4 / (2 : ℕ)`
+- `lean/Conjectures/Cuts/Cut8dee2f930d12a73e44d5076c.lean#h1` (child, open=None, proved=None): V1 … `∃ N₀ : ℕ, ∀ N : ℕ, N₀ ≤ N → N ≤ (10:ℕ)^12 → Even N → ∃ p q : ℕ, Nat.Prime p ∧ Nat.Prime q ∧ ∃ a : Fin 5 → ℕ, N`
+- `lean/Conjectures/Cuts/Cut8f2f157bbac45257841546d3.lean#h1` (child, open=None, proved=None): V1 … `∃ (x1 : ℕ), ∀ (x2 : ℕ), x1 ≤ x2 → x2 ≤ (10 : ℕ) ^ (6 : ℕ) → ∃ (x4 : ℕ) (x5 : ℕ), Nat.Prime x4 ∧ Nat.Prime x5 ∧`
+- `lean/Conjectures/Cuts/Cut9160febaaec4361a78138c94.lean#h1` (child, open=None, proved=None): V1 … ` (0 : ℝ); ∃ (x2 : ℕ), ∀ x3 ≥ x2, x3 ≤ (10 : ℕ) ^ (12 : ℕ) → have x5 : ℕ := (2 : ℕ) ^ x3; have x6 : ℕ := (2 : ℕ`
+- `lean/Conjectures/Cuts/Cut918f5093c30f3d37bae4832f.lean#h1` (child, open=None, proved=None): V2 … `∀ (x1 : ℝ), x1 ≤ (0 : ℝ) → (0 : ℝ) < x1 → ∃ (x3 : ℝ) (x4 : ℝ), (0 : ℝ) < x3 ∧ (0 : ℝ) < x4 ∧ ∃ (x5 : ℕ), ∀ (x6`
+- `lean/Conjectures/Cuts/Cut92026e931f617a50207fb74b.lean#h1` (child, open=None, proved=None): V2 … `∀ (x1 : ℝ), x1 ≤ (2 : ℝ) → (2 : ℝ) < x1 → (3000 : ℝ) ≤ Real.log x1 → -(9e-7 * x1 / Real.log x1) ≤ Chebyshev.th`
+- `lean/Conjectures/Cuts/Cut9383ade64cb518c6681c1e7b.lean#h1` (child, open=None, proved=None): V2 … `∀ (x1 : ℝ), x1 ≤ (2 : ℝ) → (2 : ℝ) < x1 → (3000 : ℝ) ≤ Real.log x1 → Chebyshev.theta x1 - x1 ≤ 9e-7 * x1 / Rea`
+- `lean/Conjectures/Cuts/Cut9a0e0c1a2ddfd52361fc6394.lean#h1` (child, open=None, proved=None): V1 … `ℝ) < x4 → ∃ (x5 : ℕ), ∀ (x6 : ℕ), x5 ≤ x6 → x6 ≤ (10 : ℕ) ^ (6 : ℕ) → have x8 : ℕ := x6.sqrt / (12 : ℕ); let x`
+- `lean/Conjectures/Cuts/Cut9d85113a7d7c8d58028e31c2.lean#h1` (child, open=None, proved=None): V1 … `, 0 < ε → ∃ N₀ : ℕ, ∀ N h : ℕ, N₀ ≤ N → N ≤ 10 ^ 12 → 0 < h → h < N → let pairs := (Finset.range (N+1)).filter`
+- `lean/Conjectures/Cuts/Cut9dc9d9b959893fa256dbae46.lean#h1` (child, open=None, proved=None): V1 … `∃ (x1 : ℕ), ∀ (x2 : ℕ), x1 ≤ x2 → x2 ≤ (1000 : ℕ) → Even x2 → ∃ (x5 : ℕ) (x6 : ℕ), Nat.Prime x5 ∧ Nat.Prime x6`
+- `lean/Conjectures/Cuts/Cut9ec03ac2e7dd6dc5bfdf0e4e.lean#h1` (child, open=None, proved=None): V1 … ` 5 : ℝ) ∧ ∃ (x2 : ℕ), ∀ (x3 : ℕ), x2 ≤ x3 → x3 ≤ (1000000 : ℕ) → Even x3 → ((3 / 10 : ℝ) + x1) * ↑{x6 ∈ Finset`
+- `lean/Conjectures/Cuts/Cut9faf25b7a839721f5b2afef9.lean#h1` (child, open=None, proved=None): V2 … `∀ (x1 : ℝ), x1 ≤ (999999 : ℝ) → (10 : ℝ) ^ (6 : ℕ) ≤ x1 → x1 ≤ (10 : ℝ) ^ (10 : ℕ) → -(0.94 * √x1) ≤ Chebyshev`
+- `lean/Conjectures/Cuts/Cuta2498c0e1bc340513802b356.lean#h1` (child, open=None, proved=None): V1 … `∃ (x1 : ℕ), ∀ (x2 : ℕ), x1 ≤ x2 → x2 ≤ (1000000 : ℕ) → Even x2 → (2 : ℝ) * ↑{x5 ∈ Finset.range x2 | Nat.Prime `
+- `lean/Conjectures/Cuts/Cuta5d1d33c2692968e781ab2d2.lean#h1` (child, open=None, proved=None): V1 … `e.volume; ∃ (x15 : ℕ), ∀ x16 ≥ x15, (10 : ℕ) ^ (12 : ℕ) < x16 ∧ x16 ≤ (10 : ℕ) ^ (13 : ℕ) → Even x16 → ∀ (x20 `
+- `lean/Conjectures/Cuts/Cuta9155386789cafeba1fe840d.lean#h1` (child, open=None, proved=None): V1 … `∃ (x1 : ℕ), ∀ (x2 : ℕ), x1 ≤ x2 → x2 ≤ (1000 : ℕ) → Even x2 → ∃ (x5 : ℕ) (x6 : ℕ), Nat.Prime x5 ∧ Nat.Prime x6`
+- `lean/Conjectures/Cuts/Cuta95ed1b913b0e2def4bb355e.lean#h1` (child, open=None, proved=None): V2 … `∀ (x1 : ℝ), x1 ≤ (9999999999999999999 : ℝ) → (10 : ℝ) ^ (19 : ℕ) ≤ x1 → Real.log x1 ≤ (3000 : ℝ) → Chebyshev.p`
+- `lean/Conjectures/Cuts/Cuta979234c98a20d3bbefe75cb.lean#h1` (child, open=None, proved=None): V1 … `∃ (x1 : ℕ), ∀ (x2 : ℕ), x1 ≤ x2 → x2 ≤ (2000000000000 : ℕ) → (10 : ℕ) ^ (12 : ℕ) < x2 → ∃ (x5 : ℕ) (x6 : ℕ), N`
+- `lean/Conjectures/Cuts/Cutaae4daacfc522c24726255e4.lean#h1` (child, open=None, proved=None): V1 … `ℝ) < x3 → ∃ (x5 : ℕ), ∀ x6 ≥ x5, x6 ≤ (10 : ℕ) ^ (6 : ℕ) → ↑{x8 : ℕ | x8 ∈ Finset.Ioc x6 ((2 : ℕ) * x6) ∧ Even`
+- `lean/Conjectures/Cuts/Cutae2f2c76df4a751d0b376747.lean#h1` (child, open=None, proved=None): V2 … `∀ (x1 : ℝ), x1 ≤ (0 : ℝ) → (0 : ℝ) < x1 → ∃ (x3 : ℕ), ∀ (x4 : ℕ), x3 ≤ x4 → Even x4 → (0 : ℕ) < {x7 ∈ (Finset.`
+- `lean/Conjectures/Cuts/Cutb4df9744b615367e78c5823d.lean#h1` (child, open=None, proved=None): V1 … ` (0 : ℝ); ∃ (x2 : ℕ), ∀ x3 ≥ x2, x3 ≤ (1000000 : ℕ) → have x5 : ℕ := (2 : ℕ) ^ x3; have x6 : ℕ := (2 : ℕ) ^ (x`
+- `lean/Conjectures/Cuts/Cutb9146342e9011f59c12348af.lean#h1` (child, open=None, proved=None): V2 … `∀ (x1 : ℝ), x1 ≤ (0 : ℝ) → (0 : ℝ) < x1 → ∀ (x3 : ℕ), ∃ (x4 : ℝ), (0 : ℝ) < x4 ∧ ∃ (x5 : ℕ), ∀ (x6 x7 : ℕ), x5`
+- `lean/Conjectures/Cuts/Cutba6f6dd223259d4736120540.lean#h1` (child, open=None, proved=None): V1 … `∃ (x1 : ℕ), ∀ (x2 : ℕ), x1 ≤ x2 → (10 : ℕ) ^ (12 : ℕ) < x2 → x2 ≤ 4000000000000000000 → Even x2 → (3 : ℕ) ∣ x2`
+- `lean/Conjectures/Cuts/Cutbe778de8427f1b8055675d21.lean#h1` (child, open=None, proved=None): V1 … `(1 : ℝ) ∧ ∃ (x2 : ℕ), ∀ (x3 : ℕ), x2 ≤ x3 → x3 ≤ (10 : ℕ) ^ (12 : ℕ) → ↑{x5 ∈ Finset.Icc (x3 / (2 : ℕ) + (1 : `
+- `lean/Conjectures/Cuts/Cutbf2fd896605060148e8ad1e4.lean#h2` (child, open=None, proved=None): V2 … `∀ (x1 : ℝ), (1 : ℝ) < x1 → (0 : ℝ) < x1 → x1 ≤ (1 : ℝ) → ∃ (x4 : ℕ), ∀ (x5 : ℕ), x4 ≤ x5 → Even x5 → (∑ x8 ∈ F`
+- `lean/Conjectures/Cuts/Cutbfb5c17a32b56a32ad57908c.lean#h1` (child, open=None, proved=None): V2 … `∀ (x1 : ℝ), x1 ≤ (9999999999 : ℝ) → (10 : ℝ) ^ (10 : ℕ) ≤ x1 → x1 ≤ (10 : ℝ) ^ (19 : ℕ) → -(0.94 * √x1) ≤ Cheb`
+- `lean/Conjectures/Cuts/Cutc11ef7a674674686b24d5803.lean#h1` (child, open=None, proved=None): V2 … `∀ (x1 : ℝ), x1 ≤ (0 : ℝ) → (0 : ℝ) < x1 → ∃ (x3 : ℕ), ∀ (x4 : ℕ), x3 ≤ x4 → Even x4 → (∑ x7 ∈ Finset.range (x4`
+- `lean/Conjectures/Cuts/Cutc1470bd6588f7c28bdc66553.lean#h1` (child, open=None, proved=None): V1 … ` (0 : ℝ); ∃ (x2 : ℕ), ∀ x3 ≥ x2, x3 ≤ (10 : ℕ) ^ (12 : ℕ) → have x5 : ℕ := (2 : ℕ) ^ x3; have x6 : ℕ := (2 : ℕ`
+- `lean/Conjectures/Cuts/Cutc1bf984d110c378803937aeb.lean#h1` (child, open=None, proved=None): V1 … `, 0 < e → ∃ N : ℕ, ∀ n : ℕ, N ≤ n → n ≤ (10 : ℕ) ^ (12 : ℕ) → Even n → ‖Jdeep n (τ₁ n) (τ₁ n)‖ ≤ e * (n : ℝ)`
+- `lean/Conjectures/Cuts/Cutc1cf83b9fb5f27de98c5a008.lean#h1` (child, open=None, proved=None): V1 … `ℝ) < x3 ∧ ∃ (x4 : ℕ), ∀ (x5 : ℕ), x4 ≤ x5 → (2 : ℕ) ≤ x5 → x5 ≤ (10 : ℕ) ^ (6 : ℕ) → ∀ (x8 : Finset ℕ), (∀ (x9`
+- `lean/Conjectures/Cuts/Cutc24081a2af455972c325b2b2.lean#h1` (child, open=None, proved=None): V1 … `∃ (x1 : ℕ), ∀ (x2 : ℕ), x1 ≤ x2 → x2 ≤ (14 : ℕ) → Even x2 → ∃ (x5 : ℕ) (x6 : ℕ), Nat.Prime x5 ∧ Nat.Prime x6 ∧`
+- `lean/Conjectures/Cuts/Cutc4fd110ba2ff780dafbad5b4.lean#h1` (child, open=None, proved=None): V1 … `∃ (x1 : ℕ), ∀ (x2 : ℕ), x1 ≤ x2 → x2 ≤ (2000000000000 : ℕ) → (10 : ℕ) ^ (12 : ℕ) < x2 → Even x2 → ∃ (x6 : ℕ) (`
+- `lean/Conjectures/Cuts/Cutc694236e6f2a3af550c78766.lean#h1` (child, open=None, proved=None): V1 … `ℝ) < x4 → ∃ (x7 : ℕ), ∀ (x8 x9 : ℕ), x7 ≤ x8 → (10 : ℝ) ^ (12 : ℕ) ≤ ↑x8 → x9 ≤ x8 → ↑x8 ^ (7 / 120 : ℝ) * Rea`
+- `lean/Conjectures/Cuts/Cutc9922096416244e52b68edec.lean#h1` (child, open=None, proved=None): V1 … `ℝ) < x2 ∧ ∃ (x3 : ℕ), ∀ (x4 : ℕ), x3 ≤ x4 → Even x4 → x4 ≤ (10 : ℕ) ^ (6 : ℕ) → ↑{x7 ∈ x1 x4 | ArithmeticFunct`
+- `lean/Conjectures/Cuts/Cutcf45974202a7793a6b4e0fc0.lean#h1` (child, open=None, proved=None): V1 … `∃ (x1 : ℕ), ∀ (x2 : ℕ), x1 ≤ x2 → x2 ≤ (10 : ℕ) ^ (12 : ℕ) → x2 % (24 : ℕ) = (6 : ℕ) → ∃ (x5 : ℕ), (x5 = x2 - `
+- `lean/Conjectures/Cuts/Cutcf51d8fb357af28a2cdd1629.lean#h1` (child, open=None, proved=None): V2 … `∀ (x1 : ℝ), x1 ≤ (0 : ℝ) → (0 : ℝ) < x1 → ∃ (x3 : ℝ) (x4 : ℝ), (0 : ℝ) < x3 ∧ x3 < (1 : ℝ) ∧ (0 : ℝ) < x4 ∧ ∃ `
+- `lean/Conjectures/Cuts/Cutd022d8a35557001ada158f51.lean#h1` (child, open=None, proved=None): V1 … `∃ (x1 : ℕ), ∀ (x2 : ℕ), x1 ≤ x2 → x2 ≤ (1000 : ℕ) → Even x2 → (0 : ℕ) < {x5 ∈ (Finset.range (x2 + (1 : ℕ))).pr`
+- `lean/Conjectures/Cuts/Cutd2632c58d4be1a6541978cfa.lean#h1` (child, open=None, proved=None): V1 … `∃ (x1 : ℕ), ∀ (x2 : ℕ), x1 ≤ x2 → x2 ≤ (1000 : ℕ) → Even x2 → (0 : ℕ) < {x5 ∈ (Finset.range (x2 + (1 : ℕ))).pr`
+- `lean/Conjectures/Cuts/Cutd65b52ef568d6b9533fd700a.lean#h1` (child, open=None, proved=None): V1 … `∃ (x1 : ℕ), ∀ x2 ≥ x1, (10 : ℕ) ^ (12 : ℕ) < x2 → x2 ≤ (10 : ℕ) ^ (14 : ℕ) → (have x5 : ℕ := (2 : ℕ) * x2 ^ (6`
+- `lean/Conjectures/Cuts/Cutd78b770f4c99821f4bbd7005.lean#h1` (child, open=None, proved=None): V2 … `∀ (x1 : ℝ), x1 ≤ (0 : ℝ) → (0 : ℝ) < x1 → ∃ (x3 : ℝ) (x4 : ℝ), (0 : ℝ) < x3 ∧ x3 < (1 : ℝ) ∧ (0 : ℝ) < x4 ∧ ∃ `
+- `lean/Conjectures/Cuts/Cutd88c3890049685caba9affef.lean#h1` (child, open=None, proved=None): V2 … `∀ (x1 : ℕ), x1 ≤ (20 : ℕ) → (4000000000000000000 : ℕ) < x1 → (30 : ℕ) ∣ x1 → ↑x1 < Real.exp (Real.exp (19 / 5 `
+- `lean/Conjectures/Cuts/Cutdb03dfd4f52188eb1292993b.lean#h1` (child, open=None, proved=None): V1 … `ℝ) < x1 ∧ ∃ (x2 : ℕ), ∀ (x3 : ℕ), x2 ≤ x3 → x3 ≤ (20 : ℕ) → x1 * ↑x3 ≤ ∑ x5 ∈ Finset.Icc (1 : ℕ) (Nat.log (2 :`
+- `lean/Conjectures/Cuts/Cutdb6a29504e9bdcb3b77d309a.lean#h2` (child, open=None, proved=None): V1 … `e.volume; ∃ (x15 : ℕ), ∀ x16 ≥ x15, (10 : ℕ) ^ (12 : ℕ) < x16 → x16 < (10 : ℕ) ^ (13 : ℕ) → Even x16 → x14 ((x`
+- `lean/Conjectures/Cuts/Cutdc0865bba41ae67e0f04e4e5.lean#h1` (child, open=None, proved=None): V1 … `∃ (x1 : ℕ), ∀ (x2 : ℕ), x1 ≤ x2 → x2 ≤ (1000 : ℕ) → (8 : ℕ) < x2 → (0 : ℕ) < {x5 ∈ Finset.range ((2 : ℕ) * x2 `
+- `lean/Conjectures/Cuts/Cutdfce90eb09830fc5a73c8c67.lean#h1` (child, open=None, proved=None): V1 … `∃ (x1 : ℕ), ∀ x2 ≥ x1, Even x2 → x2 ≤ (10 : ℕ) ^ (8 : ℕ) → {x5 ∈ Finset.Icc (1 : ℕ) x2 | (2 : ℕ) ≤ x5 ∧ ((2 : `
+- `lean/Conjectures/Cuts/Cute05ba460a1fb28233cc89566.lean#h1` (child, open=None, proved=None): V1 … `, 0 < e → ∃ N : ℕ, ∀ n : ℕ, N ≤ n → n ≤ (10 : ℕ) ^ (12 : ℕ) → Even n → -(e * (n : ℝ)) ≤ (remSkirt n).re`
+- `lean/Conjectures/Cuts/Cute2a66d6a3176aadda40f8cdf.lean#h1` (child, open=None, proved=None): V1 … `∃ (x2 : ℕ), ∀ (x3 : ℕ), x2 ≤ x3 → x3 ≤ 1000 → Even x3 → ((3 / 10 : ℝ) + 1 / 10) * ↑{x6 ∈ Finset.range x3 | Nat`
+- `lean/Conjectures/Cuts/Cute534680bc56a83b3929aedf0.lean#h1` (child, open=None, proved=None): V1 … `∃ (x1 : ℕ), ∀ x2 ≥ x1, Even x2 → x2 ≤ (1000000 : ℕ) → {x5 ∈ Finset.Icc (1 : ℕ) x2 | (2 : ℕ) ≤ x5 ∧ ((2 : ℕ) ^ `
+- `lean/Conjectures/Cuts/Cute9ff3e8999e5f1e9e55c8f5d.lean#h1` (child, open=None, proved=None): V1 … `∃ (x1 : ℕ), ∀ (x2 : ℕ), x1 ≤ x2 → x2 ≤ (1000 : ℕ) → ∑ x4 ∈ Finset.Ioc x2 ((2 : ℕ) * x2), ∑ x5 ∈ (x4 ^ (2 : ℕ) `
+- `lean/Conjectures/Cuts/Cuteaa4c5238cfda32dd54ee714.lean#h1` (child, open=None, proved=None): V1 … `ℝ) < x9 → ∃ (x11 : ℕ), ∀ x12 ≥ x11, x12 ≤ (1000000 : ℕ) → Even x12 → -(x9 * (↑x12 : ℝ)) ≤ (x8 (x7 x12 ∪ x6 x12`
+- `lean/Conjectures/Cuts/Cutee857d51b4c1a412c12974cd.lean#h1` (child, open=None, proved=None): V1 … `ℝ) < x1 → ∃ (x3 : ℕ), ∀ (x4 : ℕ), x3 ≤ x4 → Even x4 → x4 ≤ 100000000 → have x7 : ℕ := Nat.log (2 : ℕ) (x4 + (2`
+- `lean/Conjectures/Cuts/Cutf10b5c09a5253ea65ee52b80.lean#h1` (child, open=None, proved=None): V1 … `∃ (x1 : ℕ), ∀ (x2 : ℕ), x1 ≤ x2 → x2 ≤ (1000 : ℕ) → Even x2 → ∃ (x5 : ℕ) (x6 : ℕ), Nat.Prime x5 ∧ Nat.Prime x6`
+- `lean/Conjectures/Cuts/Cutf1f6fa5fc9d4a4265727054b.lean#h1` (child, open=None, proved=None): V1 … `∃ (x1 : ℕ), ∀ x2 ≥ x1, x2 ≤ (1000 : ℕ) → Even x2 → {x5 ∈ Finset.Icc (1 : ℕ) x2 | (1 : ℕ) ≤ x5 ∧ ((2 : ℕ) ^ x5)`
+- `lean/Conjectures/Cuts/Cutfbc4468defeae1ab69fec8f0.lean#h2` (child, open=None, proved=None): V2 … `∀ (x1 : ℝ), (1 : ℝ) < x1 → (0 : ℝ) < x1 → x1 ≤ (1 : ℝ) → ∃ (x4 : ℕ), ∀ (x5 : ℕ), x4 ≤ x5 → Even x5 → ∃ (x8 : ℕ`
+- `lean/Conjectures/Cuts/Cutfcd3833d092321388f364867.lean#h1` (child, open=None, proved=None): V2 … `∀ (x1 : ℝ), x1 ≤ (0 : ℝ) → (0 : ℝ) < x1 → ∀ (x3 : ℕ), ∃ (x4 : ℝ), (0 : ℝ) < x4 ∧ ∃ (x5 : ℕ), ∀ (x6 x7 : ℕ), x5`
+- `lean/Conjectures/Cuts/Cutfe47585c33bdff4c10d85d7f.lean#h1` (child, open=None, proved=None): V2 … `∀ (x1 : ℝ), x1 ≤ (0 : ℝ) → (10 : ℝ) ^ (6 : ℕ) < x1 → x1 ≤ (10 : ℝ) ^ (12 : ℕ) → ∑ x4 ∈ Finset.range ⌈x1⌉₊ with`
+- `Conjectures.Cuts.Refute3b538edaab3251e40f95b467` (refute, open=False, proved=True): J1D … `: ℂ → ℂ := fun w => ∑' k : ℕ, if 0 < k then ((SS (k * N) : ℝ) : ℂ) / ((k : ℂ) ^ w) else 0 `; J3 … ` → ℂ, (∑ i : Fin 2, ∫ t : ℝ, ‖g (i, t)‖ ^ 2) ≤ 1 → (∑ i : Fin 2, ∫ t : ℝ, ‖∑ j : Fin 2, ∫ t' : ℝ, K (line i t) (line j t`
+- `Conjectures.Cuts.Task00c3cdebae46f5579885803c` (task, open=False, proved=True): V1 … `ℝ) < x3 → ∃ (x5 : ℕ), ∀ (x6 x7 : ℕ), x5 ≤ x6 → x6 ≤ (1000000 : ℕ) → (2 : ℕ) ≤ x6 → Nat.Prime x7 → (x7 ^ (2 : ℕ`
+- `Conjectures.Cuts.Task01adb31f942ade8d862cf287` (task, open=False, proved=True): V1 … `: (∃ (x1 : ℕ), ∀ (x2 : ℕ), x1 ≤ x2 → x2 ≤ (1000000 : ℕ) → Even x2 → (2 : ℝ) * ↑{x6 ∈ Finset.range x2 | Nat.Pri`
+- `Conjectures.Cuts.Task032d28305b05ce6a76d577f2` (task, open=False, proved=True): V1 … `) < x15 → ∃ (x17 : ℕ), ∀ (x18 : ℕ), x17 ≤ x18 → x18 ≤ (10 : ℕ) ^ (12 : ℕ) → Even x18 → ‖x14 x18 (x12 x18) (x13`
+- `Conjectures.Cuts.Task04712b6d9917fd6fa5934cf2` (task, open=False, proved=True): V1 … `: ∃ (x1 : ℕ), ∀ (x2 : ℕ), x1 ≤ x2 → x2 ≤ (1000000 : ℕ) → Even x2 → ↑{x6 ∈ {x6 ∈ Finset.range x2 | Nat.Prime x6`
+- `Conjectures.Cuts.Task07038f2192dc1e35b91d766a` (task, open=False, proved=True): V1 … `: ∃ (x1 : ℕ), ∀ (x2 : ℕ), x1 ≤ x2 → x2 ≤ (8 : ℕ) → (0 : ℕ) < {x5 ∈ Finset.range ((2 : ℕ) * x2 ^ (6 : ℕ) + (1 :`
+- `Conjectures.Cuts.Task07f6d43ee2e736458693f2e5` (task, open=False, proved=True): V1 … `ℝ) < x9 → ∃ (x11 : ℕ), ∀ (x12 : ℕ), x11 ≤ x12 → x12 ≤ (1000000 : ℕ) → Even x12 → -(x9 * (↑x12 : ℝ)) ≤ ((∫ (x16`
+- `Conjectures.Cuts.Task0823cd5c4aa18546cf1e84a5` (task, open=False, proved=True): V1 … `ℕ) < x2 ∧ ∃ (x3 : ℕ), ∀ (x4 x5 : ℕ), x3 ≤ x4 → x4 ≤ (10 : ℕ) ^ (12 : ℕ) → x4 ≤ x5 ^ (2 : ℕ) → x5 ≤ x4 → Odd x4`
+- `Conjectures.Cuts.Task0a0c86e97bdeaf2a38943e39` (task, open=False, proved=True): V1 … `ℝ) < x3 ∧ ∃ (x4 : ℕ), ∀ (x5 : ℕ), x4 ≤ x5 → (2 : ℕ) ≤ x5 → x5 ≤ (10 : ℕ) ^ (6 : ℕ) → ∀ (x9 : Finset ℕ), (∀ (x1`
+- `Conjectures.Cuts.Task0aba319051026b5c75ac979c` (task, open=False, proved=True): V1 … `: ∃ (x1 : ℕ), ∀ x2 ≥ x1, Even x2 → x2 ≤ (1000000 : ℕ) → {x6 ∈ Finset.Icc (1 : ℕ) x2 | (1 : ℕ) ≤ x6 ∧ ((2 : ℕ) `
+- `Conjectures.Cuts.Task0cc0b4fa0fcad2ad89a97a2c` (task, open=False, proved=True): V2 … `: (∀ x1 ≤ (9999999999999999999 : ℝ), (10 : ℝ) ^ (19 : ℕ) ≤ x1 → Real.log x1 ≤ (1500 : ℝ) → |Chebyshev.psi x1 -`
+- `Conjectures.Cuts.Task0da205d08040825cc9f059b9` (task, open=False, proved=True): V1 … ` (x1 x4); ∃ (x4 : ℕ), ∀ x5 ≥ x4, x5 ≤ (10 : ℕ) ^ (12 : ℕ) → Even x5 → (4 : ℕ) * ∑ x9 ∈ x2 x5, (x3 x5 (x5 - (2 `
+- `Conjectures.Cuts.Task10c9a27709f0550b5d08a3ec` (task, open=False, proved=True): V1 … `: ∃ (x1 : ℕ), ∀ (x2 : ℕ), x1 ≤ x2 → x2 ≤ (1000 : ℕ) → (1 / 10 : ℝ) * ↑x2 / Real.log ↑x2 ^ (2 : ℕ) ≤ ↑{x5 ∈ Fin`
+- `Conjectures.Cuts.Task116181315c3ea7eac70472d0` (task, open=False, proved=True): V2 … `0 : ℂ)) → ∀ x2 ≤ (2 : ℕ) ^ (65 : ℕ), ((2 : ℕ) ^ (13 : ℕ) - (2 : ℕ)) * (2 : ℕ) ^ (61 : ℕ) + (4 : ℕ) * (10 : ℕ) `
+- `Conjectures.Cuts.Task11e01abac9066456c4e66a67` (task, open=False, proved=True): V1 … `ℕ) < x2 ∧ ∃ (x3 : ℕ), ∀ (x4 x5 : ℕ), x3 ≤ x4 → x4 ≤ (1000000000000 : ℕ) → x4 ≤ x5 ^ (2 : ℕ) → x5 ≤ x4 → Odd x4`
+- `Conjectures.Cuts.Task12af89acc174f4ac2dc2a663` (task, open=False, proved=True): V1 … `: ∃ (x1 : ℕ), ∀ (x2 : ℕ), x1 ≤ x2 → x2 ≤ (2000000000000 : ℕ) → (10 : ℕ) ^ (12 : ℕ) < x2 → Even x2 → ∃ (x7 : ℕ)`
+- `Conjectures.Cuts.Task16ac050275df8004121cdd73` (task, open=False, proved=True): V2 … `: (∀ x1 ≤ (9999999999999999999 : ℝ), (10 : ℝ) ^ (19 : ℕ) ≤ x1 → Real.log x1 ≤ (3000 : ℝ) → Chebyshev.psi x1 - `
+- `Conjectures.Cuts.Task174afe383979a806f6cba014` (task, open=False, proved=True): V1 … `: ∃ (x1 : ℕ), ∀ x2 ≥ x1, x2 ≤ (1000000 : ℕ) → Even x2 → (∃ (x6 : ℕ), x2 = (4 : ℕ) * x6 + (2 : ℕ)) → ∃ (x7 : ℕ)`
+- `Conjectures.Cuts.Task19f13556602d88c674bec49e` (task, open=False, proved=True): V1 … `ℝ) < x2 → ∃ (x4 : ℕ), ∀ (x5 x6 : ℕ), x4 ≤ x5 → x5 ≤ (10 : ℕ) ^ (12 : ℕ) → (0 : ℕ) < x6 → x6 < x5 → have x11 : `
+- `Conjectures.Cuts.Task1c405a96491c809e92640064` (task, open=False, proved=True): V1 … `: ∃ (x1 : ℕ), ∀ (x2 : ℕ), x1 ≤ x2 → x2 ≤ (1000 : ℕ) → Even x2 → ∃ (x6 : ℕ) (x7 : ℕ), Nat.Prime x6 ∧ Nat.Prime `
+- `Conjectures.Cuts.Task1c9940a9a71e7613ac9c5632` (task, open=False, proved=True): V1 … `: ∃ (x1 : ℕ), ∀ (x2 : ℕ), x1 ≤ x2 → x2 ≤ (1000 : ℕ) → Even x2 → (∃ (x6 : ℕ) (x7 : ℕ), Nat.Prime x6 ∧ Nat.Prime`
+- `Conjectures.Cuts.Task21f793debef9ee1bc6c7279b` (task, open=False, proved=True): V1 … `ℝ) < x1 → ∃ (x3 : ℕ), ∀ (x4 : ℕ), x3 ≤ x4 → Even x4 → x4 ≤ (100000000 : ℕ) → have x8 : ℕ := Nat.log (2 : ℕ) (x`
+- `Conjectures.Cuts.Task22df3404f59a62b98aa433f8` (task, open=False, proved=True): V1 … `(1 : ℝ) ∧ ∃ (x4 : ℕ), ∀ x5 ≥ x4, x5 ≤ (2 : ℕ) → (↑{x8 ∈ Finset.Icc x5 ((2 : ℕ) * x5) | x8 % (6 : ℕ) = (4 : ℕ) `
+- `Conjectures.Cuts.Task22f2bcf29ec7f15bea30cb70` (task, open=False, proved=True): V1 … `↑(x5 x6); ∃ (x7 : ℕ), ∀ x8 ≥ x7, Even x8 → x8 ≤ (10 : ℕ) ^ (19 : ℕ) → (-9 : ℝ) * ↑x8 / (11520 : ℝ) ≤ (∫ (x12 :`
+- `Conjectures.Cuts.Task23965c820cfc21ddc8c9fdb6` (task, open=False, proved=True): V2 … `: (∀ (x1 : ℝ), ((10 : ℝ) ^ (17 : ℕ) + (10 : ℝ) ^ (19 : ℕ)) / (2 : ℝ) < x1 → x1 ≤ (10 : ℝ) ^ (19 : ℕ) → x1 ≤ (1`
+- `Conjectures.Cuts.Task242c61ce9730579e37587cdf` (task, open=False, proved=True): V2 … `: (∀ x1 ≤ (9999999999 : ℝ), (10 : ℝ) ^ (10 : ℕ) ≤ x1 → x1 ≤ (10 : ℝ) ^ (14 : ℕ) → |Chebyshev.psi x1 - x1| ≤ 0.`
+- `Conjectures.Cuts.Task27ab5b2b9d49a428d2d4d938` (task, open=False, proved=True): V1 … `(1 : ℝ) ∧ ∃ (x4 : ℕ), ∀ x5 ≥ x4, x5 ≤ (1000000 : ℕ) → Even x5 → ∑ x9 ∈ Finset.range (x5 + (1 : ℕ)) with Odd x9`
+- `Conjectures.Cuts.Task2854c0f49f87313e15d29682` (task, open=False, proved=True): V1 … `: ∃ (x1 : ℕ), ∀ (x2 : ℕ), x1 ≤ x2 → x2 ≤ (1000000 : ℕ) → Even x2 → ↑{x6 ∈ {x6 ∈ Finset.range x2 | Nat.Prime x6`
+- `Conjectures.Cuts.Task2e4d4c1aa9340687a8ecec02` (task, open=False, proved=True): V2 … `: (∀ x1 ≤ (2 : ℝ), (2 : ℝ) < x1 → (3000 : ℝ) ≤ Real.log x1 → -(9e-7 * x1 / Real.log x1) ≤ Chebyshev.theta x1 -`
+- `Conjectures.Cuts.Task31fd5d76cade02c40656f002` (task, open=False, proved=True): V1 … `: ∃ (x1 : ℕ), ∀ x2 ≥ x1, (1000000 : ℕ) < x2 → x2 ≤ (1000000000 : ℕ) → Even x2 → (∃ (x7 : ℕ), x2 = (4 : ℕ) * x7`
+- `Conjectures.Cuts.Task3220bd96a537dfdcf3fc050e` (task, open=False, proved=True): V1 … `: ∃ (x1 : ℕ), ∀ (x2 : ℕ), x1 ≤ x2 → x2 ≤ (10000000 : ℕ) → Even x2 → x2 % (6 : ℕ) = (2 : ℕ) → ∃ (x7 : ℕ) (x8 : `
+- `Conjectures.Cuts.Task35ddf64841fa73709ee305aa` (task, open=False, proved=True): V2 … `: ∀ x1 ≤ (0 : ℝ), (0 : ℝ) < x1 → ∃ (x4 : ℕ), ∀ (x5 : ℕ), x4 ≤ x5 → Even x5 → (0 : ℕ) < {x8 ∈ (Finset.range (x5`
+- `Conjectures.Cuts.Task366594d946e825523b3e24e5` (task, open=False, proved=True): V1 … `: ∃ (x1 : ℕ), ∀ (x2 : ℕ), x1 ≤ x2 → x2 ≤ (1000 : ℕ) → ∑ x5 ∈ Finset.Ioc x2 ((2 : ℕ) * x2), ∑ x6 ∈ (x5 ^ (2 : ℕ`
+- `Conjectures.Cuts.Task3673fc3e51916de48809da67` (task, open=False, proved=True): V2 … `: (∀ x1 ≤ (1 : ℕ), (2 : ℕ) ≤ x1 → ∀ x4 ⊆ Finset.range x1, (2 : ℕ) ≤ x4.card → ∃ (x7 : ℝ), (0 : ℝ) < x7 ∧ ∀ (x8`
+- `Conjectures.Cuts.Task36dcd6afae6c39b7149e6c51` (task, open=False, proved=True): V2 … `: ∀ (x1 : ℝ), (1 : ℝ) < x1 → (0 : ℝ) < x1 → x1 ≤ (1 : ℝ) → ∃ (x5 : ℕ), ∀ (x6 : ℕ), x5 ≤ x6 → Even x6 → ∃ (x9 :`
+- `Conjectures.Cuts.Task3755ab424a5261aca2c82b9e` (task, open=False, proved=True): V1 … `ℝ) < x4 → ∃ (x7 : ℕ), ∀ (x8 x9 : ℕ), x7 ≤ x8 → ↑x8 ≤ (10 : ℝ) ^ (12 : ℕ) → x9 ≤ x8 → ↑x8 ^ (7 / 120 : ℝ) * Rea`
+- `Conjectures.Cuts.Task39fd6b5a926f4243efaaaf86` (task, open=False, proved=True): V2 … `0 : ℂ)) → ∀ x2 ≤ (2 : ℕ) ^ (65 : ℕ), ((2 : ℕ) ^ (13 : ℕ) - (2 : ℕ)) * (2 : ℕ) ^ (61 : ℕ) + (4 : ℕ) * (10 : ℕ) `
+- `Conjectures.Cuts.Task43489c2ee0c8528d8fc7627d` (task, open=False, proved=True): V1 … `ℝ) < x7 → ∃ (x9 : ℕ), ∀ x10 ≥ x9, x10 ≤ (10 : ℕ) ^ (12 : ℕ) → Even x10 → (∫ (x14 : ℝ) in (0 : ℝ)..(1 : ℝ), (x6`
+- `Conjectures.Cuts.Task4379a7844addbeda7cc53d2d` (task, open=False, proved=True): V2 … `: ∀ x1 ≤ (0 : ℝ), (10 : ℝ) ^ (6 : ℕ) < x1 → x1 ≤ (10 : ℝ) ^ (12 : ℕ) → ∑ x5 ∈ Finset.range ⌈x1⌉₊ with Nat.Prim`
+- `Conjectures.Cuts.Task45be0baec954fe3d5dcf2313` (task, open=False, proved=True): V1 … `: ∃ (x1 : ℕ), ∀ (x2 : ℕ), x1 ≤ x2 → x2 ≤ (1000 : ℕ) → Even x2 → ∃ (x6 : ℕ) (x7 : ℕ), Nat.Prime x6 ∧ Nat.Prime `
+- `Conjectures.Cuts.Task46e3ef1551bbf84ca4cb89e7` (task, open=False, proved=True): V1 … `: ∃ (x1 : ℕ), ∀ x2 ≥ x1, Even x2 → x2 ≤ (1000000 : ℕ) → {x6 ∈ Finset.Icc (1 : ℕ) x2 | (2 : ℕ) ≤ x6 ∧ ((2 : ℕ) `
+- `Conjectures.Cuts.Task476cdad0823b2221d97ae9ce` (task, open=False, proved=True): V2 … `: (∀ (x1 : ℝ), (10 : ℝ) ^ (19 : ℕ) ≤ x1 → Real.log x1 ≤ (1500 : ℝ) → (750 : ℝ) ≤ Real.log x1 → x1 ≤ (1000000 :`
+- `Conjectures.Cuts.Task4a7a7ed23e0892ad89052d85` (task, open=False, proved=True): V1 … `↑(x5 x6); ∃ (x7 : ℕ), ∀ x8 ≥ x7, x8 ≤ (10 : ℕ) ^ (12 : ℕ) → Even x8 → (-9 : ℝ) * ↑x8 / (11520 : ℝ) ≤ (∫ (x12 :`
+- `Conjectures.Cuts.Task4ae14f5f92e664fc722daef9` (task, open=False, proved=True): V1 … `: ∃ (x1 : ℕ), ∀ (x2 : ℕ), x1 ≤ x2 → x2 ≤ (1000 : ℕ) → Even x2 → ∃ (x6 : ℕ) (x7 : ℕ), Nat.Prime x6 ∧ Nat.Prime `
+- `Conjectures.Cuts.Task4b2a98fece1e6c5bc9f57768` (task, open=False, proved=True): V1 … `: ∃ (x1 : ℕ), ∀ x2 ≥ x1, x2 ≤ (10 : ℕ) ^ (12 : ℕ) → have x5 : ℕ := (2 : ℕ) * x2 ^ (6 : ℕ); (2 : ℕ) * x5.sqrt *`
+- `Conjectures.Cuts.Task4ed43e9a89204f58f637d0d9` (task, open=False, proved=True): V1 … `) < x14 → ∃ (x16 : ℕ), ∀ (x17 : ℕ), x16 ≤ x17 → Even x17 → x17 ≤ (1000 : ℕ) → ‖x13 x17 (x12 x17) (x12 x17)‖ ≤ `
+- `Conjectures.Cuts.Task4efea2c2b29d6b0fc48e947a` (task, open=False, proved=True): V1 … ` 5 : ℝ) ∧ ∃ (x2 : ℕ), ∀ (x3 : ℕ), x2 ≤ x3 → x3 ≤ (1000000 : ℕ) → Even x3 → ((3 / 10 : ℝ) + x1) * ↑{x7 ∈ Finset`
+- `Conjectures.Cuts.Task4f500474d2e0a6b826ef24b4` (task, open=False, proved=True): V1 … `(8 : ℕ)}; ∃ (x5 : ℕ), ∀ x6 ≥ x5, x6 ≤ (1000000 : ℕ) → ∑ x9 ∈ x4 x6, Max.max (0 : ℝ) (√↑x6 - ↑(x3 x9)) ^ (2 : ℕ`
+- `Conjectures.Cuts.Task4f8b85a95a59cdbe85e1310e` (task, open=False, proved=True): V1 … ` 5 : ℝ) ∧ ∃ (x3 : ℕ), ∀ (x4 : ℕ), x3 ≤ x4 → Even x4 → x4 ≤ (10 : ℕ) ^ (6 : ℕ) → ∑ x8 ∈ x1 x4, ↑(ArithmeticFunc`
+- `Conjectures.Cuts.Task4f9d0e79ce1cefae23d1c524` (task, open=False, proved=True): V1 … `ℝ) < x2 ∧ ∃ (x3 : ℕ), ∀ (x4 : ℕ), x3 ≤ x4 → Even x4 → x4 ≤ (10 : ℕ) ^ (6 : ℕ) → ↑{x8 ∈ x1 x4 | ArithmeticFunct`
+- `Conjectures.Cuts.Task5438582260c2490bb3be0c68` (task, open=False, proved=True): V1 … `: ∃ (x1 : ℕ), ∀ (x2 : ℕ), x1 ≤ x2 → x2 ≤ (14 : ℕ) → Even x2 → ∃ (x6 : ℕ) (x7 : ℕ), Nat.Prime x6 ∧ Nat.Prime x7`
+- `Conjectures.Cuts.Task54c09ddccbc2c387dd260b19` (task, open=False, proved=True): V1 … `: ∃ (x1 : ℕ), ∀ (x2 : ℕ), x1 ≤ x2 → x2 ≤ (1000 : ℕ) → Even x2 → (0 : ℕ) < {x6 ∈ (Finset.range (x2 + (1 : ℕ))).`
+- `Conjectures.Cuts.Task56c5750ef838cc17f9e6a57a` (task, open=False, proved=True): V2 … `: ∀ x1 ≤ (0 : ℝ), (0 : ℝ) < x1 → ∀ (x4 : ℕ), ∃ (x5 : ℝ), (0 : ℝ) < x5 ∧ ∃ (x6 : ℕ), ∀ (x7 x8 : ℕ), x6 ≤ x7 → x`
+- `Conjectures.Cuts.Task5702f75a58e4a568c6afd8b3` (task, open=False, proved=True): V1 … `: (∃ (x1 : ℕ), ∀ (x2 : ℕ), x1 ≤ x2 → Even x2 → x2 ≤ (1000000 : ℕ) → x2 % (32 : ℕ) = (18 : ℕ) → ∃ (x7 : ℕ) (x8 `
+- `Conjectures.Cuts.Task5780099b411a3a1276ba6089` (task, open=False, proved=True): V1 … `ℝ) < x1 → ∃ (x3 : ℕ), ∀ x4 ≥ x3, x4 ≤ (10 : ℕ) ^ (12 : ℕ) → Even x4 → have x8 : ℝ → ℕ := fun (x8 : ℝ) => ⌊(↑x4`
+- `Conjectures.Cuts.Task58b4e842436a2e7eb8568c57` (task, open=False, proved=True): V2 … `: (∀ x1 ≤ (0 : ℝ), (1 / 2 : ℝ) < x1 → x1 ≤ (1 : ℝ) → ∃ (x5 : ℕ), ∀ (x6 : ℕ), x5 ≤ x6 → Even x6 → (∑ x9 ∈ Finse`
+- `Conjectures.Cuts.Task5a193c106c66d53feba0dbf8` (task, open=False, proved=True): V1 … ` x13).re; ∃ (x12 : ℕ), ∀ x13 ≥ x12, x13 ≤ (10 : ℕ) ^ (12 : ℕ) → Even x13 → (x11 x13 fun (x17 : ℝ) => x10 x13 x`
+- `Conjectures.Cuts.Task5a261659de12d18524db942a` (task, open=False, proved=True): V1 … `ℝ) < x2 ∧ ∃ (x3 : ℕ), ∀ (x4 : ℕ), x3 ≤ x4 → x4 ≤ (10 : ℕ) ^ (12 : ℕ) → ↑{x7 ∈ Finset.Icc x4 (x4 + x4 / (2 : ℕ)`
+- `Conjectures.Cuts.Task5c49fd77bb95cffa86df98b0` (task, open=False, proved=True): V2 … `: ∀ x1 ≤ (0 : ℝ), (0 : ℝ) < x1 → ∀ (x4 : ℕ), ∃ (x5 : ℝ), (0 : ℝ) < x5 ∧ ∃ (x6 : ℕ), ∀ (x7 x8 : ℕ), x6 ≤ x7 → x`
+- `Conjectures.Cuts.Task5f4c74cca68ed43e32c7df04` (task, open=False, proved=True): V1 … `: (∃ (x1 : ℕ), ∀ (x2 : ℕ), x1 ≤ x2 → x2 ≤ (1000000 : ℕ) → Even x2 → x2 % (6 : ℕ) = (0 : ℕ) → ∃ (x7 : ℕ) (x8 : `
+- `Conjectures.Cuts.Task61461e7d8f3db914b5bfc66f` (task, open=False, proved=True): V1 … `) < x15 → ∃ (x17 : ℕ), ∀ (x18 : ℕ), x17 ≤ x18 → x18 ≤ (2 : ℕ) ^ (20 : ℕ) → Even x18 → ‖x14 x18 (x12 x18) (x13 `
+- `Conjectures.Cuts.Task64c8b7209825cdbdf6e9e76c` (task, open=False, proved=True): V2 … `: (∀ x1 ≤ (99999999999999 : ℝ), (10 : ℝ) ^ (14 : ℕ) ≤ x1 → x1 ≤ (10 : ℝ) ^ (19 : ℕ) → x1 - Chebyshev.psi x1 ≤ `
+- `Conjectures.Cuts.Task66f04e7b67556f8f35a9b6cb` (task, open=False, proved=True): V2 … `: ∀ (x1 : ℝ), (1 : ℝ) < x1 → (0 : ℝ) < x1 → x1 ≤ (1 : ℝ) → ∃ (x5 : ℕ), ∀ (x6 : ℕ), x5 ≤ x6 → Even x6 → (∑ x9 ∈`
+- `Conjectures.Cuts.Task673bebf596d3d1779153ab5a` (task, open=False, proved=True): V1 … ` x13).re; ∃ (x12 : ℕ), ∀ x13 ≥ x12, x13 ≤ (10 : ℕ) ^ (12 : ℕ) → Even x13 → -↑x13 / (1152 : ℝ) ≤ x11 x13 fun (x`
+- `Conjectures.Cuts.Task68b3cdaa0890e1bd6adaa3f3` (task, open=False, proved=True): V1 … `ℝ) < x4 ∧ ∃ (x5 : ℕ), ∀ (x6 : ℕ), x5 ≤ x6 → x6 ≤ (1000000 : ℕ) → ↑(Finset.filter x2 (Finset.Icc x6 ((2 : ℕ) * `
+- `Conjectures.Cuts.Task68b3f4ca0af5f5be10b4569a` (task, open=False, proved=True): V1 … `ℝ) < x1 ∧ ∃ (x2 : ℕ), ∀ x3 ≥ x2, x3 ≤ (1000000 : ℕ) → ∃ (x6 : Finset ℕ), ↑x6.card ≤ x1 * ↑x3 ^ (4 / 7 : ℝ) ∧ ∀`
+- `Conjectures.Cuts.Task696a317771887d6dbcbe5b3d` (task, open=False, proved=True): V1 … ` x13).re; ∃ (x12 : ℕ), ∀ x13 ≥ x12, x13 ≤ (10 : ℕ) ^ (12 : ℕ) → Even x13 → -↑x13 / (1152 : ℝ) ≤ (x8 x13 (x7 x1`
+- `Conjectures.Cuts.Task6a7725bde34d905e432a1005` (task, open=False, proved=True): V2 … `: (∀ x1 ≤ (9999999999999999999 : ℝ), (10 : ℝ) ^ (19 : ℕ) ≤ x1 → Real.log x1 ≤ (3000 : ℝ) → -(875e-9 * x1 / Rea`
+- `Conjectures.Cuts.Task6b1fa35c4a02c2aafdc2237e` (task, open=False, proved=True): V1 … ` (0 : ℝ); ∃ (x2 : ℕ), ∀ x3 ≥ x2, x3 ≤ (10 : ℕ) ^ (12 : ℕ) → have x6 : ℕ := (2 : ℕ) ^ x3; have x7 : ℕ := (2 : ℕ`
+- `Conjectures.Cuts.Task6b62769eb8e52e459ec67947` (task, open=False, proved=True): V1 … `: ∃ (x1 : ℕ), ∀ x2 ≥ x1, x2 ≤ (1000 : ℕ) → Even x2 → {x6 ∈ Finset.Icc (1 : ℕ) x2 | (1 : ℕ) ≤ x6 ∧ ((2 : ℕ) ^ x`
+- `Conjectures.Cuts.Task6e02852b704ca6b3e5364ab0` (task, open=False, proved=True): V1 … `: ∃ (x1 : ℕ), ∀ x2 ≥ x1, (10 : ℕ) ^ (12 : ℕ) < x2 → x2 ≤ (10 : ℕ) ^ (14 : ℕ) → have x6 : ℕ := (2 : ℕ) * x2 ^ (`
+- `Conjectures.Cuts.Task6f538ef69b3d3e29073b7e5c` (task, open=False, proved=True): V1 … `minFac)}; ∃ (x8 : ℕ), ∀ x9 ≥ x8, x9 ≤ (10 : ℕ) ^ (12 : ℕ) → Even x9 → (↑{x13 ∈ x7 x9 | x13.Coprime (x9 - x13)}`
+- `Conjectures.Cuts.Task71d218d4c9e8e0d136cf6205` (task, open=False, proved=True): V1 … `: ∃ (x1 : ℕ), ∀ x2 ≥ x1, x2 ≤ (1000 : ℕ) → have x5 : ℕ := (2 : ℕ) ^ x2; have x6 : Finset ℕ := {x6 ∈ Finset.ran`
+- `Conjectures.Cuts.Task7452db957cd843846d3dc80a` (task, open=False, proved=True): V1 … `: ∃ (x1 : ℕ), ∀ x2 ≥ x1, x2 ≤ (1000 : ℕ) → have x5 : ℕ := (2 : ℕ) ^ x2; have x6 : ℕ := x5 / (8 : ℕ); have x7 :`
+- `Conjectures.Cuts.Task76b5e9e99b9f25a65fd838d8` (task, open=False, proved=True): V1 … `ℝ) < x6 → ∃ (x8 : ℕ), ∀ (x9 : ℕ), x8 ≤ x9 → x9 ≤ (10 : ℕ) ^ (6 : ℕ) → have x12 : ℕ := x9.sqrt / (12 : ℕ); let `
+- `Conjectures.Cuts.Task79d386a8a24d90d7375e8818` (task, open=False, proved=True): V2 … `: (∀ x1 ≤ (0 : ℝ), (0 : ℝ) < x1 → ∃ (x4 : ℕ), ∀ (x5 : ℕ), x4 ≤ x5 → Even x5 → (∑ x8 ∈ Finset.range (x5 + (1 : `
+- `Conjectures.Cuts.Task7dfe585b0457cd471647e0e1` (task, open=False, proved=True): V1 … `ℝ) < x1 → ∃ (x3 : ℕ), ∀ x4 ≥ x3, x4 ≤ (10 : ℕ) ^ (12 : ℕ) → (2 : ℕ) ≤ x4 → ∀ (x8 : ℚ), ∀ x9 ≤ x4, ‖∑ x11 ∈ Fin`
+- `Conjectures.Cuts.Task7eacd5c8bba92087f25722fc` (task, open=False, proved=True): V1 … `: ∃ (x1 : ℕ), ∀ (x2 : ℕ), x1 ≤ x2 → x2 ≤ (1000 : ℕ) → Even x2 → (0 : ℕ) < {x6 ∈ (Finset.range (x2 + (1 : ℕ))).`
+- `Conjectures.Cuts.Task80d4dd3a8251692433325cb7` (task, open=False, proved=True): V1 … `: ∃ (x1 : ℕ), ∀ (x2 : ℕ), x1 ≤ x2 → x2 ≤ (1000000 : ℕ) → Even x2 → (9 / 10 : ℝ) * (((∏' (x6 : ℕ), if Nat.Prime`
+- `Conjectures.Cuts.Task822391bd02ab757e74215a62` (task, open=False, proved=True): V1 … `ℝ) < x3 → ∃ (x5 : ℕ), ∀ (x6 x7 : ℕ), x5 ≤ x6 → x6 ≤ (10 : ℕ) ^ (12 : ℕ) → (2 : ℕ) ≤ x6 → Nat.Prime x7 → (x7 ^ `
+- `Conjectures.Cuts.Task850c5c6ca5c66e88662bff84` (task, open=False, proved=True): V2 … `: (∀ x1 ≤ (0 : ℝ), (0 : ℝ) < x1 → x1 ≤ (1 / 2 : ℝ) → ∃ (x5 : ℕ), ∀ (x6 : ℕ), x5 ≤ x6 → Even x6 → (0 : ℕ) < {x9`
+- `Conjectures.Cuts.Task87f0bd676fce16c4ddd4c63e` (task, open=False, proved=True): V1 … `ℝ) < x3 → ∃ (x5 : ℕ), ∀ x6 ≥ x5, x6 ≤ (10 : ℕ) ^ (6 : ℕ) → ↑{x9 : ℕ | x9 ∈ Finset.Ioc x6 ((2 : ℕ) * x6) ∧ Even`
+- `Conjectures.Cuts.Task87fb9d898dbdbc19653d0849` (task, open=False, proved=True): V1 … `: ∃ (x1 : ℕ), ∀ (x2 : ℕ), x1 ≤ x2 → x2 ≤ (1000 : ℕ) → (8 : ℕ) < x2 → (0 : ℕ) < {x6 ∈ Finset.range ((2 : ℕ) * x`
+- `Conjectures.Cuts.Task880cafce63b45ecf5a6f8d72` (task, open=False, proved=True): V2 … `: (∀ x1 ≤ (6 : ℕ), Nat.Prime x1 → (7 : ℕ) ≤ x1 → ∃ (x5 : ℝ), ∀ (x6 x7 : ℕ), (0 : ℕ) < x6 → (0 : ℕ) < x7 → x6.C`
+- `Conjectures.Cuts.Task883f57398388ff3c71c7ff96` (task, open=False, proved=True): V2 … `: (∀ x1 ≤ (999999 : ℝ), (10 : ℝ) ^ (6 : ℕ) ≤ x1 → x1 ≤ (10 : ℝ) ^ (10 : ℕ) → |Chebyshev.psi x1 - x1| ≤ 0.94 * `
+- `Conjectures.Cuts.Task88706ade4057b7e216a1002a` (task, open=False, proved=True): V2 … `: (∀ x1 ≤ (0 : ℝ), (0 : ℝ) < x1 → ∃ (x4 : ℝ) (x5 : ℝ), (0 : ℝ) < x4 ∧ x4 < (1 : ℝ) ∧ (0 : ℝ) < x5 ∧ ∃ (x6 : ℕ)`
+- `Conjectures.Cuts.Task88ad88283dcc97b708a2145a` (task, open=False, proved=True): V1 … `ℝ) < x5 → ∃ (x7 : ℕ), ∀ x8 ≥ x7, x8 ≤ (10 : ℕ) ^ (12 : ℕ) → Even x8 → -(x5 * (↑x8 : ℝ)) ≤ ∑ x12 ∈ x4 x8, have `
+- `Conjectures.Cuts.Task8954ee0edb75e68d9d17afc3` (task, open=False, proved=True): V1 … `ℝ) < x1 ∧ ∃ (x2 : ℕ), ∀ (x3 : ℕ), x2 ≤ x3 → x3 ≤ (20 : ℕ) → x1 * ↑x3 ≤ ∑ x6 ∈ Finset.Icc (1 : ℕ) (Nat.log (2 :`
+- `Conjectures.Cuts.Task8a574e06d17c2bdd6abb2ad0` (task, open=False, proved=True): V1 … `12)) x11; ∃ (x9 : ℕ), ∀ x10 ≥ x9, (10 : ℕ) ^ (24 : ℕ) < x10 → x10 ≤ (10 : ℕ) ^ (30 : ℕ) → Even x10 → -↑x10 / (`
+- `Conjectures.Cuts.Task8ed2d90eea869fbaa49c97fe` (task, open=False, proved=True): V2 … `: ∀ x1 ≤ (0 : ℝ), (0 : ℝ) < x1 → ∃ (x4 : ℝ) (x5 : ℝ), (0 : ℝ) < x4 ∧ x4 < (1 : ℝ) ∧ (0 : ℝ) < x5 ∧ ∃ (x6 : ℕ),`
+- `Conjectures.Cuts.Task8fcf1bd18e7ca3ca8ef403a0` (task, open=False, proved=True): V2 … `: (∀ x1 ≤ (0 : ℝ), (0 : ℝ) < x1 → ∀ (x4 x5 : ℝ), (0 : ℝ) < x4 → (0 : ℝ) < x5 → ∃ (x8 : ℕ), ∀ (x9 x10 : ℕ), x8 `
+- `Conjectures.Cuts.Task9325b2cc3a5a0f261cea14d4` (task, open=False, proved=True): V1 … ` (0 : ℝ); ∃ (x2 : ℕ), ∀ x3 ≥ x2, x3 ≤ (10 : ℕ) ^ (12 : ℕ) → have x6 : ℕ := (2 : ℕ) ^ x3; have x7 : ℕ := (2 : ℕ`
+- `Conjectures.Cuts.Task93f8e27a44e74c4a28ebfab6` (task, open=False, proved=True): V2 … `: ∀ x1 ≤ (0 : ℝ), (0 : ℝ) < x1 → ∃ (x4 : ℝ) (x5 : ℝ), (0 : ℝ) < x4 ∧ x4 < (1 : ℝ) ∧ (0 : ℝ) < x5 ∧ ∃ (x6 : ℕ),`
+- `Conjectures.Cuts.Task9407c3a03b80f202862be48f` (task, open=False, proved=True): V1 … `ℝ) < x4 → ∃ (x7 : ℕ), ∀ (x8 x9 : ℕ), x7 ≤ x8 → (10 : ℝ) ^ (12 : ℕ) ≤ ↑x8 → x9 ≤ x8 → ↑x8 ^ (7 / 120 : ℝ) * Rea`
+- `Conjectures.Cuts.Task94d90576781b31e6372cbf5f` (task, open=False, proved=True): V1 … `) ^ x2)}; ∃ (x2 : ℕ), ∀ (x3 x4 : ℕ), x2 ≤ x3 → x3 ≤ (10 : ℕ) ^ (12 : ℕ) → x3 ≤ x4 ^ (2 : ℕ) → x4 ≤ x3 → ∑ x9 ∈`
+- `Conjectures.Cuts.Task9516bad920f2dda8d8fde257` (task, open=False, proved=True): V1 … `ℝ) < x1 ∧ ∃ (x2 : ℕ), ∀ x3 ≥ x2, x3 ≤ (4096 : ℕ) → ∃ (x6 : Finset ℕ), ↑x6.card ≤ x1 * ↑x3 ^ (4 / 7 : ℝ) ∧ ∀ x7`
+- `Conjectures.Cuts.Task9b48c4ea0eaaa48a1a97fbc3` (task, open=False, proved=True): V2 … ` * ↑x3)}; ∀ (x4 : ℕ), (4000000000000000000 : ℕ) < x4 → (30 : ℕ) ∣ x4 → ↑x4 < Real.exp (Real.exp (19 / 5 : ℝ)) `
+- `Conjectures.Cuts.Task9d9a0e71830ddbe794672ef2` (task, open=False, proved=True): V1 … `: (∃ (x1 : ℕ), ∀ x2 ≥ x1, Even x2 → x2 ≤ (10 : ℕ) ^ (8 : ℕ) → {x6 ∈ Finset.Icc (1 : ℕ) x2 | (2 : ℕ) ≤ x6 ∧ ((2`
+- `Conjectures.Cuts.Taska2a3996146c0b326af14abb0` (task, open=False, proved=True): V2 … `: (∀ x1 ≤ (0 : ℝ), (10 : ℝ) ^ (12 : ℕ) < x1 → x1 ≤ (10 : ℝ) ^ (14 : ℕ) → |Chebyshev.psi x1 - x1| ≤ 0.94 * √x1)`
+- `Conjectures.Cuts.Taska3d1928249faf72fbcc2beb5` (task, open=False, proved=True): V1 … ` (0 : ℝ); ∃ (x2 : ℕ), ∀ x3 ≥ x2, x3 ≤ (1000000 : ℕ) → have x6 : ℕ := (2 : ℕ) ^ x3; have x7 : ℕ := (2 : ℕ) ^ (x`
+- `Conjectures.Cuts.Taska5b447bfe861e25399a191e7` (task, open=False, proved=True): V2 … `: (∀ x1 ≤ (0 : ℝ), (1 / 2 : ℝ) < x1 → ∃ (x4 : ℕ), ∀ (x5 : ℕ), x4 ≤ x5 → Even x5 → (0 : ℕ) < {x8 ∈ (Finset.rang`
+- `Conjectures.Cuts.Taska7ba4f6e0674ca12367e6c03` (task, open=False, proved=True): V2 … `: (∀ x1 ≤ (99999999999999 : ℝ), (10 : ℝ) ^ (14 : ℕ) ≤ x1 → x1 ≤ (10 : ℝ) ^ (19 : ℕ) → |Chebyshev.psi x1 - x1| `
+- `Conjectures.Cuts.Taska874bcbf5e1495ffdc13eaa5` (task, open=False, proved=True): V2 … `: (∀ (x1 : ℝ), (1 : ℝ) < x1 → (0 : ℝ) < x1 → x1 ≤ (1 : ℝ) → ∃ (x5 : ℕ), ∀ (x6 : ℕ), x5 ≤ x6 → Even x6 → ∃ (x9 `
+- `Conjectures.Cuts.Taska92e8767dfaa3b5594794c70` (task, open=False, proved=True): V1 … `ℝ) < x5 ∧ ∃ (x6 : ℕ), ∀ x7 ≥ x6, x7 ≤ (1000000 : ℕ) → ↑{x10 ∈ Finset.Icc x7 ((2 : ℕ) * x7) | x10 % (6 : ℕ) = (`
+- `Conjectures.Cuts.Taskaa19f79ee3d5c6684cb955be` (task, open=False, proved=True): V2 … `: (∀ x1 ≤ (0 : ℝ), (0 : ℝ) < x1 → ∃ (x4 : ℝ) (x5 : ℝ), (0 : ℝ) < x4 ∧ (0 : ℝ) < x5 ∧ ∃ (x6 : ℕ), ∀ (x7 x8 : ℕ)`
+- `Conjectures.Cuts.Taskaa282ab4b327defae3bb8833` (task, open=False, proved=True): V1 … `ℝ) < x3 ∧ ∃ (x4 : ℕ), ∀ (x5 : ℕ), x4 ≤ x5 → x5 < (10 : ℕ) ^ (6 : ℕ) → have x8 : Finset ℕ := Finset.Icc (x5 / (`
+- `Conjectures.Cuts.Taskae226a16a973835c07d96c40` (task, open=False, proved=True): V1 … `: ∃ (x1 : ℕ), ∀ x2 ≥ x1, x2 ≤ (1000 : ℕ) → Even x2 → {x6 ∈ Finset.Icc (1 : ℕ) x2 | (1 : ℕ) ≤ x6 ∧ ((2 : ℕ) ^ x`
+- `Conjectures.Cuts.Taskae3850bca9f9d0170417a444` (task, open=False, proved=True): V1 … `(1 : ℝ) ∧ ∃ (x2 : ℕ), ∀ (x3 : ℕ), x2 ≤ x3 → x3 ≤ (10 : ℕ) ^ (12 : ℕ) → ↑{x6 ∈ Finset.Icc (x3 / (2 : ℕ) + (1 : `
+- `Conjectures.Cuts.Taskb3a6a37516d87006c8e0ebc2` (task, open=False, proved=True): V1 … `) < x16 → ∃ (x18 : ℕ), ∀ (x19 : ℕ), x18 ≤ x19 → Even x19 → x19 ≤ (10 : ℕ) ^ (12 : ℕ) → ‖x14 x19 (x15 x19) (x15`
+- `Conjectures.Cuts.Taskb7a744f4a6da73e2ae276daf` (task, open=False, proved=True): V1 … `: (∃ (x1 : ℕ), ∀ (x2 : ℕ), x1 ≤ x2 → x2 ≤ (1000 : ℕ) → Even x2 → ((3 / 10 : ℝ) + (1 / 10 : ℝ)) * ↑{x6 ∈ Finset`
+- `Conjectures.Cuts.Taskbbb0448682eb0acd4c4eb06c` (task, open=False, proved=True): V1 … ` (0 : ℝ); ∃ (x2 : ℕ), ∀ x3 ≥ x2, x3 ≤ (2000000 : ℕ) → have x6 : ℕ := (2 : ℕ) ^ x3; have x7 : ℕ := (2 : ℕ) ^ (x`
+- `Conjectures.Cuts.Taskbbfbae202473b2c41044dce1` (task, open=False, proved=True): V1 … `: ∃ (x1 : ℕ), ∀ (x2 : ℕ), x1 ≤ x2 → x2 ≤ (1000 : ℕ) → Even x2 → ∃ (x6 : ℕ) (x7 : ℕ), Nat.Prime x6 ∧ Nat.Prime `
+- `Conjectures.Cuts.Taskbc8a020b4a04c0801b934fd6` (task, open=False, proved=True): V2 … `: ∀ x1 ≤ (9999999999999999999 : ℝ), (10 : ℝ) ^ (19 : ℕ) ≤ x1 → Real.log x1 ≤ (3000 : ℝ) → |Chebyshev.psi x1 - `
+- `Conjectures.Cuts.Taskbc90239bb7be6e44bbd8c361` (task, open=False, proved=True): V1 … `: ∃ (x1 : ℕ), ∀ (x2 : ℕ), x1 ≤ x2 → x2 ≤ (1000 : ℕ) → Even x2 → ∃ (x6 : ℕ) (x7 : ℕ), Nat.Prime x6 ∧ Nat.Prime `
+- `Conjectures.Cuts.Taskbd5f1709b71692c7d29a81f6` (task, open=False, proved=True): V1 … `: ∃ (x1 : ℕ), ∀ (x2 : ℕ), x1 ≤ x2 → x2 ≤ (10 : ℕ) ^ (12 : ℕ) → x2 % (24 : ℕ) = (6 : ℕ) → ∃ (x6 : ℕ), (x6 = x2 `
+- `Conjectures.Cuts.Taskbda4c9002e3953e1faf5e9fc` (task, open=False, proved=True): V1 … `12)) x11; ∃ (x9 : ℕ), ∀ x10 ≥ x9, x10 ≤ (10 : ℕ) ^ (12 : ℕ) → Even x10 → -↑x10 / (288 : ℝ) ≤ (x8 x10 (x7 x10) `
+- `Conjectures.Cuts.Taskbdbd321cee005470306a0d51` (task, open=False, proved=True): V2 … `: (∀ x1 ≤ (0 : ℝ), (0 : ℝ) < x1 → ∃ (x4 : ℕ), ∀ (x5 : ℕ), x4 ≤ x5 → ↑{x7 ∈ Finset.Ioc (x5 + x5 / (2 : ℕ)) ((2 `
+- `Conjectures.Cuts.Taskbe19193359088dfc15f1e2f6` (task, open=False, proved=True): V1 … `ℝ) < x9 → ∃ (x11 : ℕ), ∀ x12 ≥ x11, x12 ≤ (1000000 : ℕ) → Even x12 → -(x9 * (↑x12 : ℝ)) ≤ (x8 (x7 x12 ∪ x6 x12`
+- `Conjectures.Cuts.Taskc0993b0be9b30d225df4cd4c` (task, open=False, proved=True): V2 … `: (∀ x1 ≤ (9999999999 : ℝ), (10 : ℝ) ^ (10 : ℕ) ≤ x1 → x1 ≤ (10 : ℝ) ^ (19 : ℕ) → -(0.94 * √x1) ≤ Chebyshev.ps`
+- `Conjectures.Cuts.Taskc1c64fc037b653e4c77ad266` (task, open=False, proved=True): V1 … `: ∃ (x1 : ℕ), ∀ (x2 : ℕ), x1 ≤ x2 → x2 ≤ (1000 : ℕ) → ∃ (x5 : ℕ) (x6 : ℕ), Nat.Prime x5 ∧ Nat.Prime x6 ∧ x5 + `
+- `Conjectures.Cuts.Taskc200cc2567c86c88de70c068` (task, open=False, proved=True): V1 … `) < x11 → ∃ (x13 : ℕ), ∀ (x14 : ℕ), x13 ≤ x14 → Even x14 → x14 ≤ (1000 : ℕ) → ‖∫ (x18 : ℝ) in (0 : ℝ)..(1 : ℝ)`
+- `Conjectures.Cuts.Taskc340c7c86921964328217643` (task, open=False, proved=True): V1 … `ℝ) < x2 ∧ ∃ (x3 : ℕ), ∀ x4 ≥ x3, Even x4 → x4 ≤ (10 : ℕ) ^ (12 : ℕ) → have x8 : Finset ℕ := Finset.filter Odd `
+- `Conjectures.Cuts.Taskc3f52f0fb096c972f00fb93f` (task, open=False, proved=True): V2 … `: ∀ x1 ≤ (0 : ℝ), (0 : ℝ) < x1 → ∃ (x4 : ℝ) (x5 : ℝ), (0 : ℝ) < x4 ∧ x4 < (1 : ℝ) ∧ (0 : ℝ) < x5 ∧ ∃ (x6 : ℕ),`
+- `Conjectures.Cuts.Taskc4b2560e53ace6bf3c8719df` (task, open=False, proved=True): V1 … `: ∃ (x1 : ℕ), ∀ x2 ≥ x1, (1000 : ℕ) < x2 → Even x2 → x2 ≤ (10 : ℕ) ^ (6 : ℕ) → {x7 ∈ Finset.Icc (1 : ℕ) x2 | (`
+- `Conjectures.Cuts.Taskc510a135cd1fe119c4656dd6` (task, open=False, proved=True): V1 … `) < x13 → ∃ (x15 : ℕ), ∀ (x16 : ℕ), x15 ≤ x16 → x16 ≤ (10 : ℕ) ^ (12 : ℕ) → Even x16 → ‖x12 x16 (x11 x16) (x11`
+- `Conjectures.Cuts.Taskc5303f51c6699fcff839fc60` (task, open=False, proved=True): V2 … `: (∀ (x1 : ℝ), (1 : ℝ) < x1 → (0 : ℝ) < x1 → x1 ≤ (1 : ℝ) → ∃ (x5 : ℕ), ∀ (x6 : ℕ), x5 ≤ x6 → Even x6 → ∃ (x9 `
+- `Conjectures.Cuts.Taskc5eb082211120b1b92a430da` (task, open=False, proved=True): V1 … `: ∃ (x1 : ℕ), ∀ (x2 : ℕ), x1 ≤ x2 → x2 ≤ (1000 : ℕ) → ∑ x5 ∈ Finset.Ioc x2 ((2 : ℕ) * x2), ∑ x6 ∈ (x5 ^ (2 : ℕ`
+- `Conjectures.Cuts.Taskc8c2d40fefeb525bcc8d4e79` (task, open=False, proved=True): V1 … `: ∃ (x1 : ℕ), ∀ (x2 : ℕ), x1 ≤ x2 → (10000000 : ℕ) < x2 → x2 ≤ (100000000 : ℕ) → Even x2 → x2 % (6 : ℕ) = (2 :`
+- `Conjectures.Cuts.Taskc97bfbbff40195f72ffad161` (task, open=False, proved=True): V1 … `: (∃ (x1 : ℕ), ∀ (x2 : ℕ), x1 ≤ x2 → x2 ≤ (1000000 : ℕ) → Even x2 → x2 % (6 : ℕ) = (4 : ℕ) → ∃ (x7 : ℕ) (x8 : `
+- `Conjectures.Cuts.Taskccbf3beaab06a62d379a13b3` (task, open=False, proved=True): V2 … `: (∀ x1 ≤ (0 : ℝ), (0 : ℝ) < x1 → ∃ (x4 : ℕ), ∀ (x5 : ℕ), x4 ≤ x5 → ↑{x7 ∈ Finset.Ioc x5 (x5 + x5 / (2 : ℕ)) |`
+- `Conjectures.Cuts.Taskd00968f54a1b9837d98c5d13` (task, open=False, proved=True): V1 … `(1 : ℝ) ∧ ∃ (x2 : ℕ), ∀ (x3 : ℕ), x2 ≤ x3 → x3 ≤ (10 : ℕ) ^ (12 : ℕ) → ↑{x6 ∈ Finset.Icc (1 : ℕ) (x3 / (2 : ℕ)`
+- `Conjectures.Cuts.Taskd36555b9cd90309d034783c4` (task, open=False, proved=True): V1 … `) < x13 → ∃ (x15 : ℕ), ∀ (x16 : ℕ), x15 ≤ x16 → x16 ≤ (10 : ℕ) ^ (12 : ℕ) → Even x16 → -(x13 * (↑x16 : ℝ)) ≤ (`
+- `Conjectures.Cuts.Taskd3afe0ab6ef774c61457ea67` (task, open=False, proved=True): V1 … `ℝ) < x2 ∧ ∃ (x3 : ℕ), ∀ x4 ≥ x3, x4 % (4 : ℕ) = (2 : ℕ) → x4 ≤ (1000 : ℕ) → ∀ [x8 : DecidablePred (x1 (2 : ℕ))`
+- `Conjectures.Cuts.Taskd77668728da6f79ffe6e233b` (task, open=False, proved=True): V1 … `: ∃ (x1 : ℕ), ∀ (x2 : ℕ), x1 ≤ x2 → Even x2 → x2 ≤ (1000000 : ℕ) → (∃ (x6 : ℕ), x2 = (4 : ℕ) * x6 + (2 : ℕ)) →`
+- `Conjectures.Cuts.Taskdca9efd8f1e1fcf6e1799fe0` (task, open=False, proved=True): V1 … `: ∃ (x1 : ℕ), ∀ (x2 : ℕ), x1 ≤ x2 → x2 ≤ (1000 : ℕ) → ∃ (x5 : ℕ) (x6 : ℕ), Nat.Prime x5 ∧ Nat.Prime x6 ∧ x5 + `
+- `Conjectures.Cuts.Taskdef6b65728a6232e8623884b` (task, open=False, proved=True): V2 … `: ∀ x1 ≤ (0 : ℝ), (10 : ℝ) ^ (12 : ℕ) < x1 → x1 ≤ Real.exp (100 : ℝ) → ∑ x5 ∈ Finset.range ⌈x1⌉₊ with Nat.Prim`
+- `Conjectures.Cuts.Taske1eb6bf0b501e8f7a605b521` (task, open=False, proved=True): V2 … `: ∀ x1 ≤ (2 : ℝ), (2 : ℝ) < x1 → (3000 : ℝ) ≤ Real.log x1 → Chebyshev.theta x1 - x1 ≤ 9e-7 * x1 / Real.log x1`
+- `Conjectures.Cuts.Taske292e9010719c6fb13e03b22` (task, open=False, proved=True): V1 … `: ∃ (x1 : ℕ), ∀ (x2 : ℕ), x1 ≤ x2 → x2 ≤ (20 : ℕ) → Even x2 → (27 / 25 : ℝ) * (((∏' (x6 : ℕ), if Nat.Prime x6 `
+- `Conjectures.Cuts.Taske71ba46196e56c8058ab4bfd` (task, open=False, proved=True): V1 … ` (0 : ℝ); ∃ (x3 : ℕ), ∀ (x4 : ℕ), x3 ≤ x4 → x4 ≤ (1000000 : ℕ) → Even x4 → ∑ x8 ∈ Finset.range (x4 + (1 : ℕ)) `
+- `Conjectures.Cuts.Taske8a61ac324668271a931230b` (task, open=False, proved=True): V1 … `: ∃ (x1 : ℕ), ∀ (x2 : ℕ), x1 ≤ x2 → x2 ≤ (1000 : ℕ) → Even x2 → ∃ (x6 : ℕ) (x7 : ℕ), Nat.Prime x6 ∧ Nat.Prime `
+- `Conjectures.Cuts.Taske911ead9377b9791d6d10610` (task, open=False, proved=True): V1 … `: ∃ (x1 : ℕ), ∀ (x2 : ℕ), x1 ≤ x2 → x2 ≤ (1000000 : ℕ) → Even x2 → x2 % (6 : ℕ) = (2 : ℕ) → ∃ (x7 : ℕ) (x8 : ℕ`
+- `Conjectures.Cuts.Taskea33ed9b3668b61918ba453c` (task, open=False, proved=True): V1 … `) < x10 → ∃ (x12 : ℕ), ∀ (x13 : ℕ), x12 ≤ x13 → x13 ≤ (1000000 : ℕ) → Even x13 → x13.sqrt + (1 : ℕ) < (2 : ℕ) `
+- `Conjectures.Cuts.Tasked9b3cc8fc7f8bbdc252905a` (task, open=False, proved=True): V2 … `: (∀ x1 ≤ (999999 : ℝ), (10 : ℝ) ^ (6 : ℕ) ≤ x1 → x1 ≤ (10 : ℝ) ^ (10 : ℕ) → Chebyshev.psi x1 - x1 ≤ 0.94 * √x`
+- `Conjectures.Cuts.Taskee04722d0c88e44a697300d8` (task, open=False, proved=True): V1 … `: ∃ (x1 : ℕ), ∀ (x2 : ℕ), x1 ≤ x2 → x2 ≤ (2000000000000 : ℕ) → (10 : ℕ) ^ (12 : ℕ) < x2 → ∃ (x6 : ℕ) (x7 : ℕ),`
+- `Conjectures.Cuts.Taskf18203507499805440d4eb61` (task, open=False, proved=True): V1 … `: ∃ (x1 : ℕ), ∀ (x2 : ℕ), x1 ≤ x2 → (10 : ℕ) ^ (12 : ℕ) < x2 → x2 ≤ (4000000000000000000 : ℕ) → Even x2 → (3 :`
+- `Conjectures.Cuts.Taskf369c88a9f65b88bfae93696` (task, open=False, proved=True): V1 … `12)) x11; ∃ (x9 : ℕ), ∀ x10 ≥ x9, (10 : ℕ) ^ (12 : ℕ) < x10 → x10 ≤ (10 : ℕ) ^ (24 : ℕ) → Even x10 → -↑x10 / (`
+- `Conjectures.Cuts.Taskf3f02a00b200dcb3d2e6d5f6` (task, open=False, proved=True): V1 … ` x12 x13; ∃ (x13 : ℕ), ∀ x14 ≥ x13, x14 ≤ (10 : ℕ) ^ (12 : ℕ) → Even x14 → x12 x14 ≤ ↑x14 / (442368 : ℝ)`
+- `Conjectures.Cuts.Taskf4316a079ff327880695c462` (task, open=False, proved=True): V2 … `: (∀ x1 ≤ (999999 : ℝ), (10 : ℝ) ^ (6 : ℕ) ≤ x1 → x1 ≤ (10 : ℝ) ^ (10 : ℕ) → -(0.94 * √x1) ≤ Chebyshev.psi x1 `
+- `Conjectures.Cuts.Taskf5fd743a1ce5c143c509b658` (task, open=False, proved=True): V1 … `: (∃ (x1 : ℕ), ∀ (x2 : ℕ), x1 ≤ x2 → Even x2 → x2 ≤ (1000000 : ℕ) → x2 % (8 : ℕ) = (6 : ℕ) → x2 % (16 : ℕ) ≠ (`
+
+## Open tasks with MEDIUM or HIGH findings (160)
+
+- `L-goldbach-central-rough-chen-mass` — J2 — For every sufficiently large even N, find at least 1.98 C(N)N/(log N)² primes p in [N/4,3N/4] such t
+- `L-goldbach-cut-000cdd76013c03af172c1ea9` — J1 — Premise 1/2 of a cut of L-goldbach-mertens-tail-js32
+- `L-goldbach-cut-00d8203ec3951bd1b1ea9803` — J1 — Bound the reciprocal-prime sum on the middle range through ten to the twelfth.
+- `L-goldbach-cut-0101d5ad04bd8322d98f0dff` — J2 — Small range: for every x1 at most 1, the remaining conditions hold.
+- `L-goldbach-cut-01b2ac565a11c1bf7ac391e4` — J2 — Cube-root-rough symmetric semiprime band (N < q1^3): at least (19/50)*C0*D*N/(log N)^2 primes p in [
+- `L-goldbach-cut-0413286b9e8b029292836727` — J2 — Large range: there is a threshold beyond which every x2 above 1000000 satisfies
+- `L-goldbach-cut-04642b12903a2736a0f182f9` — J6 — Middle part of the long lags: over the shifts with floor(sqrt n) below h and h at most floor(n/2), t
+- `L-goldbach-cut-05bda1690eb46f6f4c39f615` — J2 — The count on the lower half of the window (2p <= x2) is at least half the frozen bound.
+- `L-goldbach-cut-076ed9f6d1b23a7d87d06167` — J1 — The same two bounds on the upper part (10^9, 10^12].
+- `L-goldbach-cut-08344cae38591af5d6ce3a96` — J2 — On the other class, x2 not divisible by 3, the same lower bound holds.
+- `L-goldbach-cut-0b87ebedfa63e360be39db47` — J6 — Premise 2/2 of a cut of L-goldbach-cut-902043ca991c5f6f0160a854
+- `L-goldbach-cut-0e967a3155da9256f344529e` — J1 — On 10^12 < x <= 10^13 the explicit Mertens upper bound holds.
+- `L-goldbach-cut-0f0d2f0f4523c3c746671cc5` — J2 — Even long shifts h: the same (283/50+ε)·C₀·N·∏(p−1)/(p−2)/log²N upper bound from the Selberg upper-b
+- `L-goldbach-cut-15537a159dbc26b618021fcd` — J1 — Numerical range 10¹² < x ≤ 10¹⁹: inside the range where Büthe verified |ψ(x) − x| < 0.94√x, turn tha
+- `L-goldbach-cut-15ec6f95212970625efd9eac` — J6 — Premise 2/2 of a cut of L-goldbach-cut-a50ccc9ce378567b79c577f6
+- `L-goldbach-cut-18c43de3a43ddabe65fec5bf` — J6 — Premise 2/2 of a cut of L-goldbach-cut-251be5ceaa70e6f8cfd7b3e9
+- `L-goldbach-cut-19193a6567225f497b2c29bd` — J6 — Small range: for every x1 at most 1/4, the remaining conditions hold.
+- `L-goldbach-cut-1b4556b51c2036da40676042` — J1 — Discrete integer-grid reciprocal-prime lower bound on (exp 10, 10^12]: the log-log main term plus th
+- `L-goldbach-cut-1c6ffb0b78114588719047b3` — J1 — Residual band: the 6.836e-6/log k upper bound for integers k with 10^12 at most k below 10^40.
+- `L-goldbach-cut-22ed19e2946c10a83715eddb` — J2 — On the class 3 divides x2, the central prime-pair lower bound holds.
+- `L-goldbach-cut-23f45784cd5bd1d5849dceef` — J2 — Prime-prime central mass (analytic input): for all large even N, the primes p in the central window
+- `L-goldbach-cut-251be5ceaa70e6f8cfd7b3e9` — J6 — Prove the one-sided model comparison for tolerances up to one.
+- `L-goldbach-cut-25585ce02bc9c835920df467` — J1 — Prove the Mertens reciprocal-prime upper bound on the lower sub-range 10^12 < x <= 10^15.
+- `L-goldbach-cut-2677fc7831c997f6b9ec9485` — J1 — Premise 1/2 of a cut of L-goldbach-cut-bfd05d31f16b427f2832968b
+- `L-goldbach-cut-2f067999ceec29261d376f77` — J2 — Large range: for every x1 above 1, the remaining conditions hold.
+- `L-goldbach-cut-2f128e9641d9afee71cc10da` — J6 — Negative-part error bound between the true central pair mass and the
+- `L-goldbach-cut-2f251f7e77e773215471de55` — J6 — One-sided model comparison (the analytic core): for every ε>0 there is N with M(n) ≤ 2·R(n) + ε·n fo
+- `L-goldbach-cut-318070940db26a1fa1bb5d48` — J6 — Keep the orientation, cap and separation, and bound the coprime pairs by 79/1000 of the sieve volume
+- `L-goldbach-cut-32d611d0120d7d3aeb2d4991` — J6 — In the central window orient the pairs by the larger least prime factor. For every fixed power cap a
+- `L-goldbach-cut-3472aa6911c3c8220f87f3de` — J6 — On the complementary minor arcs outside the same logarithmic major arcs, the prime-weighted binary-s
+- `L-goldbach-cut-359bb4ca1af5cfe79428f711` — J2 — Positive proportion of two-factor Chen representations on the left half of each moving window.
+- `L-goldbach-cut-365fbaf6e6bd346af75a4945` — J6 — one-sided model comparison for tolerances in (0, 1/2]
+- `L-goldbach-cut-37154c01ac66e71f8ae91ef2` — J2 — Premise 2/2 of a cut of L-goldbach-cut-a7139871ace81aa46d790b67
+- `L-goldbach-cut-387de8c368f86cf059140678` — J2 — For all sufficiently large even N the central primes p with cube of the least prime factor of N-p ab
+- `L-goldbach-cut-396efec22160e2071837e2fc` — J6 — Premise 2/2 of a cut of L-goldbach-cut-c8d70b2db725a7550a998aa7
+- `L-goldbach-cut-3a4a5366552860900fe272a1` — J6 — Positive mass lower bound on the sub-band (weaker remainder): the
+- `L-goldbach-cut-3afc4d35d7c70aa383c4ad53` — J2 — On the class 3 does not divide x2, the same lower bound holds.
+- `L-goldbach-cut-3b234a66e4e0b06a599d42b7` — J2 — Small range: for every x1 at most 1, the remaining conditions hold.
+- `L-goldbach-cut-3b328ce00fe74dc728f17d63` — J2 — On the sixth-root-rough central prime candidate set, the unswitched Chen linear-sieve weighted count
+- `L-goldbach-cut-3c23ad5a44747fd194943527` — J6 — Average negative-error bound on the sub-band of shifts with
+- `L-goldbach-cut-3d6f850c9874ab61ed1a3705` — J6 — Premise 1/2 of a cut of L-goldbach-cut-902043ca991c5f6f0160a854
+- `L-goldbach-cut-3e06bb4c1f6e7be56e47fdb3` — J1 — Both Mertens bounds on the upper range 10^6 < x <= 10^12.
+- `L-goldbach-cut-3f0496c7e7c163c096bdc535` — J2 — On the class x2 divisible by 3, the positive-proportion prime-pair lower bound holds.
+- `L-goldbach-cut-411462fb40b13f9347b72236` — J1 — Lower-bound half: only the inequality that log log x plus the constant minus 2964e-9 over log x is a
+- `L-goldbach-cut-448dd335010dc8410f0ab4da` — J6 — Parity-breaking singular-series fluctuation hypothesis (new frontier input; numerically verified wit
+- `L-goldbach-cut-4507172435f876aa0613c595` — J6 — Moderate-lag half of the signed excess: for every sufficiently large even n, the high-prime correlat
+- `L-goldbach-cut-45d648a90cb7e15a0716df28` — J1 — Premise 3/4 of a cut of L-goldbach-mertens-mid-range-bjv16
+- `L-goldbach-cut-45f2ab41eff0d822fceb4d7b` — J6 — The rest of the moderate range: over the shifts with L(n)^2 + 1 + floor(sqrt(n)/8) below h and h at
+- `L-goldbach-cut-474cb6da608c4447edb68643` — J2 — Premise 2/2 of a cut of L-goldbach-cut-852027f283f3bef1872f4fec
+- `L-goldbach-cut-4884ab4a0ee99099642d4c8d` — J6 — For all sufficiently large even n, the signed long-lag sum of the high-prime correlations after subt
+- `L-goldbach-cut-49fd89d1bab7eb48c2ff1ddb` — J2 — The count on the upper half of the window (2p > x2) is at least half the frozen bound.
+- `L-goldbach-cut-4a07c1c72308d0bc8b7a3526` — J1 — Residual finite range: the original two-sided piecewise-error estimate for 2 <= x with log x at most
+- `L-goldbach-cut-4d63a19702e4921661ef4543` — J6 — Average negative-error bound on the sub-band of shifts with
+- `L-goldbach-cut-4f2432a65a523b33697972b7` — J2 — Uniform sieve bound on the large range: for every ε>0 there is N₀ such that all max(N₀,10^12)<N and
+- `L-goldbach-cut-52edcf1dca22b6c58a1ac931` — J1 — Large range: for every x1 above 0, the remaining conditions hold.
+- `L-goldbach-cut-594bf94868eca25f39528d69` — J2 — The half with the smaller prime at most X/2 carries at most half the frozen bound.
+- `L-goldbach-cut-5a292751a069c7838a2f91ec` — J1 — Prove the same discrete reciprocal-prime lower bound on the integer grid (10^13, 10^15].
+- `L-goldbach-cut-5c78f3f2d7edd0d1e06ac99b` — J6 — The slice just past the wheel-model range: over the shifts h at most L(n)^2 + 1 + floor(sqrt(n)/8),
+- `L-goldbach-cut-5cc021679356f45c4050e429` — J2 — Rough-semiprime central mass (analytic input): for all large even N, the primes p in the central win
+- `L-goldbach-cut-5cd72398ad3afe732d32edba` — J2 — For all sufficiently large even N the ordered-by-size prime factors q and r with q cubed above N and
+- `L-goldbach-cut-5ce7d6e8dca20bc66a267462` — J2 — Premise 1/2 of a cut of L-goldbach-cut-a7139871ace81aa46d790b67
+- `L-goldbach-cut-5dd98d79fcdff2058340bbe5` — J2 — Large range: for every x1 above 1, the remaining conditions hold.
+- `L-goldbach-cut-63daabae123d51b284d2d8e1` — J6 — Lower bound for weighted representations of three targets (the arithmetic core): for every ε>0 and e
+- `L-goldbach-cut-63ea67f602b30f267663471d` — J1 — Premise 1/2 of a cut of L-goldbach-cut-d5e96a1b5ac604ae8a6b79c4
+- `L-goldbach-cut-6692165cc8d1578a1f18fde8` — J1 — Prove the explicit upper reciprocal-prime bound on the intermediate tail interval.
+- `L-goldbach-cut-6ce6802139a1ab466bf948e6` — J2 — The other half carries at most half the frozen bound.
+- `L-goldbach-cut-7122434e3bce94a0c7ec085d` — J6 — Large range: for every x1 above 1/4, the remaining conditions hold.
+- `L-goldbach-cut-751981d20feb3ae25398cb5b` — J1 — Give the upper tail bound just to the right of each integer from the breakpoint, including a prime e
+- `L-goldbach-cut-753d3ee4e50b1134e438c3c8` — J6 — Long-lag half of the signed excess: the same remainder over the lags h above floor(sqrt n) is at mos
+- `L-goldbach-cut-759a0ee7f6e84185be9fcd56` — J1 — Premise 4/4 of a cut of L-goldbach-mertens-mid-range-bjv16
+- `L-goldbach-cut-75a7a5ba5efc3b910d70d8a8` — J2 — Large range: there is a threshold beyond which every x2 above 20 satisfies
+- `L-goldbach-cut-76ec078e8f5f95d118c0f45f` — J1 — Bound the right endpoint prime sum by the left endpoint iterated logarithm and the right endpoint er
+- `L-goldbach-cut-784adf3ee775545957178eba` — J1 — On 10^12 < x <= 10^13 the explicit Mertens lower bound holds.
+- `L-goldbach-cut-78c0ede1f98bdb9e3b392606` — J6 — Large range: for every x1 above 0, the remaining conditions hold.
+- `L-goldbach-cut-79b59cc80492c2671af897f0` — J2 — Role-switched bilinear band (N < q1^6 and q1^3 <= N): summing over prime factors q1 and prime cofact
+- `L-goldbach-cut-7a29f3410b41a14bb6f83d06` — J6 — Small range: for every x1 at most 1, the remaining conditions hold.
+- `L-goldbach-cut-7aeffee92f9427994f6c04dd` — J6 — Premise 1/2 of a cut of L-goldbach-cut-1a9440c032dad8895d89bc0e
+- `L-goldbach-cut-7c10a347ab9f2a189f5c090a` — J2 — Adding the two bounds gives the parent bound on Icc A (A+H/2).
+- `L-goldbach-cut-7c492909635718c9eca0ecc7` — J1 — Prove the same discrete reciprocal-prime lower bound on the integer grid (10^12, 10^13].
+- `L-goldbach-cut-7e2611df8d15610ba31960b9` — J1 — One-sided upper bound for the Mertens prime-reciprocal sum on the middle range 10¹² < x ≤ exp 100.
+- `L-goldbach-cut-852027f283f3bef1872f4fec` — J2 — Premise 2/2 of a cut of L-goldbach-cut-bb8db5539ca5b38ddea50e89
+- `L-goldbach-cut-870e5821bb35cbea2278e8b5` — J6 — Large range: for every x1 above 0, the remaining conditions hold.
+- `L-goldbach-cut-89dfc7f72cb5cca004c0d14f` — J2 — The moving-window bound at exponent 697/800 for positive window starts.
+- `L-goldbach-cut-89fc3bfaf3da3060798cf0fa` — J6 — Sub-band average-error remainder: Σ R ≥ Σ main − (99/1000)|B|2^k.
+- `L-goldbach-cut-8a362d9d0893f8702fc3aac6` — J1 — Give the lower tail bound at integers above the breakpoint, excluding a prime endpoint.
+- `L-goldbach-cut-902043ca991c5f6f0160a854` — J6 — Premise 2/2 of a cut of L-goldbach-cut-a4d516a3a6c7ef90a2f3b5b7
+- `L-goldbach-cut-9615d83b85a862104b973d50` — J1 — Premise 2/2 of a cut of L-goldbach-cut-759a0ee7f6e84185be9fcd56
+- `L-goldbach-cut-98f1e6ed95f1987072b71616` — J6 — After doubling the lag index, the exact half-scale interval with the mod-fifteen mean retains the or
+- `L-goldbach-cut-9bf9e19d1eeade0994ffbc73` — J2 — After role switching, the number of ordered prime triples with one factor in (N^(1/6), N^(1/3)] and
+- `L-goldbach-cut-9ef8731225d944f621f2d871` — J2 — Premise 1/2 of a cut of L-goldbach-central-rough-chen-mass
+- `L-goldbach-cut-9f013fa21da88fdc30aa3261` — J1 — Discrete integer-grid reciprocal-prime lower bound on (10^8, 10^12]: the log-log main term plus the
+- `L-goldbach-cut-9f2b88239ba966498cc328f7` — J1 — For integers 22026 ≤ m < 10^12, the sum of 1/p over primes p ≤ m is at most log log m + M0 + 2/(√m l
+- `L-goldbach-cut-a278927a04a0f894ec41393e` — J6 — Under the stated support and pair-sum conditions, bound collisions for which every cross-pair of pol
+- `L-goldbach-cut-a2d150b759fafe53121927d1` — J1 — Prove the explicit lower reciprocal-prime bound on the mid-range.
+- `L-goldbach-cut-a4d516a3a6c7ef90a2f3b5b7` — J6 — Analytic input: the logarithm-weighted pair sum at twice a sixth power is positive.
+- `L-goldbach-cut-a50ccc9ce378567b79c577f6` — J6 — On lags divisible by 210 bound the actual high-prime correlation centered at density 35/8 by n/44236
+- `L-goldbach-cut-a524a6ca93e2b7922b3ecc4f` — J6 — Bound the far pairs with at least seven distinct inputs in total, retaining the equal-sum condition,
+- `L-goldbach-cut-a7139871ace81aa46d790b67` — J2 — Short shifts (analytic input): for each eps>0 and all large N, every h with 0 < h at most sqrt N has
+- `L-goldbach-cut-a87b01bc447ef75e28a0e8b3` — J2 — Premise 2/2 of a cut of L-goldbach-central-rough-chen-mass
+- `L-goldbach-cut-a93fcf8a93e9313dbf51d2a3` — J1 — Premise 2/2 of a cut of L-goldbach-cut-d5e96a1b5ac604ae8a6b79c4
+- `L-goldbach-cut-a96bf03589407fc456fbf9a4` — J1 — Premise 2/2 of a cut of L-goldbach-cut-bfd05d31f16b427f2832968b
+- `L-goldbach-cut-ab70c3fc1420bf39af00120b` — J1, J6 — Premise 3/3 of a cut of L-goldbach-cut-3e06bb4c1f6e7be56e47fdb3
+- `L-goldbach-cut-ac3803fca1360dcf53a233b7` — J6 — Premise 1/2 of a cut of L-goldbach-cut-251be5ceaa70e6f8cfd7b3e9
+- `L-goldbach-cut-ac47ff306746681c7cc0ecdc` — J1 — Premise 1/2 of a cut of L-goldbach-cut-afbf366ef0003b16d3e1e0e4
+- `L-goldbach-cut-acf5cbf5b4b7e7da314afbdc` — J6 — Premise 3/3 of a cut of L-goldbach-cut-5dc8a0e9491894c74cf42849
+- `L-goldbach-cut-acf73c78a87c5196119039d9` — J1 — Premise 2/2 of a cut of L-goldbach-cut-d5e96a1b5ac604ae8a6b79c4
+- `L-goldbach-cut-afbf366ef0003b16d3e1e0e4` — J1 — Prove the explicit lower reciprocal-prime bound on the intermediate tail interval.
+- `L-goldbach-cut-afc9f2ec4fb3285a2110ee07` — J1 — Numerical range 10¹² < k ≤ 10¹⁹: inside the range where Büthe verified |ψ(x) − x| < 0.94√x, turn tha
+- `L-goldbach-cut-b1c4b343462f5d2e439f4764` — J2 — Positive proportion of two-factor Chen representations on the right half of each moving window.
+- `L-goldbach-cut-b3dfc685c73634dc8bff2c51` — J6 — At some prime modulus on the square-root scale, bound only the large-gap solutions with differing re
+- `L-goldbach-cut-b656578360c3af5698cc2882` — J2 — Even shifts h: the same (283/50+ε)·C₀·N·∏(p−1)/(p−2)/log²N upper bound from the Selberg upper-bound
+- `L-goldbach-cut-b73948e84c4a1fb1f5e13e54` — J6 — On D*, the log-weighted ordered prime-pair count is at least the same explicit signed model minus 3n
+- `L-goldbach-cut-b9d2e78493adbb53a4b306f2` — J1 — Middle band: the reciprocal prime sum upper bound for x between 10^12 and 10^15.
+- `L-goldbach-cut-bb8db5539ca5b38ddea50e89` — J2 — The shorter-scale bound at exponent 817/1000 for windows starting at zero.
+- `L-goldbach-cut-bbd626e377335baddf0f78d3` — J6 — one-sided model comparison for tolerances in (1/2, 1]
+- `L-goldbach-cut-bc41b01f0a1726b365525de4` — J6 — On the frozen long lags the signed high-prime correlation, centered by the exact mod-210 unit-pair d
+- `L-goldbach-cut-bd2e94f11d0697b557c71513` — J1 — Premise 1/2 of a cut of L-goldbach-cut-f8cbe73a92e051eca60afd81
+- `L-goldbach-cut-bdf3c09c7b4bccdde1298b7c` — J1 — Discrete integer-grid reciprocal-prime lower bound on (10^12, 10^15]: the log-log main term plus the
+- `L-goldbach-cut-bfd05d31f16b427f2832968b` — J1 — Prove the piecewise-error reciprocal-prime estimate on the full range.
+- `L-goldbach-cut-c45444cc2cec5e1d614158c0` — J6 — On moderate lags restricted to even shifts, the original signed excess is eventually at most n/4608.
+- `L-goldbach-cut-c604707a57db7f10932a41b7` — J1 — The same prime-endpoint upper bound holds on the finite range 10^12 <= k <= 10^19.
+- `L-goldbach-cut-c7e3c25253c2cce33a2c27dc` — J2 — Adding the two bounds gives the parent bound on Icc (A+H/2+1) (A+H).
+- `L-goldbach-cut-c82fd8b0e28f605f71c35b03` — J2 — Child 1: the positive-proportion lower bound holds on Icc (A+H/2+1) (A+3H/4); likewise on Icc (A+3H/
+- `L-goldbach-cut-c8aeaad38bcfa8fd2f2a1749` — J1 — Prove the same discrete reciprocal-prime lower bound on the integer grid (10^10, 10^12].
+- `L-goldbach-cut-c8d70b2db725a7550a998aa7` — J6 — With the stated orientation, fixed power cap and separation, the pairs with both least prime factors
+- `L-goldbach-cut-cad8990f7f841e9462148cd5` — J1 — On each clipped square grid cell certify the lower envelope at the right endpoint against the prime
+- `L-goldbach-cut-d306e56badaecc314904e648` — J6 — Average negative-error control (open analytic input): the true band
+- `L-goldbach-cut-d448a429e8a4eb020643db3d` — J6 — Analytic input: under GRH the single correlation r(n) has a uniform positive lower bound.
+- `L-goldbach-cut-d5e96a1b5ac604ae8a6b79c4` — J1 — Two-sided piecewise-error Mertens reciprocal-prime estimate on the remaining range exp 10 < x.
+- `L-goldbach-cut-da9c5d9729e5cc80266e6c58` — J1 — Table 16 of Bounds for Mertens sums by Broadbent et al. reports that for e ≤ t ≤ exp(29.8), the sum
+- `L-goldbach-cut-dbcf94a3f3ccd86b13e94940` — J1 — The same explicit lower bound holds on 10^13 < x <= 10^15.
+- `L-goldbach-cut-dc8dcd85c7fade37e2c4eefc` — J1 — Premise 1/2 of a cut of L-goldbach-cut-45d648a90cb7e15a0716df28
+- `L-goldbach-cut-e363ea97c93171edebaac73d` — J2 — Child 1: the positive-proportion lower bound holds on Icc A (A+H/4); likewise on Icc (A+H/4+1) (A+H/
+- `L-goldbach-cut-e4683fb8c796ebc7d5ab377e` — J1 — Premise 1/2 of a cut of L-goldbach-cut-d5e96a1b5ac604ae8a6b79c4
+- `L-goldbach-cut-e73dcacce46d487ac81f33a8` — J6 — Even-lag moderate half of the signed excess: lags h at most floor(sqrt n) are bounded by n/9216.
+- `L-goldbach-cut-e9a3a0bcb47900e0d0c65d8f` — J1 — Premise 1/2 of a cut of L-goldbach-cut-6692165cc8d1578a1f18fde8
+- `L-goldbach-cut-eb40f0c1f4375adee70e78a6` — J1, J6 — Discrete integer-grid reciprocal-prime upper bound between 10 to the 12 and 10 to the 15: the log-lo
+- `L-goldbach-cut-ecd6db38bd2c328def69ada6` — J6 — Quantitative Goldbach against the truncated singular series: on D* the log-weighted prime-pair count
+- `L-goldbach-cut-ed47bc4334de86926f9a991d` — J6 — Premise 1/2 of a cut of L-goldbach-cut-c9633939e320379822103498
+- `L-goldbach-cut-edeb65225b6a00446482c400` — J6 — One-sided minor arc control (the analytic core): for every ε>0 and every large even n, Re∫₀¹ 1_{𝔐ᶜ}(
+- `L-goldbach-cut-efba3b682ea7e9696673c6b6` — J6 — Mass lower bound: the true band mass is at least (13/16)|I|2^k
+- `L-goldbach-cut-f02ec5647ec0517303165344` — J6 — Intermediate even lags: even h with floor(sqrt (sqrt n)) below h and h at most floor(sqrt n), also b
+- `L-goldbach-cut-f59822225344d48a70aa20eb` — J1 — Prove the explicit upper reciprocal-prime bound on the mid-range.
+- `L-goldbach-cut-f75e3abab42a3088dd3b7aa6` — J6 — The bulk case where both sides have two distinct prime factors, with the square diagonal removed; th
+- `L-goldbach-cut-f76b5d2597727a3b925b510d` — J1 — Premise 3/3 of a cut of L-goldbach-mertens-premise-assembly
+- `L-goldbach-cut-f849e9453b5612ed7e12dc8e` — J1 — Residual band: the two-sided bounds -2.964e-6/log x and 6.836e-6/log x for 10^12 < x with log x at m
+- `L-goldbach-cut-f8b359064b599a6e3ae676e9` — J1 — Upper-bound half: only the inequality that the reciprocal prime sum is at most log log x plus the co
+- `L-goldbach-cut-f8cbe73a92e051eca60afd81` — J1 — One-sided lower bound for the Mertens prime-reciprocal sum on the middle range 10¹² < x ≤ exp 100.
+- `L-goldbach-cut-f95600596f931707dc7c07cd` — J1 — Numerical range 10¹² < x ≤ 10¹⁹: inside the range where Büthe verified |ψ(x) − x| < 0.94√x, turn tha
+- `L-goldbach-cut-faf7a3f63284dea7220001c5` — J2 — Long shifts (analytic input): for each eps>0 and all large N, every h with sqrt N below h below N ha
+- `L-goldbach-cut-fec46a84da50b4df25c73f6e` — J1 — Premise 1/2 of a cut of L-goldbach-cut-d5e96a1b5ac604ae8a6b79c4
+- `L-goldbach-mertens-mid-range-bjv16` — J1 — Unconditional mid-range Mertens bound (BJV22 Lemma 16 & JS Lemma 3.2): for exp(10) < x ≤ 10¹², log l
+- `L-goldbach-mertens-mid-range-lower` — J1 — One-sided lower bound for the Mertens reciprocal prime sum in the mid range: for exp(10) < x <= 10^1
+- `L-goldbach-mertens-mid-range-upper` — J1 — One-sided upper bound for the Mertens reciprocal prime sum in the mid range: for exp(10) < x <= 10^1
+- `L-goldbach-mertens-premise-assembly` — J1 — Unconditional piecewise assembly of BuchstabSwitching.External.MertensPrimeSumPremise meisselMertens
+- `L-goldbach-mertens-tail-js32` — J1 — Unconditional asymptotic tail of Johnston–Starichkova (arXiv:2208.01229, Lemma 3.2): for x > 10¹², l
+- `L-goldbach-moving-window-two-factor-chen` — J2 — Uniformly in windows [A,A+H] with 0≤A≤N/2 and A+H≤N, find at least c C(N)H/(log N)² prime summands w
+- `L-goldbach-ratios-prescribed-classes` — J2D — For a fixed modulus q, assume GRH and the Ratios identity for primitive characters modulo q with the
+- `L-goldbach-refined-chen-count-17693` — J2 — Prove the unconditional (1+1.7693) count is at least 0.0005 Θ(N)
+- `L-goldbach-shifted-prime-pair-sieve-566` — J2 — Improve the uniform prime-difference sieve constant to 5.66 for every 0<h<N, preserving the local fa
+
+## Flagged cut premises with shared wording (19)
+
+Other cut premises or other open tasks use the same English wording, so the task cannot be identified from it. Run `fetch` and pass `--details` to scan the exact frozen statements.
+
+- `lean/Conjectures/Cuts/Cut050671dc2edf4e5c6a78837c.lean#h1` — J2 — wording of 11 open task(s): Small range: for every x1 at most 1, the remaining conditions hold.
+- `lean/Conjectures/Cuts/Cut050671dc2edf4e5c6a78837c.lean#h2` — J2 — wording of 5 open task(s): Large range: for every x1 above 1, the remaining conditions hold.
+- `lean/Conjectures/Cuts/Cut0b4373de4d017b7e5cf63960.lean#h2` — V2 — wording of 2 open task(s): Right half: on the part of the same range above its midpoint, the same bound hol
+- `lean/Conjectures/Cuts/Cut2b6bced88bb052af3c0a17cd.lean#h1` — J2 — wording of 11 open task(s): Small range: for every x1 at most 1, the remaining conditions hold.
+- `lean/Conjectures/Cuts/Cut2b6bced88bb052af3c0a17cd.lean#h2` — J2 — wording of 5 open task(s): Large range: for every x1 above 1, the remaining conditions hold.
+- `lean/Conjectures/Cuts/Cut2bd8fb039a49cfe1313ec90a.lean#h2` — J1 — wording of 8 open task(s): Large range: for every x1 above 0, the remaining conditions hold.
+- `lean/Conjectures/Cuts/Cut2e22a76a91f8eac5a70269d9.lean#h1` — V2 — wording of 11 open task(s): Small range: for every x1 at most 1, the remaining conditions hold.
+- `lean/Conjectures/Cuts/Cut3a0d37df93d4ad03c9c50815.lean#h2` — J6 — wording of 8 open task(s): Large range: for every x1 above 0, the remaining conditions hold.
+- `lean/Conjectures/Cuts/Cut4584b6d36ac646842ba4b0e7.lean#h2` — J1 — wording of 8 open task(s): Large range: for every x1 above 0, the remaining conditions hold.
+- `lean/Conjectures/Cuts/Cut5aef1a9e061e13576454dc3c.lean#h2` — V2 — wording of 5 open task(s): Large range: for every x1 above 1, the remaining conditions hold.
+- `lean/Conjectures/Cuts/Cut76097a8762a44399a034e678.lean#h2` — J1 — wording of 8 open task(s): Large range: for every x1 above 0, the remaining conditions hold.
+- `lean/Conjectures/Cuts/Cut7c15f173fd2b165866a2c18f.lean#h2` — V2 — wording of 5 open task(s): Large range: for every x1 above 1, the remaining conditions hold.
+- `lean/Conjectures/Cuts/Cut7feb1957261055bd8248f2a4.lean#h2` — J1 — wording of 8 open task(s): Large range: for every x1 above 0, the remaining conditions hold.
+- `lean/Conjectures/Cuts/Cut81268a5cc844d4fa4a8aba46.lean#h2` — J2 — wording of 2 open task(s): Large range: there is a threshold beyond which every x2 above 1000000 satisfies
+- `lean/Conjectures/Cuts/Cutbf2fd896605060148e8ad1e4.lean#h1` — J6 — wording of 11 open task(s): Small range: for every x1 at most 1, the remaining conditions hold.
+- `lean/Conjectures/Cuts/Cutbf2fd896605060148e8ad1e4.lean#h2` — J6, V2 — wording of 5 open task(s): Large range: for every x1 above 1, the remaining conditions hold.
+- `lean/Conjectures/Cuts/Cutc11ef7a674674686b24d5803.lean#h2` — J6 — wording of 8 open task(s): Large range: for every x1 above 0, the remaining conditions hold.
+- `lean/Conjectures/Cuts/Cutf6923937d72c926d9a9df7bf.lean#h2` — J2 — wording of 4 open task(s): Tail restriction (variable > 10^12, keeping the frozen threshold).
+- `lean/Conjectures/Cuts/Cutfbc4468defeae1ab69fec8f0.lean#h2` — V2 — wording of 5 open task(s): Large range: for every x1 above 1, the remaining conditions hold.
+
+## Proofs using junk-value lemmas (40; 10 need review)
+
+- `lean/Conjectures/Cuts/Refute3b538edaab3251e40f95b467.lean:150` tprod_eq_one_of_not_multipliable (J2) … `· rw [tprod_eq_one_of_not_multipliable h]`
+- `lean/Conjectures/Cuts/Refute3b538edaab3251e40f95b467.lean:202` tsum_eq_zero_of_not_summable (J1) … `tsum_eq_zero_of_not_summable (Sser_not_summable N hw)`
+- `lean/Conjectures/Cuts/Refute3b538edaab3251e40f95b467.lean:437` integral_undef (J3) … `integral_undef (h_square_not_integrable hδ)`
+- `lean/Conjectures/Cuts/Refute3b538edaab3251e40f95b467.lean:700` integral_undef (J3) … `exact integral_undef (input_square_not_integrable hc hδ ha hs hb)`
+- `lean/Conjectures/Cuts/Task00462c65c659a034faa74291.lean:80` intervalIntegral.integral_undef (J3) … `rw [intervalIntegral.integral_undef hAll, intervalIntegral.integral_undef hL, mul_zero]`
+- `lean/Conjectures/Cuts/Taskf16657ba8cc07cb0808b5c37.lean:135` intervalIntegral.integral_undef (J3) … `· rw [intervalIntegral.integral_undef hI]; positivity`
+- `lean/Conjectures/Cuts/Taskfe1606f283ce207e2339c7a1.lean:105` tprod_eq_one_of_not_multipliable (J2) … `· rw [tprod_eq_one_of_not_multipliable hm]`
+- `lean/Conjectures/Goldbach/RatiosConditionalPointwise.lean:803` ratiosPremise_false (P1) … `private theorem ratiosPremise_false (ω : ℝ) (hω : 0 < ω) (h : ratiosPremise ω) : False := by`
+- `lean/Conjectures/Goldbach/RatiosPrimeConductorPointwise.lean:601` frozenPrimeRatiosPremise_false (P1) … `theorem frozenPrimeRatiosPremise_false (ω : ℝ) (hω : 0 < ω) : ¬ frozenPrimeRatiosPremise ω := by`
+- `lean/Conjectures/Goldbach/RatiosPrimeConductorPointwise.lean:9` riemannZeta_one (J5) … `rw [riemannZeta_one]`

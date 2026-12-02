@@ -324,6 +324,27 @@
       ]
     },
     {
+      "id": "JunkValueKit",
+      "kind": "lean",
+      "stage": "verify",
+      "summary": "Mathlib 垃圾值约定（发散 ∑'=0、不可积 ∫=0、deriv、x/0、ℕ 截断减法、riemannZeta 1 等）逐条成定理，Li–Liu 前提击穿机制与守卫形式",
+      "path": "lean/GoldbachCircleToolkit/JunkValueKit.lean",
+      "symbols": [
+        "unguarded_l2_holds_at_every_scale",
+        "spike_eLpNorm_two",
+        "tsum_harmonic",
+        "zeta_at_one",
+        "integrable_of_integral_ne_zero"
+      ],
+      "references": [
+        "docs/JUNK_VALUES.md"
+      ],
+      "import": "GoldbachCircleToolkit.JunkValueKit",
+      "imports": [
+        "Mathlib"
+      ]
+    },
+    {
       "id": "TwistedPrimeSumGRH",
       "kind": "lean",
       "stage": "explicit-bounds",
@@ -385,6 +406,26 @@
       "import": "TwistedPrimeSumGRH.MajorArcDesk",
       "imports": [
         "TwistedPrimeSumGRH.MajorArcGRH"
+      ]
+    },
+    {
+      "id": "MajorArcSingular",
+      "kind": "lean",
+      "stage": "explicit-bounds",
+      "summary": "多位移主弧积分（G^k·e(−Nα) 型）、Ramanujan 和与截断奇异级数下界 ≥ 1 − 21·3^{ω_Q(m)}/√Q、GRH 主弧积分下界",
+      "path": "lean/TwistedPrimeSumGRH/MajorArcSingular.lean",
+      "symbols": [
+        "major_arc_shifts_prime",
+        "singular_series_lower",
+        "major_arc_lower_prime",
+        "major_arc_shifts_lower_prime_desk"
+      ],
+      "references": [
+        "docs/MAJOR_ARCS_GRH.md"
+      ],
+      "import": "TwistedPrimeSumGRH.MajorArcSingular",
+      "imports": [
+        "TwistedPrimeSumGRH.MajorArcDesk"
       ]
     },
     {
@@ -598,6 +639,46 @@
       ],
       "requires": "已构建 Lean 4.36.0 + Mathlib 项目",
       "output": "编译、公理审计结果与退出码"
+    },
+    {
+      "id": "audit_statements",
+      "kind": "cli",
+      "stage": "verify",
+      "summary": "冻结陈述/证明的垃圾值与空范围审计（J1–J13、V1–V2、空真结案提示 P1），可审计整个 goldbach-proofs 检出",
+      "path": "scripts/audit_statements.py",
+      "argv": [
+        "python",
+        "scripts/audit_statements.py",
+        "text",
+        "∀ g : ℝ → ℂ, (∫ t, ‖g t‖ ^ 2) ≤ 1 → True"
+      ],
+      "requires": "Python 3.10+",
+      "output": "findings on stdout; repo mode writes Markdown/JSON reports"
+    },
+    {
+      "id": "lemma_index",
+      "kind": "cli",
+      "stage": "discover",
+      "summary": "可导入引理索引：在 goldbach-proofs 主线上按常量/文本/名称检索 Conjectures.* 与 Main/New.* 的公开定理，标注种类（定理/证伪/拆题前提/空真）、RH/GRH 假设、有限区间、导入回放成本与引用数",
+      "path": "scripts/lemma_index.py",
+      "argv": [
+        "python",
+        "scripts/lemma_index.py",
+        "search",
+        "lemma-index.json.gz",
+        "--uses",
+        "Chebyshev.psi",
+        "sqrt"
+      ],
+      "requires": "Python 3.9+; 先运行 build 生成索引（需要 goldbach-proofs 检出）",
+      "output": "ranked matches with import line, cost and permalink; build writes a gzip JSON index"
+    },
+    {
+      "id": "LEMMA_INDEX",
+      "kind": "document",
+      "stage": "discover",
+      "summary": "引理索引使用说明：检索示例、排序规则、导入成本与局限",
+      "path": "docs/LEMMA_INDEX.md"
     },
     {
       "id": "certify_uncond_k5_k6_exact",
@@ -859,6 +940,13 @@
       "stage": "iterate",
       "summary": "Agent 工具链的调用顺序及交接字段",
       "path": "docs/tooling/AGENT_TOOL_WORKFLOWS.md"
+    },
+    {
+      "id": "JUNK_VALUES",
+      "kind": "document",
+      "stage": "verify",
+      "summary": "垃圾值陷阱指南：桌面事件（Li–Liu 反证、Ratios 空真结案）、审计规则、陈述撰写守卫清单",
+      "path": "docs/JUNK_VALUES.md"
     }
   ]
 }

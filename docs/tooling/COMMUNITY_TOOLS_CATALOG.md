@@ -10,7 +10,7 @@
 
 ## 本仓 M17–M19 社区工具纯 Mathlib 吸收总表（来源与解决问题一目了然）
 
-为方便社区直接零依赖复用，本仓已将 11 项高价值社区证明与工具提炼、一般化并独立重构进三个纯 Mathlib 模块（**0 社区依赖，全部通过 `verify.py` 238/238 三公理审计与 `to_delivery_fragment.py` 21/21 `local_check_proof` 守卫**）：
+为方便社区直接零依赖复用，本仓已将 11 项高价值社区证明与工具提炼、一般化并独立重构进三个纯 Mathlib 模块（**0 社区依赖，全部通过 `verify.py` 275/275 三公理审计与 `to_delivery_fragment.py` 22/22 `local_check_proof` 守卫**）：
 
 | 本仓纯 Mathlib 模块 | 核心吸收工具 / 公开声明 | 上游来源（模块 / PR / 讨论 / 作者） | 核心解决什么问题 |
 | :--- | :--- | :--- | :--- |
@@ -106,7 +106,7 @@
 | :--- | :--- | :--- | :---: | :---: |
 | **`MertensRHLimit` & `COH2357/goldbach-094-cert`** | `@COH2357` · 讨论 [`#7128`](https://github.com/CGandGameEngineLearner/goldbach-proofs/discussions/7128)（PR `#7174` 因上游 `gap-of-file` 规则要求对应开放 gap 而关闭）& 讨论 [`#7183`](https://github.com/CGandGameEngineLearner/goldbach-proofs/discussions/7183)（[`COH2357/goldbach-094-cert`](https://github.com/COH2357/goldbach-094-cert)） | `MertensRHLimit` 以 `hRH` 为显式参数证 $x \ge 10^{19}$ 处 $|\sum_{p\le \lfloor x\rfloor} 1/p - (\log\log x + M_0)| \le 10^{-6}/\log x$（其零广义积分 $b\to\infty$ 极限收口核心已抽象重构入本仓 M18）；`goldbach-094-cert` 面向 Büthe `0.94` 数值壁垒证书与 MVA 区间校验 | 5（受信） / 外部仓 | 📦 讨论 & 外部仓（极限收口已入本仓 M18） |
 | **`TwistedPrimeSumGRH`** | `@JasperHuwww` · 讨论 [`#7167`](https://github.com/CGandGameEngineLearner/goldbach-proofs/discussions/7167) / 本仓 PR `#3`（[`lean/TwistedPrimeSumGRH/`](../../lean/TwistedPrimeSumGRH/)） | GRH 下扭曲特征和、剩余类和与有理点 $a/q$ 附近 `N^ε` 界（25/25 公开声明公理洁净并过 `local_check_proof`）；其 van der Corput 一/二阶导数检验已解耦重构入本仓纯 Mathlib M19 | 2（`GmSmoothedExplicitFormula`） | ✅ 已合入本仓（VdC 已解耦入 M19） |
-| **`MajorArcGRH`** | `@JasperHuwww` · 本仓 [`lean/TwistedPrimeSumGRH/MajorArcGRH.lean`](../../lean/TwistedPrimeSumGRH/MajorArcGRH.lean)，指南 [`docs/MAJOR_ARCS_GRH.md`](../MAJOR_ARCS_GRH.md) | GRH 下主弧积分：`major_arc_integral(_prime)` 把主弧上 $S_1S_2$ 换成模型 $(\mu(q)/\varphi(q))^2T_1T_2$ 对任意有界权 $\Phi$ 的积分误差 $\le 24K_m B\,Q^{5/2}\sqrt N\log^2N(\log N+1)$；`singular_integral`；二元主项 `major_arc_binary(_prime)`。θ 权版即平台题面写法（`rfl`）；`MajorArcDesk.lean` 给出题面 $\int_0^1 1_{\mathfrak M}$ 形式（`integral_deskArcs`，需 $2Q^2<M$） | **1**（基于 `TwistedPrimeSumGRH`） | 🟡 PR 待审 |
+| **`MajorArcGRH`** | `@JasperHuwww` · 本仓 [`lean/TwistedPrimeSumGRH/MajorArcGRH.lean`](../../lean/TwistedPrimeSumGRH/MajorArcGRH.lean)，指南 [`docs/MAJOR_ARCS_GRH.md`](../MAJOR_ARCS_GRH.md) | GRH 下主弧积分：`major_arc_integral(_prime)` 把主弧上 $S_1S_2$ 换成模型 $(\mu(q)/\varphi(q))^2T_1T_2$ 对任意有界权 $\Phi$ 的积分误差 $\le 24K_m B\,Q^{5/2}\sqrt N\log^2N(\log N+1)$；`singular_integral`；二元主项 `major_arc_binary(_prime)`。θ 权版即平台题面写法（`rfl`）；`MajorArcDesk.lean` 给出题面 $\int_0^1 1_{\mathfrak M}$ 形式（`integral_deskArcs`，需 $2Q^2<M$）；`MajorArcSingular.lean` 给出多位移主弧积分、截断奇异级数下界与主弧积分下界 | **1**（基于 `TwistedPrimeSumGRH`） | 🟡 PR 待审 |
 | **`ShortWindowImprovedDensity` & `LiLiuSquareRootExceptionalSet`** | `@Yukk325` / `@AaronZhu-dev` · `goldbach-proofs` 主干 `3f0615adc` | GRH 下短区间改进密度定理（6,041 行，仅 1 社区依赖 `FrontierGrhMediumZones`）与 Li–Liu 平方根级例外集骨架 | 1+ | ✅ 主干已合入 |
 | **`BvEndpointSplit` / `B22TerminalPrimeReduction` / `FiniteMajorPhaseBmorTailCutoff` / Ratios 条件三件套** | `@waaccll1123-sudo`、`@woshishabi-dashabi`、`@skayla2007`、`@rachovsky` 等 · `goldbach-proofs` 主干 `3f0615adc` | Bombieri–Vinogradov 端点切分、B22 终端素数归约、BMOR 尾截断有限主弧相位误差、以及 `RatiosConditionalPointwise` / `RatiosPrimeConductorPointwise` / `RatiosUniformPrimePairs` 条件比率接口 | 轻量 | ✅ 主干已合入 |
 | **`CenteredBVSubHalf`** | `@minjie703-lab` · PR [`#6924`](https://github.com/CGandGameEngineLearner/goldbach-proofs/pull/6924) | 对任意固定 $\sigma < 1/2$ 证中心化最坏剩余类 Bombieri–Vinogradov：$\sum_{q\le X^\sigma} \max_{(a,q)=1} |\psi(X;q,a) - \psi_{\mathrm{coprime}}(X,q)/\varphi(q)| \le C X/(\log X)^A$（关键一步 `centered_le_two_endpoint`） | **1** (`UnconditionalShort`) | 🟡 Open PR |
@@ -144,13 +144,13 @@
 | **Cut 图审计 / 无用前提拒绝 / 顾问式等价 Lint / 证书契约** | `@LarrySue` (PR `#6657`) / `@takomitkm` (PR `#6662`/`#6665`) / `@lyl7780` (PR `#6626`) | de Bruijn 扫描拒斥无用前提 `reduce-waste`；只读 SQLite Cut 图审计；跨文本命题等价提示；窗口区间证书生成器与格式契约 | 🟡 Open PR |
 | **`lean-prune-tools`** | `@Visio-Vanitas` · [`Visio-Vanitas/lean-prune-tools`](https://github.com/Visio-Vanitas/lean-prune-tools) | 零依赖 Python + `Init`-only 正确性证明的 `.olean` 常量图死模块剪枝器（`olean-prune`），以及毫秒级 SQLite 模块导入图索引与依赖环检查器（`import-index`） | 📦 外部仓公开 |
 | **`goldbach-agent`** | `@wufangsihan-bit` · [`wufangsihan-bit/goldbach-agent`](https://github.com/wufangsihan-bit/goldbach-agent) | 面向无本地 Lean 算力设备的 8 站猎手、空真前提检测器（`vacdet.py`）、批量 tactic hammer 与基于 GitHub Actions 的远程 Lean 40 秒编译流水线 | 📦 外部仓公开 |
-| **本仓工程脚本套件（`scripts/` + `verify.py`）** | 本仓独立原创（[`scripts/`](../../scripts/)） | `build_grh_stub.py`（本地 GRH 轻量编译桩，从分钟级提速至 10–25 秒）、`compile_fast.py`、`assemble_module.py`、`verify_full_mathlib.py`、`check_guards.py`、`scan_open_gaps.py`、`to_delivery_fragment.py`（21/21 模块过上游 `local_check_proof`）、`verify.py`（238/238 三公理审计） | ✅ 本仓全通 |
+| **本仓工程脚本套件（`scripts/` + `verify.py`）** | 本仓独立原创（[`scripts/`](../../scripts/)） | `build_grh_stub.py`（本地 GRH 轻量编译桩，从分钟级提速至 10–25 秒）、`compile_fast.py`、`assemble_module.py`、`verify_full_mathlib.py`、`check_guards.py`、`scan_open_gaps.py`、`to_delivery_fragment.py`（22/22 模块过上游 `local_check_proof`）、`verify.py`（275/275 三公理审计） | ✅ 本仓全通 |
 
 ---
 
 ## 与本仓模块的功能互补速查表
 
-| 你手头的子问题 | 优先直接用本仓纯 Mathlib 模块（0 外部依赖，21/21 过 `local_check_proof`） | 再视情况配合社区工具模块 |
+| 你手头的子问题 | 优先直接用本仓纯 Mathlib 模块（0 外部依赖，22/22 过 `local_check_proof`） | 再视情况配合社区工具模块 |
 | :--- | :--- | :--- |
 | 弱哥猜 `1+1+1` 接入 GRH 或对接 $4\times 10^{18}$ | `scripts/build_grh_stub.py`（本地秒编） | `Migrated/Adapter/{GRH,SmallEvenInputBinaryGoldbach}.lean`、`calr3/ternary-goldbach`、`PR #7068` |
 | 主弧精确分解、Ramanujan 和与局部模型转移 | `FareySobolevKit`、`PrescribedResiduePacketsAC`、`CongruenceVarianceCircleKit` | 官方主干 26 模块（`MajorArcRamanujanExpansion`、`MajorArcModelTransfer`） |

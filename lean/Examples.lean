@@ -47,6 +47,7 @@ import GoldbachCircleToolkit.ExplicitChebyshevMertensKit
 import GoldbachCircleToolkit.OscillatoryIntegralSmoothingKit
 import GoldbachCircleToolkit.WeilDispersionKit
 import GoldbachCircleToolkit.WindowCorrectionKit
+import GoldbachCircleToolkit.JunkValueKit
 
 namespace GoldbachCircleToolkitExamples
 
@@ -594,5 +595,13 @@ theorem windowCorrectionDemo (n : ℕ) (hn : 4 ≤ n) :
           (if Nat.Prime (n - m) then Real.log ((n - m : ℕ) : ℝ) else 0)) ≤
       (4 : ℝ) * √(n : ℝ) * (Real.log (n : ℝ)) ^ (2 : ℕ) :=
   window_correction_le n hn (Finset.range (n + 1)) le_rfl
+
+/-- Example 22: Junk values (`JunkValueKit`): an L² hypothesis without a square-integrability
+guard holds for `a · spike` at every scale `a` (the integral of a non-integrable function is `0`),
+while the guarded `eLpNorm` form excludes the spike. -/
+theorem junkValueDemo {δ : ℝ} (hδ : 0 < δ) :
+    (∀ a : ℝ, ∫ t, (a * JunkValueKit.spike δ t) ^ 2 = 0) ∧
+      MeasureTheory.eLpNorm (JunkValueKit.spike δ) 2 MeasureTheory.volume = ⊤ :=
+  ⟨JunkValueKit.unguarded_l2_holds_at_every_scale hδ, JunkValueKit.spike_eLpNorm_two hδ⟩
 
 end GoldbachCircleToolkitExamples

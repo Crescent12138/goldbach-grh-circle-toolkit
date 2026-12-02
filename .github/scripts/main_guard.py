@@ -34,26 +34,27 @@ VERIFIED_LEAN_FILES = {
 }
 HANDOFF_LEAN_PREFIXES = (
     "research_handoff/",
+    "docs/attempts/",
 )
 
-# Tier-1 (verified toolkit Lean): zero sorry/admit/axioms/unsafe/kernel-trust escapes
-# and zero compile-time meta-execution primitives (run_cmd / #eval / initialize / IO.Process).
+# Verified Lean (Tier-1/2 core): zero sorry/admit/axioms/unsafe/kernel-trust escapes
+# and zero compile-time meta-execution / IO primitives.
 FORBIDDEN_LEAN_RE = re.compile(
     r"\b(sorry|admit|native_decide|sorryAx|ofReduceBool|trustCompiler)\b"
     r"|\b(axiom|unsafe|implemented_by|extern)\b"
     r"|\b(run_cmd|builtin_initialize|initialize)\b"
     r"|#eval\b"
-    r"|\bIO\.Process\b",
+    r"|\bIO\.(Process|FS|getEnv)\b",
     re.MULTILINE,
 )
 
-# Tier-2 (research_handoff Lean): permit research proofs / decide +kernel,
-# but still block compile-time RCE primitives and unsafe/FFI/kernel-trust escapes.
+# Research sandbox Lean (research_handoff/, docs/attempts/): permit research proofs /
+# decide +kernel, but still block compile-time RCE / IO primitives and unsafe/FFI/kernel-trust escapes.
 HANDOFF_LEAN_FORBIDDEN_RE = re.compile(
     r"\b(sorryAx|ofReduceBool|trustCompiler|unsafe|implemented_by|extern)\b"
     r"|\b(run_cmd|builtin_initialize|initialize)\b"
     r"|#eval\b"
-    r"|\bIO\.Process\b",
+    r"|\bIO\.(Process|FS|getEnv)\b",
     re.MULTILINE,
 )
 
@@ -64,8 +65,9 @@ WORKFLOW_USES_RE = re.compile(
 FULL_SHA_RE = re.compile(r"^[0-9a-f]{40}$")
 DOCKER_DIGEST_RE = re.compile(r"@sha256:[0-9a-f]{64}$")
 WORKFLOW_WRITE_PERMS_RE = re.compile(
-    r"^\s*(?:permissions\s*:\s*write-all"
-    r"|(?:contents|pull-requests|id-token|actions|security-events|packages|deployments|statuses|checks)\s*:\s*write)\b",
+    r"""(?:^\s*permissions\s*:\s*["']?write-all["']?(?:\s*(?:#.*)?)?$)"""
+    r"""|(?:^\s*[a-z][a-z-]*\s*:\s*["']?write["']?(?:\s*(?:#.*)?)?$)"""
+    r"""|(?:\bpermissions\s*:\s*\{[^}\n]*:\s*["']?write["']?\b)""",
     re.MULTILINE,
 )
 
@@ -186,8 +188,14 @@ def strip_lean_comments_and_strings(src: str) -> str:
                     out.append(src[i])
                     i += 1
                 else:
-                    out.append("\u00ab\u00bb")
-                    out.append("\n" * src.count("\n", i, close + 1))
+                    inner = src[i + 1 : close]
+                    # Preserve identifier characters so Lean guillemet escapes like
+                    # `«sorryAx»`, `Lean.«ofReduceBool»`, or `IO.«Process»` stay
+                    # visible to FORBIDDEN_LEAN_RE, while sanitizing punctuation
+                    # so quotes/braces/comments inside guillemets cannot desync the lexer.
+                    out.append(
+                        "".join(ch if (ch.isalnum() or ch in "_.\n") else "_" for ch in inner)
+                    )
                     i = close + 1
             elif src[i] == "r":
                 raw_end = _raw_string_end(src, i)

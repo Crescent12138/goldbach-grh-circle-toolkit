@@ -224,6 +224,42 @@ AUDIT_DECLS = [
     "GoldbachCircleToolkit.weil_one_third_and_two_fifths_margin",
     "GoldbachCircleToolkit.window_correction_le",
     "GoldbachCircleToolkit.window_correction_ico_le",
+    "JunkValueKit.tsum_of_divergent",
+    "JunkValueKit.tsum_harmonic",
+    "JunkValueKit.tprod_of_not_multipliable",
+    "JunkValueKit.tsum_of_hasSum",
+    "JunkValueKit.summable_of_tsum_ne_zero",
+    "JunkValueKit.multipliable_of_tprod_ne_one",
+    "JunkValueKit.integral_of_not_integrable",
+    "JunkValueKit.integrable_of_integral_ne_zero",
+    "JunkValueKit.spike_nonneg",
+    "JunkValueKit.spike_integrable",
+    "JunkValueKit.spike_sq_eq",
+    "JunkValueKit.spike_sq_not_integrable",
+    "JunkValueKit.spike_integral_pos",
+    "JunkValueKit.unguarded_l2_holds_at_every_scale",
+    "JunkValueKit.spike_not_memLp",
+    "JunkValueKit.spike_eLpNorm_two",
+    "JunkValueKit.deriv_abs_at_zero",
+    "JunkValueKit.differentiableAt_of_deriv_ne_zero",
+    "JunkValueKit.logDeriv_at_zero",
+    "JunkValueKit.div_by_zero",
+    "JunkValueKit.inv_of_zero",
+    "JunkValueKit.log_at_zero",
+    "JunkValueKit.log_of_negative",
+    "JunkValueKit.sqrt_of_negative",
+    "JunkValueKit.rpow_zero_zero",
+    "JunkValueKit.nat_sub_truncates",
+    "JunkValueKit.nat_sub_cast_ne",
+    "JunkValueKit.nat_div_floors",
+    "JunkValueKit.nat_div_zero",
+    "JunkValueKit.int_toNat_negative",
+    "JunkValueKit.sSup_unbounded",
+    "JunkValueKit.sSup_of_empty",
+    "JunkValueKit.toReal_of_top",
+    "JunkValueKit.zeta_at_one",
+    "JunkValueKit.gamma_at_zero",
+    "JunkValueKit.gamma_at_neg_nat",
     "GoldbachCircleToolkitExamples.shortWindowSobolevDemo",
     "GoldbachCircleToolkitExamples.greedyHittingSetDemo",
     "GoldbachCircleToolkitExamples.vinogradovHalfDemo",
@@ -263,6 +299,7 @@ AUDIT_DECLS = [
     "GoldbachCircleToolkitExamples.twistedKloostermanPrimeDemo",
     "GoldbachCircleToolkitExamples.weilDispersionOneThirdMarginDemo",
     "GoldbachCircleToolkitExamples.windowCorrectionDemo",
+    "GoldbachCircleToolkitExamples.junkValueDemo",
 ]
 
 
@@ -294,7 +331,7 @@ def discover_ordered_modules(lean_root: Path) -> list[tuple[str, Path]]:
 
     import_re = re.compile(r"^\s*import\s+GoldbachCircleToolkit\.([A-Za-z0-9_']+)\b")
     deps: dict[str, set[str]] = {name: set() for name in files}
-    dependents: dict[str, list[str]] = {name: [] for name in files}
+    dependents: dict[str, set[str]] = {name: set() for name in files}
 
     for name, src in files.items():
         in_block = 0
@@ -316,9 +353,9 @@ def discover_ordered_modules(lean_root: Path) -> list[tuple[str, Path]]:
             m = import_re.match(line)
             if m:
                 dep = m.group(1)
-                if dep in files and dep != name:
+                if dep in files and dep != name and dep not in deps[name]:
                     deps[name].add(dep)
-                    dependents[dep].append(name)
+                    dependents[dep].add(name)
             elif not stripped.startswith("import "):
                 break
 
