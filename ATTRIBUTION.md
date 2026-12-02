@@ -35,6 +35,7 @@ This repository explicitly distinguishes between **components authored independe
 | `scripts/audit_statements.py` | 原创标准库 Python 脚本 | 冻结陈述垃圾值审计（J1–J13 规则、空范围规则 V1/V2 + 证明侧垃圾值引理/空真结案提示 P1；V1/V2 由 `@yanshiqwq` 在 #110 评审中提议，V2 与 `@MarchBeta2087` 的 `check_nonvacuity.py`（goldbach-proofs#7275）同类），`repo` 模式审计 `research/gaps.json`、全部切题前提与已证 Task/Refute；附 `tests/test_audit_statements.py`。 |
 | `scripts/lemma_index.py` | 原创标准库 Python 脚本 | 可导入引理索引：检索 goldbach-proofs 主线 `Conjectures.*` 与 `Main`/`New.*` 的公开定理并标注种类、假设、有限区间与导入成本；复用 `audit_statements.py` 的解析与 V1/V2 判定；附 `tests/test_lemma_index.py` 与 `docs/LEMMA_INDEX.md`。 |
 | `lean/GoldbachCircleToolkit/ResidueSecondMomentKit.lean` | `@Tsuihanxx` 独立贡献，Apache-2.0，纯 Mathlib，无新增公理 | `residue_second_moment` 用四元组换序证明固定目标余数类的有序和表示计数二阶矩恒等式。由 GPT‑6.2 Astra 经 Responses API 辅助生成，并经锁定工具链核验。 |
+| `lean/GoldbachCircleToolkit/MixedRadixRepresentationKit.lean` | `@Tsuihanxx` 独立贡献，Apache-2.0，纯 Mathlib，无新增公理 | 低位取模、无进位时的带权表示数与任意阶矩。由 GPT‑6.2 Astra Max 与 Sol Max 经 Responses API 辅助生成，Codex 编写数值实例并运行核验。 |
 | `lean/Examples.lean` | 原创 Lean 4.36.0 调用示例（纯 Mathlib） | 独立编写的端到端调用示例集，覆盖 `lean/GoldbachCircleToolkit/` 下全部纯 Mathlib 模块的直接调用。 |
 | `verify.py` | 原创一键复验脚本 | 自动检测 `goldbach-proofs/lean` 缓存，自动发现并编译全部纯 Mathlib Lean 模块与 `Examples.lean` 至临时目录、校验严格 LF 行尾，并对 `AUDIT_DECLS` 全部公开声明执行 `#print axioms` 严格白名单核验。 |
 | `docs/tooling/COMMUNITY_TOOLS_CATALOG.md` & `docs/tooling/TOOLKIT_GUIDE.md` | 独立整理的导航索引与场景化使用指南（不拷贝第三方源码） | 梳理截至 `2026-12-01` 的弱哥猜与哥猜社区六大类实用工具（均标注原作者与原 PR/仓库链接），并提供按任务场景的选型决策树与避坑指南。 |
