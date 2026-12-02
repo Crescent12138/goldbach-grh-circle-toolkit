@@ -23,6 +23,7 @@ Worked examples for all pure-Mathlib modules in `GoldbachCircleToolkit`:
 - `ExplicitChebyshevMertensKit`
 - `OscillatoryIntegralSmoothingKit`
 - `WeilDispersionKit`
+- `ChebyshevKernelSieveKit`
 Pure Mathlib (zero GRH or external axioms).
 -/
 import GoldbachCircleToolkit.FareySobolevKit
@@ -45,6 +46,7 @@ import GoldbachCircleToolkit.SelbergSieveWheelKit
 import GoldbachCircleToolkit.ExplicitChebyshevMertensKit
 import GoldbachCircleToolkit.OscillatoryIntegralSmoothingKit
 import GoldbachCircleToolkit.WeilDispersionKit
+import GoldbachCircleToolkit.ChebyshevKernelSieveKit
 
 namespace GoldbachCircleToolkitExamples
 
@@ -580,5 +582,50 @@ theorem weilDispersionOneThirdMarginDemo {N R₀ M₁ L : ℝ}
       (R₀ ≤ N ^ (1 / 3 : ℝ) / L ^ (2 / 3 : ℝ) → M₁ * R₀ ^ (3 / 2 : ℝ) / N ≤ 1 / L) :=
   ⟨fun hR27 => kloosterman1926_two_sevenths_margin hN hR hL hR27 hM,
    fun hR13 => (weil_one_third_and_two_fifths_margin hN hR hL).1 hR13 hM⟩
+
+/-- Example 21a: 15-digit certified binary-bucket log grid at `n = 10^12`
+(`ChebyshevKernelSieveKit`): `rawBounds` has width `≤ 10^18` (`10^-12` after dividing by
+`D_const = 10^30`) and `tagOK (10^12) = true` brackets `gridScale * log (10^12)`. -/
+theorem chebyshevLogGrid64BitDemo :
+    (ChebyshevKernelSieve.rawBounds (10 ^ 12)).2 ≤
+        (ChebyshevKernelSieve.rawBounds (10 ^ 12)).1 + 1000000000000000000 ∧
+      (ChebyshevKernelSieve.fastAbsTag (10 ^ 12) : ℝ) ≤
+        (ChebyshevKernelSieve.gridScale : ℝ) * Real.log ((10 ^ 12 : ℕ) : ℝ) ∧
+      (ChebyshevKernelSieve.gridScale : ℝ) * Real.log ((10 ^ 12 : ℕ) : ℝ) ≤
+        (ChebyshevKernelSieve.utag (10 ^ 12) : ℝ) := by
+  have hgap := ChebyshevKernelSieve.rawBounds_gap_le (10 ^ 12) (by norm_num) (by norm_num)
+  have hok := ChebyshevKernelSieve.tightOK_and_gap (10 ^ 12) (by norm_num) (by norm_num)
+  have htag := ChebyshevKernelSieve.tagOK_sound (10 ^ 12) hok
+  exact ⟨hgap, htag.1, htag.2⟩
+
+/-- Example 21b: Exact `O(1)` `(card, wt)` recovery via `mod (2^64 - 1)^2` paired with
+zero-loss depth-13 `CTree` page lookup (`ChebyshevKernelSieveKit`). -/
+theorem chebyshevPolyCntWtCTreeDemo (S : Finset ℕ) (f : ℕ → ℕ)
+    (hcard : S.card < ChebyshevKernelSieve.M64) (hwt : S.sum f < ChebyshevKernelSieve.M64)
+    (v j : ℕ) (hj : j < 4194304) :
+    let rem := HMod.hMod (ChebyshevKernelSieve.polySum S f)
+      (ChebyshevKernelSieve.M64 * ChebyshevKernelSieve.M64)
+    HMod.hMod rem ChebyshevKernelSieve.M64 = S.card ∧
+      rem / ChebyshevKernelSieve.M64 = S.sum f ∧
+      ChebyshevKernelSieve.digit64
+        (ChebyshevKernelSieve.seek (ChebyshevKernelSieve.mkPageTree 32768 13 v) 13 (j >>> 9))
+        (j &&& 511) = ChebyshevKernelSieve.digit64 v j := by
+  obtain ⟨hc, hw⟩ := ChebyshevKernelSieve.polySum_cnt_wt_exact S f hcard hwt
+  exact ⟨hc, hw, ChebyshevKernelSieve.digit64_seek_page512 v j hj⟩
+
+/-- Example 21c: Parameterized exact-integer quadratic room guard at rational threshold
+`47 / 50 = 0.94` paired with mod-30 wheel coprimality and periodic sieve bitmask soundness
+(`ChebyshevKernelSieveKit`). -/
+theorem chebyshevRoomGuardAndWheelDemo {scale a u b j L : ℕ}
+    (hscale : 0 < scale) (hguard : ChebyshevKernelSieve.roomCheckExact scale 47 50 a u = true)
+    (hL : 448 ≤ L) (hj : j < L) :
+    (u : ℝ) / (scale : ℝ) ≤ (a : ℝ) + ((47 : ℝ) / (50 : ℝ)) * Real.sqrt (a : ℝ) ∧
+      Nat.Coprime (ChebyshevKernelSieve.val30 b j) 30 ∧
+      (ChebyshevKernelSieve.pat30Fast L 7).testBit j =
+        decide (7 ∣ ChebyshevKernelSieve.val30 0 j) := by
+  have hroom := ChebyshevKernelSieve.roomCheckExact_sound scale 47 50 a u hscale (by decide) hguard
+  have hcop := ChebyshevKernelSieve.val30_coprime_30 b j
+  have hpat := ChebyshevKernelSieve.pat30Fast_testBit L 7 (by decide) (by decide) hL j hj
+  exact ⟨hroom, hcop, hpat⟩
 
 end GoldbachCircleToolkitExamples

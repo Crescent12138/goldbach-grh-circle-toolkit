@@ -113,7 +113,7 @@
 | **`CenteredTriangleReduction` / `CenteredTriangleRhBound` / `RhPsi1Explicit`** | `@wuduanduan` · PR [`#6677`](https://github.com/CGandGameEngineLearner/goldbach-proofs/pull/6677) | 中心化 von Mangoldt 三角双和 $\sum (\Lambda(a)-1)(\Lambda(b)-1)$ 精确归约至单和 $\sum (\Lambda(a)-1)(\psi(N-a)-(N-a))$，配套显式 RH 界与 $\psi_1$ 显式误差 | **0–2** | 🟡 Open PR |
 | **BMOR 显式加权零点和 & 显式零区域地基** | `@Marscarponetomako` (PR [`#6149`](https://github.com/CGandGameEngineLearner/goldbach-proofs/pull/6149)) / `@zzxxyy2007` (PR [`#6867`](https://github.com/CGandGameEngineLearner/goldbach-proofs/pull/6867)) | BMOR 显式加权零点和参考证明；显式零区域与 Mertens 常数求值地基 | Research 工件 | 🟡 参考工件 |
 | **严格素数和端点判据与 Mertens 分段误差归约** | `@yousizaitianqiong` · PR [`#7110`](https://github.com/CGandGameEngineLearner/goldbach-proofs/pull/7110) | 严格素数和端点判据，并将 Mertens 分段误差界做清晰归约 | **0** | 🟡 Open PR（✅ 严格/闭端点判据已吸收重构入本仓 M18） |
-| **本仓 `ExplicitChebyshevMertensKit` + `OscillatoryIntegralSmoothingKit`** | 本仓独立重构与扩展（[`lean/GoldbachCircleToolkit/`](../lean/GoldbachCircleToolkit/)） | 无条件 $\psi-\theta$ 桥 + Schoenfeld $\theta$-转移、Mertens Abel + 零广义积分 $b\to\infty$ 极限收口（`c·t/log t` 与 RH `c·t^α` 闭式）、严格/闭阶跃端点判据、纯 Mathlib van der Corput 一/二阶导数检验与三角平滑核复 Mellin 闭式/二次衰减 | **0** | ✅ 本仓 `verify.py` 全通 |
+| **本仓 `ExplicitChebyshevMertensKit` + `OscillatoryIntegralSmoothingKit` + `ChebyshevKernelSieveKit`** | 本仓纯 Mathlib 模块（[`lean/GoldbachCircleToolkit/`](../lean/GoldbachCircleToolkit/)；M21 由 `@xiyveyveyve` 独立贡献） | 无条件 $\psi-\theta$ 桥 + Schoenfeld $\theta$-转移、Mertens Abel + 零广义积分 $b\to\infty$ 极限收口、严格/闭阶跃端点判据、纯 Mathlib van der Corput 检验与三角平滑核复 Mellin；以及 **M21 内核验证 Chebyshev 筛法底座（64-bit $10^{-12}$ 对数网格、Mod-30 轮筛、256-bit Moment-SWAR、base-$2^{64}$ 多项式 `(cnt, wt)` 提取、`CTree` 页树与参数化无浮点二次守卫）** | **0** | ✅ 本仓 `verify.py` 全通 |
 
 ---
 
@@ -158,7 +158,7 @@
 | 轮模筛法、Selberg 筛权恒等式与指定剩余类 | `SelbergSieveWheelKit`（M17：Selberg 奇无平方恒等式 + 任意无平方轮模 CRT 界）、`ArithProgCircleKit`、`FiberGaussCircleKit`、`PrescribedResiduePacketsAC` | `SelbergTwinG1Lower`、`GsfLogPowerLower`、`PrimeHarmonicAsymptotic`、`LocalizedPrimeWeightExtraction` |
 | Linnik 幂和重数、$K$-移位桥、零对角 Parseval 与次弧带符号优控 | `SelbergSieveWheelKit`（M17：任意底数幂和重数 + 6 幂 `77,760` + 精确 $K$ 项二幂拆分与短区间/有限 Goldbach 桥）、`LinnikZeroDiagMajorantKit`、`FejerSamplingKit` | 主干具体 $K=11/12$ 实例模块 |
 | 多项式 6/8 阶矩、障碍判定、重因子剥离与全次数 Weyl–Hua | `PolynomialMomentBarrierKit`、`QuadraticStructuralDecompKit`、`PolynomialEnergyKit`、`WeylDifferencingHuaKit` | `Hua/HughesWooleyCubicEighthMoment`、`MomentLadder`、`FourDistinctBlockSpectrum` |
-| 显式 $\psi/\theta/\text{Mertens}$ 极限收口、阶跃端点与缺失类 Fourier 峰值 | `ExplicitChebyshevMertensKit`（M18：$\psi-\theta$ + Schoenfeld $\theta$ + Mertens 零广义积分极限收口 + 严格/闭阶跃端点 + 加权缺失类 Fourier 峰值）、`PlancherelMellinPrimeKit` | `COH2357/goldbach-094-cert`（$[10^{12},10^{19}]$ 数值壁垒）、`CenteredBVSubHalf`、`CenteredTriangleReduction`、`ShortWindowImprovedDensity` |
+| 显式 $\psi/\theta/\text{Mertens}$ 极限收口、内核筛法与阶跃端点 | `ExplicitChebyshevMertensKit`（M18：$\psi-\theta$ + Schoenfeld $\theta$ + Mertens 零广义积分极限收口 + 严格/闭阶跃端点 + 加权缺失类 Fourier 峰值）、`ChebyshevKernelSieveKit`（M21：64-bit $10^{-12}$ 对数网格 + Mod-30 轮筛 + 256-bit Moment-SWAR + base-$2^{64}$ 多项式 `(cnt, wt)` 与 `CTree` + 参数化无浮点二次守卫）、`PlancherelMellinPrimeKit` | `COH2357/goldbach-094-cert`（$[10^{12},10^{19}]$ 数值壁垒）、`CenteredBVSubHalf`、`CenteredTriangleReduction`、`ShortWindowImprovedDensity` |
 | 多 Agent 攻坚、编译加速与提交前零失误质检 | `scripts/build_grh_stub.py`、`compile_fast.py`、`verify_full_mathlib.py`、`check_guards.py`、`to_delivery_fragment.py` | `goldbach-proof-teams`（PR `#7124`/`#7144`/`#7243`）、`WESSELL0` 回放预算评估、`lean-prune-tools` |
 
 ---

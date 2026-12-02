@@ -248,6 +248,38 @@
       ]
     },
     {
+      "id": "ChebyshevKernelSieveKit",
+      "kind": "lean",
+      "stage": "explicit-bounds",
+      "summary": "15 位精度 64-bit 对数网格、Mod-30 轮筛、256-bit Moment-SWAR、base-2^64 多项式 (cnt, wt) 提取、CTree 页树与无浮点二次守卫",
+      "path": "lean/GoldbachCircleToolkit/ChebyshevKernelSieveKit.lean",
+      "symbols": [
+        "ChebyshevKernelSieve.logTwoBounds",
+        "ChebyshevKernelSieve.rawBounds_gap_le",
+        "ChebyshevKernelSieve.tightOK_and_gap",
+        "ChebyshevKernelSieve.repKMul_eq_repK",
+        "ChebyshevKernelSieve.fldDiv_eq_fld",
+        "ChebyshevKernelSieve.digit64Div_eq_digit64",
+        "ChebyshevKernelSieve.pat30Fast_testBit",
+        "ChebyshevKernelSieve.groupAllows_testBit",
+        "ChebyshevKernelSieve.swarStep_fast_inv",
+        "ChebyshevKernelSieve.momStep256_inv",
+        "ChebyshevKernelSieve.polySum_cnt_wt_exact",
+        "ChebyshevKernelSieve.digit64_seek_page512",
+        "ChebyshevKernelSieve.roomCheckExact_sound",
+        "ChebyshevKernelSieve.momStripUpper256_sound",
+        "ChebyshevKernelSieve.fiberSum_lower_of_tag"
+      ],
+      "import": "GoldbachCircleToolkit.ChebyshevKernelSieveKit",
+      "imports": [
+        "Mathlib"
+      ],
+      "references": [
+        "docs/CHEBYSHEV_KERNEL_SIEVE_KIT.md",
+        "docs/MIDSEG_EXTENSION_NOTES.md"
+      ]
+    },
+    {
       "id": "PolynomialMomentBarrierKit",
       "kind": "lean",
       "stage": "polynomial",
@@ -734,6 +766,17 @@
       "stage": "explicit-bounds",
       "summary": "Chebyshev 中段延拓笔记",
       "path": "docs/MIDSEG_EXTENSION_NOTES.md"
+    },
+    {
+      "id": "CHEBYSHEV_KERNEL_SIEVE_KIT",
+      "kind": "document",
+      "stage": "explicit-bounds",
+      "summary": "ChebyshevKernelSieveKit 架构、与 MIDSEG_EXTENSION_NOTES 四个结构性阻碍的对照及用法",
+      "path": "docs/CHEBYSHEV_KERNEL_SIEVE_KIT.md",
+      "references": [
+        "docs/MIDSEG_EXTENSION_NOTES.md",
+        "lean/GoldbachCircleToolkit/ChebyshevKernelSieveKit.lean"
+      ]
     },
     {
       "id": "SESSION_HANDOFF_2026-12-01",
