@@ -356,6 +356,63 @@
       ]
     },
     {
+      "id": "ResidueSecondMomentKit",
+      "kind": "lean",
+      "stage": "residue",
+      "summary": "固定目标余数类上，有序和表示数的平方和等于两侧差值和余数计数的乘积和。",
+      "path": "lean/GoldbachCircleToolkit/ResidueSecondMomentKit.lean",
+      "symbols": [
+        "residue_second_moment",
+        "representationCount",
+        "differenceCount"
+      ],
+      "import": "GoldbachCircleToolkit.ResidueSecondMomentKit",
+      "imports": [
+        "Mathlib"
+      ]
+    },
+    {
+      "id": "MixedRadixRepresentationKit",
+      "kind": "lean",
+      "stage": "residue",
+      "summary": "混合进位制的低位取模、带权表示数及其任意阶矩的乘积公式",
+      "path": "lean/GoldbachCircleToolkit/MixedRadixRepresentationKit.lean",
+      "symbols": [
+        "digit_representation_product",
+        "encode_split",
+        "mod_radix_product_eq_prefix",
+        "same_low_residue_iff",
+        "encoded_targets_eq_sum_image",
+        "encoded_moments_factor",
+        "weighted_sum_at_low_digits"
+      ],
+      "import": "GoldbachCircleToolkit.MixedRadixRepresentationKit",
+      "imports": [
+        "Mathlib"
+      ]
+    },
+    {
+      "id": "JunkValueKit",
+      "kind": "lean",
+      "stage": "verify",
+      "summary": "Mathlib 垃圾值约定（发散 ∑'=0、不可积 ∫=0、deriv、x/0、ℕ 截断减法、riemannZeta 1 等）逐条成定理，Li–Liu 前提击穿机制与守卫形式",
+      "path": "lean/GoldbachCircleToolkit/JunkValueKit.lean",
+      "symbols": [
+        "unguarded_l2_holds_at_every_scale",
+        "spike_eLpNorm_two",
+        "tsum_harmonic",
+        "zeta_at_one",
+        "integrable_of_integral_ne_zero"
+      ],
+      "references": [
+        "docs/JUNK_VALUES.md"
+      ],
+      "import": "GoldbachCircleToolkit.JunkValueKit",
+      "imports": [
+        "Mathlib"
+      ]
+    },
+    {
       "id": "TwistedPrimeSumGRH",
       "kind": "lean",
       "stage": "explicit-bounds",
@@ -624,19 +681,6 @@
       "output": "断链列表与汇总；有断链时退出码 1"
     },
     {
-      "id": "check_readme_counts",
-      "kind": "cli",
-      "stage": "verify",
-      "summary": "从仓库真实状态派生并校验 README/ATTRIBUTION/文档中的手写计数",
-      "path": "scripts/check_readme_counts.py",
-      "argv": [
-        "python",
-        "scripts/check_readme_counts.py"
-      ],
-      "requires": "无需网络；在仓库根运行",
-      "output": "派生真值与不一致列表；有漂移时退出码 1"
-    },
-    {
       "id": "verify",
       "kind": "cli",
       "stage": "verify",
@@ -650,6 +694,46 @@
       ],
       "requires": "已构建 Lean 4.36.0 + Mathlib 项目",
       "output": "编译、公理审计结果与退出码"
+    },
+    {
+      "id": "audit_statements",
+      "kind": "cli",
+      "stage": "verify",
+      "summary": "冻结陈述/证明的垃圾值与空范围审计（J1–J13、V1–V2、空真结案提示 P1），可审计整个 goldbach-proofs 检出",
+      "path": "scripts/audit_statements.py",
+      "argv": [
+        "python",
+        "scripts/audit_statements.py",
+        "text",
+        "∀ g : ℝ → ℂ, (∫ t, ‖g t‖ ^ 2) ≤ 1 → True"
+      ],
+      "requires": "Python 3.10+",
+      "output": "findings on stdout; repo mode writes Markdown/JSON reports"
+    },
+    {
+      "id": "lemma_index",
+      "kind": "cli",
+      "stage": "discover",
+      "summary": "可导入引理索引：在 goldbach-proofs 主线上按常量/文本/名称检索 Conjectures.* 与 Main/New.* 的公开定理，标注种类（定理/证伪/拆题前提/空真）、RH/GRH 假设、有限区间、导入回放成本与引用数",
+      "path": "scripts/lemma_index.py",
+      "argv": [
+        "python",
+        "scripts/lemma_index.py",
+        "search",
+        "lemma-index.json.gz",
+        "--uses",
+        "Chebyshev.psi",
+        "sqrt"
+      ],
+      "requires": "Python 3.9+; 先运行 build 生成索引（需要 goldbach-proofs 检出）",
+      "output": "ranked matches with import line, cost and permalink; build writes a gzip JSON index"
+    },
+    {
+      "id": "LEMMA_INDEX",
+      "kind": "document",
+      "stage": "discover",
+      "summary": "引理索引使用说明：检索示例、排序规则、导入成本与局限",
+      "path": "docs/LEMMA_INDEX.md"
     },
     {
       "id": "certify_uncond_k5_k6_exact",
@@ -922,6 +1006,13 @@
       "stage": "iterate",
       "summary": "Agent 工具链的调用顺序及交接字段",
       "path": "docs/tooling/AGENT_TOOL_WORKFLOWS.md"
+    },
+    {
+      "id": "JUNK_VALUES",
+      "kind": "document",
+      "stage": "verify",
+      "summary": "垃圾值陷阱指南：桌面事件（Li–Liu 反证、Ratios 空真结案）、审计规则、陈述撰写守卫清单",
+      "path": "docs/JUNK_VALUES.md"
     }
   ]
 }

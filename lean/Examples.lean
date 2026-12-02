@@ -24,6 +24,8 @@ Worked examples for all pure-Mathlib modules in `GoldbachCircleToolkit`:
 - `OscillatoryIntegralSmoothingKit`
 - `WeilDispersionKit`
 - `WindowCorrectionKit`
+- `JunkValueKit`
+- `ResidueSecondMomentKit`
 - `ChebyshevKernelSieveKit`
 Pure Mathlib (zero GRH or external axioms).
 -/
@@ -48,6 +50,9 @@ import GoldbachCircleToolkit.ExplicitChebyshevMertensKit
 import GoldbachCircleToolkit.OscillatoryIntegralSmoothingKit
 import GoldbachCircleToolkit.WeilDispersionKit
 import GoldbachCircleToolkit.WindowCorrectionKit
+import GoldbachCircleToolkit.JunkValueKit
+import GoldbachCircleToolkit.ResidueSecondMomentKit
+import GoldbachCircleToolkit.MixedRadixRepresentationKit
 import GoldbachCircleToolkit.ChebyshevKernelSieveKit
 
 namespace GoldbachCircleToolkitExamples
@@ -596,6 +601,54 @@ theorem windowCorrectionDemo (n : ℕ) (hn : 4 ≤ n) :
           (if Nat.Prime (n - m) then Real.log ((n - m : ℕ) : ℝ) else 0)) ≤
       (4 : ℝ) * √(n : ℝ) * (Real.log (n : ℝ)) ^ (2 : ℕ) :=
   window_correction_le n hn (Finset.range (n + 1)) le_rfl
+
+/-- Example 22: Junk values (`JunkValueKit`): an L² hypothesis without a square-integrability
+guard holds for `a · spike` at every scale `a` (the integral of a non-integrable function is `0`),
+while the guarded `eLpNorm` form excludes the spike. -/
+theorem junkValueDemo {δ : ℝ} (hδ : 0 < δ) :
+    (∀ a : ℝ, ∫ t, (a * JunkValueKit.spike δ t) ^ 2 = 0) ∧
+      MeasureTheory.eLpNorm (JunkValueKit.spike δ) 2 MeasureTheory.volume = ⊤ :=
+  ⟨JunkValueKit.unguarded_l2_holds_at_every_scale hδ, JunkValueKit.spike_eLpNorm_two hδ⟩
+
+/-- The second moment of ordered representations over the even target class. -/
+theorem residueSecondMomentDemo (P : Finset ℤ) :
+    (∑ n ∈ (ResidueGoldbachMoment.sumSupport P P).filter
+      (fun (n : ℤ) => (n : ZMod 2) = 0),
+      (ResidueGoldbachMoment.representationCount P P n) ^ 2) =
+    ∑ d ∈ ResidueGoldbachMoment.differenceSupport P, ∑ c : ZMod 2,
+      ResidueGoldbachMoment.differenceCount (m := 2) P d c *
+        ResidueGoldbachMoment.differenceCount (m := 2) P (-d) (-c) := by
+  simpa only [zero_sub] using ResidueGoldbachMoment.residue_second_moment P P (0 : ZMod 2)
+
+section MixedRadixExample
+
+open MixedRadixRepresentation
+
+private def exampleRadices : Fin 3 → ℕ := ![10, 7, 9]
+private def exampleTarget : Fin 3 → ℕ := ![2, 1, 3]
+private def exampleDigits : Fin 3 → Finset ℕ :=
+  ![{0, 1, 2}, {0, 1}, {0, 1, 2, 3}]
+
+/-- There are exactly 24 ordered sums with encoded target 222 in these three digit windows. -/
+theorem mixedRadixTwentyFourDemo :
+    (((Fintype.piFinset exampleDigits).product (Fintype.piFinset exampleDigits)).filter
+      (fun p => encode 3 exampleRadices p.1 + encode 3 exampleRadices p.2 = 222)).card = 24 := by
+  classical
+  have htarget : ∀ i, exampleTarget i < exampleRadices i := by decide
+  have hcarry : ∀ i, ∀ x ∈ exampleDigits i, ∀ y ∈ exampleDigits i,
+      x + y < exampleRadices i := by
+    intro i x hx y hy
+    fin_cases i <;>
+      simp [exampleDigits, exampleRadices, Finset.mem_insert, Finset.mem_singleton] at hx hy ⊢ <;>
+      omega
+  have h := digit_representation_product (R := ℕ) 3 exampleRadices exampleTarget
+    exampleDigits exampleDigits (fun _ _ => 1) (fun _ _ => 1) htarget hcarry
+  have hencode : encode 3 exampleRadices exampleTarget = 222 := by decide
+  rw [hencode] at h
+  simp [Finset.sum_const] at h
+  exact h.trans (by decide)
+
+end MixedRadixExample
 
 /-- Example 22a (`ChebyshevKernelSieveKit`): `rawBounds` has width `≤ 10^18` (`10^-12` after dividing by
 `D_const = 10^30`) and `tagOK (10^12) = true` brackets `gridScale * log (10^12)`. -/
