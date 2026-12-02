@@ -50,6 +50,7 @@ import GoldbachCircleToolkit.OscillatoryIntegralSmoothingKit
 import GoldbachCircleToolkit.WeilDispersionKit
 import GoldbachCircleToolkit.WindowCorrectionKit
 import GoldbachCircleToolkit.JunkValueKit
+import GoldbachCircleToolkit.FiniteQuadraticFibersKit
 import GoldbachCircleToolkit.ResidueSecondMomentKit
 
 namespace GoldbachCircleToolkitExamples
@@ -616,5 +617,14 @@ theorem residueSecondMomentDemo (P : Finset ℤ) :
       ResidueGoldbachMoment.differenceCount (m := 2) P d c *
         ResidueGoldbachMoment.differenceCount (m := 2) P (-d) (-c) := by
   simpa only [zero_sub] using ResidueGoldbachMoment.residue_second_moment P P (0 : ZMod 2)
+
+
+/-- Exactly two residues modulo 15 have the same square as 3. -/
+theorem squareRootCountFifteenDemo : SquarefreeQuadraticRoots.rootCard 15 3 = 2 := by
+  change SquarefreeQuadraticRoots.rootCard (3*5) 3 = 2
+  rw [SquarefreeQuadraticRoots.root_card_coprime_mul (by decide : Nat.Coprime 3 5)]
+  rw [SquarefreeQuadraticRoots.root_card_odd_prime (by decide : Nat.Prime 3) (by decide),
+      SquarefreeQuadraticRoots.root_card_odd_prime (by decide : Nat.Prime 5) (by decide)]
+  decide
 
 end GoldbachCircleToolkitExamples

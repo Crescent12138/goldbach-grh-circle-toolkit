@@ -340,6 +340,35 @@
       ]
     },
     {
+      "id": "FiniteQuadraticFibersKit",
+      "kind": "lean",
+      "stage": "residue",
+      "summary": "逐坐标平方纤维、奇平方自由模数和奇素数幂的平方根计数、二次高斯和能量",
+      "path": "lean/GoldbachCircleToolkit/FiniteQuadraticFibersKit.lean",
+      "symbols": [
+        "square_fiber_sum_by_signs",
+        "full_square_fiber_card",
+        "square_pushforward_energy_le",
+        "root_card_coprime_mul",
+        "root_card_odd_prime",
+        "root_card_odd_squarefree",
+        "root_card_odd_squarefree_nat_filter",
+        "root_card_square_eq_zero",
+        "root_card_square_of_exact_valuation",
+        "collision_card_eq_zero_product_card",
+        "collision_card_coprime_mul",
+        "collision_card_odd_prime_pow",
+        "gauss_energy_radical",
+        "gauss_energy_linear",
+        "gauss_energy_radical_finite",
+        "gauss_energy_linear_finite"
+      ],
+      "import": "GoldbachCircleToolkit.FiniteQuadraticFibersKit",
+      "imports": [
+        "Mathlib"
+      ]
+    },
+    {
       "id": "JunkValueKit",
       "kind": "lean",
       "stage": "verify",
