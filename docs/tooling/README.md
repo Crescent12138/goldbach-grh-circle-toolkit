@@ -11,6 +11,8 @@
 | [`TOOLKIT_GUIDE.md`](./TOOLKIT_GUIDE.md) | 场景化工具实战引导：6 大场景的选型决策树、一键复验命令与高频踩坑清单。 |
 | [`COMMUNITY_TOOLS_CATALOG.md`](./COMMUNITY_TOOLS_CATALOG.md) | 上游与社区工具分类总目录（只做导航索引与互补选型对照，不拷贝第三方源码；归属见 [`ATTRIBUTION.md`](../../ATTRIBUTION.md)）。 |
 | [`WINDOWS_WORKFLOW.md`](./WINDOWS_WORKFLOW.md) | Windows + PowerShell 本地工作流：代理 / HTTP2 断流、工作区复用、提交前两道本地检查。 |
+| [`AI_CODE_AUDIT_PROMPT.md`](./AI_CODE_AUDIT_PROMPT.md) | 众包 AI 安全分拣与代码审计提示词：零容忍反提示词注入扫描、三级分拣（小模型 / CI+内核 / 人工）与标准回执模板。 |
+| [`GOVERNANCE_ROADMAP.md`](./GOVERNANCE_ROADMAP.md) | 官方化正规维护、并发零冲突演进与 15 分钟无损冷备回滚路线图。 |
 
 ## 2. 工具目录（单一事实源）
 
@@ -42,6 +44,8 @@ Lean 条目另有 `import` / `imports` 字段；把模块路径去掉 `lean/` �
 | [`scripts/check_guards.py`](../../scripts/check_guards.py) | 串联上游 `local_check_proof`、`outside-guard.mjs imports/closure`（`comm_deps ≤ 16`）。 |
 | [`scripts/desk_radar.py`](../../scripts/desk_radar.py) | 研究台释放雷达（轮询公开 API，写本地日志）。 |
 | [`scripts/lean_project.py`](../../scripts/lean_project.py) | 上游 CLI 共用的 Lean 环境引导（供其他脚本 import，不是独立 CLI）。 |
+| [`scripts/check_api_signatures.py`](../../scripts/check_api_signatures.py) | 无锁 Git 基线对比校验公开 Lean 定理签名与 `section variable` 假设只增不改。 |
+| [`scripts/create_backup_bundle.py`](../../scripts/create_backup_bundle.py) | 生成并校验离线 `git bundle` 全量冷备与 `SHA-256` 清单。 |
 | [`verify.py`](../../verify.py) | 一键复验本工具包全部纯 Mathlib 模块与示例。 |
 
 ## 4. 验收命令

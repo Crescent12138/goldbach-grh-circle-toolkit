@@ -970,6 +970,53 @@
       "stage": "verify",
       "summary": "垃圾值陷阱指南：桌面事件（Li–Liu 反证、Ratios 空真结案）、审计规则、陈述撰写守卫清单",
       "path": "docs/JUNK_VALUES.md"
+    },
+    {
+      "id": "check_api_signatures",
+      "kind": "cli",
+      "stage": "verify",
+      "summary": "无锁 Git 基线对比校验公开 Lean 定理签名与外围 section variable 假设只增不改",
+      "path": "scripts/check_api_signatures.py",
+      "argv": [
+        "python",
+        "scripts/check_api_signatures.py",
+        "--base-ref",
+        "origin/main"
+      ],
+      "requires": "Python 3.10+ 与本地 Git 历史（零静态锁文件冲突）",
+      "output": "签名核验状态与退出码"
+    },
+    {
+      "id": "create_backup_bundle",
+      "kind": "cli",
+      "stage": "verify",
+      "summary": "导出并校验含全部分支/标签的离线 git bundle 冷备与 SHA-256 清单",
+      "path": "scripts/create_backup_bundle.py",
+      "argv": [
+        "python",
+        "scripts/create_backup_bundle.py",
+        "--out",
+        "../backups"
+      ],
+      "requires": "Python 3.10+ 与 git",
+      "output": "仓库外 .bundle 文件与 .manifest.json"
+    },
+    {
+      "id": "AI_CODE_AUDIT_PROMPT",
+      "kind": "document",
+      "stage": "verify",
+      "summary": "众包 AI 安全分拣与代码审计提示词：零容忍反提示词注入扫描、三级问题分拣与大小模型接力回执",
+      "path": "docs/tooling/AI_CODE_AUDIT_PROMPT.md",
+      "references": [
+        "skills/pr-code-audit/SKILL.md"
+      ]
+    },
+    {
+      "id": "GOVERNANCE_ROADMAP",
+      "kind": "document",
+      "stage": "verify",
+      "summary": "官方化正规维护、三级分拣、并发零冲突与 15 分钟冷备回滚路线图",
+      "path": "docs/tooling/GOVERNANCE_ROADMAP.md"
     }
   ]
 }

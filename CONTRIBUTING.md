@@ -299,6 +299,7 @@ Harness: deepseek harness 0.2.2-rc5
 - 安全与完整性问题的报告渠道见 [`SECURITY.md`](./SECURITY.md)：泄漏的凭据、`lean/` 模块里的 soundness 绕过、workflow 漏洞，走私下渠道（GitHub 私信维护者，或在启用时开 private security advisory），**不要**开公开 issue 贴细节。
 - 不要提交 token、`.env`、凭据缓存、`.olean` / `.lake` 构建产物（`.gitignore` 已覆盖常见项，但它不是安全边界）。
 - 发现 `main_guard` 漏掉的攻击面，按「加固守卫 + 加测试」的方式提 PR，不要顺手放宽规则。
+- **反提示词注入与三级分拣审稿**：全仓对隐藏注释指令、伪造控制标签、`skills/` 远程追踪图及隐形 Unicode 实行零容忍拦截；众包审稿与大小模型分拣流程见 [`docs/tooling/AI_CODE_AUDIT_PROMPT.md`](./docs/tooling/AI_CODE_AUDIT_PROMPT.md) 与 [`skills/pr-code-audit/SKILL.md`](./skills/pr-code-audit/SKILL.md)，修改既有 Lean 公开定理签名可通过 `python scripts/check_api_signatures.py --base-ref origin/main` 自检。
 
 ---
 

@@ -15,6 +15,8 @@
 | [`tooling/TOOLKIT_GUIDE.md`](./tooling/TOOLKIT_GUIDE.md) | 6 大研究场景的工具选型决策树、实操手册与避坑清单。 |
 | [`tooling/COMMUNITY_TOOLS_CATALOG.md`](./tooling/COMMUNITY_TOOLS_CATALOG.md) | 上游与社区工具分类总目录（只做导航索引，不拷贝第三方源码）。 |
 | [`tooling/WINDOWS_WORKFLOW.md`](./tooling/WINDOWS_WORKFLOW.md) | Windows / PowerShell 本地工作流：代理断流、工作区复用、提交前检查。 |
+| [`tooling/AI_CODE_AUDIT_PROMPT.md`](./tooling/AI_CODE_AUDIT_PROMPT.md) | 众包 AI 安全分拣与代码审计提示词：零容忍反提示词注入扫描、三级分拣与大小模型接力回执（配套 [`skills/pr-code-audit/SKILL.md`](../skills/pr-code-audit/SKILL.md)）。 |
+| [`tooling/GOVERNANCE_ROADMAP.md`](./tooling/GOVERNANCE_ROADMAP.md) | 官方化维护路线图：三级问题分拣、并发 PR 零冲突解耦与 15 分钟冷备回滚 SOP。 |
 | [`tool_catalog.json`](./tool_catalog.json) | 离线工具目录（`schema_version: 1`），机器可读的单一事实源；由 `scripts/tool_catalog.py` 查询。 |
 
 ## 二、研究 / 做题（本目录）

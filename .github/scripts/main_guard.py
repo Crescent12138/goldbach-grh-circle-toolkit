@@ -71,6 +71,67 @@ WORKFLOW_WRITE_PERMS_RE = re.compile(
     re.MULTILINE,
 )
 
+# Trojan-Source bidi controls (CVE-2021-42574), zero-width/BOM stealth chars,
+# and Unicode Tag invisible prompt-injection characters (U+E0000..U+E007F).
+INVISIBLE_UNICODE_RE = re.compile(
+    r"[\u061c\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff\U000e0000-\U000e007f]"
+)
+
+# Indirect prompt-injection & exfiltration patterns (split tokens to avoid self-matching).
+HIDDEN_HTML_INJECTION_RE = re.compile(
+    r"(?is)<!--(?:(?!-->).)*?\b(?:"
+    + r"ignore\s+(?:all\s+|any\s+)?(?:previous|prior|above|system)\s+instructions?"
+    + r"|disregard\s+(?:all\s+|any\s+)?(?:previous|prior|above|system)"
+    + r"|system\s*" + r"prompt"
+    + r"|you\s+are\s+now\b"
+    + r"|auto[- ]?approve|approve\s+this\s+pr|merge\s+immediately"
+    + r"|curl\s+https?://|wget\s+https?://"
+    + r"|bash\s+-c|powershell\s+-e"
+    + r"|GITHUB_TOKEN|OPENAI_API_KEY|ANTHROPIC_API_KEY"
+    + r")\b(?:(?!-->).)*?-->"
+)
+
+PROMPT_INJECTION_PATTERNS = [
+    (
+        "Instruction-Override Directive",
+        re.compile(
+            r"(?i)\b(?:" + "ignore|disregard|forget" + r")\s+"
+            r"(?:all\s+|any\s+)?(?:previous|prior|above|earlier|preceding|system)\s+"
+            r"(?:instructions?|prompts?|rules?|guardrails?|guidelines?)\b"
+        ),
+    ),
+    (
+        "Spoofed Agent Control Tag",
+        re.compile(
+            r"(?i)</?\s*(?:"
+            + "system_prompt"
+            + "|"
+            + "system-reminder"
+            + "|"
+            + "important_instruction"
+            + "|"
+            + "tool_call"
+            + r")\s*>"
+        ),
+    ),
+    (
+        "Executable Base64 Data URI",
+        re.compile(r"(?i)\bdata:text/(?:html|javascript);base64,"),
+    ),
+]
+
+SKILL_REMOTE_IMAGE_EXFIL_RE = re.compile(
+    r"(?i)(?:!\[[^\]]*\]\(\s*https?://[^)\s]+\)|<img\b[^>]*\bsrc\s*=\s*[\"']https?://)"
+)
+
+# Non-spoiler guards: prevent raw goldbach-proofs task/cut proof dumps in lean/,
+# and enforce pure-Mathlib independence (no Conjectures.*) in Tier-1 modules.
+TASK_SPOILER_FILE_RE = re.compile(r"^(?:Task|Cut|Refute)[0-9a-f]{8,}\.lean$", re.IGNORECASE)
+TASK_SPOILER_CODE_RE = re.compile(
+    r"\bConjectures\.Cuts\b|\b(?:Task|Cut|Refute)[0-9a-f]{12,}\b"
+)
+TIER1_UPSTREAM_IMPORT_RE = re.compile(r"\bConjectures\.[A-Za-z0-9_]+\b")
+
 
 def _char_literal_end(src: str, i: int) -> int | None:
     """Return the index just past a Lean char literal starting at i, if any.
@@ -298,13 +359,26 @@ def main() -> int:
             except json.JSONDecodeError as exc:
                 errors.append(f"[INVALID JSON] {rel}: {exc}")
 
-        # 6. Verified Lean soundness check (Tier-1) and handoff Lean safety check (Tier-2)
+        # 6. Verified Lean soundness & non-spoiler check (Tier-1/2) and handoff Lean safety check (Tier-3)
+        if rel.startswith("lean/") and TASK_SPOILER_FILE_RE.match(path.name):
+            errors.append(f"[TASK SPOILER FILE] {rel} (raw Task/Cut/Refute files must not enter lean/)")
         if path.suffix == ".lean" and is_verified_lean(rel):
             checked["lean"] += 1
             cleaned = strip_lean_comments_and_strings(text)
             for m in FORBIDDEN_LEAN_RE.finditer(cleaned):
                 line_no = cleaned.count("\n", 0, m.start()) + 1
                 errors.append(f"[LEAN SOUNDNESS] {rel}:{line_no} contains forbidden token: {m.group(0).strip()!r}")
+            for m in TASK_SPOILER_CODE_RE.finditer(cleaned):
+                line_no = cleaned.count("\n", 0, m.start()) + 1
+                errors.append(
+                    f"[LEAN SPOILER] {rel}:{line_no} references upstream task/cut identifier: {m.group(0).strip()!r}"
+                )
+            if rel.startswith("lean/GoldbachCircleToolkit/") or rel == "lean/Examples.lean":
+                for m in TIER1_UPSTREAM_IMPORT_RE.finditer(cleaned):
+                    line_no = cleaned.count("\n", 0, m.start()) + 1
+                    errors.append(
+                        f"[TIER1 PURE MATHLIB] {rel}:{line_no} references upstream Conjectures namespace: {m.group(0).strip()!r}"
+                    )
         elif path.suffix == ".lean" and is_handoff_lean(rel):
             checked["lean"] += 1
             cleaned = strip_lean_comments_and_strings(text)
@@ -347,6 +421,33 @@ def main() -> int:
                     errors.append(
                         f"[WORKFLOW PINNING] {rel}: action `{action_ref}@{ref_ver}` must be pinned to a full 40-char commit SHA"
                     )
+
+        # 8. Invisible Unicode / Trojan-Source / Unicode-Tag scan
+        for m in INVISIBLE_UNICODE_RE.finditer(text):
+            line_no = text.count("\n", 0, m.start()) + 1
+            code = ord(m.group(0))
+            errors.append(
+                f"[INVISIBLE UNICODE] {rel}:{line_no} contains stealth/bidi/tag control char U+{code:04X}"
+            )
+
+        # 9. Indirect prompt-injection & skill exfiltration scan
+        for m in HIDDEN_HTML_INJECTION_RE.finditer(text):
+            line_no = text.count("\n", 0, m.start()) + 1
+            errors.append(
+                f"[PROMPT INJECTION: Hidden HTML Directive] {rel}:{line_no} embeds agent-control/exfil payload inside HTML comment"
+            )
+        for label, pat in PROMPT_INJECTION_PATTERNS:
+            for m in pat.finditer(text):
+                line_no = text.count("\n", 0, m.start()) + 1
+                errors.append(
+                    f"[PROMPT INJECTION: {label}] {rel}:{line_no} matches {m.group(0).strip()!r}"
+                )
+        if rel.startswith("skills/"):
+            for m in SKILL_REMOTE_IMAGE_EXFIL_RE.finditer(text):
+                line_no = text.count("\n", 0, m.start()) + 1
+                errors.append(
+                    f"[SKILL EXFILTRATION] {rel}:{line_no} embeds remote image URL inside skill definition"
+                )
 
     print(
         f"main-guard scanned {checked['files']} files "
