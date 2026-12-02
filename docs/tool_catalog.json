@@ -324,6 +324,23 @@
       ]
     },
     {
+      "id": "FiniteCoverageKit",
+      "kind": "lean",
+      "stage": "explicit-bounds",
+      "summary": "从有限一阶、二阶矩下界超过阈值的候选数，给出非零支集界的精确余量和取等条件",
+      "path": "lean/GoldbachCircleToolkit/FiniteCoverageKit.lean",
+      "symbols": [
+        "GoldbachCircleToolkit.FiniteCoverage.threshold_coverage_bound",
+        "GoldbachCircleToolkit.FiniteCoverage.positive_coverage_bound",
+        "GoldbachCircleToolkit.FiniteCoverage.double_support_slack_eq_pairwise_squares",
+        "GoldbachCircleToolkit.FiniteCoverage.support_bound_eq_iff_constant"
+      ],
+      "import": "GoldbachCircleToolkit.FiniteCoverageKit",
+      "imports": [
+        "Mathlib"
+      ]
+    },
+    {
       "id": "JunkValueKit",
       "kind": "lean",
       "stage": "verify",

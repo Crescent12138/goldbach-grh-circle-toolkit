@@ -24,6 +24,7 @@ Worked examples for all pure-Mathlib modules in `GoldbachCircleToolkit`:
 - `OscillatoryIntegralSmoothingKit`
 - `WeilDispersionKit`
 - `WindowCorrectionKit`
+- `FiniteCoverageKit`
 Pure Mathlib (zero GRH or external axioms).
 -/
 import GoldbachCircleToolkit.FareySobolevKit
@@ -48,6 +49,7 @@ import GoldbachCircleToolkit.OscillatoryIntegralSmoothingKit
 import GoldbachCircleToolkit.WeilDispersionKit
 import GoldbachCircleToolkit.WindowCorrectionKit
 import GoldbachCircleToolkit.JunkValueKit
+import GoldbachCircleToolkit.FiniteCoverageKit
 
 namespace GoldbachCircleToolkitExamples
 
@@ -603,5 +605,14 @@ theorem junkValueDemo {δ : ℝ} (hδ : 0 < δ) :
     (∀ a : ℝ, ∫ t, (a * JunkValueKit.spike δ t) ^ 2 = 0) ∧
       MeasureTheory.eLpNorm (JunkValueKit.spike δ) 2 MeasureTheory.volume = ⊤ :=
   ⟨JunkValueKit.unguarded_l2_holds_at_every_scale hδ, JunkValueKit.spike_eLpNorm_two hδ⟩
+
+/-- Example 23: bound the number of integers with at least one representation from the first
+and second moments of their natural-number representation counts. -/
+theorem positiveRepresentationCoverageDemo (candidates : Finset ℤ) (count : ℤ → ℕ) :
+    (∑ n ∈ candidates, (count n : ℝ)) ^ 2 ≤
+      ((candidates.filter (fun n => 0 < (count n : ℝ))).card : ℝ) *
+        ∑ n ∈ candidates, (count n : ℝ) ^ 2 :=
+  FiniteCoverage.positive_coverage_bound candidates (fun n => (count n : ℝ))
+    (fun n _ => Nat.cast_nonneg (count n))
 
 end GoldbachCircleToolkitExamples
