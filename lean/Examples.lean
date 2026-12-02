@@ -47,6 +47,7 @@ import GoldbachCircleToolkit.ExplicitChebyshevMertensKit
 import GoldbachCircleToolkit.OscillatoryIntegralSmoothingKit
 import GoldbachCircleToolkit.WeilDispersionKit
 import GoldbachCircleToolkit.WindowCorrectionKit
+import GoldbachCircleToolkit.DepthConservationKit
 
 namespace GoldbachCircleToolkitExamples
 
@@ -594,5 +595,23 @@ theorem windowCorrectionDemo (n : ℕ) (hn : 4 ≤ n) :
           (if Nat.Prime (n - m) then Real.log ((n - m : ℕ) : ℝ) else 0)) ≤
       (4 : ℝ) * √(n : ℝ) * (Real.log (n : ℝ)) ^ (2 : ℕ) :=
   window_correction_le n hn (Finset.range (n + 1)) le_rfl
+
+/-- A squarefree product of three distinct primes has zero full logarithmic-depth
+signed divisor sum.  Equivalently, the mixed third difference of its prime logs
+cancels, independently of any prime-distribution theorem or cutoff choice. -/
+theorem depthConservationKitDemo : GoldbachCircleToolkit.DepthConservation.depthSum 30 = 0 := by
+  have hs : Squarefree 30 := by
+    intro a ha
+    have hle : a * a ≤ 30 := Nat.le_of_dvd (by decide) ha
+    have hsmall : a ≤ 5 := by nlinarith
+    interval_cases a
+    · norm_num at ha
+    · exact isUnit_one
+    · norm_num at ha
+    · norm_num at ha
+    · norm_num at ha
+    · norm_num at ha
+  apply GoldbachCircleToolkit.DepthConservation.squarefree_depthSum_eq_zero_of_three_le_card hs
+  norm_num [Nat.primeFactors]
 
 end GoldbachCircleToolkitExamples

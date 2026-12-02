@@ -105,6 +105,26 @@
       ]
     },
     {
+      "id": "DepthConservationKit",
+      "kind": "lean",
+      "stage": "harmonic",
+      "summary": "交错有限差分与平方自由整数全对数深度 Möbius 和消去定理",
+      "path": "lean/GoldbachCircleToolkit/DepthConservationKit.lean",
+      "symbols": [
+        "depthSum",
+        "altConst",
+        "altLinear",
+        "altBilinear",
+        "altLinear_eq_zero_of_two_le_card",
+        "altBilinear_eq_zero_of_three_le_card",
+        "squarefree_depthSum_eq_zero_of_three_le_card"
+      ],
+      "import": "GoldbachCircleToolkit.DepthConservationKit",
+      "imports": [
+        "Mathlib"
+      ]
+    },
+    {
       "id": "ArithProgCircleKit",
       "kind": "lean",
       "stage": "residue",

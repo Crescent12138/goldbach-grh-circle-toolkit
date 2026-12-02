@@ -222,6 +222,13 @@ AUDIT_DECLS = [
     "GoldbachCircleToolkit.high_gcd_pairs_card_le",
     "GoldbachCircleToolkit.kloosterman1926_two_sevenths_margin",
     "GoldbachCircleToolkit.weil_one_third_and_two_fifths_margin",
+    "GoldbachCircleToolkit.DepthConservation.altConst_eq_zero",
+    "GoldbachCircleToolkit.DepthConservation.altLinear_insert",
+    "GoldbachCircleToolkit.DepthConservation.altLinear_eq_zero_of_two_le_card",
+    "GoldbachCircleToolkit.DepthConservation.altBilinear_insert",
+    "GoldbachCircleToolkit.DepthConservation.altBilinear_eq_zero_of_three_le_card",
+    "GoldbachCircleToolkit.DepthConservation.altBilinear_singleton",
+    "GoldbachCircleToolkit.DepthConservation.squarefree_depthSum_eq_zero_of_three_le_card",
     "GoldbachCircleToolkit.window_correction_le",
     "GoldbachCircleToolkit.window_correction_ico_le",
     "GoldbachCircleToolkitExamples.shortWindowSobolevDemo",
@@ -263,6 +270,7 @@ AUDIT_DECLS = [
     "GoldbachCircleToolkitExamples.twistedKloostermanPrimeDemo",
     "GoldbachCircleToolkitExamples.weilDispersionOneThirdMarginDemo",
     "GoldbachCircleToolkitExamples.windowCorrectionDemo",
+    "GoldbachCircleToolkitExamples.depthConservationKitDemo",
 ]
 
 
