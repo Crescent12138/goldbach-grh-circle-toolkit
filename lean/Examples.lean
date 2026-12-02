@@ -26,6 +26,7 @@ Worked examples for all pure-Mathlib modules in `GoldbachCircleToolkit`:
 - `WindowCorrectionKit`
 - `JunkValueKit`
 - `ResidueSecondMomentKit`
+- `WeightedCovarianceKit`
 Pure Mathlib (zero GRH or external axioms).
 -/
 import GoldbachCircleToolkit.FareySobolevKit
@@ -52,6 +53,7 @@ import GoldbachCircleToolkit.WindowCorrectionKit
 import GoldbachCircleToolkit.JunkValueKit
 import GoldbachCircleToolkit.ResidueSecondMomentKit
 import GoldbachCircleToolkit.MixedRadixRepresentationKit
+import GoldbachCircleToolkit.WeightedCovarianceKit
 
 namespace GoldbachCircleToolkitExamples
 
@@ -647,5 +649,49 @@ theorem mixedRadixTwentyFourDemo :
   exact h.trans (by decide)
 
 end MixedRadixExample
+
+/-- Non-trivial regression example (`WeightedCovarianceKit`): weights `(1, 2, 1)` on
+`c₀ = (0,0), c₁ = (1,0), c₂ = (0,2)` give total weight `4`, weighted mean `(1/2, 1/2)`,
+and covariance quadratic form `a₀² - 2 a₀ a₁ + 3 a₁²` as a lower bound for any unknown
+common shift `p` and test vector `a`. -/
+theorem weightedCovarianceAtlasDemo (p a : Fin 2 → ℝ) :
+    let w : Fin 3 → ℝ := ![1, 2, 1]
+    let c : Fin 3 → (Fin 2 → ℝ) := ![ ![0, 0], ![1, 0], ![0, 2] ]
+    WeightedCovariance.totalWeight Finset.univ w = 4 ∧
+      WeightedCovariance.weightedMean Finset.univ w c = ![1 / 2, 1 / 2] ∧
+      a 0 ^ 2 - 2 * a 0 * a 1 + 3 * a 1 ^ 2 ≤
+        ∑ i : Fin 3, w i * (∑ k : Fin 2, a k * (p k + c i k)) ^ 2 := by
+  intro w c
+  have hW : WeightedCovariance.totalWeight Finset.univ w = 4 := by
+    simp [WeightedCovariance.totalWeight, w, Fin.sum_univ_three]
+    norm_num
+  have hWpos : 0 < WeightedCovariance.totalWeight Finset.univ w := by
+    rw [hW]
+    norm_num
+  refine ⟨hW, ?_, ?_⟩
+  · ext k
+    fin_cases k
+    · simp [WeightedCovariance.weightedMean, hW, w, c, Fin.sum_univ_three]
+      norm_num
+    · simp [WeightedCovariance.weightedMean, hW, w, c, Fin.sum_univ_three]
+      norm_num
+  · have hq := WeightedCovariance.weighted_covariance_dot_quadratic_lower 2 Finset.univ w c p a hWpos
+    rw [hW] at hq
+    have hlhs :
+        (2 * (4 : ℝ))⁻¹ *
+            ∑ i : Fin 3, ∑ j : Fin 3, w i * w j * (∑ k : Fin 2, a k * (c i k - c j k)) ^ 2 =
+          a 0 ^ 2 - 2 * a 0 * a 1 + 3 * a 1 ^ 2 := by
+      simp [w, c, Fin.sum_univ_three, Fin.sum_univ_two]
+      ring
+    linarith
+
+/-- Boundary examples (`WeightedCovarianceKit`): singleton sets and constant vectors
+both have zero weighted covariance energy. -/
+theorem weightedCovarianceBoundaryDemo {ι E : Type*}
+    [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    (i₀ : ι) (S : Finset ι) (w : ι → ℝ) (v : E) (c : ι → E) :
+    WeightedCovariance.weightedCovarianceEnergy {i₀} w c = 0 ∧
+      WeightedCovariance.weightedCovarianceEnergy S w (fun _ => v) = 0 := by
+  simp [WeightedCovariance.weightedCovarianceEnergy]
 
 end GoldbachCircleToolkitExamples

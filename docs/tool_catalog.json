@@ -465,6 +465,29 @@
       ]
     },
     {
+      "id": "WeightedCovarianceKit",
+      "kind": "lean",
+      "stage": "harmonic",
+      "summary": "加权平方配方、有序两两差分方差恒等式、未知公共偏移消去、二次型 Loewner 下界、子窗口与增量能量下界",
+      "path": "lean/GoldbachCircleToolkit/WeightedCovarianceKit.lean",
+      "symbols": [
+        "WeightedCovariance.weighted_centering_identity",
+        "WeightedCovariance.weighted_pairwise_variance_identity",
+        "WeightedCovariance.weighted_pairwise_variance_range_eq",
+        "WeightedCovariance.weighted_unknown_shift_lower",
+        "WeightedCovariance.weighted_unknown_shift_attains",
+        "WeightedCovariance.weighted_covariance_quadratic_lower",
+        "WeightedCovariance.weighted_covariance_dot_quadratic_lower",
+        "WeightedCovariance.weighted_covariance_translation_invariant",
+        "WeightedCovariance.weighted_energy_subwindow_lower",
+        "WeightedCovariance.weighted_increment_lower"
+      ],
+      "import": "GoldbachCircleToolkit.WeightedCovarianceKit",
+      "imports": [
+        "Mathlib"
+      ]
+    },
+    {
       "id": "tool_catalog",
       "kind": "cli",
       "stage": "discover",
