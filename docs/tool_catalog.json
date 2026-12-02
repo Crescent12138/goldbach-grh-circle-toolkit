@@ -465,6 +465,22 @@
       ]
     },
     {
+      "id": "PositiveSpectralExcessKit",
+      "kind": "lean",
+      "stage": "harmonic",
+      "summary": "无条件 C*-代数正部与 Hilbert 空间移位自伴算子正谱超额扰动界（‖X⁺ − Y⁺‖ ≤ (ε + √(2Rε))/2）",
+      "path": "lean/GoldbachCircleToolkit/PositiveSpectralExcessKit.lean",
+      "symbols": [
+        "PositiveSpectralExcess.norm_sqrt_sub_le",
+        "PositiveSpectralExcess.norm_posPart_sub_le",
+        "PositiveSpectralExcess.positiveExcessPerturbation"
+      ],
+      "import": "GoldbachCircleToolkit.PositiveSpectralExcessKit",
+      "imports": [
+        "Mathlib"
+      ]
+    },
+    {
       "id": "tool_catalog",
       "kind": "cli",
       "stage": "discover",

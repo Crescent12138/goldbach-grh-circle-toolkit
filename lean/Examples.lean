@@ -26,6 +26,7 @@ Worked examples for all pure-Mathlib modules in `GoldbachCircleToolkit`:
 - `WindowCorrectionKit`
 - `JunkValueKit`
 - `ResidueSecondMomentKit`
+- `PositiveSpectralExcessKit`
 Pure Mathlib (zero GRH or external axioms).
 -/
 import GoldbachCircleToolkit.FareySobolevKit
@@ -52,6 +53,7 @@ import GoldbachCircleToolkit.WindowCorrectionKit
 import GoldbachCircleToolkit.JunkValueKit
 import GoldbachCircleToolkit.ResidueSecondMomentKit
 import GoldbachCircleToolkit.MixedRadixRepresentationKit
+import GoldbachCircleToolkit.PositiveSpectralExcessKit
 
 namespace GoldbachCircleToolkitExamples
 
@@ -647,5 +649,15 @@ theorem mixedRadixTwentyFourDemo :
   exact h.trans (by decide)
 
 end MixedRadixExample
+
+/-- Positive-part perturbation bound for a shifted self-adjoint operator on a complex
+Hilbert space (`PositiveSpectralExcessKit`): zero perturbation gives zero excess shift. -/
+theorem positiveSpectralExcessDemo {H : Type*} [NormedAddCommGroup H]
+    [InnerProductSpace ℂ H] [CompleteSpace H]
+    (S : H →L[ℂ] H) (hs : IsSelfAdjoint S) (t : ℝ) :
+    ‖(S - algebraMap ℝ _ t)⁺ - (S - algebraMap ℝ _ t)⁺‖ ≤ 0 := by
+  simpa only [mul_zero, Real.sqrt_zero, add_zero, zero_div] using
+    PositiveSpectralExcess.positiveExcessPerturbation S S hs hs t 0 ‖S - algebraMap ℝ _ t‖
+      le_rfl (norm_nonneg _) (by simp) (by simp)
 
 end GoldbachCircleToolkitExamples
