@@ -83,32 +83,40 @@ def to_delivery_fragment(text: str, drop_header: bool = True, drop_local_imports
     """Return an LF-only delivery fragment suitable for pasting into a submission file."""
     text = text.lstrip("\ufeff")
     lines = text.replace("\r\n", "\n").replace("\r", "\n").splitlines()
-    start_idx = 0
-    if drop_header:
-        for i, line in enumerate(lines):
-            if line.startswith("import "):
-                start_idx = i
-                break
+    import_indices: list[int] = []
+    imports: list[str] = []
+    comment_depth = 0
+    for i, line in enumerate(lines):
+        stripped = line.strip()
+        if comment_depth or stripped.startswith("/-"):
+            comment_depth += stripped.count("/-") - stripped.count("-/")
+            continue
+        if not stripped or stripped.startswith("--"):
+            continue
+        parts = stripped.split(maxsplit=1)
+        if len(parts) != 2 or parts[0] != "import":
+            break
+        import_indices.append(i)
+        if not drop_local_imports or not parts[1].startswith("GoldbachCircleToolkit."):
+            imports.append(line.lstrip())
 
-    out_lines: list[str] = []
-    in_imports = True
-    for line in lines[start_idx:]:
-        if in_imports:
-            if line.startswith("import "):
-                if drop_local_imports and line.startswith("import GoldbachCircleToolkit."):
-                    continue
-                out_lines.append(line)
-                continue
-            if line.strip() == "":
-                out_lines.append(line)
-                continue
-            in_imports = False
-        out_lines.append(line)
+    if not imports:
+        imports.append("import Mathlib")
 
-    # Ensure at least `import Mathlib` appears on line 1 when standalone checking
-    if not out_lines or not out_lines[0].startswith("import "):
-        out_lines = ["import Mathlib", ""] + out_lines
-    return "\n".join(out_lines).rstrip("\n") + "\n"
+    first_import = import_indices[0] if import_indices else 0
+    body_start = import_indices[-1] + 1 if import_indices else 0
+    import_positions = set(import_indices)
+    header_start = first_import if drop_header else 0
+    header = "\n".join(
+        lines[i] for i in range(header_start, body_start) if i not in import_positions
+    ).strip("\n")
+    body = "\n".join(lines[body_start:]).rstrip("\n")
+    out = "\n".join(imports)
+    if header:
+        out += "\n\n" + header
+    if body:
+        out += ("\n" if import_indices else "\n\n") + body
+    return out + "\n"
 
 
 def main() -> int:
@@ -121,7 +129,7 @@ def main() -> int:
     ap.add_argument("--all", action="store_true", help="Process all pure-Mathlib toolkit modules under lean/GoldbachCircleToolkit/")
     ap.add_argument("--module", action="append", default=[], help="Specific module name(s), e.g. PolynomialEnergyKit")
     ap.add_argument("--drop-header", action="store_true", default=True, help="Drop leading copyright/doc header before first import (default: True)")
-    ap.add_argument("--keep-header", action="store_true", help="Keep the leading copyright/doc header instead of dropping it")
+    ap.add_argument("--keep-header", action="store_true", help="Preserve the leading copyright/doc header after the imports")
     ap.add_argument("--keep-local-imports", action="store_true", help="Keep `import GoldbachCircleToolkit.*` lines")
     ap.add_argument("--out", type=Path, default=None, help="Optional output directory to write fragment .lean files")
     ap.add_argument("--repo", type=Path, default=None, help="Optional goldbach-proofs repo root to run upstream local_check_proof")
