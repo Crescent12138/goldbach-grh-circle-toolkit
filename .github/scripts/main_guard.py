@@ -253,7 +253,7 @@ def main() -> int:
         if not path.is_file():
             continue
         rel = path.relative_to(ROOT).as_posix()
-        if rel.startswith(".git/"):
+        if rel.startswith((".git/", ".lake/")):
             continue
         checked["files"] += 1
 

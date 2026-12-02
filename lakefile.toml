@@ -1,0 +1,32 @@
+# Standalone Lake project: a clean clone can `lake build` and then `python verify.py`
+# with zero arguments. Sources stay where they are (`srcDir = "lean"`).
+#
+# Keep `globs` to a SINGLE pattern. Adding `"GoldbachCircleToolkit"` makes Lake look
+# for an umbrella module `lean/GoldbachCircleToolkit.lean`, which does not exist here
+# (only the directory of that name does), and `lake build` dies with
+#   error: GoldbachCircleToolkit: some modules have bad imports or could not be read
+#   error: no such file or directory (error code: 4058)
+#     file: <repo>/lean/GoldbachCircleToolkit.lean
+name = "goldbach_circle_toolkit"
+defaultTargets = ["GoldbachCircleToolkit", "Examples"]
+
+srcDir = "lean"
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4"
+rev = "fc4f59e577feb1a4956671bc04ac18aaaf8cd842" # same pin as goldbach-proofs/lean/lake-manifest.json
+
+[[lean_lib]]
+name = "GoldbachCircleToolkit"
+globs = ["GoldbachCircleToolkit.+"]
+
+[[lean_lib]]
+name = "Examples"
+globs = ["Examples"]
+
+[lean_lib.leanOptions]
+autoImplicit = false
+relaxedAutoImplicit = false
+maxSynthPendingDepth = 3
+pp.unicode.fun = true

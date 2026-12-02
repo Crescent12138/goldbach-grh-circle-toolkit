@@ -50,7 +50,7 @@ python --version      # Windows / 某些发行版是 python3
 
 ### 2.2 Lean 4.36.0 + 锁定的 Mathlib
 
-本仓**自身不带** `lean-toolchain` 和 `lakefile`：它只放模块源码，编译要挂到一个已构建的 Lean 项目上（通常是 `goldbach-proofs` checkout 的 `lean/` 目录，里面有 `lean-toolchain` 和 `.lake/`）。
+本仓**自带** `lean-toolchain` / `lakefile.toml` / `lake-manifest.json`，`srcDir = "lean"` 让源码原地不动：干净克隆里 `lake build` 直接可用，`lake exe cache get` 也不必先做一次网络解析。也可以继续把它挂到一个已构建的 Lean 项目上（通常是 `goldbach-proofs` checkout 的 `lean/` 目录）——两条路径都支持，`verify.py` 先认自带工程，再退回旧布局。
 
 在这个项目目录里：
 
@@ -64,7 +64,7 @@ lake exe cache get
 
 > **不要跑 `lake update`。** 它会把 Mathlib 锁版本顶到最新，本仓的编译基线、`#print axioms` 审计结果和别人的复验记录会一起失效。依赖版本由 `lean-toolchain` / `lake-manifest.json` 锁定——需要升级时单独开一个 `chore(deps):` PR 并说明为什么。
 
-内存提示：`verify.py` 顺序编译 `import Mathlib` 的模块，单模块峰值 RSS 约 6–7 GB；总内存 < 12 GiB 的机器请保持顺序编译，不要并发起多个 `lean` 进程。
+内存提示：`verify.py` 顺序编译 `import Mathlib` 的模块。单模块峰值 RSS 在 aarch64 上约 6–7 GB（Issue `#2`），在 Windows x86_64 上实测 **2.8–3.4 GiB**（Issue `#118`，逐模块冷编译、直采 `lean.exe` 的 `PeakWorkingSetSize`）。总内存 < 12 GiB 的机器保持顺序编译即可，不要并发起多个 `lean` 进程。量测提醒：用 `lake build` 包一层采到的是 lake 父进程（约 0.6 GiB），不是真正干活的 `lean.exe`。
 
 ---
 
@@ -82,7 +82,7 @@ lake exe cache get
 
 关于 `verify.py` 的几个坑，都实测过：
 
-- **独立克隆里必须传 `--project`。** 不传会走「本仓挂在 `research/grh-circle-toolkit/` 下」的默认路径，直接以退出码 2 报 `ERROR: lean-toolchain not found in <dir>. Pass --project <path/to/lean>.`
+- **独立克隆里不再需要传 `--project`。** 脚本所在目录带 `lean-toolchain` 时直接用该目录；只有在旧布局（挂在 `research/grh-circle-toolkit/` 下、本身不带工程）才回退到 `<repo>/../lean`。显式 `--project` 仍可覆盖。
 - 可选的 `--lake` / `--lean` / `--elan-home` 用来指定可执行文件位置；`--elan-home` 缺省读环境变量 `ELAN_HOME`。
 - 想在挂载位置零参数运行，就把本仓放到上游的 `research/grh-circle-toolkit/`。
 

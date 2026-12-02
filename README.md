@@ -178,14 +178,25 @@ Agent 程序入口见[工具目录](docs/tool_catalog.json)与[调用和交接�
 ## 二、快速上手 / Quick Start
 
 ### 0. 一键复验本工具包全部纯 Mathlib 定理与示例（推荐）
-```bash
-# 在 goldbach-proofs 仓库根目录运行（挂载于 research/grh-circle-toolkit/ 时零参数即可）：
-python research/grh-circle-toolkit/verify.py
 
-# 或在独立克隆仓库中指定任意已完成 lake build 的 lean 目录：
-python verify.py --project "$REPO/lean"
+仓库自带 `lean-toolchain` / `lakefile.toml` / `lake-manifest.json`（`srcDir = "lean"`，源码原地不动），
+所以**独立克隆**里也不再需要外部的 Lean 项目：
+
+```bash
+# 在独立克隆的仓库根：先取一次 Mathlib 预编译缓存，再零参数复验
+lake exe cache get
+python verify.py
 ```
-> **内存提示**（感谢 `@yanshiqwq` 在 Issue `#2` 的独立 aarch64 实测）：`verify.py` 顺序编译全部 22 个 `import Mathlib` 模块，单个模块峰值 RSS 约 **6–7 GB**；总内存 `< 12 GiB` 的机器请保持顺序编译（勿并发起多个 `lean` 进程）。
+
+挂在 `goldbach-proofs` 的 `research/grh-circle-toolkit/` 下时行为不变，仍然零参数：
+
+```bash
+python research/grh-circle-toolkit/verify.py
+```
+
+> `verify.py` 的工程解析顺序：先看脚本所在目录有没有 `lean-toolchain`（自带工程），没有才退回旧布局 `<repo>/../lean`；显式 `--project` 仍可覆盖。
+
+> **内存提示**（`@yanshiqwq` 在 Issue `#2` 的 aarch64 实测；x86_64 复测见 Issue `#118`）：`verify.py` 顺序编译全部 22 个 `import Mathlib` 模块，单模块峰值 RSS 在 aarch64 上约 **6–7 GB**，在 Windows x86_64 上实测 **2.8–3.4 GiB**（逐模块冷编译，直采 `lean.exe` 的 `PeakWorkingSetSize`）。总内存 `< 12 GiB` 的机器保持顺序编译即可（勿并发起多个 `lean` 进程）。量测时注意：用 `lake build` 包一层采到的是 lake 父进程（约 0.6 GiB），不是真正干活的 `lean.exe`。
 
 ### 0b. 如何将纯 Mathlib 模块抄录进 `goldbach-proofs` 单文件交付（通过 `local_check_proof`）
 

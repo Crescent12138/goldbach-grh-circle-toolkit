@@ -348,9 +348,21 @@ def discover_ordered_modules(lean_root: Path) -> list[tuple[str, Path]]:
     return mods
 
 
+def resolve_project(here: Path) -> Path:
+    """Pick the Lean project to verify against.
+
+    A checkout that ships its own `lean-toolchain` (the standalone layout) wins;
+    otherwise fall back to the historical sibling layout `<repo>/../lean`, used when
+    this toolkit is vendored inside a goldbach-proofs checkout.
+    """
+    if (here / "lean-toolchain").is_file():
+        return here
+    return here.parent.parent / "lean"
+
+
 def main() -> int:
     here = Path(__file__).resolve().parent
-    default_project = here.parent.parent / "lean"
+    default_project = resolve_project(here)
     ap = argparse.ArgumentParser(description="Verify all GoldbachCircleToolkit modules and Examples with strict axiom audit")
     ap.add_argument("--project", type=Path, default=default_project, help="Lean project directory containing lean-toolchain & .lake")
     ap.add_argument("--lake", type=Path, default=None, help="Optional explicit path to lake executable")
