@@ -345,6 +345,44 @@
       ]
     },
     {
+      "id": "CenteredBilinearReflectionKit",
+      "kind": "lean",
+      "stage": "harmonic",
+      "summary": "共轭反射对称弧带实积分、双线性三角和短条带与前缀误差转移、无 RH 模 3 中心化归约",
+      "path": "lean/GoldbachCircleToolkit/CenteredBilinearReflectionKit.lean",
+      "symbols": [
+        "real_integral_of_conj_reflect",
+        "arcBand_norm_integral_eq_abs_re",
+        "centeredMangoldt_short_strip_le",
+        "triangleSum_transfer_of_prefix_bound",
+        "nonunit_mangoldt_sum_le",
+        "centeredMangoldt_mod3_strip_transfer"
+      ],
+      "import": "GoldbachCircleToolkit.CenteredBilinearReflectionKit",
+      "imports": [
+        "Mathlib"
+      ]
+    },
+    {
+      "id": "ApBlockSieveTrimKit",
+      "kind": "lean",
+      "stage": "explicit-bounds",
+      "summary": "等差数列分块 ψ 增量夹逼、精确加权商值筛删元、真素数幂基数双射、阶乘互素素性判据与二幂移位上带删减",
+      "path": "lean/GoldbachCircleToolkit/ApBlockSieveTrimKit.lean",
+      "symbols": [
+        "apPsi_block_step",
+        "quotient_sieve_weighted_step",
+        "proper_prime_power_census",
+        "prime_iff_coprime_factorial",
+        "dyadic_band_trim_rpow_budget",
+        "shifted_prime_hits_card_le_pairs"
+      ],
+      "import": "GoldbachCircleToolkit.ApBlockSieveTrimKit",
+      "imports": [
+        "Mathlib"
+      ]
+    },
+    {
       "id": "TwistedPrimeSumGRH",
       "kind": "lean",
       "stage": "explicit-bounds",
