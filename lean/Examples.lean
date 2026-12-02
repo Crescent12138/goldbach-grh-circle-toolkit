@@ -24,6 +24,7 @@ Worked examples for all pure-Mathlib modules in `GoldbachCircleToolkit`:
 - `OscillatoryIntegralSmoothingKit`
 - `WeilDispersionKit`
 - `WindowCorrectionKit`
+- `LinnikMechanism2Mod3Kit`
 Pure Mathlib (zero GRH or external axioms).
 -/
 import GoldbachCircleToolkit.FareySobolevKit
@@ -48,6 +49,7 @@ import GoldbachCircleToolkit.OscillatoryIntegralSmoothingKit
 import GoldbachCircleToolkit.WeilDispersionKit
 import GoldbachCircleToolkit.WindowCorrectionKit
 import GoldbachCircleToolkit.JunkValueKit
+import GoldbachCircleToolkit.LinnikMechanism2Mod3Kit
 
 namespace GoldbachCircleToolkitExamples
 
@@ -603,5 +605,16 @@ theorem junkValueDemo {δ : ℝ} (hδ : 0 < δ) :
     (∀ a : ℝ, ∫ t, (a * JunkValueKit.spike δ t) ^ 2 = 0) ∧
       MeasureTheory.eLpNorm (JunkValueKit.spike δ) 2 MeasureTheory.volume = ⊤ :=
   ⟨JunkValueKit.unguarded_l2_holds_at_every_scale hδ, JunkValueKit.spike_eLpNorm_two hδ⟩
+
+/-- Example 23: Mechanism 2 exact diagonal quadruple count `2 L^2 - L` and mod-3
+weighted fourth/sixth moment lower bounds (`LinnikMechanism2Mod3Kit`). -/
+theorem linnikMechanism2Mod3Demo (L : ℕ) (x y : ℂ) :
+    (dyadicQuadDiag L).card = 2 * L ^ 2 - L ∧
+      (3 / 4 : ℝ) * ((‖x‖ - ‖y‖) ^ 4 + ‖x‖ ^ 4 + 4 * ‖x‖ ^ 2 * ‖y‖ ^ 2 + ‖y‖ ^ 4) ≤
+        mod3Moment 2 x y ∧
+      (3 / 4 : ℝ) * ((‖x‖ - ‖y‖) ^ 6 + (‖x‖ ^ 3 - ‖y‖ ^ 3) ^ 2 +
+        9 * ‖x‖ ^ 4 * ‖y‖ ^ 2 + 9 * ‖x‖ ^ 2 * ‖y‖ ^ 4) ≤
+        mod3Moment 3 x y :=
+  ⟨dyadicQuadDiag_card L, mod3Moment_two_ge x y, mod3Moment_three_ge x y⟩
 
 end GoldbachCircleToolkitExamples
