@@ -324,6 +324,22 @@
       ]
     },
     {
+      "id": "ResidueSecondMomentKit",
+      "kind": "lean",
+      "stage": "residue",
+      "summary": "固定目标余数类上，有序和表示数的平方和等于两侧差值和余数计数的乘积和。",
+      "path": "lean/GoldbachCircleToolkit/ResidueSecondMomentKit.lean",
+      "symbols": [
+        "residue_second_moment",
+        "representationCount",
+        "differenceCount"
+      ],
+      "import": "GoldbachCircleToolkit.ResidueSecondMomentKit",
+      "imports": [
+        "Mathlib"
+      ]
+    },
+    {
       "id": "JunkValueKit",
       "kind": "lean",
       "stage": "verify",
@@ -340,31 +356,6 @@
         "docs/JUNK_VALUES.md"
       ],
       "import": "GoldbachCircleToolkit.JunkValueKit",
-      "imports": [
-        "Mathlib"
-      ]
-    },
-    {
-      "id": "IncidenceCollinearityKit",
-      "kind": "lean",
-      "stage": "polynomial",
-      "summary": "无三点共线 2n 上界与 Erdős 模抛物线/Hall 模双曲线下界、Kővári–Sós–Turán K_{2,t} 关联上界、Sidon (B₂) 差集界与精确加性能量 E(A) = 2|A|² - |A|",
-      "path": "lean/GoldbachCircleToolkit/IncidenceCollinearityKit.lean",
-      "symbols": [
-        "noThreeCollinear_grid_card_le_two_mul",
-        "modParabola_noThreeCollinear",
-        "erdos_noThreeInLine_prime_lower",
-        "modHyperbola_noThreeCollinear",
-        "kovari_sos_turan_k2t_quadratic",
-        "kovari_sos_turan_c4_free_bound",
-        "sidon_Icc_card_bound",
-        "additive_energy_ge_fourth_div_sumset",
-        "sidon_additive_energy_eq"
-      ],
-      "references": [
-        "docs/tooling/TOOLKIT_GUIDE.md"
-      ],
-      "import": "GoldbachCircleToolkit.IncidenceCollinearityKit",
       "imports": [
         "Mathlib"
       ]
@@ -636,19 +627,6 @@
       ],
       "requires": "无（离线运行）",
       "output": "断链列表与汇总；有断链时退出码 1"
-    },
-    {
-      "id": "check_readme_counts",
-      "kind": "cli",
-      "stage": "verify",
-      "summary": "从仓库真实状态派生并校验 README/ATTRIBUTION/文档中的手写计数",
-      "path": "scripts/check_readme_counts.py",
-      "argv": [
-        "python",
-        "scripts/check_readme_counts.py"
-      ],
-      "requires": "无需网络；在仓库根运行",
-      "output": "派生真值与不一致列表；有漂移时退出码 1"
     },
     {
       "id": "verify",
@@ -972,6 +950,31 @@
       "stage": "verify",
       "summary": "垃圾值陷阱指南：桌面事件（Li–Liu 反证、Ratios 空真结案）、审计规则、陈述撰写守卫清单",
       "path": "docs/JUNK_VALUES.md"
+    },
+    {
+      "id": "IncidenceCollinearityKit",
+      "kind": "lean",
+      "stage": "polynomial",
+      "summary": "无三点共线 2n 上界与 Erdős 模抛物线/Hall 模双曲线下界、Kővári–Sós–Turán K_{2,t} 关联上界、Sidon (B₂) 差集界与精确加性能量 E(A) = 2|A|² - |A|",
+      "path": "lean/GoldbachCircleToolkit/IncidenceCollinearityKit.lean",
+      "symbols": [
+        "noThreeCollinear_grid_card_le_two_mul",
+        "modParabola_noThreeCollinear",
+        "erdos_noThreeInLine_prime_lower",
+        "modHyperbola_noThreeCollinear",
+        "kovari_sos_turan_k2t_quadratic",
+        "kovari_sos_turan_c4_free_bound",
+        "sidon_Icc_card_bound",
+        "additive_energy_ge_fourth_div_sumset",
+        "sidon_additive_energy_eq"
+      ],
+      "references": [
+        "docs/tooling/TOOLKIT_GUIDE.md"
+      ],
+      "import": "GoldbachCircleToolkit.IncidenceCollinearityKit",
+      "imports": [
+        "Mathlib"
+      ]
     }
   ]
 }

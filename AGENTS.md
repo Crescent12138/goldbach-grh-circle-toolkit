@@ -22,13 +22,13 @@ Run all offline checks from the repository root and attach real command outputs 
 python .github/scripts/main_guard.py
 python scripts/check_tool_catalog.py
 python scripts/check_links.py
-python scripts/check_readme_counts.py
 python -m unittest discover -s tests
 ```
 
 - When adding or editing any `.lean` file under `lean/`, also run `verify.py` (or `verify_full_mathlib.py`) against a pinned `Lean 4.36.0` + `goldbach-proofs/lean` checkout and paste the `#print axioms` output.
 - Always use **LF line endings** (`\n`). Never commit `.olean`, `.ilean`, `.lake/`, `__pycache__/`, or `.env`.
-- Single-source-of-truth (SSOT): `verify.py` and `scripts/to_delivery_fragment.py` automatically discover `lean/GoldbachCircleToolkit/*.lean` modules—do not duplicate hardcoded module lists. Register new modules/CLIs in `docs/tool_catalog.json` and append verified declarations to `AUDIT_DECLS` in `verify.py`.
+- **Broad Pure-Mathlib Scope**: Tier-1 (`lean/GoldbachCircleToolkit/`) welcomes reusable pure-Mathlib Lean 4.36.0 modules across any mathematical area (analytic number theory, combinatorics, incidence geometry, LP/graph duality, p-adic/algebraic methods, etc.), not restricted to the circle method alone.
+- **Single-Source-of-Truth (SSOT) & No Hand-Written Counts**: `verify.py` and `scripts/to_delivery_fragment.py` automatically discover `lean/GoldbachCircleToolkit/*.lean` modules—do not duplicate hardcoded module lists. Register new modules/CLIs in `docs/tool_catalog.json` and append verified declarations to `AUDIT_DECLS` in `verify.py`. **Do NOT write or update hardcoded total module / declaration / example counts in `README.md`, `ATTRIBUTION.md`, or `docs/`**—totals are derived from the tree and `tool_catalog.json`, eliminating unnecessary merge conflicts across concurrent PRs.
 
 ---
 
