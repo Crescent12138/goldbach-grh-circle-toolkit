@@ -345,6 +345,31 @@
       ]
     },
     {
+      "id": "IncidenceCollinearityKit",
+      "kind": "lean",
+      "stage": "polynomial",
+      "summary": "无三点共线 2n 上界与 Erdős 模抛物线/Hall 模双曲线下界、Kővári–Sós–Turán K_{2,t} 关联上界、Sidon (B₂) 差集界与精确加性能量 E(A) = 2|A|² - |A|",
+      "path": "lean/GoldbachCircleToolkit/IncidenceCollinearityKit.lean",
+      "symbols": [
+        "noThreeCollinear_grid_card_le_two_mul",
+        "modParabola_noThreeCollinear",
+        "erdos_noThreeInLine_prime_lower",
+        "modHyperbola_noThreeCollinear",
+        "kovari_sos_turan_k2t_quadratic",
+        "kovari_sos_turan_c4_free_bound",
+        "sidon_Icc_card_bound",
+        "additive_energy_ge_fourth_div_sumset",
+        "sidon_additive_energy_eq"
+      ],
+      "references": [
+        "docs/tooling/TOOLKIT_GUIDE.md"
+      ],
+      "import": "GoldbachCircleToolkit.IncidenceCollinearityKit",
+      "imports": [
+        "Mathlib"
+      ]
+    },
+    {
       "id": "TwistedPrimeSumGRH",
       "kind": "lean",
       "stage": "explicit-bounds",

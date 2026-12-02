@@ -24,6 +24,8 @@ Worked examples for all pure-Mathlib modules in `GoldbachCircleToolkit`:
 - `OscillatoryIntegralSmoothingKit`
 - `WeilDispersionKit`
 - `WindowCorrectionKit`
+- `JunkValueKit`
+- `IncidenceCollinearityKit`
 Pure Mathlib (zero GRH or external axioms).
 -/
 import GoldbachCircleToolkit.FareySobolevKit
@@ -48,6 +50,7 @@ import GoldbachCircleToolkit.OscillatoryIntegralSmoothingKit
 import GoldbachCircleToolkit.WeilDispersionKit
 import GoldbachCircleToolkit.WindowCorrectionKit
 import GoldbachCircleToolkit.JunkValueKit
+import GoldbachCircleToolkit.IncidenceCollinearityKit
 
 namespace GoldbachCircleToolkitExamples
 
@@ -603,5 +606,23 @@ theorem junkValueDemo {δ : ℝ} (hδ : 0 < δ) :
     (∀ a : ℝ, ∫ t, (a * JunkValueKit.spike δ t) ^ 2 = 0) ∧
       MeasureTheory.eLpNorm (JunkValueKit.spike δ) 2 MeasureTheory.volume = ⊤ :=
   ⟨JunkValueKit.unguarded_l2_holds_at_every_scale hδ, JunkValueKit.spike_eLpNorm_two hδ⟩
+
+/-- Example 23: No-three-in-line Erdos prime parabola lower bound, Hall hyperbola,
+Kovari-Sos-Turan `C_4`-free incidence bound, and exact Sidon additive energy
+(`IncidenceCollinearityKit`). -/
+theorem incidenceCollinearityDemo {p : ℕ} (hp : p.Prime)
+    {α β : Type*} [DecidableEq α] [DecidableEq β]
+    (L : Finset α) (R : Finset β) (E : Finset (α × β))
+    (hE : E ⊆ L ×ˢ R)
+    (hc4 : ∀ u1 ∈ L, ∀ u2 ∈ L, u1 ≠ u2 →
+      (R.filter (fun v => (u1, v) ∈ E ∧ (u2, v) ∈ E)).card ≤ 1)
+    {A : Finset ℤ} (hSid : IncidenceCollinearity.isSidon A) :
+    (∃ S ⊆ Finset.Ico (0 : ℤ) (p : ℤ) ×ˢ Finset.Ico (0 : ℤ) (p : ℤ),
+        IncidenceCollinearity.noThreeCollinear S ∧ S.card = p) ∧
+      (E.card : ℝ) ≤ (R.card : ℝ) + (L.card : ℝ) * Real.sqrt (R.card : ℝ) ∧
+      IncidenceCollinearity.additiveEnergy A = 2 * A.card ^ 2 - A.card :=
+  ⟨IncidenceCollinearity.erdos_noThreeInLine_prime_lower hp,
+    IncidenceCollinearity.kovari_sos_turan_c4_free_bound L R E hE hc4,
+    IncidenceCollinearity.sidon_additive_energy_eq hSid⟩
 
 end GoldbachCircleToolkitExamples
