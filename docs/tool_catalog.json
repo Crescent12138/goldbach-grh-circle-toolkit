@@ -345,6 +345,32 @@
       ]
     },
     {
+      "id": "LargeValuesRankinSieveKit",
+      "kind": "lean",
+      "stage": "sieve",
+      "summary": "Halasz-Montgomery 大值对偶与 Boas-Bellman 不等式、2k 阶矩/Chebyshev 尾界与二进壳鸽笼、Rankin 光滑数 Ψ(X,y) 与尾倒数和 Euler 乘积界、调和/素数倒数窗对数界",
+      "path": "lean/GoldbachCircleToolkit/LargeValuesRankinSieveKit.lean",
+      "symbols": [
+        "halasz_montgomery_duality_sq",
+        "halasz_montgomery_card_le",
+        "boas_bellman_bessel_sq",
+        "card_large_complex_sum_le_div_even_moment",
+        "exists_dyadic_shell_card_ge",
+        "rankin_smooth_count_le",
+        "rankin_smooth_tail_reciprocal_le",
+        "rankin_smooth_count_le_exp",
+        "harmonic_Ioc_le_log_ratio",
+        "prime_reciprocal_Ioc_le_log_ratio"
+      ],
+      "references": [
+        "docs/tooling/TOOLKIT_GUIDE.md"
+      ],
+      "import": "GoldbachCircleToolkit.LargeValuesRankinSieveKit",
+      "imports": [
+        "Mathlib"
+      ]
+    },
+    {
       "id": "TwistedPrimeSumGRH",
       "kind": "lean",
       "stage": "explicit-bounds",
