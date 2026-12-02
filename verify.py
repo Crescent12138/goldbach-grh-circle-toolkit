@@ -313,6 +313,14 @@ AUDIT_DECLS = [
     "GoldbachCircleToolkitExamples.junkValueDemo",
     "GoldbachCircleToolkit.ResidueGoldbachMoment.residue_second_moment",
     "GoldbachCircleToolkitExamples.residueSecondMomentDemo",
+    "GoldbachCircleToolkit.mass_le_six_mul",
+    "GoldbachCircleToolkit.two_pow_truncLen_le",
+    "GoldbachCircleToolkit.exists_six_mul_le_rpow",
+    "GoldbachCircleToolkit.exists_mass_le_rpow",
+    "GoldbachCircleToolkit.exists_fin_mass_le_rpow",
+    "GoldbachCircleToolkit.card_trunc_tuples",
+    "GoldbachCircleToolkit.truncation_loss_le",
+    "GoldbachCircleToolkitExamples.sixMassTruncationDemo",
 ]
 
 

@@ -52,6 +52,7 @@ import GoldbachCircleToolkit.WindowCorrectionKit
 import GoldbachCircleToolkit.JunkValueKit
 import GoldbachCircleToolkit.ResidueSecondMomentKit
 import GoldbachCircleToolkit.MixedRadixRepresentationKit
+import GoldbachCircleToolkit.SixMassTruncationKit
 
 namespace GoldbachCircleToolkitExamples
 
@@ -647,5 +648,11 @@ theorem mixedRadixTwentyFourDemo :
   exact h.trans (by decide)
 
 end MixedRadixExample
+
+/-- Example 22: Six-power truncation (`SixMassTruncationKit`): if all six exponents are `2`,
+they stay below the truncation length `3`, so the lacunary mass is at most `6 * 2 ^ 3`. -/
+theorem sixMassTruncationDemo :
+    (∑ _i : Fin 6, 2 ^ (2 + 1)) ≤ 6 * 2 ^ 3 :=
+  mass_le_six_mul (fun _ => 2) 3 (fun _ => by norm_num)
 
 end GoldbachCircleToolkitExamples

@@ -970,6 +970,22 @@
       "stage": "verify",
       "summary": "垃圾值陷阱指南：桌面事件（Li–Liu 反证、Ratios 空真结案）、审计规则、陈述撰写守卫清单",
       "path": "docs/JUNK_VALUES.md"
+    },
+    {
+      "id": "SixMassTruncationKit",
+      "kind": "lean",
+      "stage": "harmonic",
+      "summary": "六幂截断的质量上界与截断元组计数损失",
+      "path": "lean/GoldbachCircleToolkit/SixMassTruncationKit.lean",
+      "symbols": [
+        "mass_le_six_mul",
+        "exists_fin_mass_le_rpow",
+        "truncation_loss_le"
+      ],
+      "imports": [
+        "Mathlib"
+      ],
+      "import": "GoldbachCircleToolkit.SixMassTruncationKit"
     }
   ]
 }
