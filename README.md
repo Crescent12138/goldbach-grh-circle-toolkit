@@ -1,8 +1,8 @@
 # goldbach-grh-circle-toolkit
 
-面向 Lean 4（`v4.36.0` + Mathlib）与 [`CGandGameEngineLearner/goldbach-proofs`](https://github.com/CGandGameEngineLearner/goldbach-proofs) 协作平台的**圆法基础定理库 + GRH 增量开发与提交前全链路验真工具包**。
+面向 Lean 4（`v4.36.0` + Mathlib）与 [`CGandGameEngineLearner/goldbach-proofs`](https://github.com/CGandGameEngineLearner/goldbach-proofs) 多课题协作平台的**通用纯 Mathlib 数学定理库（涵盖圆法/解析数论、组合/关联几何、LP/图论对偶、p-adic/代数等）+ GRH 增量开发与提交前全链路验真工具包**。
 
-A reusable **pure-Mathlib Lean 4.36.0 circle-method & analytic number theory library** paired with a **fast GRH incremental development and pre-submission verification toolkit** for [`CGandGameEngineLearner/goldbach-proofs`](https://github.com/CGandGameEngineLearner/goldbach-proofs).
+A reusable **pure-Mathlib Lean 4.36.0 mathematical toolkit library** (analytic number theory, circle method, combinatorics, incidence geometry, LP/graph duality, p-adic/algebraic tools, and more) paired with a **fast incremental development and pre-submission verification toolkit** for [`CGandGameEngineLearner/goldbach-proofs`](https://github.com/CGandGameEngineLearner/goldbach-proofs).
 
 > **严格原创与归属标注 / Clear Attribution**: 详见 [`ATTRIBUTION.md`](./ATTRIBUTION.md)。本仓库仅包含我们独立编写或独立精简重构的纯 Mathlib Lean 基础设施与通用开发脚本，**不含**任何未验收/开放任务的剧透证明，也不拷贝任何第三方整文件源码，并明确致谢上游 `goldbach-proofs`、`lsernau/grh-lean` 与社区模块作者。
 
@@ -23,7 +23,7 @@ Agent 程序入口见[工具目录](docs/tool_catalog.json)与[调用和交接�
 - 🌀 **[GRH 扭曲素数和模块 (`lean/TwistedPrimeSumGRH/`)](./docs/TWISTED_PRIME_SUMS.md)**（社区 PR `#3` `@JasperHuwww`，配套 Agent Skill [`skills/twisted-prime-sums/SKILL.md`](./skills/twisted-prime-sums/SKILL.md)）：在 GRH 假设 `TwistedGRH.GRHH`（同构于 `DirichletLNonvanishingRightOfHalf`）下给出扭曲特征和、剩余类和与有理点 $a/q$ 附近 `N^ε` 界（依赖上游 2-模块闭包 `GmSmoothedExplicitFormula`，25/25 公开声明实测通过 `#print axioms` 与 `local_check_proof`）。
 - 🧪 **[平台任务尝试记录 (`docs/attempts/`)](./docs/attempts/README.md)**：领取过的 `goldbach-proofs` 任务的命题原文、已有弹药、尝试路径、定量负结果与可编译的归约接口（首篇：Type-II 矩阵格点 `(1,1)`，`Jdeep = Rmain − Warc` 已形式化）。
 
-### 本仓 22 个纯 Mathlib 模块功能分组（全量 `verify.py` 275/275 通过，22/22 `local_check_proof` 洁净）
+### 本仓纯 Mathlib 模块功能分组（全量 `verify.py` 通过，全部模块 `local_check_proof` 洁净；动态列表以 `lean/GoldbachCircleToolkit/` 与 `docs/tool_catalog.json` 为准）
 
 | 功能分组 | 本仓模块 | 核心解决什么问题 |
 | :--- | :--- | :--- |
@@ -38,7 +38,7 @@ Agent 程序入口见[工具目录](docs/tool_catalog.json)与[调用和交接�
 
 ## 一、工具清单与归属总览 / Inventory & Provenance
 
-### A. 纯 Mathlib Lean 4.36.0 数学模块（22 大模块，0 `sorry`，严格标准公理集）
+### A. 纯 Mathlib Lean 4.36.0 数学模块（0 `sorry`，严格标准公理集）
 
 全部已通过 Lean `v4.36.0` + 全量 `import Mathlib` 编译与 `#print axioms` 审计，公理严格仅为 `[propext, Classical.choice, Quot.sound]`（**不依赖 GRH，不依赖任何 `goldbach-proofs` 社区模块**）：
 
@@ -149,8 +149,8 @@ Agent 程序入口见[工具目录](docs/tool_catalog.json)与[调用和交接�
     - **Mathlib 垃圾值约定与守卫形式**：逐条形式化发散 `∑'`=0（`tsum_harmonic`）、不可乘 `∏'`=1（`tprod_of_not_multipliable`）、不可积 `∫`=0（`integral_of_not_integrable`）、`deriv`/`logDeriv`、`x/0`、`log`/`sqrt`、ℕ 截断减法、`sSup`、`toReal`、`riemannZeta 1` 与 Γ 极点；复现 Li–Liu 谱范数前提击穿机制（`spike`、`unguarded_l2_holds_at_every_scale`）并给出 `eLpNorm` 守卫（`spike_eLpNorm_two`）及 4 条“非零值 ⟹ 良定义”引理。
 
 23. **[`lean/Examples.lean`](./lean/Examples.lean)** 与 **[`verify.py`](./verify.py)**（一键全量复验脚本）
-    - 提供 **41 个端到端可编译调用示例**（覆盖全部 22 个纯 Mathlib 模块，新增 M22 的 `junkValueDemo`、M21 的 `windowCorrectionDemo` 与 M20 的 3 个实操示例：`minorArcShiftLiftDemo`、`twistedKloostermanPrimeDemo`、`weilDispersionOneThirdMarginDemo`；M17–M19 共 9 个：`selbergLambdaAbsSumDemo`、`wheelThirtyAdmissibleDemo`、`binarySixPowerMultiplicityDemo`、`chebyshevPsiSubThetaDemo`、`mertensDivLogLimitClosureDemo`、`missingZeroResidueFourierPeakDemo`、`vdcQuadraticPhaseDemo`、`triSmoothMellinImagDecayDemo`、`bilinearClosePairTypeIIDemo`）。
-    - `verify.py` 自动编译全部 **23 个 Lean 模块**至临时目录、校验严格 LF 行尾，并对 **275 条公开声明**执行 `#print axioms` 严格白名单审计（仅允许 `[propext, Classical.choice, Quot.sound]`）。
+    - 提供端到端可编译调用示例集，覆盖 `lean/GoldbachCircleToolkit/` 下全部纯 Mathlib 模块。
+    - `verify.py` 自动发现并编译全部纯 Mathlib 模块与 `Examples.lean` 至临时目录、校验严格 LF 行尾，并对 `AUDIT_DECLS` 中全部公开声明执行 `#print axioms` 严格白名单审计（仅允许 `[propext, Classical.choice, Quot.sound]`）。
 
 > **关联已合并主干模块（上游平台已公开）**：我们独立完成的平方根模长 $L^2$ 能量底座 `per_denominator_energy_sqrt` 已随 `L-goldbach-frontier-sqrt-modulus-arc-band` 验收合并至上游主干 [`lean/Conjectures/Goldbach/FrontierSqrtModulusArcBand.lean`](https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/main/lean/Conjectures/Goldbach/FrontierSqrtModulusArcBand.lean)（构建于社区作者的 `Conjectures.Goldbach.FrontierGrhMediumZones` 与 `lsernau/grh-lean` 的 `Main` 之上）。
 
@@ -169,7 +169,7 @@ Agent 程序入口见[工具目录](docs/tool_catalog.json)与[调用和交接�
 | [`lean/TwistedPrimeSumGRH/`](./docs/TWISTED_PRIME_SUMS.md) & [`skills/twisted-prime-sums/SKILL.md`](./skills/twisted-prime-sums/SKILL.md) | 社区贡献（PR `#3` `@JasperHuwww`，依赖上游 2-模块闭包 `GmSmoothedExplicitFormula`） | GRH 扭曲素数和工具模块（`sharp_twisted_bound`、`residue_twisted_bound`、`main_bound`、`eps_bound`、主弧渐近 `major_arc`、任意 β 的 `all_beta_bound`、指数权 `exp_twisted_bound` + 纯 Mathlib van der Corput 一二阶导数检验），25/25 声明公理洁净并原样通过 `local_check_proof`；常数已全部显式化（`twisted_prim_explicit : TP 825000` 及各定理的 `_explicit` 版，`#print axioms` 仅标准三公理）。 |
 | [`lean/TwistedPrimeSumGRH/MajorArcGRH.lean`](./docs/MAJOR_ARCS_GRH.md) | 社区贡献（`@JasperHuwww`，基于 `TwistedPrimeSumGRH`） | GRH 主弧积分工具：主弧上 `S₁S₂` 换成模型 `(μ(q)/φ(q))²T₁T₂` 对任意有界权 `Φ` 的积分误差 `major_arc_integral`（及素数版 `_prime`，θ 权即平台题面写法）、奇异积分 `singular_integral`、二元主项 `ρ(m)·Σ_{q≤Q} μ²c_q(m)/φ²` 的 `major_arc_binary`（及 `_prime`）；平台题面 `∫₀¹ 1_{arcs}` 形式由 `MajorArcDesk.lean` 给出（`integral_deskArcs`、`major_arc_binary_prime_desk`，题面弧集与 `deskArcs n Q` 定义等同）；全部显式常数，`#print axioms` 仅标准三公理，三文件拼接后通过 `local_check_proof`；`MajorArcSingular.lean` 增加多位移（`G^k·e(−Nα)` 型）主弧积分、截断奇异级数下界 `singular_series_lower`（偶数 m：≥ 1 − 21·3^{ω_Q(m)}/√Q）与 GRH 主弧积分下界 `major_arc_lower_prime` / `major_arc_shifts_lower_prime`。 |
 | [`docs/tooling/WINDOWS_WORKFLOW.md`](./docs/tooling/WINDOWS_WORKFLOW.md) | 独立原创 | Windows 下 `gh` 代理清理、`GODEBUG=http2client=0`、多工作区克隆缓存复用及守卫避坑指南。 |
-| [`scripts/to_delivery_fragment.py`](./scripts/to_delivery_fragment.py) | 独立原创（回应 Issue `#2` `@yanshiqwq`） | 自动剥离纯 Mathlib 模块文件头版权注释与局部 `import GoldbachCircleToolkit.*`，生成可直接抄入 `goldbach-proofs` 交付文件的无头片段并可选调用上游 `local_check_proof` 复检（22/22 全过）。 |
+| [`scripts/to_delivery_fragment.py`](./scripts/to_delivery_fragment.py) | 独立原创（回应 Issue `#2` `@yanshiqwq`） | 自动发现并剥离 `lean/GoldbachCircleToolkit/` 下全部纯 Mathlib 模块文件头版权注释与局部 `import GoldbachCircleToolkit.*`，生成可直接抄入 `goldbach-proofs` 交付文件的无头片段并可选调用上游 `local_check_proof` 复检（全量通过）。 |
 | [`scripts/build_grh_stub.py`](./scripts/build_grh_stub.py) | 脚本独立原创；内嵌 5 条类型签名镜像自上游 `lsernau/grh-lean` | 生成仅用于本地快速迭代的轻量 `Statements.olean` + `Main.olean`（将每次编译从分钟级降到 10~25 秒；**严禁提交桩文件**）。 |
 | [`scripts/compile_fast.py`](./scripts/compile_fast.py) | 独立原创 | 复用缓存 `LEAN_PATH` 与本地分层 `.olean` 的秒级增量类型检查器。 |
 | [`scripts/verify_full_mathlib.py`](./scripts/verify_full_mathlib.py) | 独立原创 | 提交前模拟 CI 全量 `import Mathlib`、校验严苛 LF 行尾、解析 `#print axioms` 并按白名单拦截非法公理。 |
@@ -191,7 +191,7 @@ python research/grh-circle-toolkit/verify.py
 # 或在独立克隆仓库中指定任意已完成 lake build 的 lean 目录：
 python verify.py --project "$REPO/lean"
 ```
-> **内存提示**（感谢 `@yanshiqwq` 在 Issue `#2` 的独立 aarch64 实测）：`verify.py` 顺序编译全部 23 个 `import Mathlib` 模块，单个模块峰值 RSS 约 **6–7 GB**；总内存 `< 12 GiB` 的机器请保持顺序编译（勿并发起多个 `lean` 进程）。
+> **内存提示**（感谢 `@yanshiqwq` 在 Issue `#2` 的独立 aarch64 实测）：`verify.py` 顺序编译全部 `import Mathlib` 模块，单个模块峰值 RSS 约 **6–7 GB**；总内存 `< 12 GiB` 的机器请保持顺序编译（勿并发起多个 `lean` 进程）。
 
 ### 0b. 如何将纯 Mathlib 模块抄录进 `goldbach-proofs` 单文件交付（通过 `local_check_proof`）
 
@@ -200,9 +200,9 @@ python verify.py --project "$REPO/lean"
 2. **代码与注释共用整词黑名单**：正文及注释中均禁止出现 `import`、`Lean`、`extern`、`System`、`IO`、`Meta`、`Elab`、`attribute` 等整词，且除 `@[simp]` 外禁止 `@[...]`；
 3. **归属信息写进提交说明**：不要在交付 `.lean` 文件的注释里写版权或作者归属，改在 `submit` 提交说明中注明来源模块与作者。
 
-使用内置转换脚本即可一键剥离文件头及局部 `import GoldbachCircleToolkit.*`，并用上游守卫验证（目前 **22 / 22 全部纯 Mathlib 模块实测通过**）：
+使用内置转换脚本即可一键剥离文件头及局部 `import GoldbachCircleToolkit.*`，并用上游守卫验证（目前 **全部纯 Mathlib 模块实测通过**）：
 ```bash
-# 导出全部 22 个无头交付片段并用上游 local_check_proof 逐一复检：
+# 导出全部纯 Mathlib 模块的无头交付片段并用上游 local_check_proof 逐一复检：
 python scripts/to_delivery_fragment.py --all --repo "$REPO" --drop-header --out /tmp/frag
 
 # 仅导出指定模块：
