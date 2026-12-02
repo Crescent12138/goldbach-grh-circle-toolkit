@@ -324,20 +324,17 @@
       ]
     },
     {
-      "id": "FiniteCosetSpectralKit",
+      "id": "ResidueSecondMomentKit",
       "kind": "lean",
-      "stage": "harmonic",
-      "summary": "有限陪集交叉矩、频率在限制映射下叠加的能量界与循环卷积截断误差",
-      "path": "lean/GoldbachCircleToolkit/FiniteCosetSpectralKit.lean",
+      "stage": "residue",
+      "summary": "固定目标余数类上，有序和表示数的平方和等于两侧差值和余数计数的乘积和。",
+      "path": "lean/GoldbachCircleToolkit/ResidueSecondMomentKit.lean",
       "symbols": [
-        "GoldbachCircleToolkit.CosetSpectralCorrelation.coset_cross_moment",
-        "GoldbachCircleToolkit.CosetSpectralCorrelation.coset_energy_le_multiplicity",
-        "GoldbachCircleToolkit.SpectralMultiplicity.grouping_deficit",
-        "GoldbachCircleToolkit.SpectralMultiplicity.grouping_eq_iff_const_and_saturated",
-        "GoldbachCircleToolkit.CyclicSpectralTail.convolution_spectral_split",
-        "GoldbachCircleToolkit.CyclicSpectralTail.convolution_spectral_tail_pointwise"
+        "residue_second_moment",
+        "representationCount",
+        "differenceCount"
       ],
-      "import": "GoldbachCircleToolkit.FiniteCosetSpectralKit",
+      "import": "GoldbachCircleToolkit.ResidueSecondMomentKit",
       "imports": [
         "Mathlib"
       ]
@@ -953,6 +950,25 @@
       "stage": "verify",
       "summary": "垃圾值陷阱指南：桌面事件（Li–Liu 反证、Ratios 空真结案）、审计规则、陈述撰写守卫清单",
       "path": "docs/JUNK_VALUES.md"
+    },
+    {
+      "id": "FiniteCosetSpectralKit",
+      "kind": "lean",
+      "stage": "harmonic",
+      "summary": "有限陪集交叉矩、频率在限制映射下叠加的能量界与循环卷积截断误差",
+      "path": "lean/GoldbachCircleToolkit/FiniteCosetSpectralKit.lean",
+      "symbols": [
+        "GoldbachCircleToolkit.CosetSpectralCorrelation.coset_cross_moment",
+        "GoldbachCircleToolkit.CosetSpectralCorrelation.coset_energy_le_multiplicity",
+        "GoldbachCircleToolkit.SpectralMultiplicity.grouping_deficit",
+        "GoldbachCircleToolkit.SpectralMultiplicity.grouping_eq_iff_const_and_saturated",
+        "GoldbachCircleToolkit.CyclicSpectralTail.convolution_spectral_split",
+        "GoldbachCircleToolkit.CyclicSpectralTail.convolution_spectral_tail_pointwise"
+      ],
+      "import": "GoldbachCircleToolkit.FiniteCosetSpectralKit",
+      "imports": [
+        "Mathlib"
+      ]
     }
   ]
 }

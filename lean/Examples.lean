@@ -24,6 +24,8 @@ Worked examples for all pure-Mathlib modules in `GoldbachCircleToolkit`:
 - `OscillatoryIntegralSmoothingKit`
 - `WeilDispersionKit`
 - `WindowCorrectionKit`
+- `JunkValueKit`
+- `ResidueSecondMomentKit`
 - `FiniteCosetSpectralKit`
 Pure Mathlib (zero GRH or external axioms).
 -/
@@ -49,6 +51,7 @@ import GoldbachCircleToolkit.OscillatoryIntegralSmoothingKit
 import GoldbachCircleToolkit.WeilDispersionKit
 import GoldbachCircleToolkit.WindowCorrectionKit
 import GoldbachCircleToolkit.JunkValueKit
+import GoldbachCircleToolkit.ResidueSecondMomentKit
 import GoldbachCircleToolkit.FiniteCosetSpectralKit
 
 namespace GoldbachCircleToolkitExamples
@@ -605,6 +608,16 @@ theorem junkValueDemo {δ : ℝ} (hδ : 0 < δ) :
     (∀ a : ℝ, ∫ t, (a * JunkValueKit.spike δ t) ^ 2 = 0) ∧
       MeasureTheory.eLpNorm (JunkValueKit.spike δ) 2 MeasureTheory.volume = ⊤ :=
   ⟨JunkValueKit.unguarded_l2_holds_at_every_scale hδ, JunkValueKit.spike_eLpNorm_two hδ⟩
+
+/-- The second moment of ordered representations over the even target class. -/
+theorem residueSecondMomentDemo (P : Finset ℤ) :
+    (∑ n ∈ (ResidueGoldbachMoment.sumSupport P P).filter
+      (fun (n : ℤ) => (n : ZMod 2) = 0),
+      (ResidueGoldbachMoment.representationCount P P n) ^ 2) =
+    ∑ d ∈ ResidueGoldbachMoment.differenceSupport P, ∑ c : ZMod 2,
+      ResidueGoldbachMoment.differenceCount (m := 2) P d c *
+        ResidueGoldbachMoment.differenceCount (m := 2) P (-d) (-c) := by
+  simpa only [zero_sub] using ResidueGoldbachMoment.residue_second_moment P P (0 : ZMod 2)
 
 /-- Example 23a: a single unitary frequency has the same energy on every coset of a finite
 subgroup. -/

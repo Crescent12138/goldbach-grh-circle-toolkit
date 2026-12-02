@@ -152,7 +152,7 @@
 
 | 你手头的子问题 | 优先直接用本仓纯 Mathlib 模块（0 外部依赖，全量过 `local_check_proof`） | 再视情况配合社区工具模块 |
 | :--- | :--- | :--- |
-| 陪集取样后哪些频率叠加，以及有限循环卷积的截断误差 | `FiniteCosetSpectralKit`（精确交叉矩、能量界、截断误差） | 不需要假设模数为素数 |
+| 固定目标余数类的有序和表示数二阶矩 | `ResidueSecondMomentKit` （两个差值相反，首坐标余数互补） | 可用于任意两个有限整数集合 |
 | 弱哥猜 `1+1+1` 接入 GRH 或对接 $4\times 10^{18}$ | `scripts/build_grh_stub.py`（本地秒编） | `Migrated/Adapter/{GRH,SmallEvenInputBinaryGoldbach}.lean`、`calr3/ternary-goldbach`、`PR #7068` |
 | 主弧精确分解、Ramanujan 和与局部模型转移 | `FareySobolevKit`、`PrescribedResiduePacketsAC`、`CongruenceVarianceCircleKit` | 官方主干 26 模块（`MajorArcRamanujanExpansion`、`MajorArcModelTransfer`） |
 | 次弧 Vinogradov 倒数和 / Kloosterman 色散 / 振荡积分与平滑核 | `AnalyticTricksKit`、`VinogradovReciprocalKit`、`FejerSamplingKit`、`PlancherelMellinPrimeKit`、`KloostermanDispersionKit`、`OscillatoryIntegralSmoothingKit`（M19：VdC + 三角核 Mellin + Type-II 近邻质量） | `Type2*` 七模块簇（若攻 Type-II `(2,3)` 格）、`TwistedPrimeSumGRH`（若需 GRH 点态扭曲素数和） |
@@ -161,6 +161,7 @@
 | 多项式 6/8 阶矩、障碍判定、重因子剥离与全次数 Weyl–Hua | `PolynomialMomentBarrierKit`、`QuadraticStructuralDecompKit`、`PolynomialEnergyKit`、`WeylDifferencingHuaKit` | `Hua/HughesWooleyCubicEighthMoment`、`MomentLadder`、`FourDistinctBlockSpectrum` |
 | 显式 $\psi/\theta/\text{Mertens}$ 极限收口、阶跃端点与缺失类 Fourier 峰值 | `ExplicitChebyshevMertensKit`（M18：$\psi-\theta$ + Schoenfeld $\theta$ + Mertens 零广义积分极限收口 + 严格/闭阶跃端点 + 加权缺失类 Fourier 峰值）、`PlancherelMellinPrimeKit` | `COH2357/goldbach-094-cert`（$[10^{12},10^{19}]$ 数值壁垒）、`CenteredBVSubHalf`、`CenteredTriangleReduction`、`ShortWindowImprovedDensity` |
 | 多 Agent 攻坚、编译加速与提交前零失误质检 | `scripts/build_grh_stub.py`、`compile_fast.py`、`verify_full_mathlib.py`、`check_guards.py`、`to_delivery_fragment.py` | `goldbach-proof-teams`（PR `#7124`/`#7144`/`#7243`）、`WESSELL0` 回放预算评估、`lean-prune-tools` |
+| 陪集取样后哪些频率叠加，以及有限循环卷积的截断误差 | `FiniteCosetSpectralKit`（精确交叉矩、能量界、截断误差） | 不需要假设模数为素数 |
 
 ---
 
