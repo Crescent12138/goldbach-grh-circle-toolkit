@@ -7,11 +7,11 @@ Kernel-verified Chebyshev psi/theta sieve, 15-digit binary-bucket log grid,
 (cnt, wt) extraction, zero-loss CTree page slicer, exact-integer quadratic
 room guard, and rough-number / fiber-sum bridges.
 
-Standalone pure-Mathlib module (`import Mathlib` only, zero external axioms,
-zero `sorry`).
+Standalone pure-Mathlib module (Mathlib only, standard kernel foundations,
+complete placeholder-free proofs).
 
 Authorship:
-  Independently authored from scratch by `@xiyveyveyve` (pure Mathlib, Lean 4.36.0).
+  Independently authored from scratch by `@xiyveyveyve` (pure Mathlib, v4.36.0).
   Directly addresses the structural bottlenecks documented in
   `docs/MIDSEG_EXTENSION_NOTES.md`:
   1. Section 1 (15-digit LogGrid): 64-step certified `log 2` (`7e-15` gap) and

@@ -66,7 +66,7 @@
 
 ## 4. 快速调用示例与复验命令
 
-完整可编译示例见 [`lean/Examples.lean`](../lean/Examples.lean) 中的 Examples 21a–21c（`chebyshevLogGrid64BitDemo`、`chebyshevPolyCntWtCTreeDemo`、`chebyshevRoomGuardAndWheelDemo`）。
+完整可编译示例见 [`lean/Examples.lean`](../lean/Examples.lean) 中的 Examples 22a–22c（`chebyshevLogGrid64BitDemo`、`chebyshevPolyCntWtCTreeDemo`、`chebyshevRoomGuardAndWheelDemo`）。
 
 ```bash
 # 1. 全仓 Lean 4.36.0 + Mathlib 编译与严格三公理审计
