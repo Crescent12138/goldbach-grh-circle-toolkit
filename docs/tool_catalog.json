@@ -340,6 +340,26 @@
       ]
     },
     {
+      "id": "MixedRadixRepresentationKit",
+      "kind": "lean",
+      "stage": "residue",
+      "summary": "混合进位制的低位取模、带权表示数及其任意阶矩的乘积公式",
+      "path": "lean/GoldbachCircleToolkit/MixedRadixRepresentationKit.lean",
+      "symbols": [
+        "digit_representation_product",
+        "encode_split",
+        "mod_radix_product_eq_prefix",
+        "same_low_residue_iff",
+        "encoded_targets_eq_sum_image",
+        "encoded_moments_factor",
+        "weighted_sum_at_low_digits"
+      ],
+      "import": "GoldbachCircleToolkit.MixedRadixRepresentationKit",
+      "imports": [
+        "Mathlib"
+      ]
+    },
+    {
       "id": "JunkValueKit",
       "kind": "lean",
       "stage": "verify",
