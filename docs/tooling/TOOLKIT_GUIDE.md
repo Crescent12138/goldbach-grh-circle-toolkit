@@ -101,6 +101,7 @@ flowchart TD
 
 1. **立项与防撞车**：
    - 用本仓 [`scripts/scan_open_gaps.py`](../../scripts/scan_open_gaps.py) 扫出真实开放题并提前算清拟复用主干模块的传递 `comm_deps`（**硬红线：`comm_deps ≤ 16`**，速查表见 [`MASTER_TECHNIQUES_HANDBOOK.md`](../MASTER_TECHNIQUES_HANDBOOK.md) 工程 D）。
+   - 用本仓 [`scripts/cluster_tasks.py`](../../scripts/cluster_tasks.py) 看这些开放题是否**成族**：同族的成员只在**结论段的常数**上不同（例如同一上界的不同分母），证掉最紧的那条即可 `linarith` 收其余；**守卫里的常数不同就不是同族**（换区间即换命题）。实测当前池子 676 条可领题里只有 **7 个真族 / 20 条**，所以「到处是捷径」是错觉——但族一旦存在，分值是按条计的。
    - 大命题拆解与多 Agent 协作严格按平台已合并的 **`.agents/skills/goldbach-proof-teams/SKILL.md`**（`PR #7124`/`#7144`）七步流推进：**先写可编译占位骨架 → 并行证接口引理 → 签名强绑定 `assemble.py` 拼装 → 非作者独立 `validate_proof.py` 核验**。
 2. **本地秒级增量迭代（避开每次 200 秒冷加载）**：
    - 用本仓 [`scripts/build_grh_stub.py`](../../scripts/build_grh_stub.py) 生成本地 GRH 轻量桩（**严禁提交桩文件！**），再用 [`scripts/compile_fast.py`](../../scripts/compile_fast.py) 分层输出 `.olean`，单次编译从分钟级降到 10–25 秒。

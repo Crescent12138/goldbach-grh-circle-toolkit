@@ -172,6 +172,7 @@ Agent 程序入口见[工具目录](docs/tool_catalog.json)与[调用和交接�
 | [`scripts/check_guards.py`](./scripts/check_guards.py) | 薄封装脚本独立原创；内部调用上游 `goldbach.py` 与 `outside-guard.mjs` | 一键串行运行 `local_check_proof`、`outside-guard.mjs imports` 与 `outside-guard.mjs closure`（检查 `comm_deps ≤ 16`）。 |
 | [`scripts/assemble_module.py`](./scripts/assemble_module.py) | 独立原创 | 将本地分层开发的多个 `.lean` 模块剥离中间 `import` 合并为严格 LF 单文件，并可选核对目标命题 SHA-256。 |
 | [`scripts/scan_open_gaps.py`](./scripts/scan_open_gaps.py) | 独立原创（读取上游 `gaps.json` 格式） | 扫描本地尚未落地的非 cut 命题，并计算任意社区模块的传递 `Conjectures.*` 依赖闭包大小。 |
+| [`scripts/cluster_tasks.py`](./scripts/cluster_tasks.py) | 独立原创（只读公开 API） | 按「陈述形状」给研究台任务分簇，找出「证一条、`linarith` 收其余」的常数阶梯族：**只掩码结论段的常数、保留守卫里的常数**（换区间即换命题）、折叠幂、规范化变量名；429 与被隐藏的陈述**分开计数**。实测 676 条可领题 → 7 个真族 / 20 条。 |
 
 ---
 
