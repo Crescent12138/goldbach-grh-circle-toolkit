@@ -29,93 +29,38 @@ def f03RepairOffsets : List ℕ := [39221, 14649, 8759, 651]
 
 private theorem cert3999999999999960779 : Nat.Prime 3999999999999960779 := by
   primality (cert := .witnesses [
-    .lucas { root := 3, primeFactors := [2, 3, 151] },
     .lucas { root := 13, primeFactors := [2, 11, 17] },
-    .lucas { root := 2, primeFactors := [2, 3, 5, 127] },
-    .lucas { root := 3, primeFactors := [2, 3, 37, 59] },
-    .lucas { root := 6, primeFactors := [2, 5, 7, 13] },
-    .lucas { root := 11, primeFactors := [2, 3, 5, 7, 31] },
-    .lucas { root := 3, primeFactors := [2, 2719] },
-    .lucas { root := 2, primeFactors := [2, 3, 5, 383] },
     .lucas { root := 3, primeFactors := [2, 5, 17, 431] },
-    .lucas { root := 6, primeFactors := [2, 3, 5, 174017] },
     .lucas { root := 7, primeFactors := [2, 5, 13, 59, 773] },
-    .lucas { root := 2, primeFactors := [2, 3, 7, 29, 59, 14561] },
-    .lucas { root := 19, primeFactors := [2, 5, 19, 7621, 6278295493] },
-    .lucas { root := 17, primeFactors := [2, 3, 13099, 136711, 206821] },
     .lucas { root := 2, primeFactors := [2, 181, 6359, 293081, 5928911] },
-    .lucas { root := 3, primeFactors := [2, 3, 5, 26666666666666569] },
-    .lucas { root := 3, primeFactors := [2, 5, 11, 9090909090909071] },
-    .lucas { root := 6, primeFactors := [2, 3, 31, 61, 283, 491, 5220511] },
   ])
 
 private theorem cert3999999999999985351 : Nat.Prime 3999999999999985351 := by
   primality (cert := .witnesses [
-    .lucas { root := 3, primeFactors := [2, 3, 151] },
-    .lucas { root := 13, primeFactors := [2, 11, 17] },
-    .lucas { root := 2, primeFactors := [2, 3, 5, 127] },
     .lucas { root := 3, primeFactors := [2, 3, 37, 59] },
-    .lucas { root := 6, primeFactors := [2, 5, 7, 13] },
     .lucas { root := 11, primeFactors := [2, 3, 5, 7, 31] },
-    .lucas { root := 3, primeFactors := [2, 2719] },
     .lucas { root := 2, primeFactors := [2, 3, 5, 383] },
-    .lucas { root := 3, primeFactors := [2, 5, 17, 431] },
-    .lucas { root := 6, primeFactors := [2, 3, 5, 174017] },
-    .lucas { root := 7, primeFactors := [2, 5, 13, 59, 773] },
-    .lucas { root := 2, primeFactors := [2, 3, 7, 29, 59, 14561] },
-    .lucas { root := 19, primeFactors := [2, 5, 19, 7621, 6278295493] },
     .lucas { root := 17, primeFactors := [2, 3, 13099, 136711, 206821] },
-    .lucas { root := 2, primeFactors := [2, 181, 6359, 293081, 5928911] },
     .lucas { root := 3, primeFactors := [2, 3, 5, 26666666666666569] },
-    .lucas { root := 3, primeFactors := [2, 5, 11, 9090909090909071] },
-    .lucas { root := 6, primeFactors := [2, 3, 31, 61, 283, 491, 5220511] },
   ])
 
 private theorem cert3999999999999991241 : Nat.Prime 3999999999999991241 := by
   primality (cert := .witnesses [
-    .lucas { root := 3, primeFactors := [2, 3, 151] },
-    .lucas { root := 13, primeFactors := [2, 11, 17] },
     .lucas { root := 2, primeFactors := [2, 3, 5, 127] },
-    .lucas { root := 3, primeFactors := [2, 3, 37, 59] },
     .lucas { root := 6, primeFactors := [2, 5, 7, 13] },
-    .lucas { root := 11, primeFactors := [2, 3, 5, 7, 31] },
-    .lucas { root := 3, primeFactors := [2, 2719] },
-    .lucas { root := 2, primeFactors := [2, 3, 5, 383] },
-    .lucas { root := 3, primeFactors := [2, 5, 17, 431] },
-    .lucas { root := 6, primeFactors := [2, 3, 5, 174017] },
-    .lucas { root := 7, primeFactors := [2, 5, 13, 59, 773] },
     .lucas { root := 2, primeFactors := [2, 3, 7, 29, 59, 14561] },
     .lucas { root := 19, primeFactors := [2, 5, 19, 7621, 6278295493] },
-    .lucas { root := 17, primeFactors := [2, 3, 13099, 136711, 206821] },
-    .lucas { root := 2, primeFactors := [2, 181, 6359, 293081, 5928911] },
-    .lucas { root := 3, primeFactors := [2, 3, 5, 26666666666666569] },
     .lucas { root := 3, primeFactors := [2, 5, 11, 9090909090909071] },
-    .lucas { root := 6, primeFactors := [2, 3, 31, 61, 283, 491, 5220511] },
   ])
 
 private theorem cert3999999999999999349 : Nat.Prime 3999999999999999349 := by
   primality (cert := .witnesses [
     .lucas { root := 3, primeFactors := [2, 3, 151] },
-    .lucas { root := 13, primeFactors := [2, 11, 17] },
-    .lucas { root := 2, primeFactors := [2, 3, 5, 127] },
-    .lucas { root := 3, primeFactors := [2, 3, 37, 59] },
-    .lucas { root := 6, primeFactors := [2, 5, 7, 13] },
-    .lucas { root := 11, primeFactors := [2, 3, 5, 7, 31] },
     .lucas { root := 3, primeFactors := [2, 2719] },
-    .lucas { root := 2, primeFactors := [2, 3, 5, 383] },
-    .lucas { root := 3, primeFactors := [2, 5, 17, 431] },
     .lucas { root := 6, primeFactors := [2, 3, 5, 174017] },
-    .lucas { root := 7, primeFactors := [2, 5, 13, 59, 773] },
-    .lucas { root := 2, primeFactors := [2, 3, 7, 29, 59, 14561] },
-    .lucas { root := 19, primeFactors := [2, 5, 19, 7621, 6278295493] },
-    .lucas { root := 17, primeFactors := [2, 3, 13099, 136711, 206821] },
-    .lucas { root := 2, primeFactors := [2, 181, 6359, 293081, 5928911] },
-    .lucas { root := 3, primeFactors := [2, 3, 5, 26666666666666569] },
-    .lucas { root := 3, primeFactors := [2, 5, 11, 9090909090909071] },
     .lucas { root := 6, primeFactors := [2, 3, 31, 61, 283, 491, 5220511] },
   ])
 
-/-- Every F03 repair anchor `4*10^18 - s` is prime. -/
 theorem f03_anchor_prime (s : ℕ) (hs : s ∈ f03RepairOffsets) :
     Nat.Prime (4000000000000000000 - s) := by
   simp only [f03RepairOffsets, List.mem_cons, List.not_mem_nil, or_false] at hs
