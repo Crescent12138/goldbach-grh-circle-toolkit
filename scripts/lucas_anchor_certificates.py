@@ -126,18 +126,37 @@ def lean_block(witnesses: dict[int, tuple[int, list[int]]]) -> str:
     return "\n".join(lines)
 
 
+def lean_block_dag(primes: list[int], C: int, offsets: list[int], rng: random.Random) -> str:
+    """One witness block per anchor, each carrying only its own closure (DAG reuse)."""
+    blocks: list[str] = []
+    for p in primes:
+        if p < NORMNUM_BOUND:
+            continue
+        need = closure([p], rng)
+        label = f"{C} - {C - p}" if C - p in offsets else str(p)
+        blocks.append(f"-- anchor {label} ({len(need)} witnesses)")
+        blocks.append(lean_block(need))
+        blocks.append("")
+    return "\n".join(blocks).rstrip("\n")
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--base", default="4000000000000000000", help="decimal base C (default: 4*10^18)")
+    parser.add_argument("--base", default=None, help="decimal base C (default: 4*10^18); mutually exclusive with --f03")
     parser.add_argument("--offset", action="append", default=[], type=int, help="anchor offset s, so that p = C - s")
     parser.add_argument("--prime", action="append", default=[], type=int, help="certify an explicit prime instead of C - s")
     parser.add_argument("--f03", action="store_true", help="shorthand for C = 4*10^18 and s in {39221, 14649, 8759, 651}")
     parser.add_argument("--seed", type=int, default=20261201, help="Pollard rho seed for reproducible output")
+    parser.add_argument("--format", choices=["flat", "dag"], default="flat",
+                        help="flat: one combined witness list; dag: one block per anchor with its own closure")
     parser.add_argument("--check", action="store_true", help="only verify primality / Lucas witnesses")
     args = parser.parse_args()
 
     rng = random.Random(args.seed)
-    C = int(args.base)
+    if args.f03 and (args.base is not None or args.offset):
+        print("--f03 is mutually exclusive with --base / --offset", file=sys.stderr)
+        return 2
+    C = int(args.base) if args.base is not None else 4000000000000000000
     offsets = [39221, 14649, 8759, 651] if args.f03 else args.offset
     primes = list(args.prime) + [C - s for s in offsets]
     if not primes:
@@ -155,7 +174,10 @@ def main() -> int:
     print(f"-- {len(primes)} anchors, {len(witnesses)} Lucas witnesses (norm_num bound {NORMNUM_BOUND})",
           file=sys.stderr)
     if not args.check:
-        print(lean_block(witnesses))
+        if args.format == "dag":
+            print(lean_block_dag(primes, C, offsets, rng))
+        else:
+            print(lean_block(witnesses))
     return 0
 
 
