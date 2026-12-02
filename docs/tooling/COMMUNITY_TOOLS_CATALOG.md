@@ -10,7 +10,7 @@
 
 ## 本仓 M17–M19 社区工具纯 Mathlib 吸收总表（来源与解决问题一目了然）
 
-为方便社区直接零依赖复用，本仓已将 11 项高价值社区证明与工具提炼、一般化并独立重构进三个纯 Mathlib 模块（**0 社区依赖，全部通过 `verify.py` 291/291 三公理审计与 `to_delivery_fragment.py` 23/23 `local_check_proof` 守卫**）：
+为方便社区直接零依赖复用，本仓已将 11 项高价值社区证明与工具提炼、一般化并独立重构进纯 Mathlib 模块（**0 社区依赖，全量通过 `verify.py` 三公理审计与 `to_delivery_fragment.py` 上游 `local_check_proof` 守卫**）：
 
 | 本仓纯 Mathlib 模块 | 核心吸收工具 / 公开声明 | 上游来源（模块 / PR / 讨论 / 作者） | 核心解决什么问题 |
 | :--- | :--- | :--- | :--- |
@@ -122,7 +122,7 @@
 | 子方向 | 工具 / 模块 | 作者 & 来源 | 核心能力与公开声明 | 社区依赖 | 状态 |
 | :--- | :--- | :--- | :--- | :---: | :---: |
 | **Linnik 二幂移位** | **`OrderedPowerSumFibers`** | `@cyanseek` · PR [`#7091`](https://github.com/CGandGameEngineLearner/goldbach-proofs/pull/7091) / 讨论 `#7093` | 任意底数 $b\ge 2$、长度 $r$ 的幂和有序表示重数统一上界 $r!\prod_{j=1}^r(1+\lfloor\log_b j\rfloor)$；**$r=6,b=2$ 从 518,400 锐减至 77,760**（可直连 `#7134` 丰富位移计数） | **0** | 🟡 Open PR（✅ 已吸收重构入本仓 M17） |
-| **Linnik 二幂移位** | **Linnik `K=11/12` 全段桥接族 + 本仓 `SelbergSieveWheelKit` / `LinnikZeroDiagMajorantKit` / `LinnikMechanism2Mod3Kit`** | `@RagdollSandrone`、`@cjxh21`、`@Ushuaia05`、`@mattsu2020`、`@baoxliu`（主干 `3f0615adc`）、本仓 [`SelbergSieveWheelKit.lean`](../../lean/GoldbachCircleToolkit/SelbergSieveWheelKit.lean) / [`LinnikZeroDiagMajorantKit.lean`](../../lean/GoldbachCircleToolkit/LinnikZeroDiagMajorantKit.lean) & `@msqiqi10` [`LinnikMechanism2Mod3Kit.lean`](../../lean/GoldbachCircleToolkit/LinnikMechanism2Mod3Kit.lean) | 精确 $K$ 项二幂拆分、短区间素数定理与有限 Goldbach → Linnik $K$-移位桥（已一般化至任意 $K$ 并重构入本仓 M17）；叠加偶/奇二幂单一项零对角 Parseval、带符号 `L² + Re(H)` 次弧优控桥、Mechanism 2 四次二幂对角计数（`2L²-L`）与带符号 Parseval 上界筛接入、立方单位根模 3 加权 4/6 阶矩恒等式与下界 | **0** | ✅ 主干 / ✅ 本仓全通 |
+| **Linnik 二幂移位** | **Linnik `K=11/12` 全段桥接族 + 本仓 `SelbergSieveWheelKit` / `LinnikZeroDiagMajorantKit`** | `@RagdollSandrone`、`@cjxh21`、`@Ushuaia05`、`@mattsu2020`、`@baoxliu`（主干 `3f0615adc`）& 本仓 [`SelbergSieveWheelKit.lean`](../../lean/GoldbachCircleToolkit/SelbergSieveWheelKit.lean) / [`LinnikZeroDiagMajorantKit.lean`](../../lean/GoldbachCircleToolkit/LinnikZeroDiagMajorantKit.lean) | 精确 $K$ 项二幂拆分、短区间素数定理与有限 Goldbach → Linnik $K$-移位桥（已一般化至任意 $K$ 并重构入本仓 M17）；叠加偶/奇二幂单一项零对角 Parseval 与带符号 `L² + Re(H)` 次弧优控桥 | **0** | ✅ 主干 / ✅ 本仓全通 |
 | **多项式高阶矩 & 障碍** | **`HuaCubicIntervalEighthMoment` / `HughesWooleyCubicEighthMoment`** | `@m-rui001` · PR [`#6875`](https://github.com/CGandGameEngineLearner/goldbach-proofs/pull/6875) / `#6847` / `#6849` | 三次整系数多项式的区间 Hua 8 阶矩 $I_8 \ll N^{5+\varepsilon}$、任意支撑 $A \subseteq [1,M]$ 的 Hughes–Wooley 8 阶矩 $I_8(P,A) \ll M^{1+\varepsilon}|A|^4$ 及稀疏双参数 $L^6/L^8$ | 极轻 | 🟡 Open PR |
 | **多项式高阶矩 & 障碍** | **`MomentLadder` / `CubicPairSumFibre` / `GmUnsmoothingReduction`** | `@Slouchwind` · 讨论 `#6863` / `#6670` / `#6664` | 有限指标集矩阶梯、立方对和纤维计数与去平滑归约模块 | 待审模块 | 🟡 待审 |
 | **多项式高阶矩 & 障碍** | **`FourDistinctBlockSpectrum` / `RatioChordAndGcdBudget`** | `@Flatseafly` · 讨论 `#7063` / `#7078`（[`goldbach-eighth-moment-notes`](https://github.com/Flatseafly/goldbach-eighth-moment-notes/tree/feat/cubic-spectrum-chord-toolkits)） | 多块交叉八次矩去对角化、有限域对称谱、立方弦有限差分、比例弦与 GCD 预算 | **0** | 📦 外部仓 0 `sorry` |
@@ -144,14 +144,15 @@
 | **Cut 图审计 / 无用前提拒绝 / 顾问式等价 Lint / 证书契约** | `@LarrySue` (PR `#6657`) / `@takomitkm` (PR `#6662`/`#6665`) / `@lyl7780` (PR `#6626`) | de Bruijn 扫描拒斥无用前提 `reduce-waste`；只读 SQLite Cut 图审计；跨文本命题等价提示；窗口区间证书生成器与格式契约 | 🟡 Open PR |
 | **`lean-prune-tools`** | `@Visio-Vanitas` · [`Visio-Vanitas/lean-prune-tools`](https://github.com/Visio-Vanitas/lean-prune-tools) | 零依赖 Python + `Init`-only 正确性证明的 `.olean` 常量图死模块剪枝器（`olean-prune`），以及毫秒级 SQLite 模块导入图索引与依赖环检查器（`import-index`） | 📦 外部仓公开 |
 | **`goldbach-agent`** | `@wufangsihan-bit` · [`wufangsihan-bit/goldbach-agent`](https://github.com/wufangsihan-bit/goldbach-agent) | 面向无本地 Lean 算力设备的 8 站猎手、空真前提检测器（`vacdet.py`）、批量 tactic hammer 与基于 GitHub Actions 的远程 Lean 40 秒编译流水线 | 📦 外部仓公开 |
-| **本仓工程脚本套件（`scripts/` + `verify.py`）** | 本仓独立原创（[`scripts/`](../../scripts/)） | `build_grh_stub.py`（本地 GRH 轻量编译桩，从分钟级提速至 10–25 秒）、`compile_fast.py`、`assemble_module.py`、`verify_full_mathlib.py`、`check_guards.py`、`scan_open_gaps.py`、`to_delivery_fragment.py`（23/23 模块过上游 `local_check_proof`）、`verify.py`（291/291 三公理审计） | ✅ 本仓全通 |
+| **本仓工程脚本套件（`scripts/` + `verify.py`）** | 本仓独立原创（[`scripts/`](../../scripts/)） | `build_grh_stub.py`（本地 GRH 轻量编译桩，从分钟级提速至 10–25 秒）、`compile_fast.py`、`assemble_module.py`、`verify_full_mathlib.py`、`check_guards.py`、`scan_open_gaps.py`、`to_delivery_fragment.py`（全部纯 Mathlib 模块过上游 `local_check_proof`）、`verify.py`（全量三公理审计） | ✅ 本仓全通 |
 
 ---
 
 ## 与本仓模块的功能互补速查表
 
-| 你手头的子问题 | 优先直接用本仓纯 Mathlib 模块（0 外部依赖，23/23 过 `local_check_proof`） | 再视情况配合社区工具模块 |
+| 你手头的子问题 | 优先直接用本仓纯 Mathlib 模块（0 外部依赖，全量过 `local_check_proof`） | 再视情况配合社区工具模块 |
 | :--- | :--- | :--- |
+| 固定目标余数类的有序和表示数二阶矩 | `ResidueSecondMomentKit` （两个差值相反，首坐标余数互补） | 可用于任意两个有限整数集合 |
 | 弱哥猜 `1+1+1` 接入 GRH 或对接 $4\times 10^{18}$ | `scripts/build_grh_stub.py`（本地秒编） | `Migrated/Adapter/{GRH,SmallEvenInputBinaryGoldbach}.lean`、`calr3/ternary-goldbach`、`PR #7068` |
 | 主弧精确分解、Ramanujan 和与局部模型转移 | `FareySobolevKit`、`PrescribedResiduePacketsAC`、`CongruenceVarianceCircleKit` | 官方主干 26 模块（`MajorArcRamanujanExpansion`、`MajorArcModelTransfer`） |
 | 次弧 Vinogradov 倒数和 / Kloosterman 色散 / 振荡积分与平滑核 | `AnalyticTricksKit`、`VinogradovReciprocalKit`、`FejerSamplingKit`、`PlancherelMellinPrimeKit`、`KloostermanDispersionKit`、`OscillatoryIntegralSmoothingKit`（M19：VdC + 三角核 Mellin + Type-II 近邻质量） | `Type2*` 七模块簇（若攻 Type-II `(2,3)` 格）、`TwistedPrimeSumGRH`（若需 GRH 点态扭曲素数和） |
@@ -160,6 +161,7 @@
 | 多项式 6/8 阶矩、障碍判定、重因子剥离与全次数 Weyl–Hua | `PolynomialMomentBarrierKit`、`QuadraticStructuralDecompKit`、`PolynomialEnergyKit`、`WeylDifferencingHuaKit` | `Hua/HughesWooleyCubicEighthMoment`、`MomentLadder`、`FourDistinctBlockSpectrum` |
 | 显式 $\psi/\theta/\text{Mertens}$ 极限收口、阶跃端点与缺失类 Fourier 峰值 | `ExplicitChebyshevMertensKit`（M18：$\psi-\theta$ + Schoenfeld $\theta$ + Mertens 零广义积分极限收口 + 严格/闭阶跃端点 + 加权缺失类 Fourier 峰值）、`PlancherelMellinPrimeKit` | `COH2357/goldbach-094-cert`（$[10^{12},10^{19}]$ 数值壁垒）、`CenteredBVSubHalf`、`CenteredTriangleReduction`、`ShortWindowImprovedDensity` |
 | 多 Agent 攻坚、编译加速与提交前零失误质检 | `scripts/build_grh_stub.py`、`compile_fast.py`、`verify_full_mathlib.py`、`check_guards.py`、`to_delivery_fragment.py` | `goldbach-proof-teams`（PR `#7124`/`#7144`/`#7243`）、`WESSELL0` 回放预算评估、`lean-prune-tools` |
+| **Linnik 二幂移位** | **Linnik `K=11/12` 全段桥接族 + 本仓 `SelbergSieveWheelKit` / `LinnikZeroDiagMajorantKit` / `LinnikMechanism2Mod3Kit`** | `@RagdollSandrone`、`@cjxh21`、`@Ushuaia05`、`@mattsu2020`、`@baoxliu`（主干 `3f0615adc`）、本仓 [`SelbergSieveWheelKit.lean`](../../lean/GoldbachCircleToolkit/SelbergSieveWheelKit.lean) / [`LinnikZeroDiagMajorantKit.lean`](../../lean/GoldbachCircleToolkit/LinnikZeroDiagMajorantKit.lean) & `@msqiqi10` [`LinnikMechanism2Mod3Kit.lean`](../../lean/GoldbachCircleToolkit/LinnikMechanism2Mod3Kit.lean) | 精确 $K$ 项二幂拆分、短区间素数定理与有限 Goldbach → Linnik $K$-移位桥（已一般化至任意 $K$ 并重构入本仓 M17）；叠加偶/奇二幂单一项零对角 Parseval、带符号 `L² + Re(H)` 次弧优控桥、Mechanism 2 四次二幂对角计数（`2L²-L`）与带符号 Parseval 上界筛接入、立方单位根模 3 加权 4/6 阶矩恒等式与下界 | **0** | ✅ 主干 / ✅ 本仓全通 |
 
 ---
 
