@@ -24,6 +24,8 @@ Worked examples for all pure-Mathlib modules in `GoldbachCircleToolkit`:
 - `OscillatoryIntegralSmoothingKit`
 - `WeilDispersionKit`
 - `WindowCorrectionKit`
+- `JunkValueKit`
+- `DirichletMomentParityReductionKit`
 Pure Mathlib (zero GRH or external axioms).
 -/
 import GoldbachCircleToolkit.FareySobolevKit
@@ -48,6 +50,7 @@ import GoldbachCircleToolkit.OscillatoryIntegralSmoothingKit
 import GoldbachCircleToolkit.WeilDispersionKit
 import GoldbachCircleToolkit.WindowCorrectionKit
 import GoldbachCircleToolkit.JunkValueKit
+import GoldbachCircleToolkit.DirichletMomentParityReductionKit
 
 namespace GoldbachCircleToolkitExamples
 
@@ -603,5 +606,32 @@ theorem junkValueDemo {δ : ℝ} (hδ : 0 < δ) :
     (∀ a : ℝ, ∫ t, (a * JunkValueKit.spike δ t) ^ 2 = 0) ∧
       MeasureTheory.eLpNorm (JunkValueKit.spike δ) 2 MeasureTheory.volume = ⊤ :=
   ⟨JunkValueKit.unguarded_l2_holds_at_every_scale hδ, JunkValueKit.spike_eLpNorm_two hδ⟩
+
+/-- Example 23: Even-modulus AP transfer, prime Dirichlet polynomial `2k`-th moment, and
+Ramanujan/GCD tail & interval bounds (`DirichletMomentParityReductionKit`):
+for `N = 100`, `k = 2`, primes `P = {3, 7}` (`7^2 = 49 < 100`), gives the exact 4th-moment
+bound `2! * (‖a 3‖^2 + ‖a 7‖^2)^2`, together with the `q = 10 ← 5` AP transfer and
+`ℓ = 6` GCD tail bound `≤ 8 / P`. -/
+theorem dirichletMomentParityDemo (a : ℕ → ℂ) {x E : ℝ} (hx : 1 ≤ x)
+    (h5 : |psiAP 5 3 x - x / ((5 : ℕ).totient : ℝ)| ≤ E) {P : ℕ} (hP : 1 ≤ P) (R : ℕ) :
+    ((1 : ℝ) / ((100 : ℕ).totient : ℝ)) *
+        ∑ χ : DirichletCharacter ℂ 100,
+          ‖∑ p ∈ ({3, 7} : Finset ℕ), a p * χ (p : ZMod 100)‖ ^ 4 ≤
+        (2 : ℝ) * (∑ p ∈ ({3, 7} : Finset ℕ), ‖a p‖ ^ 2) ^ 2 ∧
+      |psiAP 10 3 x - x / ((10 : ℕ).totient : ℝ)| ≤ E + Real.log x ∧
+      ∑ r ∈ Finset.Ioc P R, (Nat.gcd r 6 : ℝ) / (r : ℝ) ^ 2 ≤ 8 / (P : ℝ) := by
+  refine ⟨?_, ?_, ?_⟩
+  · have hP37 : ∀ p ∈ ({3, 7} : Finset ℕ), p.Prime ∧ p ≤ 7 ∧ Nat.Coprime p 100 := by
+      intro p hp
+      simp only [Finset.mem_insert, Finset.mem_singleton] at hp
+      rcases hp with rfl | rfl <;> exact ⟨by decide, by decide, by decide⟩
+    have hm := prime_dirichletPoly_even_moment_le (N := 100) (k := 2) (M := 7) hP37 (by decide) a
+    simpa using hm
+  · exact psiAP_two_mul_error_of_odd (q' := 5) (a := 3) (by decide) (by decide) hx h5
+  · have hg := gcd_div_sq_tail_sum_le (ℓ := 6) (by decide) hP R
+    have h6 : (6 : ℕ).divisors.card = 4 := by decide
+    rw [h6] at hg
+    norm_num at hg ⊢
+    exact hg
 
 end GoldbachCircleToolkitExamples
