@@ -45,7 +45,13 @@ def discover_toolkit_modules(repo_root: Path | None = None) -> list[str]:
             if not isinstance(data, dict) or not isinstance(data.get("entries"), list):
                 failure = "expected a JSON object with an 'entries' list"
             else:
-                for entry in data["entries"]:
+                entries_to_scan = list(data["entries"])
+                shard_dir = root / "docs" / "catalog.d"
+                if shard_dir.is_dir():
+                    for sp in sorted(shard_dir.glob("*.json")):
+                        if sp.is_file():
+                            entries_to_scan.append(json.loads(sp.read_text(encoding="utf-8")))
+                for entry in entries_to_scan:
                     if not isinstance(entry, dict):
                         failure = "catalog entry is not a JSON object"
                         break

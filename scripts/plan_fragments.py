@@ -134,8 +134,18 @@ def plan_fragments(catalog: dict, module_id: str) -> list[str]:
 
 
 def load_catalog(path: Path | str = DEFAULT_CATALOG) -> dict:
-    """Load a tool catalog JSON document."""
-    return json.loads(Path(path).read_text(encoding="utf-8"))
+    """Load a tool catalog JSON document, merging sibling catalog.d/*.json shards when present."""
+    cat_path = Path(path)
+    data = json.loads(cat_path.read_text(encoding="utf-8"))
+    if isinstance(data, dict) and isinstance(data.get("entries"), list):
+        shard_dir = cat_path.parent / "catalog.d"
+        if shard_dir.is_dir() and cat_path.name == "tool_catalog.json":
+            merged = list(data["entries"])
+            for sp in sorted(shard_dir.glob("*.json")):
+                if sp.is_file():
+                    merged.append(json.loads(sp.read_text(encoding="utf-8")))
+            data = dict(data, entries=merged)
+    return data
 
 
 def main(argv: list[str] | None = None) -> int:
