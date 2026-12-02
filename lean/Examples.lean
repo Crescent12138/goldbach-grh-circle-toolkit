@@ -44,6 +44,7 @@ import GoldbachCircleToolkit.CongruenceVarianceCircleKit
 import GoldbachCircleToolkit.PolynomialEnergyKit
 import GoldbachCircleToolkit.WeylDifferencingHuaKit
 import GoldbachCircleToolkit.KloostermanDispersionKit
+import GoldbachCircleToolkit.FiniteSelbergKernelKit
 import GoldbachCircleToolkit.SelbergSieveWheelKit
 import GoldbachCircleToolkit.ExplicitChebyshevMertensKit
 import GoldbachCircleToolkit.OscillatoryIntegralSmoothingKit
@@ -647,5 +648,24 @@ theorem mixedRadixTwentyFourDemo :
   exact h.trans (by decide)
 
 end MixedRadixExample
+
+section FiniteSelbergExample
+
+open GoldbachCircleToolkit.FiniteSelbergKernel
+
+/-- With one event of probability one third, the least second moment is two thirds. -/
+theorem finiteSelbergOneEventDemo (c : Finset Unit → ℝ)
+    (hc : series (fun _ : Unit => (1 / 3 : ℝ)) {∅, {()}} c (fun _ => false) = 1) :
+    (2 / 3 : ℝ) ≤ expect (fun _ : Unit => (1 / 3 : ℝ))
+      (fun x => (series (fun _ : Unit => (1 / 3 : ℝ)) {∅, {()}} c x) ^ 2) := by
+  have hG : (3 / 2 : ℝ) =
+      ∑ A ∈ ({∅, {()}} : Finset (Finset Unit)), term (fun _ => (1 / 3 : ℝ)) A := by
+    norm_num [term, odds, Finset.sum_insert]
+  have h := minimum_energy (fun _ : Unit => (1 / 3 : ℝ)) (fun _ => by norm_num)
+    (fun _ => by norm_num) {∅, {()}} c (3 / 2) hG (by norm_num) hc
+  norm_num at h ⊢
+  exact h
+
+end FiniteSelbergExample
 
 end GoldbachCircleToolkitExamples

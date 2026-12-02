@@ -2,6 +2,23 @@
   "schema_version": 1,
   "entries": [
     {
+      "id": "FiniteSelbergKernelKit",
+      "kind": "lean",
+      "stage": "sieve-linnik",
+      "summary": "独立局部筛事件的正交展开、归一化二次型最小值及取到最小值的筛权",
+      "path": "lean/GoldbachCircleToolkit/FiniteSelbergKernelKit.lean",
+      "symbols": [
+        "GoldbachCircleToolkit.FiniteSelbergKernel.orthogonal",
+        "GoldbachCircleToolkit.FiniteSelbergKernel.energy",
+        "GoldbachCircleToolkit.FiniteSelbergKernel.minimum_energy",
+        "GoldbachCircleToolkit.FiniteSelbergKernel.optimal_kernel"
+      ],
+      "import": "GoldbachCircleToolkit.FiniteSelbergKernelKit",
+      "imports": [
+        "Mathlib"
+      ]
+    },
+    {
       "id": "AnalyticTricksKit",
       "kind": "lean",
       "stage": "harmonic",

@@ -25,6 +25,13 @@ from pathlib import Path
 ALLOWED_AXIOMS = {"propext", "Classical.choice", "Quot.sound"}
 
 AUDIT_DECLS = [
+    "GoldbachCircleToolkit.FiniteSelbergKernel.basis_zero",
+    "GoldbachCircleToolkit.FiniteSelbergKernel.orthogonal",
+    "GoldbachCircleToolkit.FiniteSelbergKernel.energy",
+    "GoldbachCircleToolkit.FiniteSelbergKernel.normalization",
+    "GoldbachCircleToolkit.FiniteSelbergKernel.minimum_energy",
+    "GoldbachCircleToolkit.FiniteSelbergKernel.optimal_kernel",
+    "GoldbachCircleToolkitExamples.finiteSelbergOneEventDemo",
     "GoldbachCircleToolkit.sum_sqfree_q_div_totient_le",
     "GoldbachCircleToolkit.farey_integral_split",
     "GoldbachCircleToolkit.short_window_sobolev_envelope",

@@ -10,6 +10,7 @@ This repository explicitly distinguishes between **components authored independe
 
 | 文件 / 模块 | 性质 | 说明 |
 | :--- | :--- | :--- |
+| `lean/GoldbachCircleToolkit/FiniteSelbergKernelKit.lean` 与示例、目录、公理审计登记 | @Trisolar-ian 独立编写的经典有限 Selberg 变分论证形式化 | 任意有限子集族上的正交展开、二次型下界（`minimum_energy`）和取等筛权（`optimal_kernel`）。纯 Mathlib，零外部公理。 |
 | `lean/GoldbachCircleToolkit/FareySobolevKit.lean` | 原创 Lean 4.36.0 代码（纯 Mathlib） | 从零独立编写：无平方因子 Euler 乘积倒数和上界、完整 Farey 序列剖分（含 Bézout 后继与区间积分切分）、复值区间积分 Cauchy–Schwarz、FTC $L^2\text{--}H^1$ 逐点界、三角多项式 Parseval、以及 Farey 弧上的 Gallagher–Sobolev 短窗口包络。零外部公理，仅依赖 `[propext, Classical.choice, Quot.sound]`。 |
 | `lean/GoldbachCircleToolkit/GreedyHittingSet.lean` | 原创 Lean 4.36.0 代码（纯 Mathlib） | 从零独立编写：基于 `Finset` 双重计数归纳的确定性贪心命中集引理（`greedy_hitting_set`），可在零概率论依赖下替代加性组合与稀疏基构造中的 Erdős 概率法。 |
 | `lean/GoldbachCircleToolkit/AnalyticTricksKit.lean` | 精简重构的纯 Mathlib Lean 4.36.0 工具模块（启发来源见第 2 节致谢） | 提炼自 `goldbach-proofs` 主干已合并证明的三大高频纯 Mathlib 技巧：可数相位同时回归、零三角函数单位圆/单位根下界、`AddCircle 1` 卷积核代数与指数倾斜 Dirichlet 核。零外部公理，仅依赖 `[propext, Classical.choice, Quot.sound]`。 |
