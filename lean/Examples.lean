@@ -48,6 +48,7 @@ import GoldbachCircleToolkit.OscillatoryIntegralSmoothingKit
 import GoldbachCircleToolkit.WeilDispersionKit
 import GoldbachCircleToolkit.WindowCorrectionKit
 import GoldbachCircleToolkit.JunkValueKit
+import GoldbachCircleToolkit.MixedRadixRepresentationKit
 
 namespace GoldbachCircleToolkitExamples
 
@@ -603,5 +604,35 @@ theorem junkValueDemo {δ : ℝ} (hδ : 0 < δ) :
     (∀ a : ℝ, ∫ t, (a * JunkValueKit.spike δ t) ^ 2 = 0) ∧
       MeasureTheory.eLpNorm (JunkValueKit.spike δ) 2 MeasureTheory.volume = ⊤ :=
   ⟨JunkValueKit.unguarded_l2_holds_at_every_scale hδ, JunkValueKit.spike_eLpNorm_two hδ⟩
+
+section MixedRadixExample
+
+open MixedRadixRepresentation
+
+private def exampleRadices : Fin 3 → ℕ := ![10, 7, 9]
+private def exampleTarget : Fin 3 → ℕ := ![2, 1, 3]
+private def exampleDigits : Fin 3 → Finset ℕ :=
+  ![{0, 1, 2}, {0, 1}, {0, 1, 2, 3}]
+
+/-- There are exactly 24 ordered sums with encoded target 222 in these three digit windows. -/
+theorem mixedRadixTwentyFourDemo :
+    (((Fintype.piFinset exampleDigits).product (Fintype.piFinset exampleDigits)).filter
+      (fun p => encode 3 exampleRadices p.1 + encode 3 exampleRadices p.2 = 222)).card = 24 := by
+  classical
+  have htarget : ∀ i, exampleTarget i < exampleRadices i := by decide
+  have hcarry : ∀ i, ∀ x ∈ exampleDigits i, ∀ y ∈ exampleDigits i,
+      x + y < exampleRadices i := by
+    intro i x hx y hy
+    fin_cases i <;>
+      simp [exampleDigits, exampleRadices, Finset.mem_insert, Finset.mem_singleton] at hx hy ⊢ <;>
+      omega
+  have h := digit_representation_product (R := ℕ) 3 exampleRadices exampleTarget
+    exampleDigits exampleDigits (fun _ _ => 1) (fun _ _ => 1) htarget hcarry
+  have hencode : encode 3 exampleRadices exampleTarget = 222 := by decide
+  rw [hencode] at h
+  simp [Finset.sum_const] at h
+  exact h.trans (by decide)
+
+end MixedRadixExample
 
 end GoldbachCircleToolkitExamples
