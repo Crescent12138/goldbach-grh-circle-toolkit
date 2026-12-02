@@ -613,19 +613,6 @@
       "output": "断链列表与汇总；有断链时退出码 1"
     },
     {
-      "id": "check_readme_counts",
-      "kind": "cli",
-      "stage": "verify",
-      "summary": "从仓库真实状态派生并校验 README/ATTRIBUTION/文档中的手写计数",
-      "path": "scripts/check_readme_counts.py",
-      "argv": [
-        "python",
-        "scripts/check_readme_counts.py"
-      ],
-      "requires": "无需网络；在仓库根运行",
-      "output": "派生真值与不一致列表；有漂移时退出码 1"
-    },
-    {
       "id": "verify",
       "kind": "cli",
       "stage": "verify",

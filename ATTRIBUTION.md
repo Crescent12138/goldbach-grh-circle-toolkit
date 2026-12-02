@@ -34,8 +34,8 @@ This repository explicitly distinguishes between **components authored independe
 | `lean/GoldbachCircleToolkit/JunkValueKit.lean` | 原创 Lean 4.36.0 代码（纯 Mathlib，静态守卫洁净；`spike` 构造取自 `goldbach-proofs` 主干 `Refute3b538edaab3251e40f95b467`，见第 2 节） | 从零独立编写：Mathlib 垃圾值（junk value）约定逐条成定理（发散 `∑'`=0、不可乘 `∏'`=1、不可积 `∫`=0、`deriv`/`logDeriv`、`x/0`、`log`/`sqrt`、ℕ 截断减法、`sSup`、`toReal`、`riemannZeta 1`、Γ 极点），复现 Li–Liu 谱范数前提被“无平方可积守卫的 L² 假设”击穿的机制（`unguarded_l2_holds_at_every_scale`）并给出守卫形式（`spike_eLpNorm_two`），附“非零值 ⟹ 良定义”四条辅助引理。 |
 | `scripts/audit_statements.py` | 原创标准库 Python 脚本 | 冻结陈述垃圾值审计（J1–J13 规则、空范围规则 V1/V2 + 证明侧垃圾值引理/空真结案提示 P1；V1/V2 由 `@yanshiqwq` 在 #110 评审中提议，V2 与 `@MarchBeta2087` 的 `check_nonvacuity.py`（goldbach-proofs#7275）同类），`repo` 模式审计 `research/gaps.json`、全部切题前提与已证 Task/Refute；附 `tests/test_audit_statements.py`。 |
 | `scripts/lemma_index.py` | 原创标准库 Python 脚本 | 可导入引理索引：检索 goldbach-proofs 主线 `Conjectures.*` 与 `Main`/`New.*` 的公开定理并标注种类、假设、有限区间与导入成本；复用 `audit_statements.py` 的解析与 V1/V2 判定；附 `tests/test_lemma_index.py` 与 `docs/LEMMA_INDEX.md`。 |
-| `lean/Examples.lean` | 原创 Lean 4.36.0 调用示例（纯 Mathlib） | 独立编写的 41 个端到端调用示例，演示全部 22 个纯 Mathlib 模块的直接调用。 |
-| `verify.py` | 原创一键复验脚本 | 自动检测 `goldbach-proofs/lean` 缓存，将全部 23 个 Lean 模块编译至临时目录、校验严格 LF 行尾，并对 275 条公开声明执行 `#print axioms` 严格白名单核验。 |
+| `lean/Examples.lean` | 原创 Lean 4.36.0 调用示例（纯 Mathlib） | 独立编写的端到端调用示例集，覆盖 `lean/GoldbachCircleToolkit/` 下全部纯 Mathlib 模块的直接调用。 |
+| `verify.py` | 原创一键复验脚本 | 自动检测 `goldbach-proofs/lean` 缓存，自动发现并编译全部纯 Mathlib Lean 模块与 `Examples.lean` 至临时目录、校验严格 LF 行尾，并对 `AUDIT_DECLS` 全部公开声明执行 `#print axioms` 严格白名单核验。 |
 | `docs/tooling/COMMUNITY_TOOLS_CATALOG.md` & `docs/tooling/TOOLKIT_GUIDE.md` | 独立整理的导航索引与场景化使用指南（不拷贝第三方源码） | 梳理截至 `2026-12-01` 的弱哥猜与哥猜社区六大类实用工具（均标注原作者与原 PR/仓库链接），并提供按任务场景的选型决策树与避坑指南。 |
 | `docs/MASTER_TECHNIQUES_HANDBOOK.md` | 内部工具书与精读笔记（致谢上游启发模块） | 滚动记录对 `goldbach-proofs` 主干社区证明与工程 PR 的精读简化笔记、证明模式提炼与路线启发（第 1–4 期）。 |
 | `docs/discussions/DRAFT_{A,B,C}.md` | 开源讨论区虚拟拆题蓝图（Open Handoff） | 面向社区并行协作的三份开放任务拆解与核心数学诊断蓝图（对应 Discussion `#7133`、`#5624` 回帖、`#7134`）。 |
