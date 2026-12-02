@@ -300,6 +300,7 @@ AUDIT_DECLS = [
     "GoldbachCircleToolkitExamples.weilDispersionOneThirdMarginDemo",
     "GoldbachCircleToolkitExamples.windowCorrectionDemo",
     "GoldbachCircleToolkitExamples.junkValueDemo",
+    "GoldbachCircleToolkit.partial_summation_identity",
 ]
 
 

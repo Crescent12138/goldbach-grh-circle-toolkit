@@ -934,6 +934,21 @@
       "stage": "verify",
       "summary": "垃圾值陷阱指南：桌面事件（Li–Liu 反证、Ratios 空真结案）、审计规则、陈述撰写守卫清单",
       "path": "docs/JUNK_VALUES.md"
+    },
+    {
+      "id": "PartialSummationKit",
+      "kind": "lean",
+      "stage": "explicit-bounds",
+      "summary": "窗口计数与素数计数的分部求和恒等式（Li 2026 Lemma 6.1 的有限形式）",
+      "path": "lean/GoldbachCircleToolkit/PartialSummationKit.lean",
+      "symbols": [
+        "partial_summation_identity",
+        "sum_Ico_inv_mul_succ"
+      ],
+      "import": "GoldbachCircleToolkit.PartialSummationKit",
+      "imports": [
+        "Mathlib"
+      ]
     }
   ]
 }
