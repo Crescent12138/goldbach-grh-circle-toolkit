@@ -5,7 +5,7 @@
 加 --allow-loop；--interval / --rounds / --min-pts / --exclude-max / --log 均可覆盖。
 """
 import argparse
-import json, os, re, sys, time, urllib.request, urllib.error
+import json, os, re, sys, time, traceback, urllib.request, urllib.error
 from pathlib import Path
 
 BASE = "https://www.movan.tech/goldbach"
@@ -153,6 +153,7 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def _run(interval: int, rounds: int) -> None:
+    global last_max_at
     L("")
     L("=== RADAR START %s  pid=%d  interval=%ds rounds=%d ===" % (
         time.strftime("%Y-%m-%d %H:%M:%S"), os.getpid(), interval, rounds))
@@ -182,7 +183,11 @@ def _run(interval: int, rounds: int) -> None:
             handle_events(acts)
             recheck()
         except Exception as e:
-            L("%s R%02d EXC %r" % (ts, rnd, e))
+            # keep polling on a bad round, but never swallow it silently:
+            # report the type and the innermost frame so the failure is diagnosable.
+            frames = [ln.strip() for ln in traceback.format_exc().splitlines()]
+            where = next((ln for ln in reversed(frames) if ln.startswith("File ")), "?")
+            L("%s R%02d EXC %s: %s  @ %s" % (ts, rnd, type(e).__name__, e, where))
         if rnd < rounds:
             time.sleep(interval)
 

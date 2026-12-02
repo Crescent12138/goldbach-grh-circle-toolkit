@@ -38,18 +38,37 @@ def discover_toolkit_modules(repo_root: Path | None = None) -> list[str]:
     ordered: list[str] = []
     catalog_path = root / "docs" / "tool_catalog.json"
     if catalog_path.is_file():
+        failure: str | None = None
+        catalog_order: list[str] = []
         try:
             data = json.loads(catalog_path.read_text(encoding="utf-8"))
-            for entry in data.get("entries", []):
-                if entry.get("kind") != "lean":
-                    continue
-                path_val = str(entry.get("path", "")).replace("\\", "/")
-                if path_val.startswith("lean/GoldbachCircleToolkit/") and path_val.endswith(".lean"):
-                    stem = Path(path_val).stem
-                    if stem in disk_set and stem not in ordered:
-                        ordered.append(stem)
-        except (OSError, json.JSONDecodeError, TypeError):
-            pass
+            if not isinstance(data, dict) or not isinstance(data.get("entries"), list):
+                failure = "expected a JSON object with an 'entries' list"
+            else:
+                for entry in data["entries"]:
+                    if not isinstance(entry, dict):
+                        failure = "catalog entry is not a JSON object"
+                        break
+                    if entry.get("kind") != "lean":
+                        continue
+                    path_val = str(entry.get("path", "")).replace("\\", "/")
+                    if (
+                        path_val.startswith("lean/GoldbachCircleToolkit/")
+                        and path_val.endswith(".lean")
+                    ):
+                        stem = Path(path_val).stem
+                        if stem in disk_set and stem not in catalog_order:
+                            catalog_order.append(stem)
+        except (OSError, json.JSONDecodeError) as exc:
+            failure = f"{type(exc).__name__}: {exc}"
+        if failure is None:
+            ordered = catalog_order
+        else:
+            print(
+                f"warning: {catalog_path} exists but cannot be used ({failure}); "
+                "falling back to sorted disk order",
+                file=sys.stderr,
+            )
 
     for stem in disk_modules:
         if stem not in ordered:
