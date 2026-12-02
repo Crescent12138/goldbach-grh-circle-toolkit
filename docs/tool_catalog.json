@@ -105,36 +105,6 @@
       ]
     },
     {
-      "id": "PadicOrbitIndexKit",
-      "kind": "lean",
-      "stage": "residue",
-      "summary": "一般 p-adic 超度量、Hensel 开方与本原单位根提升、循环 DFT 轨道投影、对角 Z_p-格相对指数与驯分歧扩张 Q_p(p^(1/d))",
-      "path": "lean/GoldbachCircleToolkit/PadicOrbitIndexKit.lean",
-      "symbols": [
-        "ultrametric_norm_sub_le_max",
-        "ultrametric_norm_add_eq_left",
-        "ultrametric_norm_finset_sum_le",
-        "ultrametric_norm_finset_sum_lt",
-        "ultrametric_norm_tsum_le",
-        "padicInt_emb_norm_eq",
-        "padicInt_isUnit_of_norm_sub_lt_one",
-        "padicInt_exists_pow_root_of_one_sub_small",
-        "padicInt_exists_primitiveRoot",
-        "primitiveRoot_geom_sum_eq",
-        "primitiveRoot_orbit_dft_proj",
-        "padicInt_diagSub_index",
-        "padicInt_diag_lattice_relIndex",
-        "padicInt_lattice_relIndex_sandwich",
-        "ultrametric_log_term_norm_le",
-        "ultrametric_log_summable",
-        "exists_tame_ramified_padic_ext"
-      ],
-      "import": "GoldbachCircleToolkit.PadicOrbitIndexKit",
-      "imports": [
-        "Mathlib"
-      ]
-    },
-    {
       "id": "ArithProgCircleKit",
       "kind": "lean",
       "stage": "residue",
@@ -351,6 +321,22 @@
         "GoldbachCircleToolkit.LinnikZeroDiagMajorantKit",
         "GoldbachCircleToolkit.ArithProgCircleKit",
         "GoldbachCircleToolkit.PolynomialEnergyKit"
+      ]
+    },
+    {
+      "id": "ResidueSecondMomentKit",
+      "kind": "lean",
+      "stage": "residue",
+      "summary": "固定目标余数类上，有序和表示数的平方和等于两侧差值和余数计数的乘积和。",
+      "path": "lean/GoldbachCircleToolkit/ResidueSecondMomentKit.lean",
+      "symbols": [
+        "residue_second_moment",
+        "representationCount",
+        "differenceCount"
+      ],
+      "import": "GoldbachCircleToolkit.ResidueSecondMomentKit",
+      "imports": [
+        "Mathlib"
       ]
     },
     {
@@ -641,19 +627,6 @@
       ],
       "requires": "无（离线运行）",
       "output": "断链列表与汇总；有断链时退出码 1"
-    },
-    {
-      "id": "check_readme_counts",
-      "kind": "cli",
-      "stage": "verify",
-      "summary": "从仓库真实状态派生并校验 README/ATTRIBUTION/文档中的手写计数",
-      "path": "scripts/check_readme_counts.py",
-      "argv": [
-        "python",
-        "scripts/check_readme_counts.py"
-      ],
-      "requires": "无需网络；在仓库根运行",
-      "output": "派生真值与不一致列表；有漂移时退出码 1"
     },
     {
       "id": "verify",
@@ -977,6 +950,36 @@
       "stage": "verify",
       "summary": "垃圾值陷阱指南：桌面事件（Li–Liu 反证、Ratios 空真结案）、审计规则、陈述撰写守卫清单",
       "path": "docs/JUNK_VALUES.md"
+    },
+    {
+      "id": "PadicOrbitIndexKit",
+      "kind": "lean",
+      "stage": "residue",
+      "summary": "一般 p-adic 超度量、Hensel 开方与本原单位根提升、循环 DFT 轨道投影、对角 Z_p-格相对指数与驯分歧扩张 Q_p(p^(1/d))",
+      "path": "lean/GoldbachCircleToolkit/PadicOrbitIndexKit.lean",
+      "symbols": [
+        "ultrametric_norm_sub_le_max",
+        "ultrametric_norm_add_eq_left",
+        "ultrametric_norm_finset_sum_le",
+        "ultrametric_norm_finset_sum_lt",
+        "ultrametric_norm_tsum_le",
+        "padicInt_emb_norm_eq",
+        "padicInt_isUnit_of_norm_sub_lt_one",
+        "padicInt_exists_pow_root_of_one_sub_small",
+        "padicInt_exists_primitiveRoot",
+        "primitiveRoot_geom_sum_eq",
+        "primitiveRoot_orbit_dft_proj",
+        "padicInt_diagSub_index",
+        "padicInt_diag_lattice_relIndex",
+        "padicInt_lattice_relIndex_sandwich",
+        "ultrametric_log_term_norm_le",
+        "ultrametric_log_summable",
+        "exists_tame_ramified_padic_ext"
+      ],
+      "import": "GoldbachCircleToolkit.PadicOrbitIndexKit",
+      "imports": [
+        "Mathlib"
+      ]
     }
   ]
 }
