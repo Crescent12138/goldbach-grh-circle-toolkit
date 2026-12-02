@@ -260,10 +260,6 @@ AUDIT_DECLS = [
     "JunkValueKit.zeta_at_one",
     "JunkValueKit.gamma_at_zero",
     "JunkValueKit.gamma_at_neg_nat",
-    "GoldbachCircleToolkit.FiniteCoverage.threshold_coverage_bound",
-    "GoldbachCircleToolkit.FiniteCoverage.positive_coverage_bound",
-    "GoldbachCircleToolkit.FiniteCoverage.double_support_slack_eq_pairwise_squares",
-    "GoldbachCircleToolkit.FiniteCoverage.support_bound_eq_iff_constant",
     "GoldbachCircleToolkitExamples.shortWindowSobolevDemo",
     "GoldbachCircleToolkitExamples.greedyHittingSetDemo",
     "GoldbachCircleToolkitExamples.vinogradovHalfDemo",
@@ -304,6 +300,12 @@ AUDIT_DECLS = [
     "GoldbachCircleToolkitExamples.weilDispersionOneThirdMarginDemo",
     "GoldbachCircleToolkitExamples.windowCorrectionDemo",
     "GoldbachCircleToolkitExamples.junkValueDemo",
+    "GoldbachCircleToolkit.ResidueGoldbachMoment.residue_second_moment",
+    "GoldbachCircleToolkitExamples.residueSecondMomentDemo",
+    "GoldbachCircleToolkit.FiniteCoverage.threshold_coverage_bound",
+    "GoldbachCircleToolkit.FiniteCoverage.positive_coverage_bound",
+    "GoldbachCircleToolkit.FiniteCoverage.double_support_slack_eq_pairwise_squares",
+    "GoldbachCircleToolkit.FiniteCoverage.support_bound_eq_iff_constant",
     "GoldbachCircleToolkitExamples.positiveRepresentationCoverageDemo",
 ]
 

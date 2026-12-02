@@ -324,18 +324,17 @@
       ]
     },
     {
-      "id": "FiniteCoverageKit",
+      "id": "ResidueSecondMomentKit",
       "kind": "lean",
-      "stage": "explicit-bounds",
-      "summary": "从有限一阶、二阶矩下界超过阈值的候选数，给出非零支集界的精确余量和取等条件",
-      "path": "lean/GoldbachCircleToolkit/FiniteCoverageKit.lean",
+      "stage": "residue",
+      "summary": "固定目标余数类上，有序和表示数的平方和等于两侧差值和余数计数的乘积和。",
+      "path": "lean/GoldbachCircleToolkit/ResidueSecondMomentKit.lean",
       "symbols": [
-        "GoldbachCircleToolkit.FiniteCoverage.threshold_coverage_bound",
-        "GoldbachCircleToolkit.FiniteCoverage.positive_coverage_bound",
-        "GoldbachCircleToolkit.FiniteCoverage.double_support_slack_eq_pairwise_squares",
-        "GoldbachCircleToolkit.FiniteCoverage.support_bound_eq_iff_constant"
+        "residue_second_moment",
+        "representationCount",
+        "differenceCount"
       ],
-      "import": "GoldbachCircleToolkit.FiniteCoverageKit",
+      "import": "GoldbachCircleToolkit.ResidueSecondMomentKit",
       "imports": [
         "Mathlib"
       ]
@@ -951,6 +950,23 @@
       "stage": "verify",
       "summary": "垃圾值陷阱指南：桌面事件（Li–Liu 反证、Ratios 空真结案）、审计规则、陈述撰写守卫清单",
       "path": "docs/JUNK_VALUES.md"
+    },
+    {
+      "id": "FiniteCoverageKit",
+      "kind": "lean",
+      "stage": "explicit-bounds",
+      "summary": "从有限一阶、二阶矩下界超过阈值的候选数，给出非零支集界的精确余量和取等条件",
+      "path": "lean/GoldbachCircleToolkit/FiniteCoverageKit.lean",
+      "symbols": [
+        "GoldbachCircleToolkit.FiniteCoverage.threshold_coverage_bound",
+        "GoldbachCircleToolkit.FiniteCoverage.positive_coverage_bound",
+        "GoldbachCircleToolkit.FiniteCoverage.double_support_slack_eq_pairwise_squares",
+        "GoldbachCircleToolkit.FiniteCoverage.support_bound_eq_iff_constant"
+      ],
+      "import": "GoldbachCircleToolkit.FiniteCoverageKit",
+      "imports": [
+        "Mathlib"
+      ]
     }
   ]
 }

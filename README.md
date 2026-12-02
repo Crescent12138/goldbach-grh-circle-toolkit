@@ -29,11 +29,12 @@ Agent 程序入口见[工具目录](docs/tool_catalog.json)与[调用和交接�
 | :--- | :--- | :--- |
 | **圆法核、采样、振荡积分与平滑核引擎** | `FareySobolevKit`、`AnalyticTricksKit`、`VinogradovReciprocalKit`、`FejerSamplingKit`、`PlancherelMellinPrimeKit`、`OscillatoryIntegralSmoothingKit`、`WindowCorrectionKit` | Farey 剖分、Gallagher–Sobolev 短窗、Kronecker 证伪、指数倾斜 Dirichlet 核、Vinogradov 倒数和、任意测度大筛法、Plancherel/Mellin 与 1 行素数幂修剪；以及**独立解耦的纯 Mathlib van der Corput 一/二阶导数振荡积分检验、三角 Bartlett 平滑核复 Mellin 精确闭式与二次竖直衰减界，以及 Type-II 近对角/近邻除数质量双线性界，并补充**任意子窗口上 von Mangoldt 权与素数权之差的 $4\sqrt{n}(\log n)^2$ 修正** |
 | **指定剩余类、纤维、Kloosterman 与跨模色散圆法** | `ArithProgCircleKit`、`FiberGaussCircleKit`、`PrescribedResiduePacketsAC`、`CongruenceVarianceCircleKit`、`KloostermanDispersionKit`、`WeilDispersionKit` | 同余类一致 Vaughan Type-I、无互素假设纤维 Plancherel 与 $q$-缩放 GRH $N^{1/3}$ 配平、全模互素奇异级数一致下界、主特征纤维 DFT = Ramanujan 和精确恒等式、Hölder–Ramanujan 公式与模 $q$ 次弧 $\sup\times L^1$ 能量/三区间 $(Q, W)$ 配平；显式 Pólya–Vinogradov、Kloosterman 1926 四阶矩与 $2^{1/4}p^{3/4}$ / 无平方因子界、不完全模逆补全界与双线性色散；以及**全域次弧平移提升、指数多项式 $L^4\to L^\infty$ 逐点界、模 $q^2$ 特征陪集精确恒等式、带实频扭曲的仿射不完全 Kloosterman 和补全界、非中心化跨模色散 Cauchy–Schwarz、高 gcd 模对过滤（$\le R^2/G_0$），以及色散误差模型中 $N^{2/7}$、$N^{1/3}$ 与 $N^{2/5}$ 三种范围的实参数配平** |
-| **有限表示数的覆盖下界** | `FiniteCoverageKit` | 用一阶、二阶矩下界超过指定阈值的整数个数，并刻画非零支集下界的等号条件。 |
+| **固定余数类的表示数二阶矩** | `ResidueSecondMomentKit` | 将同一余数类的平方表示数总量写成相反差值和互补余数的计数乘积。 |
 | **Selberg 筛权、无平方轮模、Linnik 幂和桥与加性组合** | `SelbergSieveWheelKit`、`LinnikZeroDiagMajorantKit`、`GreedyHittingSet` | 通用无平方乘性卷积与 Selberg 奇无平方筛权精确恒等式、任意无平方轮模容许剩余类 CRT 精确积与 $\varphi(W)^2$ 上界、任意底数有序幂和纤维重数统一界（二进制 6 幂 `77,760`）、精确 $K$ 项二幂拆分与短区间/有限 Goldbach → Linnik $K$-移位桥；偶/奇二幂单一项零对角 Parseval、带符号 `L² + Re(H)` 次弧优控桥、零概率确定性贪心命中集 |
 | **显式 Chebyshev / Mertens 极限收口、阶跃端点与缺失类 Fourier 峰值** | `ExplicitChebyshevMertensKit` | 无条件显式 $\psi(x)-\theta(x)$ 素数幂桥与 Schoenfeld/RH $\theta$-转移、Mertens 精确 Abel 求和 + 相对误差包络 + 零广义积分 $b\to\infty$ 极限收口至 Meissel–Mertens 常数 $M_0$（内置 `c·t/log t` 与 RH 幂次 `c·t^α` 闭式界）、严格/闭阶跃和连续区间有限端点判据，以及任意加权缺失剩余类迫使非零有理 Fourier 峰值 $\ge (\sum w)/(d-1)$ |
 | **高阶矩障碍、通用多项式能量与全次数 Weyl–Hua 引擎** | `PolynomialMomentBarrierKit`、`QuadraticStructuralDecompKit`、`PolynomialEnergyKit`、`WeylDifferencingHuaKit` | 全 $r\ge 2$ 二次黑盒矩 $1/2$ 障碍、贪心重整除纤维剥离、全次数 $\deg P\ge 2$ 差分核与 $E_2/E_3$ 界、纯 Mathlib Eisenstein 整数 $\mathbb{Z}[\omega]$ 范数除数界 $\le 6\tau(M)$、定量移位等差 $E_3$ 与 $q_{\mathrm{res}}$ 精确对冲，以及**全次数 $k\ge 2$ Weyl 差分法、显式 Weyl 次弧指数和界与全次数 Hua 引理** |
 | **冻结陈述垃圾值约定与守卫速查** | `JunkValueKit` | Mathlib 垃圾值约定逐条成定理（发散 `∑'`=0、不可乘 `∏'`=1、不可积 `∫`=0、`deriv`/`logDeriv`、`x/0`、ℕ 截断减法、`sSup`、`toReal`、`riemannZeta 1`、Γ 极点），Li–Liu 谱范数前提无平方可积守卫击穿机制（`unguarded_l2_holds_at_every_scale`）与 `eLpNorm` 守卫形式（`spike_eLpNorm_two`） |
+| **有限表示数的覆盖下界** | `FiniteCoverageKit` | 用一阶、二阶矩下界超过指定阈值的整数个数，并刻画非零支集下界的等号条件。 |
 
 ---
 
@@ -156,6 +157,10 @@ Agent 程序入口见[工具目录](docs/tool_catalog.json)与[调用和交接�
 > **关联已合并主干模块（上游平台已公开）**：我们独立完成的平方根模长 $L^2$ 能量底座 `per_denominator_energy_sqrt` 已随 `L-goldbach-frontier-sqrt-modulus-arc-band` 验收合并至上游主干 [`lean/Conjectures/Goldbach/FrontierSqrtModulusArcBand.lean`](https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/main/lean/Conjectures/Goldbach/FrontierSqrtModulusArcBand.lean)（构建于社区作者的 `Conjectures.Goldbach.FrontierGrhMediumZones` 与 `lsernau/grh-lean` 的 `Main` 之上）。
 
 ---
+
+#### [ResidueSecondMomentKit](./lean/GoldbachCircleToolkit/ResidueSecondMomentKit.lean)
+
+- `residue_second_moment`：固定目标余数类中，两个任意有限整数集合的有序和表示数平方和等于其两侧相反差值、互补首坐标余数的计数乘积和。
 
 #### [FiniteCoverageKit](./lean/GoldbachCircleToolkit/FiniteCoverageKit.lean)
 
