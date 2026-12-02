@@ -31,6 +31,7 @@
 | [`TASK_VERDICT_CHECKLIST.md`](./TASK_VERDICT_CHECKLIST.md) | 声明冻结、验真与任务裁决检查表。 |
 | [`TWISTED_PRIME_SUMS.md`](./TWISTED_PRIME_SUMS.md) | GRH 扭曲素数和的声明、调用范例与适用条件（配套 [`tool_catalog.json`](./tool_catalog.json) 与 [`twisted_prime_sums_api.json`](./twisted_prime_sums_api.json)）。 |
 | [`MAJOR_ARCS_GRH.md`](./MAJOR_ARCS_GRH.md) | GRH 主弧积分工具说明：任意有界权、二元主项与已知局限。 |
+| [`PARITY_BARRIERS_AND_2026_ROUTES.md`](./PARITY_BARRIERS_AND_2026_ROUTES.md) | 哥德巴赫 52 条受阻路线排雷图谱、2026 加权伸缩图余因子符号脱耦机制与候选靶点指南（配套 [`route_barriers_2026.json`](./route_barriers_2026.json) 与 `scripts/route_barriers.py`）。 |
 | [`attempts/`](./attempts/README.md) | 平台任务尝试记录：命题原文、已有弹药、尝试路径与定量负结果。 |
 | [`discussions/`](./discussions/) | 讨论草稿（A/B/C 方案，供公开讨论与 RFC 引用）。 |
 
