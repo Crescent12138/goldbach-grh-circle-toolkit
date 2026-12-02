@@ -311,6 +311,8 @@ AUDIT_DECLS = [
     "GoldbachCircleToolkitExamples.weilDispersionOneThirdMarginDemo",
     "GoldbachCircleToolkitExamples.windowCorrectionDemo",
     "GoldbachCircleToolkitExamples.junkValueDemo",
+    "GoldbachCircleToolkit.ResidueGoldbachMoment.residue_second_moment",
+    "GoldbachCircleToolkitExamples.residueSecondMomentDemo",
 ]
 
 
