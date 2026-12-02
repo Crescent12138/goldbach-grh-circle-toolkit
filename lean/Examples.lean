@@ -51,6 +51,7 @@ import GoldbachCircleToolkit.WeilDispersionKit
 import GoldbachCircleToolkit.WindowCorrectionKit
 import GoldbachCircleToolkit.JunkValueKit
 import GoldbachCircleToolkit.ResidueSecondMomentKit
+import GoldbachCircleToolkit.FiniteBlockAnchorKit
 
 namespace GoldbachCircleToolkitExamples
 
@@ -616,5 +617,11 @@ theorem residueSecondMomentDemo (P : Finset ℤ) :
       ResidueGoldbachMoment.differenceCount (m := 2) P d c *
         ResidueGoldbachMoment.differenceCount (m := 2) P (-d) (-c) := by
   simpa only [zero_sub] using ResidueGoldbachMoment.residue_second_moment P P (0 : ZMod 2)
+
+/-- Example 23: F03 finite-block anchors (`FiniteBlockAnchorKit`): each repair offset
+gives a prime `4*10^18 - s`, the large summand of the F03 Goldbach block. -/
+theorem f03AnchorDemo (s : ℕ) (hs : s ∈ FiniteBlockAnchorKit.f03RepairOffsets) :
+    Nat.Prime (4000000000000000000 - s) :=
+  FiniteBlockAnchorKit.f03_anchor_prime s hs
 
 end GoldbachCircleToolkitExamples

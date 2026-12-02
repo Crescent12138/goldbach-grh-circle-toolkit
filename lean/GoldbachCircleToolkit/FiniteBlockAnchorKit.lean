@@ -17,8 +17,10 @@ each root is a primitive root found by exhaustive search.
 Combined with the F02 bitmap cover, this supplies the large-summand half of
 `n = (4*10^18 - s) + (s + i)` for the 131072 even offsets `i` in
 `[524290, 786434)`; the small summand is then a prime below 1032204 by the sieve.
-Attribution for the F02 chain: Anders Hafreager, PR 3706 (Apache 2.0), as recorded
-in `goldbach-proofs`.
+Attribution for the F02 chain: Anders Hafreager, PR 3706 (Apache 2.0), and the
+F02 Mathlib Lucas certificates: @26day, PR 3894; the upstream F03 block
+`FinitePostBoundaryThrough786432` (same four repair offsets): @aomagic-12,
+commit 50dffc9371.  This module's Lean certificates and generator: @PAGITYNEMO.
 -/
 import Mathlib
 

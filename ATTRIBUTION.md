@@ -50,6 +50,7 @@ This repository explicitly distinguishes between **components authored independe
 > **附：已在主干公开合并的我们独立完成的 GRH 底座模块与研究工具（不在本仓库重复拷贝）**
 > - `lean/Conjectures/Goldbach/FrontierSqrtModulusArcBand.lean`（已在 `CGandGameEngineLearner/goldbach-proofs` `main` 合并，对应任务 `L-goldbach-frontier-sqrt-modulus-arc-band`）：高斯 Plancherel、平滑/尖锐乘法差分、离散方差桥接与平方根模长 $L^2$ 能量定理 `per_denominator_energy_sqrt` 由我们独立编写，构建于 `@DNZJSJ` 的 `FrontierGrhMediumZones` 与 `@lsernau` 的 `Main` 之上。
 > - PR `#7017` / Discussion `#7018` / Discussion `#7071`（`@Crescent12138`）：直接带符号多项式圆法、模 3 奇偶扭转、四分支 Ruelle 转移算子与 V3+ 短区间 Fejér–Gallagher 框架。
+| `lean/GoldbachCircleToolkit/FiniteBlockAnchorKit.lean` | 原创 Lean 4.36.0 代码（纯 Mathlib）；锚点证书与上游 F02/F03 有限覆盖链相关 | 证明 F03 区间的四个大加数锚 `4·10^18 − {39221, 14649, 8759, 651}` 为素数（18 条 Lucas witness，按锚点闭包分层复用）；F02 位图筛链致谢 Anders Hafreager（PR 3706）、Lucas 证书 @26day（PR 3894），上游已合并 F03 模块 @aomagic-12（commit 50dffc9371）。零外部公理。 |
 
 ---
 

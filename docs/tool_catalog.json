@@ -950,6 +950,21 @@
       "stage": "verify",
       "summary": "垃圾值陷阱指南：桌面事件（Li–Liu 反证、Ratios 空真结案）、审计规则、陈述撰写守卫清单",
       "path": "docs/JUNK_VALUES.md"
+    },
+    {
+      "id": "FiniteBlockAnchorKit",
+      "kind": "lean",
+      "stage": "explicit-bounds",
+      "summary": "F03 有限块四个素数锚的 Lucas 证书",
+      "path": "lean/GoldbachCircleToolkit/FiniteBlockAnchorKit.lean",
+      "symbols": [
+        "f03RepairOffsets",
+        "f03_anchor_prime"
+      ],
+      "import": "GoldbachCircleToolkit.FiniteBlockAnchorKit",
+      "imports": [
+        "Mathlib"
+      ]
     }
   ]
 }
