@@ -345,6 +345,30 @@
       ]
     },
     {
+      "id": "LinearProgramPackingDualityKit",
+      "kind": "lean",
+      "stage": "verify",
+      "summary": "有限维 LP 弱对偶与互补松弛、Farkas 不可行证书、有向图散度守恒与严格分离排除环流、旋转单位正方形投影宽 [1, √2] 及网络最大流最小割弱对偶",
+      "path": "lean/GoldbachCircleToolkit/LinearProgramPackingDualityKit.lean",
+      "symbols": [
+        "lp_weak_duality_le",
+        "lp_weak_duality_eq_iff_complementary_slackness",
+        "lp_farkas_infeasibility",
+        "no_nonzero_2d_circulation_of_strict_separation",
+        "axis_aligned_packing_objective_eq",
+        "one_le_projWidth",
+        "projWidth_le_sqrt_two",
+        "flow_value_le_cut_capacity"
+      ],
+      "references": [
+        "docs/tooling/TOOLKIT_GUIDE.md"
+      ],
+      "import": "GoldbachCircleToolkit.LinearProgramPackingDualityKit",
+      "imports": [
+        "Mathlib"
+      ]
+    },
+    {
       "id": "TwistedPrimeSumGRH",
       "kind": "lean",
       "stage": "explicit-bounds",

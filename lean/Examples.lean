@@ -24,6 +24,8 @@ Worked examples for all pure-Mathlib modules in `GoldbachCircleToolkit`:
 - `OscillatoryIntegralSmoothingKit`
 - `WeilDispersionKit`
 - `WindowCorrectionKit`
+- `JunkValueKit`
+- `LinearProgramPackingDualityKit`
 Pure Mathlib (zero GRH or external axioms).
 -/
 import GoldbachCircleToolkit.FareySobolevKit
@@ -48,6 +50,7 @@ import GoldbachCircleToolkit.OscillatoryIntegralSmoothingKit
 import GoldbachCircleToolkit.WeilDispersionKit
 import GoldbachCircleToolkit.WindowCorrectionKit
 import GoldbachCircleToolkit.JunkValueKit
+import GoldbachCircleToolkit.LinearProgramPackingDualityKit
 
 namespace GoldbachCircleToolkitExamples
 
@@ -603,5 +606,20 @@ theorem junkValueDemo {δ : ℝ} (hδ : 0 < δ) :
     (∀ a : ℝ, ∫ t, (a * JunkValueKit.spike δ t) ^ 2 = 0) ∧
       MeasureTheory.eLpNorm (JunkValueKit.spike δ) 2 MeasureTheory.volume = ⊤ :=
   ⟨JunkValueKit.unguarded_l2_holds_at_every_scale hδ, JunkValueKit.spike_eLpNorm_two hδ⟩
+
+/-- Example 23: Finite-dimensional LP weak duality, 2D strict-separation circulation exclusion,
+and rotated unit-square projection width bounds (`LinearProgramPackingDualityKit`). -/
+theorem lpPackingDualityDemo {ι κ : Type*} (I : Finset ι) (J : Finset κ)
+    (A : ι → κ → ℝ) (b : ι → ℝ) (c : κ → ℝ) (x : κ → ℝ) (y : ι → ℝ)
+    (hx : ∀ j ∈ J, 0 ≤ x j) (hy : ∀ i ∈ I, 0 ≤ y i)
+    (hprimal : ∀ i ∈ I, ∑ j ∈ J, A i j * x j ≤ b i)
+    (hdual : ∀ j ∈ J, c j ≤ ∑ i ∈ I, y i * A i j)
+    {u w : ℝ × ℝ} (hu : u.1 ^ 2 + u.2 ^ 2 = 1) (hw : w.1 ^ 2 + w.2 ^ 2 = 1) :
+    ∑ j ∈ J, c j * x j ≤ ∑ i ∈ I, b i * y i ∧
+      1 ≤ LinearProgramPackingDuality.projWidth u w ∧
+      LinearProgramPackingDuality.projWidth u w ≤ Real.sqrt 2 :=
+  ⟨LinearProgramPackingDuality.lp_weak_duality_le I J A b c x y hx hy hprimal hdual,
+    LinearProgramPackingDuality.one_le_projWidth hu hw,
+    LinearProgramPackingDuality.projWidth_le_sqrt_two hu hw⟩
 
 end GoldbachCircleToolkitExamples
