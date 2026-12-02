@@ -142,8 +142,20 @@ def load_catalog(path: Path | str = DEFAULT_CATALOG) -> dict:
         if shard_dir.is_dir() and cat_path.name == "tool_catalog.json":
             merged = list(data["entries"])
             for sp in sorted(shard_dir.glob("*.json")):
-                if sp.is_file():
-                    merged.append(json.loads(sp.read_text(encoding="utf-8")))
+                if not sp.is_file():
+                    continue
+                try:
+                    obj = json.loads(sp.read_text(encoding="utf-8"))
+                except (OSError, json.JSONDecodeError) as exc:
+                    print(f"warning: skipping malformed catalog shard {sp}: {exc}", file=sys.stderr)
+                    continue
+                if not isinstance(obj, dict) or "entries" in obj or not isinstance(obj.get("id"), str) or not obj.get("id"):
+                    print(
+                        f"warning: skipping malformed catalog shard {sp}: expected a single entry object with 'id'",
+                        file=sys.stderr,
+                    )
+                    continue
+                merged.append(obj)
             data = dict(data, entries=merged)
     return data
 

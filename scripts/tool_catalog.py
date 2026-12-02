@@ -3,9 +3,39 @@ from __future__ import annotations
 
 import argparse
 import json
+import sys
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
+REQUIRED_SHARD_STR_FIELDS = ("id", "kind", "stage", "summary", "path")
+
+
+def load_valid_shard(shard_path: Path) -> dict | None:
+    """Parse and minimally validate one docs/catalog.d/*.json shard.
+
+    Returns None (and logs a warning to stderr) if the shard is unreadable,
+    invalid JSON, or missing required top-level string fields, so a single
+    malformed shard cannot crash catalog consumers before CI runs check_tool_catalog.py.
+    """
+    try:
+        obj = json.loads(shard_path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        print(f"warning: skipping unreadable catalog shard {shard_path}: {exc}", file=sys.stderr)
+        return None
+    if not isinstance(obj, dict) or "entries" in obj:
+        print(
+            f"warning: skipping malformed catalog shard {shard_path}: expected a single entry object",
+            file=sys.stderr,
+        )
+        return None
+    missing = [k for k in REQUIRED_SHARD_STR_FIELDS if not isinstance(obj.get(k), str) or not obj.get(k)]
+    if missing:
+        print(
+            f"warning: skipping malformed catalog shard {shard_path}: missing {', '.join(missing)}",
+            file=sys.stderr,
+        )
+        return None
+    return obj
 
 
 def load_merged_entries(root: Path = REPO_ROOT) -> list[dict]:
@@ -18,7 +48,9 @@ def load_merged_entries(root: Path = REPO_ROOT) -> list[dict]:
     if shard_dir.is_dir():
         for shard_path in sorted(shard_dir.glob("*.json")):
             if shard_path.is_file():
-                entries.append(json.loads(shard_path.read_text(encoding="utf-8")))
+                parsed = load_valid_shard(shard_path)
+                if parsed is not None:
+                    entries.append(parsed)
     return entries
 
 

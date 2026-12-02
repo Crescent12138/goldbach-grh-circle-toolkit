@@ -4,6 +4,8 @@
 
 This repository explicitly distinguishes between **components authored independently by us** and **upstream / community works and mathematical literature created by others**.
 
+> **增量归属分片索引 / Drop-in Attribution Shards**：为避免多分支并发提交在同一张表格产生合并冲突，新增模块或工具的归属记录亦可作为独立 Markdown 分片存放于 [`docs/attribution.d/`](./docs/attribution.d/) 目录下（详见 [`docs/tooling/DROPIN_SHARDING.md`](./docs/tooling/DROPIN_SHARDING.md)）。
+
 ---
 
 ## 1. 本仓库中由我们独立编写与精简重构的部分 / Authored & Distilled by Us

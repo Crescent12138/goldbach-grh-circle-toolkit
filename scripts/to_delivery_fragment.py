@@ -49,8 +49,23 @@ def discover_toolkit_modules(repo_root: Path | None = None) -> list[str]:
                 shard_dir = root / "docs" / "catalog.d"
                 if shard_dir.is_dir():
                     for sp in sorted(shard_dir.glob("*.json")):
-                        if sp.is_file():
-                            entries_to_scan.append(json.loads(sp.read_text(encoding="utf-8")))
+                        if not sp.is_file():
+                            continue
+                        try:
+                            shard_obj = json.loads(sp.read_text(encoding="utf-8"))
+                        except (OSError, json.JSONDecodeError) as exc:
+                            print(
+                                f"warning: skipping malformed catalog shard {sp}: {exc}",
+                                file=sys.stderr,
+                            )
+                            continue
+                        if not isinstance(shard_obj, dict) or "entries" in shard_obj:
+                            print(
+                                f"warning: skipping malformed catalog shard {sp}: expected a single entry object",
+                                file=sys.stderr,
+                            )
+                            continue
+                        entries_to_scan.append(shard_obj)
                 for entry in entries_to_scan:
                     if not isinstance(entry, dict):
                         failure = "catalog entry is not a JSON object"

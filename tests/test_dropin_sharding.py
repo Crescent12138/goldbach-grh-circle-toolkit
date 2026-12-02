@@ -20,6 +20,7 @@ for p in (str(REPO_ROOT), str(REPO_ROOT / "scripts")):
 import check_tool_catalog as ctc  # noqa: E402
 import plan_fragments as pf  # noqa: E402
 import to_delivery_fragment as tdf  # noqa: E402
+import tool_catalog as tc  # noqa: E402
 import verify as verify_mod  # noqa: E402
 
 
@@ -177,6 +178,29 @@ class DropinShardingTest(unittest.TestCase):
         self.assertEqual(mg.returncode, 1)
         self.assertIn("[LEAN SOUNDNESS]", mg.stderr)
         self.assertIn("lean/Examples/BadDemo.lean", mg.stderr)
+
+    def test_malformed_shard_warns_without_crashing_consumers_while_gate_fails(self) -> None:
+        root = self._make_repo()
+        (root / "docs" / "catalog.d" / "BrokenJson.json").write_text("{not valid json\n", encoding="utf-8", newline="\n")
+        (root / "docs" / "catalog.d" / "MissingFields.json").write_text(
+            json.dumps({"id": "MissingFields"}) + "\n", encoding="utf-8", newline="\n"
+        )
+        (root / "docs" / "catalog.d" / "HasEntriesList.json").write_text(
+            json.dumps({"entries": []}) + "\n", encoding="utf-8", newline="\n"
+        )
+
+        # Consumers skip malformed shards with stderr warnings while preserving valid entries
+        merged = tc.load_merged_entries(root)
+        self.assertEqual([e["id"] for e in merged], ["BaseKit"])
+
+        cat = pf.load_catalog(root / "docs" / "tool_catalog.json")
+        self.assertEqual(pf.plan_fragments(cat, "BaseKit"), ["BaseKit"])
+
+        self.assertEqual(tdf.discover_toolkit_modules(root), ["BaseKit"])
+
+        # Strict CI gate still catches and rejects every malformed shard
+        problems = ctc.check_catalog(root)
+        self.assertTrue(len(problems) >= 3, problems)
 
 
 if __name__ == "__main__":
