@@ -24,6 +24,8 @@ Worked examples for all pure-Mathlib modules in `GoldbachCircleToolkit`:
 - `OscillatoryIntegralSmoothingKit`
 - `WeilDispersionKit`
 - `WindowCorrectionKit`
+- `JunkValueKit`
+- `ResidueSecondMomentKit`
 Pure Mathlib (zero GRH or external axioms).
 -/
 import GoldbachCircleToolkit.FareySobolevKit
@@ -47,6 +49,8 @@ import GoldbachCircleToolkit.ExplicitChebyshevMertensKit
 import GoldbachCircleToolkit.OscillatoryIntegralSmoothingKit
 import GoldbachCircleToolkit.WeilDispersionKit
 import GoldbachCircleToolkit.WindowCorrectionKit
+import GoldbachCircleToolkit.JunkValueKit
+import GoldbachCircleToolkit.ResidueSecondMomentKit
 
 namespace GoldbachCircleToolkitExamples
 
@@ -594,6 +598,24 @@ theorem windowCorrectionDemo (n : ℕ) (hn : 4 ≤ n) :
           (if Nat.Prime (n - m) then Real.log ((n - m : ℕ) : ℝ) else 0)) ≤
       (4 : ℝ) * √(n : ℝ) * (Real.log (n : ℝ)) ^ (2 : ℕ) :=
   window_correction_le n hn (Finset.range (n + 1)) le_rfl
+
+/-- Example 22: Junk values (`JunkValueKit`): an L² hypothesis without a square-integrability
+guard holds for `a · spike` at every scale `a` (the integral of a non-integrable function is `0`),
+while the guarded `eLpNorm` form excludes the spike. -/
+theorem junkValueDemo {δ : ℝ} (hδ : 0 < δ) :
+    (∀ a : ℝ, ∫ t, (a * JunkValueKit.spike δ t) ^ 2 = 0) ∧
+      MeasureTheory.eLpNorm (JunkValueKit.spike δ) 2 MeasureTheory.volume = ⊤ :=
+  ⟨JunkValueKit.unguarded_l2_holds_at_every_scale hδ, JunkValueKit.spike_eLpNorm_two hδ⟩
+
+/-- The second moment of ordered representations over the even target class. -/
+theorem residueSecondMomentDemo (P : Finset ℤ) :
+    (∑ n ∈ (ResidueGoldbachMoment.sumSupport P P).filter
+      (fun (n : ℤ) => (n : ZMod 2) = 0),
+      (ResidueGoldbachMoment.representationCount P P n) ^ 2) =
+    ∑ d ∈ ResidueGoldbachMoment.differenceSupport P, ∑ c : ZMod 2,
+      ResidueGoldbachMoment.differenceCount (m := 2) P d c *
+        ResidueGoldbachMoment.differenceCount (m := 2) P (-d) (-c) := by
+  simpa only [zero_sub] using ResidueGoldbachMoment.residue_second_moment P P (0 : ZMod 2)
 
 /-- Example 21b: the explicit Chebyshev prime-power bridge yields the sharper windowed
 correction, with the same window and hypotheses as `windowCorrectionDemo`. -/
