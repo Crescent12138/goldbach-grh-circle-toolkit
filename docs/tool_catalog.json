@@ -324,6 +324,22 @@
       ]
     },
     {
+      "id": "ResidueSecondMomentKit",
+      "kind": "lean",
+      "stage": "residue",
+      "summary": "固定目标余数类上，有序和表示数的平方和等于两侧差值和余数计数的乘积和。",
+      "path": "lean/GoldbachCircleToolkit/ResidueSecondMomentKit.lean",
+      "symbols": [
+        "residue_second_moment",
+        "representationCount",
+        "differenceCount"
+      ],
+      "import": "GoldbachCircleToolkit.ResidueSecondMomentKit",
+      "imports": [
+        "Mathlib"
+      ]
+    },
+    {
       "id": "JunkValueKit",
       "kind": "lean",
       "stage": "verify",
@@ -340,44 +356,6 @@
         "docs/JUNK_VALUES.md"
       ],
       "import": "GoldbachCircleToolkit.JunkValueKit",
-      "imports": [
-        "Mathlib"
-      ]
-    },
-    {
-      "id": "CenteredBilinearReflectionKit",
-      "kind": "lean",
-      "stage": "harmonic",
-      "summary": "共轭反射对称弧带实积分、双线性三角和短条带与前缀误差转移、无 RH 模 3 中心化归约",
-      "path": "lean/GoldbachCircleToolkit/CenteredBilinearReflectionKit.lean",
-      "symbols": [
-        "real_integral_of_conj_reflect",
-        "arcBand_norm_integral_eq_abs_re",
-        "centeredMangoldt_short_strip_le",
-        "triangleSum_transfer_of_prefix_bound",
-        "nonunit_mangoldt_sum_le",
-        "centeredMangoldt_mod3_strip_transfer"
-      ],
-      "import": "GoldbachCircleToolkit.CenteredBilinearReflectionKit",
-      "imports": [
-        "Mathlib"
-      ]
-    },
-    {
-      "id": "ApBlockSieveTrimKit",
-      "kind": "lean",
-      "stage": "explicit-bounds",
-      "summary": "等差数列分块 ψ 增量夹逼、精确加权商值筛删元、真素数幂基数双射、阶乘互素素性判据与二幂移位上带删减",
-      "path": "lean/GoldbachCircleToolkit/ApBlockSieveTrimKit.lean",
-      "symbols": [
-        "apPsi_block_step",
-        "quotient_sieve_weighted_step",
-        "proper_prime_power_census",
-        "prime_iff_coprime_factorial",
-        "dyadic_band_trim_rpow_budget",
-        "shifted_prime_hits_card_le_pairs"
-      ],
-      "import": "GoldbachCircleToolkit.ApBlockSieveTrimKit",
       "imports": [
         "Mathlib"
       ]
@@ -649,19 +627,6 @@
       ],
       "requires": "无（离线运行）",
       "output": "断链列表与汇总；有断链时退出码 1"
-    },
-    {
-      "id": "check_readme_counts",
-      "kind": "cli",
-      "stage": "verify",
-      "summary": "从仓库真实状态派生并校验 README/ATTRIBUTION/文档中的手写计数",
-      "path": "scripts/check_readme_counts.py",
-      "argv": [
-        "python",
-        "scripts/check_readme_counts.py"
-      ],
-      "requires": "无需网络；在仓库根运行",
-      "output": "派生真值与不一致列表；有漂移时退出码 1"
     },
     {
       "id": "verify",
@@ -985,6 +950,44 @@
       "stage": "verify",
       "summary": "垃圾值陷阱指南：桌面事件（Li–Liu 反证、Ratios 空真结案）、审计规则、陈述撰写守卫清单",
       "path": "docs/JUNK_VALUES.md"
+    },
+    {
+      "id": "CenteredBilinearReflectionKit",
+      "kind": "lean",
+      "stage": "harmonic",
+      "summary": "共轭反射对称弧带实积分、双线性三角和短条带与前缀误差转移、无 RH 模 3 中心化归约",
+      "path": "lean/GoldbachCircleToolkit/CenteredBilinearReflectionKit.lean",
+      "symbols": [
+        "real_integral_of_conj_reflect",
+        "arcBand_norm_integral_eq_abs_re",
+        "centeredMangoldt_short_strip_le",
+        "triangleSum_transfer_of_prefix_bound",
+        "nonunit_mangoldt_sum_le",
+        "centeredMangoldt_mod3_strip_transfer"
+      ],
+      "import": "GoldbachCircleToolkit.CenteredBilinearReflectionKit",
+      "imports": [
+        "Mathlib"
+      ]
+    },
+    {
+      "id": "ApBlockSieveTrimKit",
+      "kind": "lean",
+      "stage": "explicit-bounds",
+      "summary": "等差数列分块 ψ 增量夹逼、精确加权商值筛删元、真素数幂基数双射、阶乘互素素性判据与二幂移位上带删减",
+      "path": "lean/GoldbachCircleToolkit/ApBlockSieveTrimKit.lean",
+      "symbols": [
+        "apPsi_block_step",
+        "quotient_sieve_weighted_step",
+        "proper_prime_power_census",
+        "prime_iff_coprime_factorial",
+        "dyadic_band_trim_rpow_budget",
+        "shifted_prime_hits_card_le_pairs"
+      ],
+      "import": "GoldbachCircleToolkit.ApBlockSieveTrimKit",
+      "imports": [
+        "Mathlib"
+      ]
     }
   ]
 }
