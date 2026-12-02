@@ -697,6 +697,25 @@
       "output": "ranked matches with import line, cost and permalink; build writes a gzip JSON index"
     },
     {
+      "id": "review_pr",
+      "kind": "cli",
+      "stage": "verify",
+      "summary": "PR 机械审阅：按路径分道（G/C/M/A/D），扫描隐形字符与需人工阅读的行，运行基线分支的 main_guard，审计新陈述、检查 AUDIT_DECLS 登记与重复定理；仅在自检通过的沙箱（无网络、无凭据）中运行单测、编译 Lean 并核对公理，输出审阅回执",
+      "path": "scripts/review_pr.py",
+      "argv": [
+        "python",
+        "scripts/review_pr.py",
+        "PR_NUMBER",
+        "--lean-project",
+        "UPSTREAM_LEAN"
+      ],
+      "requires": "Python 3.9+ 与 git；PR 编号模式需已登录的 gh（只读）；运行 PR 代码需 macOS sandbox-exec、Linux bwrap，或在无凭据容器中加 --sandbox isolated",
+      "output": "review receipt on stdout (--json for the full report)",
+      "references": [
+        "docs/tooling/REVIEW_KIT.md"
+      ]
+    },
+    {
       "id": "LEMMA_INDEX",
       "kind": "document",
       "stage": "discover",

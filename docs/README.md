@@ -13,6 +13,7 @@
 | [`tooling/README.md`](./tooling/README.md) | **基建总览**：工具目录、脚本清单、验收命令（`main_guard` / `check_tool_catalog` / `plan_fragments`）与复验流程。建议从这一篇进入。 |
 | [`tooling/AGENT_TOOL_WORKFLOWS.md`](./tooling/AGENT_TOOL_WORKFLOWS.md) | Agent 工具入口：按任务类型给出调用顺序与交接字段。 |
 | [`tooling/TOOLKIT_GUIDE.md`](./tooling/TOOLKIT_GUIDE.md) | 6 大研究场景的工具选型决策树、实操手册与避坑清单。 |
+| [`tooling/REVIEW_KIT.md`](./tooling/REVIEW_KIT.md) | PR 审阅工具 `scripts/review_pr.py` 的用法、沙箱要求与回执说明。 |
 | [`tooling/COMMUNITY_TOOLS_CATALOG.md`](./tooling/COMMUNITY_TOOLS_CATALOG.md) | 上游与社区工具分类总目录（只做导航索引，不拷贝第三方源码）。 |
 | [`tooling/WINDOWS_WORKFLOW.md`](./tooling/WINDOWS_WORKFLOW.md) | Windows / PowerShell 本地工作流：代理断流、工作区复用、提交前检查。 |
 | [`tool_catalog.json`](./tool_catalog.json) | 离线工具目录（`schema_version: 1`），机器可读的单一事实源；由 `scripts/tool_catalog.py` 查询。 |

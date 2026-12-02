@@ -9,6 +9,7 @@
 | :--- | :--- |
 | [`AGENT_TOOL_WORKFLOWS.md`](./AGENT_TOOL_WORKFLOWS.md) | Agent 工具入口：按任务类型（选题 / 找定理 / 数值探索 / 分层迭代 / 单文件交付 / 复验）给出调用顺序与交接字段。 |
 | [`TOOLKIT_GUIDE.md`](./TOOLKIT_GUIDE.md) | 场景化工具实战引导：6 大场景的选型决策树、一键复验命令与高频踩坑清单。 |
+| [`REVIEW_KIT.md`](./REVIEW_KIT.md) | PR 审阅工具 `scripts/review_pr.py`：检查项、沙箱要求、回执与决定的含义。 |
 | [`COMMUNITY_TOOLS_CATALOG.md`](./COMMUNITY_TOOLS_CATALOG.md) | 上游与社区工具分类总目录（只做导航索引与互补选型对照，不拷贝第三方源码；归属见 [`ATTRIBUTION.md`](../../ATTRIBUTION.md)）。 |
 | [`WINDOWS_WORKFLOW.md`](./WINDOWS_WORKFLOW.md) | Windows + PowerShell 本地工作流：代理 / HTTP2 断流、工作区复用、提交前两道本地检查。 |
 
@@ -36,6 +37,7 @@ Lean 条目另有 `import` / `imports` 字段；把模块路径去掉 `lean/` �
 | [`scripts/scan_open_gaps.py`](../../scripts/scan_open_gaps.py) | 扫描本地 checkout 的开放 gap，并计算社区模块传递依赖闭包。 |
 | [`scripts/to_delivery_fragment.py`](../../scripts/to_delivery_fragment.py) | 剥离文件头与 `import GoldbachCircleToolkit.*`，导出可抄录的交付片段。 |
 | [`scripts/assemble_module.py`](../../scripts/assemble_module.py) | 按依赖顺序把多个分层模块合并成严格 LF 单文件。 |
+| [`scripts/review_pr.py`](../../scripts/review_pr.py) | 审阅 PR 并输出回执；PR 代码只在自检通过的沙箱中运行，不评论、不批准。 |
 | [`scripts/build_grh_stub.py`](../../scripts/build_grh_stub.py) | 生成轻量 GRH 本地迭代桩（**只用于本地加速，绝不提交**）。 |
 | [`scripts/compile_fast.py`](../../scripts/compile_fast.py) | 复用 `LEAN_PATH` 与分层 `.olean` 的秒级增量检查。 |
 | [`scripts/verify_full_mathlib.py`](../../scripts/verify_full_mathlib.py) | 模拟 CI 全量 `import Mathlib`，校验 LF 行尾并审计 `#print axioms`。 |
