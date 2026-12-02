@@ -160,7 +160,13 @@ class PureFunctionTest(unittest.TestCase):
         ci = R.decide(dict(base, ci="not run (waiting for a maintainer to approve the workflow)"))
         self.assertEqual(ci["decision"], "NEEDS-R2")
         self.assertIn("CI has not run", ci["blocking"])
-        self.assertEqual(R.decide(dict(base, unregistered=["X.y"]))["decision"], "CHANGES-REQUESTED")
+        helpers = R.decide(dict(base, unregistered=["X.helper"]))
+        self.assertEqual(helpers["decision"], "NEEDS-R2")
+        self.assertTrue(any("not in AUDIT_DECLS" in f for f in helpers["follow_ups"]))
+        unaudited = R.decide(dict(base, unregistered=["X.a"], unaudited_modules=["GoldbachCircleToolkit.X"]))
+        self.assertEqual(unaudited["decision"], "CHANGES-REQUESTED")
+        demo = R.decide(dict(base, unregistered=["E.d"], unregistered_demos=["E.d"]))
+        self.assertEqual(demo["decision"], "CHANGES-REQUESTED")
         self.assertEqual(R.decide(dict(base, hidden=[{"path": "a"}]))["decision"], "BLOCKED-SECURITY")
         bad = {"compiled": ["M"], "failed": [], "axioms": {"X.y": ["sorryAx"]}, "nonstandard": {"X.y": ["sorryAx"]},
                "missing": [], "demos": None}
@@ -255,6 +261,8 @@ class LocalReviewTest(unittest.TestCase):
                                             "same_statement_as": ["GoldbachCircleToolkit.Old.old_thm"]}])
         self.assertEqual({x["path"] for x in r["review_lines"]}, {"scripts/helper.py", "docs/NOTE.md"})
         self.assertEqual(r["demo_names"], ["newDemo"])
+        self.assertEqual(r["unaudited_modules"], [])
+        self.assertEqual(r["unregistered_demos"], ["GoldbachCircleToolkitExamples.newDemo"])
         self.assertEqual(r["guard"]["exit"], 0)
         self.assertEqual(r["exec_skipped"], "no sandbox available; PR code is not run")
         self.assertEqual(r["decision"], "CHANGES-REQUESTED")

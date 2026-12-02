@@ -716,6 +716,24 @@
       ]
     },
     {
+      "id": "pr_queue",
+      "kind": "cli",
+      "stage": "verify",
+      "summary": "开放 PR 队列看板：结合 GitHub 状态（CI、待维护者批准的工作流、评审、合并状态）与 review_pr.py 的静态检查，把每个 PR 分到可合并 / 待评审 / 待批准 CI / 群主终审 / 待作者 / 草稿，并用 git merge-tree 预测 PR 之间的冲突、给出无需 rebase 即可连续合并的一批",
+      "path": "scripts/pr_queue.py",
+      "argv": [
+        "python",
+        "scripts/pr_queue.py",
+        "--format",
+        "md"
+      ],
+      "requires": "Python 3.9+、git 2.38+ 与已登录的 gh（只读）；需要本仓的本地克隆",
+      "output": "Markdown dashboard on stdout (--format json for the full data)",
+      "references": [
+        "docs/tooling/REVIEW_KIT.md"
+      ]
+    },
+    {
       "id": "LEMMA_INDEX",
       "kind": "document",
       "stage": "discover",

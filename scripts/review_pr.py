@@ -597,7 +597,7 @@ def static_review(clone, base, head, report):
         if kit_file(p):
             for d in public_theorems(show(clone, base, p) or "", module_name(p)):
                 base_statements.setdefault(d["statement"], []).append(d["name"])
-    findings, unregistered, duplicates, theorems, changed_mods = [], [], [], [], []
+    findings, unregistered, duplicates, theorems, changed_mods, unaudited = [], [], [], [], [], []
     for p in paths:
         if not p.endswith(".lean") or p not in lanes or show(clone, head, p) is None:
             continue
@@ -614,7 +614,11 @@ def static_review(clone, base, head, report):
             mod = module_name(p)
             changed_mods.append(mod)
             old = {d["name"] for d in public_theorems(show(clone, base, p) or "", mod)}
-            for d in public_theorems(src, mod):
+            pub = public_theorems(src, mod)
+            if (registered is not None and show(clone, base, p) is None and pub
+                    and not any(d["name"] in registered for d in pub)):
+                unaudited.append(mod)  # a new module none of whose theorems verify.py will audit
+            for d in pub:
                 theorems.append(d["name"])
                 if registered is not None and d["name"] not in registered and d["name"] not in old - base_registered:
                     unregistered.append(d["name"])
@@ -631,10 +635,13 @@ def static_review(clone, base, head, report):
     ex_diff = git(clone, "diff", "-U0", f"{base}...{head}", "--", "lean/Examples.lean")
     report["demo_src"] = extract_demos(ex_diff)
     report["demo_names"] = re.findall(r"(?m)^\s*(?:theorem|lemma)\s+([^\s:(]+)", report["demo_src"])
+    report["unaudited_modules"] = unaudited
+    report["unregistered_demos"] = []
     if registered is not None:
         for n in report["demo_names"]:
             if f"GoldbachCircleToolkitExamples.{n}" not in registered:
                 unregistered.append(f"GoldbachCircleToolkitExamples.{n}")
+                report["unregistered_demos"].append(f"GoldbachCircleToolkitExamples.{n}")
     report["example_opens"] = example_header_opens(show(clone, head, "lean/Examples.lean"))
     return diff
 
@@ -675,9 +682,16 @@ def decide(r):
     g = r.get("guard", {})
     if g.get("exit") not in (0, None):
         blocking.append("base branch's main_guard fails on this tree")
-    if r["unregistered"]:
-        blocking.append(f"{len(r['unregistered'])} public declarations missing from AUDIT_DECLS: "
-                        + ", ".join(r["unregistered"][:8]) + (" \u2026" if len(r["unregistered"]) > 8 else ""))
+    # CONTRIBUTING asks for the declarations to be audited, not every helper: block only when a new
+    # module would not be audited at all, or a new demo is left out; otherwise it is a follow-up.
+    for mod in r.get("unaudited_modules", []):
+        blocking.append(f"new module {mod} has no theorem in AUDIT_DECLS")
+    if r.get("unregistered_demos"):
+        blocking.append("worked examples missing from AUDIT_DECLS: " + ", ".join(r["unregistered_demos"]))
+    helpers = [n for n in r["unregistered"] if n not in r.get("unregistered_demos", [])]
+    if helpers:
+        follow.append(f"{len(helpers)} public theorems not in AUDIT_DECLS, so verify.py will not audit them: "
+                      + ", ".join(helpers[:6]) + (" ..." if len(helpers) > 6 else ""))
     highs = [f for f in r["audit_findings"] if f["severity"] == A.HIGH]
     if highs:
         blocking.append("audit_statements HIGH: " + ", ".join(f"{f['theorem']} ({f['rule']})" for f in highs[:5]))
@@ -765,8 +779,13 @@ def render(r):
         if r["audit_mode"] == "automatic":
             L_.append("  - AUDIT_DECLS: not used (verify.py audits every declaration)")
         else:
-            L_.append("  - AUDIT_DECLS: " + ("every new public theorem and demo is registered" if not r["unregistered"]
-                                           else f"{len(r['unregistered'])} missing"))
+            if not r["unregistered"]:
+                state = "every new public theorem and demo is registered"
+            elif r.get("unaudited_modules") or r.get("unregistered_demos"):
+                state = "a new module or demo is not registered (blocking)"
+            else:
+                state = f"{len(r['unregistered'])} new public theorems not registered (follow-up)"
+            L_.append("  - AUDIT_DECLS: " + state)
     L_.append(f"  - audit_statements on new or changed statements: "
               f"{len([f for f in r['audit_findings'] if f['severity'] == 'HIGH'])} HIGH, "
               f"{len([f for f in r['audit_findings'] if f['severity'] == 'MEDIUM'])} MEDIUM")
@@ -774,8 +793,8 @@ def render(r):
     if sb:
         L_.append(f"  - sandbox ({sb['kind']}): " + ("self-test passed" if sb["ok"]
                                                      else "REFUSED: " + "; ".join(sb["problems"])))
-    else:
-        L_.append("  - sandbox: none available; no PR code was run")
+    elif not r.get("exec_skipped"):
+        L_.append("  - sandbox: not used; no PR code was run")
     for key, label in (("tests_head", "unit tests (PR)"), ("tests_base", "unit tests (base)")):
         t = r.get(key)
         if t:
@@ -916,6 +935,10 @@ def main(argv=None):
                 report["exec_skipped"] = "sandbox self-test failed"
         elif need_tests or need_lean:
             report["exec_skipped"] = "no sandbox available; PR code is not run"
+        elif args.no_tests or args.no_lean:
+            report["exec_skipped"] = "skipped by --no-tests/--no-lean"
+        else:
+            report["exec_skipped"] = "nothing to run for these files"
     finally:
         for t in (tree, base_tree):
             if t.exists():

@@ -38,6 +38,7 @@ Lean 条目另有 `import` / `imports` 字段；把模块路径去掉 `lean/` �
 | [`scripts/to_delivery_fragment.py`](../../scripts/to_delivery_fragment.py) | 剥离文件头与 `import GoldbachCircleToolkit.*`，导出可抄录的交付片段。 |
 | [`scripts/assemble_module.py`](../../scripts/assemble_module.py) | 按依赖顺序把多个分层模块合并成严格 LF 单文件。 |
 | [`scripts/review_pr.py`](../../scripts/review_pr.py) | 审阅 PR 并输出回执；PR 代码只在自检通过的沙箱中运行，不评论、不批准。 |
+| [`scripts/pr_queue.py`](../../scripts/pr_queue.py) | 开放 PR 队列看板：每个 PR 的下一步、可安全批准的 CI、PR 之间的冲突与可连续合并的一批。 |
 | [`scripts/build_grh_stub.py`](../../scripts/build_grh_stub.py) | 生成轻量 GRH 本地迭代桩（**只用于本地加速，绝不提交**）。 |
 | [`scripts/compile_fast.py`](../../scripts/compile_fast.py) | 复用 `LEAN_PATH` 与分层 `.olean` 的秒级增量检查。 |
 | [`scripts/verify_full_mathlib.py`](../../scripts/verify_full_mathlib.py) | 模拟 CI 全量 `import Mathlib`，校验 LF 行尾并审计 `#print axioms`。 |
