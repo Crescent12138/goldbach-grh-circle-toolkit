@@ -324,6 +324,24 @@
       ]
     },
     {
+      "id": "ResidueCrossMomentKit",
+      "kind": "lean",
+      "stage": "residue",
+      "summary": "任意阶带权表示数交叉矩，整数数据按模数合并时的非零位移项和无错位条件",
+      "path": "lean/GoldbachCircleToolkit/ResidueCrossMomentKit.lean",
+      "symbols": [
+        "GoldbachCircleToolkit.HigherResidueMoments.cross_moment",
+        "GoldbachCircleToolkit.ResidueAliasing.folded_cross_moment_eq_lag_sum",
+        "GoldbachCircleToolkit.ResidueAliasing.lagCorrelation_zero",
+        "GoldbachCircleToolkit.ResidueAliasing.folded_cross_moment_eq_diagonal_add_alias",
+        "GoldbachCircleToolkit.ResidueAliasing.folded_cross_moment_eq_diagonal_of_short_support"
+      ],
+      "import": "GoldbachCircleToolkit.ResidueCrossMomentKit",
+      "imports": [
+        "Mathlib"
+      ]
+    },
+    {
       "id": "JunkValueKit",
       "kind": "lean",
       "stage": "verify",

@@ -24,6 +24,7 @@ Worked examples for all pure-Mathlib modules in `GoldbachCircleToolkit`:
 - `OscillatoryIntegralSmoothingKit`
 - `WeilDispersionKit`
 - `WindowCorrectionKit`
+- `ResidueCrossMomentKit`
 Pure Mathlib (zero GRH or external axioms).
 -/
 import GoldbachCircleToolkit.FareySobolevKit
@@ -48,6 +49,7 @@ import GoldbachCircleToolkit.OscillatoryIntegralSmoothingKit
 import GoldbachCircleToolkit.WeilDispersionKit
 import GoldbachCircleToolkit.WindowCorrectionKit
 import GoldbachCircleToolkit.JunkValueKit
+import GoldbachCircleToolkit.ResidueCrossMomentKit
 
 namespace GoldbachCircleToolkitExamples
 
@@ -603,5 +605,26 @@ theorem junkValueDemo {δ : ℝ} (hδ : 0 < δ) :
     (∀ a : ℝ, ∫ t, (a * JunkValueKit.spike δ t) ^ 2 = 0) ∧
       MeasureTheory.eLpNorm (JunkValueKit.spike δ) 2 MeasureTheory.volume = ⊤ :=
   ⟨JunkValueKit.unguarded_l2_holds_at_every_scale hδ, JunkValueKit.spike_eLpNorm_two hδ⟩
+
+/-- Example 23a: count products of two possibly different weighted representation functions
+whose target integer lies in a chosen parity class. -/
+theorem residueCrossMomentTwoFamilyDemo (A B : Fin 2 → Finset ℤ)
+    (f g : Fin 2 → ℤ → ℕ) (a : ZMod 2) :
+    (∑ n ∈ (HigherResidueMoments.support (A 0) (B 0)).filter
+      (fun (n : ℤ) => (n : ZMod 2) = a),
+      ∏ i : Fin 2, HigherResidueMoments.representation (A i) (B i) (f i) (g i) n) =
+    ∑ d ∈ HigherResidueMoments.differenceSupport A, ∑ c : ZMod 2,
+      HigherResidueMoments.correlation A f d c *
+        HigherResidueMoments.correlation B g (fun i => -d i) (a - c) :=
+  HigherResidueMoments.cross_moment (k := 1) A B f g a
+
+/-- Example 23b: folding two integer supports modulo a number larger than every cross distance
+does not introduce extra pairs into their inner product. -/
+theorem residueCrossMomentNoAliasingDemo {m : ℕ} [NeZero m]
+    (s t : Finset ℤ) (f g : ℤ → ℕ)
+    (short : ∀ i ∈ s, ∀ j ∈ t, (j - i).natAbs < m) :
+    (∑ a : ZMod m, ResidueAliasing.folded s f a * ResidueAliasing.folded t g a) =
+      ∑ n ∈ s ∩ t, f n * g n :=
+  ResidueAliasing.folded_cross_moment_eq_diagonal_of_short_support s t f g short
 
 end GoldbachCircleToolkitExamples

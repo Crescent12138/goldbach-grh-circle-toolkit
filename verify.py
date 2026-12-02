@@ -260,6 +260,11 @@ AUDIT_DECLS = [
     "JunkValueKit.zeta_at_one",
     "JunkValueKit.gamma_at_zero",
     "JunkValueKit.gamma_at_neg_nat",
+    "GoldbachCircleToolkit.HigherResidueMoments.cross_moment",
+    "GoldbachCircleToolkit.ResidueAliasing.folded_cross_moment_eq_lag_sum",
+    "GoldbachCircleToolkit.ResidueAliasing.lagCorrelation_zero",
+    "GoldbachCircleToolkit.ResidueAliasing.folded_cross_moment_eq_diagonal_add_alias",
+    "GoldbachCircleToolkit.ResidueAliasing.folded_cross_moment_eq_diagonal_of_short_support",
     "GoldbachCircleToolkitExamples.shortWindowSobolevDemo",
     "GoldbachCircleToolkitExamples.greedyHittingSetDemo",
     "GoldbachCircleToolkitExamples.vinogradovHalfDemo",
@@ -300,6 +305,8 @@ AUDIT_DECLS = [
     "GoldbachCircleToolkitExamples.weilDispersionOneThirdMarginDemo",
     "GoldbachCircleToolkitExamples.windowCorrectionDemo",
     "GoldbachCircleToolkitExamples.junkValueDemo",
+    "GoldbachCircleToolkitExamples.residueCrossMomentTwoFamilyDemo",
+    "GoldbachCircleToolkitExamples.residueCrossMomentNoAliasingDemo",
 ]
 
 
