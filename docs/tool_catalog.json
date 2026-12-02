@@ -324,19 +324,17 @@
       ]
     },
     {
-      "id": "ResidueCrossMomentKit",
+      "id": "ResidueSecondMomentKit",
       "kind": "lean",
       "stage": "residue",
-      "summary": "任意阶带权表示数交叉矩，整数数据按模数合并时的非零位移项和无错位条件",
-      "path": "lean/GoldbachCircleToolkit/ResidueCrossMomentKit.lean",
+      "summary": "固定目标余数类上，有序和表示数的平方和等于两侧差值和余数计数的乘积和。",
+      "path": "lean/GoldbachCircleToolkit/ResidueSecondMomentKit.lean",
       "symbols": [
-        "GoldbachCircleToolkit.HigherResidueMoments.cross_moment",
-        "GoldbachCircleToolkit.ResidueAliasing.folded_cross_moment_eq_lag_sum",
-        "GoldbachCircleToolkit.ResidueAliasing.lagCorrelation_zero",
-        "GoldbachCircleToolkit.ResidueAliasing.folded_cross_moment_eq_diagonal_add_alias",
-        "GoldbachCircleToolkit.ResidueAliasing.folded_cross_moment_eq_diagonal_of_short_support"
+        "residue_second_moment",
+        "representationCount",
+        "differenceCount"
       ],
-      "import": "GoldbachCircleToolkit.ResidueCrossMomentKit",
+      "import": "GoldbachCircleToolkit.ResidueSecondMomentKit",
       "imports": [
         "Mathlib"
       ]
@@ -952,6 +950,24 @@
       "stage": "verify",
       "summary": "垃圾值陷阱指南：桌面事件（Li–Liu 反证、Ratios 空真结案）、审计规则、陈述撰写守卫清单",
       "path": "docs/JUNK_VALUES.md"
+    },
+    {
+      "id": "ResidueCrossMomentKit",
+      "kind": "lean",
+      "stage": "residue",
+      "summary": "任意阶带权表示数交叉矩，整数数据按模数合并时的非零位移项和无错位条件",
+      "path": "lean/GoldbachCircleToolkit/ResidueCrossMomentKit.lean",
+      "symbols": [
+        "GoldbachCircleToolkit.HigherResidueMoments.cross_moment",
+        "GoldbachCircleToolkit.ResidueAliasing.folded_cross_moment_eq_lag_sum",
+        "GoldbachCircleToolkit.ResidueAliasing.lagCorrelation_zero",
+        "GoldbachCircleToolkit.ResidueAliasing.folded_cross_moment_eq_diagonal_add_alias",
+        "GoldbachCircleToolkit.ResidueAliasing.folded_cross_moment_eq_diagonal_of_short_support"
+      ],
+      "import": "GoldbachCircleToolkit.ResidueCrossMomentKit",
+      "imports": [
+        "Mathlib"
+      ]
     }
   ]
 }
