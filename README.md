@@ -23,7 +23,7 @@ Agent 程序入口见[工具目录](docs/tool_catalog.json)与[调用和交接�
 - 🌀 **[GRH 扭曲素数和模块 (`lean/TwistedPrimeSumGRH/`)](./docs/TWISTED_PRIME_SUMS.md)**（社区 PR `#3` `@JasperHuwww`，配套 Agent Skill [`skills/twisted-prime-sums/SKILL.md`](./skills/twisted-prime-sums/SKILL.md)）：在 GRH 假设 `TwistedGRH.GRHH`（同构于 `DirichletLNonvanishingRightOfHalf`）下给出扭曲特征和、剩余类和与有理点 $a/q$ 附近 `N^ε` 界（依赖上游 2-模块闭包 `GmSmoothedExplicitFormula`，25/25 公开声明实测通过 `#print axioms` 与 `local_check_proof`）。
 - 🧪 **[平台任务尝试记录 (`docs/attempts/`)](./docs/attempts/README.md)**：领取过的 `goldbach-proofs` 任务的命题原文、已有弹药、尝试路径、定量负结果与可编译的归约接口（首篇：Type-II 矩阵格点 `(1,1)`，`Jdeep = Rmain − Warc` 已形式化）。
 
-### 本仓 21 个纯 Mathlib 模块功能分组（全量 `verify.py` 238/238 通过，21/21 `local_check_proof` 洁净）
+### 本仓 21 个纯 Mathlib 模块功能分组（全量 `verify.py` 241/241 通过，21/21 `local_check_proof` 洁净）
 
 | 功能分组 | 本仓模块 | 核心解决什么问题 |
 | :--- | :--- | :--- |
@@ -140,13 +140,14 @@ Agent 程序入口见[工具目录](docs/tool_catalog.json)与[调用和交接�
     - **实频扭曲仿射不完全 Kloosterman 和补全界**：`twistedInvSum`、`twisted_incomplete_inv_sum_eq_dft`、`phase_Ico_norm_le_inv_two_dist`、**`shifted_grid_geom_sum_le`**（任意实频扭曲 $\gamma \in \mathbb{R}$ 与任意可逆步长 `step` 上 $L^1$ 格点和 $\le 2L + q(1+\log q)$）、**`twisted_incomplete_inv_sum_bound`**（对任意完备 Kloosterman 界 $K$ 给出 $(K/q)(2L + q(1+\log q))$），以及直连 `KloostermanDispersionKit` 的零代数几何素数比特化 **`twisted_incomplete_inv_sum_bound_prime`**（$\le 2^{1/4}(2L/p^{1/4} + p^{3/4}(1+\log p))$）。
     - **非中心化跨模色散、高 gcd 过滤与参数配平**：**`uncentered_crossModulus_cauchy_schwarz`**、**`high_gcd_pairs_card_le`**（$\#\{(q_1,q_2)\in[1,R]^2 : \gcd(q_1,q_2) > G_0\} \le R^2/G_0$）、**`kloosterman1926_two_sevenths_margin`**（在 $M_1\le\sqrt N$ 且 $R_0\le N^{2/7}/L^{4/7}$ 时，$M_1R_0^{7/4}/N\le1/L$）与 **`weil_one_third_and_two_fifths_margin`**（在所列范围内分别控制 $M_1R_0^{3/2}/N$ 和 $R_0^{5/2}/N$）。要推出指定剩余类的 Goldbach 例外集定理，还需将素数和的误差估计归约到这些单项式。
 
-21. **[`lean/GoldbachCircleToolkit/WindowCorrectionKit.lean`](./lean/GoldbachCircleToolkit/WindowCorrectionKit.lean)**（224 行，独立原创，纯 Mathlib，静态守卫洁净）
+21. **[`lean/GoldbachCircleToolkit/WindowCorrectionKit.lean`](./lean/GoldbachCircleToolkit/WindowCorrectionKit.lean)**（283 行，原作者 Crescent12138，@wjc1207 增补，纯 Mathlib 依赖闭包，静态守卫洁净）
     - **任意子窗口 von Mangoldt − 素数权修正**：**`window_correction_le`**（$4\le n$、任意 $W\subseteq\{0,\dots,n\}$ 上 $\sum_{m\in W}\Lambda(m)\Lambda(n-m)-\sum_{m\in W}w(m)w(n-m)\le 4\sqrt{n}(\log n)^2$，其中 $w(k)=\log k$ 当 $k$ 为素数、否则 $0$）与窗口冻结版 **`window_correction_ico_le`**（$[n/2,\,n/2+n/8)$ 上常数 $8$）。
+    - **共享中间界与显式桥形式**：**`window_correction_sub_le_two_log_mul_psi_sub_theta`** 将同一差值直接估计为 $2\log n\,(\psi(n)-\theta(n))$；**`window_correction_le_sharp`** 复用同仓 `chebyshev_psi_sub_theta_bounds`，进一步给出 $2\log n\,((\log4)\sqrt n+2n^{1/3}\log n)$。原有 `window_correction_le` 与 `window_correction_ico_le` 的签名保持不变。
     - **方法**：把真素数幂污染权 $f(k)=[\operatorname{IsPrimePow}(k)\wedge\neg\operatorname{Prime}(k)]\,\Lambda(k)$ 逐项拆分（$\Lambda-w=f$），两个窗口和都被全域和 $\sum_{k\le n}f(k)=\psi(n)-\theta(n)\le 2\sqrt{n}\log n$ 优控，故总差 $\le 4\sqrt{n}(\log n)^2$；无任何 Goldbach 输入。比平台 `ProperPowerCorrection` 的 $C\sqrt{n}(\log n)^3$ 少一个 $\log$，并把 `PlancherelMellinPrimeKit.mangoldtConv_le_primePairCount` 的全域修剪局部化到任意子窗口。
 
 22. **[`lean/Examples.lean`](./lean/Examples.lean)** 与 **[`verify.py`](./verify.py)**（一键全量复验脚本）
-    - 提供 **40 个端到端可编译调用示例**（覆盖全部 21 个纯 Mathlib 模块，新增 M21 的 `windowCorrectionDemo` 与 M20 的 3 个实操示例：`minorArcShiftLiftDemo`、`twistedKloostermanPrimeDemo`、`weilDispersionOneThirdMarginDemo`；M17–M19 共 9 个：`selbergLambdaAbsSumDemo`、`wheelThirtyAdmissibleDemo`、`binarySixPowerMultiplicityDemo`、`chebyshevPsiSubThetaDemo`、`mertensDivLogLimitClosureDemo`、`missingZeroResidueFourierPeakDemo`、`vdcQuadraticPhaseDemo`、`triSmoothMellinImagDecayDemo`、`bilinearClosePairTypeIIDemo`）。
-    - `verify.py` 自动编译全部 **22 个 Lean 模块**至临时目录、校验严格 LF 行尾，并对 **238 条公开声明**执行 `#print axioms` 严格白名单审计（仅允许 `[propext, Classical.choice, Quot.sound]`）。
+    - 提供 **41 个端到端可编译调用示例**（覆盖全部 21 个纯 Mathlib 模块，新增 M21 的 `windowCorrectionDemo` 与 M20 的 3 个实操示例：`minorArcShiftLiftDemo`、`twistedKloostermanPrimeDemo`、`weilDispersionOneThirdMarginDemo`；M17–M19 共 9 个：`selbergLambdaAbsSumDemo`、`wheelThirtyAdmissibleDemo`、`binarySixPowerMultiplicityDemo`、`chebyshevPsiSubThetaDemo`、`mertensDivLogLimitClosureDemo`、`missingZeroResidueFourierPeakDemo`、`vdcQuadraticPhaseDemo`、`triSmoothMellinImagDecayDemo`、`bilinearClosePairTypeIIDemo`）。
+    - `verify.py` 自动编译全部 **22 个 Lean 模块**至临时目录、校验严格 LF 行尾，并对 **241 条公开声明**执行 `#print axioms` 严格白名单审计（仅允许 `[propext, Classical.choice, Quot.sound]`）。
 
 > **关联已合并主干模块（上游平台已公开）**：我们独立完成的平方根模长 $L^2$ 能量底座 `per_denominator_energy_sqrt` 已随 `L-goldbach-frontier-sqrt-modulus-arc-band` 验收合并至上游主干 [`lean/Conjectures/Goldbach/FrontierSqrtModulusArcBand.lean`](https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/main/lean/Conjectures/Goldbach/FrontierSqrtModulusArcBand.lean)（构建于社区作者的 `Conjectures.Goldbach.FrontierGrhMediumZones` 与 `lsernau/grh-lean` 的 `Main` 之上）。
 

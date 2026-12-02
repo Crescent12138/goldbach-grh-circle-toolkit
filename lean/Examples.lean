@@ -595,4 +595,15 @@ theorem windowCorrectionDemo (n : ℕ) (hn : 4 ≤ n) :
       (4 : ℝ) * √(n : ℝ) * (Real.log (n : ℝ)) ^ (2 : ℕ) :=
   window_correction_le n hn (Finset.range (n + 1)) le_rfl
 
+/-- Example 21b: the explicit Chebyshev prime-power bridge yields the sharper windowed
+correction, with the same window and hypotheses as `windowCorrectionDemo`. -/
+theorem windowCorrectionSharpDemo (n : ℕ) (hn : 4 ≤ n) :
+    (∑ m ∈ Finset.range (n + 1), vonMangoldt m * vonMangoldt (n - m)) -
+      (∑ m ∈ Finset.range (n + 1),
+        (if Nat.Prime m then Real.log (m : ℝ) else 0) *
+          (if Nat.Prime (n - m) then Real.log ((n - m : ℕ) : ℝ) else 0)) ≤
+      2 * Real.log (n : ℝ) *
+        (Real.log 4 * √(n : ℝ) + 2 * (n : ℝ) ^ (1 / 3 : ℝ) * Real.log (n : ℝ)) :=
+  window_correction_le_sharp n hn (Finset.range (n + 1)) le_rfl
+
 end GoldbachCircleToolkitExamples

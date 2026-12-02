@@ -93,15 +93,18 @@
       "id": "WindowCorrectionKit",
       "kind": "lean",
       "stage": "harmonic",
-      "summary": "任意子窗口 von Mangoldt 与素数权之差 ≤ 4√n log²n（窗口素数幂修正）",
+      "summary": "窗口素数幂修正及由同仓显式 ψ−θ 桥得到的更紧形式",
       "path": "lean/GoldbachCircleToolkit/WindowCorrectionKit.lean",
       "symbols": [
+        "window_correction_sub_le_two_log_mul_psi_sub_theta",
         "window_correction_le",
+        "window_correction_le_sharp",
         "window_correction_ico_le"
       ],
       "import": "GoldbachCircleToolkit.WindowCorrectionKit",
       "imports": [
-        "Mathlib"
+        "Mathlib",
+        "GoldbachCircleToolkit.ExplicitChebyshevMertensKit"
       ]
     },
     {

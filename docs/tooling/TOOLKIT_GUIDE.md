@@ -119,7 +119,7 @@ flowchart TD
 ## 三、一键复验命令速查
 
 ```bash
-# 1. 一键复验本仓全部纯 Mathlib 定理与示例（21 模块、238 条声明，严格标准三公理；单模块峰值 RSS 约 6-7 GB）
+# 1. 一键复验本仓全部纯 Mathlib 定理与示例（21 模块、241 条声明，严格标准三公理；单模块峰值 RSS 约 6-7 GB）
 python verify.py --project "<path-to-goldbach-proofs>/lean"
 
 # 1b. 生成可直接抄入 goldbach-proofs 交付文件的无头片段并校验上游 local_check_proof（21/21 全过）
