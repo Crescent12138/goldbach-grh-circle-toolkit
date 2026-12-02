@@ -238,26 +238,6 @@
       ]
     },
     {
-      "id": "LinnikK6WheelTailKit",
-      "kind": "lean",
-      "stage": "sieve-linnik",
-      "summary": "K=6 轮模 Ramanujan 和欧拉积、模 3 立方根轨道矩、全模尾界与双圆盘上半圆盘归约",
-      "path": "lean/GoldbachCircleToolkit/LinnikK6WheelTailKit.lean",
-      "symbols": [
-        "wheel_ramanujan_sum_eq",
-        "orbitMoment_four_eq",
-        "orbitMoment_six_eq",
-        "mod3_orbit_homogBivPoly_sum",
-        "omitted_numerator_tail_bound",
-        "bidisk_pointwise_reduction_upperHalfDisk",
-        "poly_taylor_box_bound"
-      ],
-      "import": "GoldbachCircleToolkit.LinnikK6WheelTailKit",
-      "imports": [
-        "Mathlib"
-      ]
-    },
-    {
       "id": "GreedyHittingSet",
       "kind": "lean",
       "stage": "sieve-linnik",
@@ -341,6 +321,22 @@
         "GoldbachCircleToolkit.LinnikZeroDiagMajorantKit",
         "GoldbachCircleToolkit.ArithProgCircleKit",
         "GoldbachCircleToolkit.PolynomialEnergyKit"
+      ]
+    },
+    {
+      "id": "ResidueSecondMomentKit",
+      "kind": "lean",
+      "stage": "residue",
+      "summary": "固定目标余数类上，有序和表示数的平方和等于两侧差值和余数计数的乘积和。",
+      "path": "lean/GoldbachCircleToolkit/ResidueSecondMomentKit.lean",
+      "symbols": [
+        "residue_second_moment",
+        "representationCount",
+        "differenceCount"
+      ],
+      "import": "GoldbachCircleToolkit.ResidueSecondMomentKit",
+      "imports": [
+        "Mathlib"
       ]
     },
     {
@@ -631,19 +627,6 @@
       ],
       "requires": "无（离线运行）",
       "output": "断链列表与汇总；有断链时退出码 1"
-    },
-    {
-      "id": "check_readme_counts",
-      "kind": "cli",
-      "stage": "verify",
-      "summary": "从仓库真实状态派生并校验 README/ATTRIBUTION/文档中的手写计数",
-      "path": "scripts/check_readme_counts.py",
-      "argv": [
-        "python",
-        "scripts/check_readme_counts.py"
-      ],
-      "requires": "无需网络；在仓库根运行",
-      "output": "派生真值与不一致列表；有漂移时退出码 1"
     },
     {
       "id": "verify",
@@ -967,6 +950,26 @@
       "stage": "verify",
       "summary": "垃圾值陷阱指南：桌面事件（Li–Liu 反证、Ratios 空真结案）、审计规则、陈述撰写守卫清单",
       "path": "docs/JUNK_VALUES.md"
+    },
+    {
+      "id": "LinnikK6WheelTailKit",
+      "kind": "lean",
+      "stage": "sieve-linnik",
+      "summary": "K=6 轮模 Ramanujan 和欧拉积、模 3 立方根轨道矩、全模尾界与双圆盘上半圆盘归约",
+      "path": "lean/GoldbachCircleToolkit/LinnikK6WheelTailKit.lean",
+      "symbols": [
+        "wheel_ramanujan_sum_eq",
+        "orbitMoment_four_eq",
+        "orbitMoment_six_eq",
+        "mod3_orbit_homogBivPoly_sum",
+        "omitted_numerator_tail_bound",
+        "bidisk_pointwise_reduction_upperHalfDisk",
+        "poly_taylor_box_bound"
+      ],
+      "import": "GoldbachCircleToolkit.LinnikK6WheelTailKit",
+      "imports": [
+        "Mathlib"
+      ]
     }
   ]
 }
