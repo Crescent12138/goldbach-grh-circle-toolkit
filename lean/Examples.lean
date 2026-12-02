@@ -26,6 +26,8 @@ Worked examples for all pure-Mathlib modules in `GoldbachCircleToolkit`:
 - `WindowCorrectionKit`
 - `JunkValueKit`
 - `ResidueSecondMomentKit`
+- `MixedRadixRepresentationKit`
+- `ResidueCapacityMatchingKit`
 Pure Mathlib (zero GRH or external axioms).
 -/
 import GoldbachCircleToolkit.FareySobolevKit
@@ -52,6 +54,7 @@ import GoldbachCircleToolkit.WindowCorrectionKit
 import GoldbachCircleToolkit.JunkValueKit
 import GoldbachCircleToolkit.ResidueSecondMomentKit
 import GoldbachCircleToolkit.MixedRadixRepresentationKit
+import GoldbachCircleToolkit.ResidueCapacityMatchingKit
 
 namespace GoldbachCircleToolkitExamples
 
@@ -647,5 +650,47 @@ theorem mixedRadixTwentyFourDemo :
   exact h.trans (by decide)
 
 end MixedRadixExample
+
+/-- Example (ResidueCapacityMatchingKit): Erdős-1145-style residue-capacity parameters
+(`K = 1567`, safety threshold `T = 784`, coprime moduli `p = 32`, `q = 27`, child factors
+`3` and `2`, window length `W = 13`) always admit a simultaneous safe additive phase. -/
+theorem residueCapacitySafePhaseDemo (oldA oldB : Finset ℕ) (U V x y R lo : ℕ)
+    (hcapA : residueCap oldA 27 1567) (hcapB : residueCap oldB 32 1567)
+    (hlo : lo + 12 ≤ R) :
+    ∃ i < 13,
+      residueCount oldA 81 ((U + 32 * (x + 27 * (lo + i))) % 81) ≤ 784 ∧
+      residueCount oldB 64 ((V + 27 * (y + 32 * (R - (lo + i)))) % 64) ≤ 784 :=
+  exists_safe_additive_phase oldA oldB (p := 32) (q := 27) (p' := 64) (q' := 81)
+    (dA := 3) (dB := 2) (KA := 1567) (KB := 1567) (TA := 784) (TB := 784)
+    (by decide) (by decide) (by decide) (by decide)
+    (by decide) (by decide) (by decide) (by decide)
+    (by decide) (by decide) hcapA hcapB (by decide) (by decide)
+    (by omega) (by decide)
+
+/-- Example (ResidueCapacityMatchingKit): Same-scale coprime affine grids with
+`(d₁, d₂, L₁) = (3, 2, 261)` and coprime `(p, q) = (32, 27)` have at most
+`3 * 2 * 261 = 1566` ordered additive representations for every target `n`. -/
+theorem coprimeAffineGridReprsDemo (U V L₂ n : ℕ) :
+    (natSumReprs (affineGrid 3 261 27 32 U) (affineGrid 2 L₂ 32 27 V) n).card ≤ 1566 := by
+  have h := natSumReprs_coprime_affineGrids_card_le (d₁ := 3) (d₂ := 2) (L₁ := 261) (L₂ := L₂)
+    (p := 32) (q := 27) (U := U) (V := V) (by decide) (by decide) n
+  simpa using h
+
+/-- Example (ResidueCapacityMatchingKit): Any bijection `e : S ≃ T` between infinite sets
+of positive natural numbers with `(Nat.dist a (e a)) ^ 2 ≤ 25 * min a (e a)` forces the
+increasing-enumeration ratio `Nat.nth (· ∈ S) i / Nat.nth (· ∈ T) i` to converge to `1`. -/
+theorem nthEquivRatioConvergenceDemo {S T : Set ℕ} (hS : S.Infinite) (hT : T.Infinite)
+    (hTpos : ∀ b ∈ T, 0 < b) (e : S ≃ T)
+    (he : ∀ a : S,
+      (Nat.dist a.val (e a).val) ^ 2 ≤ 25 * a.val ∧
+      (Nat.dist a.val (e a).val) ^ 2 ≤ 25 * (e a).val) :
+    Filter.Tendsto (fun i => (Nat.nth (· ∈ S) i : ℝ) / (Nat.nth (· ∈ T) i : ℝ))
+      Filter.atTop (nhds 1) := by
+  apply tendsto_ratio_one_of_dist_sq_le (C := 25)
+  · intro i
+    exact hTpos _ (Nat.nth_mem_of_infinite hT i)
+  · exact (Nat.nth_strictMono hT).tendsto_atTop
+  · intro i
+    exact (nth_dist_sq_le_of_equiv_sq hS hT e he i).trans (Nat.mul_le_mul_left 25 (min_le_right _ _))
 
 end GoldbachCircleToolkitExamples
