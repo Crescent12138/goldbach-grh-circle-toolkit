@@ -90,6 +90,21 @@
       ]
     },
     {
+      "id": "WindowCorrectionKit",
+      "kind": "lean",
+      "stage": "harmonic",
+      "summary": "任意子窗口 von Mangoldt 与素数权之差 ≤ 4√n log²n（窗口素数幂修正）",
+      "path": "lean/GoldbachCircleToolkit/WindowCorrectionKit.lean",
+      "symbols": [
+        "window_correction_le",
+        "window_correction_ico_le"
+      ],
+      "import": "GoldbachCircleToolkit.WindowCorrectionKit",
+      "imports": [
+        "Mathlib"
+      ]
+    },
+    {
       "id": "ArithProgCircleKit",
       "kind": "lean",
       "stage": "residue",
@@ -405,6 +420,26 @@
       ]
     },
     {
+      "id": "MajorArcSingular",
+      "kind": "lean",
+      "stage": "explicit-bounds",
+      "summary": "多位移主弧积分（G^k·e(−Nα) 型）、Ramanujan 和与截断奇异级数下界 ≥ 1 − 21·3^{ω_Q(m)}/√Q、GRH 主弧积分下界",
+      "path": "lean/TwistedPrimeSumGRH/MajorArcSingular.lean",
+      "symbols": [
+        "major_arc_shifts_prime",
+        "singular_series_lower",
+        "major_arc_lower_prime",
+        "major_arc_shifts_lower_prime_desk"
+      ],
+      "references": [
+        "docs/MAJOR_ARCS_GRH.md"
+      ],
+      "import": "TwistedPrimeSumGRH.MajorArcSingular",
+      "imports": [
+        "TwistedPrimeSumGRH.MajorArcDesk"
+      ]
+    },
+    {
       "id": "tool_catalog",
       "kind": "cli",
       "stage": "discover",
@@ -461,7 +496,7 @@
         "python",
         "scripts/desk_radar.py"
       ],
-      "requires": "网络。默认 90 轮、每轮 120 秒；--once 单轮冒烟，--interval/--rounds/--min-pts/--exclude-max/--log 可覆盖",
+      "requires": "网络。默认单次只读快照；多轮需 --allow-loop（研究台规则禁止定时扫描）",
       "output": "stdout 和 scripts/radar.log"
     },
     {
@@ -576,6 +611,32 @@
       "output": "三道平台静态守卫结果与退出码"
     },
     {
+      "id": "check_links",
+      "kind": "cli",
+      "stage": "verify",
+      "summary": "离线检查 Markdown 相对链接（跳过代码块、外链与锚点）",
+      "path": "scripts/check_links.py",
+      "argv": [
+        "python",
+        "scripts/check_links.py"
+      ],
+      "requires": "无（离线运行）",
+      "output": "断链列表与汇总；有断链时退出码 1"
+    },
+    {
+      "id": "check_readme_counts",
+      "kind": "cli",
+      "stage": "verify",
+      "summary": "从仓库真实状态派生并校验 README/ATTRIBUTION/文档中的手写计数",
+      "path": "scripts/check_readme_counts.py",
+      "argv": [
+        "python",
+        "scripts/check_readme_counts.py"
+      ],
+      "requires": "无需网络；在仓库根运行",
+      "output": "派生真值与不一致列表；有漂移时退出码 1"
+    },
+    {
       "id": "verify",
       "kind": "cli",
       "stage": "verify",
@@ -655,6 +716,41 @@
       ]
     },
     {
+      "id": "certify_k6_wheel_tail",
+      "kind": "experiment",
+      "stage": "sieve-linnik",
+      "summary": "K=6 奇偶多项式的全模大弧主项下界与四次小弧成本上界",
+      "path": "research_handoff/tools/certify_k6_wheel_tail.py",
+      "argv": [
+        "python",
+        "research_handoff/tools/certify_k6_wheel_tail.py",
+        "research_handoff/tools/k6_wheel_candidates.json"
+      ],
+      "requires": "Python 3.10+（标准库）",
+      "output": "有理数算术裕度，逐点条件见报告",
+      "references": [
+        "research_handoff/reports/k6_full_modulus_margin.md"
+      ]
+    },
+    {
+      "id": "certify_k6_markov_witness",
+      "kind": "experiment",
+      "stage": "sieve-linnik",
+      "summary": "用平稳四进制整数边流给出固定 K=6 候选在压力凸体内的逐点比值下界",
+      "path": "research_handoff/tools/certify_k6_markov_witness.py",
+      "argv": [
+        "python",
+        "research_handoff/tools/certify_k6_markov_witness.py",
+        "research_handoff/tools/k6_wheel_candidates.json",
+        "research_handoff/tools/k6_markov_flow.json"
+      ],
+      "requires": "Python 3.10+（标准库）",
+      "output": "熵检验和向外舍入的比值区间；证实严格超出指定因子时退出 0",
+      "references": [
+        "research_handoff/reports/k6_full_modulus_margin.md"
+      ]
+    },
+    {
       "id": "test_k6_zero_diag_re",
       "kind": "experiment",
       "stage": "sieve-linnik",
@@ -730,7 +826,7 @@
       "kind": "document",
       "stage": "discover",
       "summary": "上游与社区工具快照和本仓映射",
-      "path": "docs/COMMUNITY_TOOLS_CATALOG.md"
+      "path": "docs/tooling/COMMUNITY_TOOLS_CATALOG.md"
     },
     {
       "id": "GRH_EXPLICIT_BOUNDS",
@@ -797,7 +893,7 @@
       "kind": "document",
       "stage": "discover",
       "summary": "按研究场景选择工具和工作流",
-      "path": "docs/TOOLKIT_GUIDE.md"
+      "path": "docs/tooling/TOOLKIT_GUIDE.md"
     },
     {
       "id": "TWISTED_PRIME_SUMS",
@@ -818,14 +914,14 @@
       "kind": "document",
       "stage": "iterate",
       "summary": "Windows 代理、工作树和 Lean 缓存配置",
-      "path": "docs/WINDOWS_WORKFLOW.md"
+      "path": "docs/tooling/WINDOWS_WORKFLOW.md"
     },
     {
       "id": "AGENT_TOOL_WORKFLOWS",
       "kind": "document",
       "stage": "iterate",
       "summary": "Agent 工具链的调用顺序及交接字段",
-      "path": "docs/AGENT_TOOL_WORKFLOWS.md"
+      "path": "docs/tooling/AGENT_TOOL_WORKFLOWS.md"
     }
   ]
 }

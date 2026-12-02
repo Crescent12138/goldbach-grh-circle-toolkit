@@ -1,6 +1,5 @@
 import math
 import numpy as np
-from scipy.optimize import linprog
 
 # Test the brand-new Pointwise L^2-Majorant trick (dropping algebraic divisibility!)
 # on our TWO flagship tight Case-1 frontiers:
@@ -79,35 +78,74 @@ def sample_4d_body(rho):
     P = np.vstack(all_pts)
     return P[:, 0] + 1j * P[:, 1], P[:, 2] + 1j * P[:, 3]
 
-M_primes = [3, 5, 7, 17, 31]
-M = 1
-for p in M_primes: M *= p
-ord2 = 120
-pows = [pow(2, nu, M) for nu in range(ord2)]
-mult = np.ones(M, dtype=np.float64) * 2.0
-for p in M_primes:
-    f_nd = p * (p - 2) / ((p - 1) ** 2)
-    f_d = p / (p - 1)
-    mult *= f_nd
-    mult[::p] *= (f_d / f_nd)
-F_mult = np.fft.rfft(mult)
+# --- Fourier engine ---------------------------------------------------------
+# Building the engine is the expensive part of this script (M = 3*5*7*17*31 =
+# 55335 by default), so it is a function rather than import-time work: importing
+# this module has to stay cheap so that tests and other tools can pull in
+# solve_pointwise() without paying for a full run. Call build_engine() before
+# solve_pointwise(); main() does it with the defaults.
+DEFAULT_M_PRIMES = (3, 5, 7, 17, 31)
 
-v0 = np.zeros(M); v1 = np.zeros(M)
-for nu in range(0, ord2, 2): v0[pows[nu]] += 1.0 / ord2
-for nu in range(1, ord2, 2): v1[pows[nu]] += 1.0 / ord2
-F0 = np.fft.rfft(v0); F1 = np.fft.rfft(v1)
-Fall = F0 + F1; Ftil = F0 - F1
+S_ab: dict = {}
+M = 0
+ord2 = 120
+pows: list = []
+mult = None
+F_mult = F0 = F1 = Fall = Ftil = None
+
+
+def build_engine(m_primes=DEFAULT_M_PRIMES, order=120):
+    """(Re)build the Fourier engine for the given modulus primes.
+
+    Returns the resulting grid size M. Passing a smaller prime set yields a small,
+    fast engine, which is enough for shape/contract checks; the default reproduces
+    the numbers this script reports.
+    """
+    global M, ord2, pows, mult, F_mult, F0, F1, Fall, Ftil, S_ab
+    M_primes = list(m_primes)
+    M = 1
+    for p in M_primes: M *= p
+    ord2 = order
+    pows = [pow(2, nu, M) for nu in range(ord2)]
+    mult = np.ones(M, dtype=np.float64) * 2.0
+    for p in M_primes:
+        f_nd = p * (p - 2) / ((p - 1) ** 2)
+        f_d = p / (p - 1)
+        mult *= f_nd
+        mult[::p] *= (f_d / f_nd)
+    F_mult = np.fft.rfft(mult)
+
+    v0 = np.zeros(M); v1 = np.zeros(M)
+    for nu in range(0, ord2, 2): v0[pows[nu]] += 1.0 / ord2
+    for nu in range(1, ord2, 2): v1[pows[nu]] += 1.0 / ord2
+    F0 = np.fft.rfft(v0); F1 = np.fft.rfft(v1)
+    Fall = F0 + F1; Ftil = F0 - F1
+
+    S_ab = {}
+    for deg in [2, 3, 4, 5, 6]:
+        for a in range(deg + 1):
+            b = deg - a
+            S_ab[(a, b)] = np.fft.irfft((F0 ** a) * (F1 ** b) * F_mult, n=M)
+    return M
+
 
 def spec_val(arr):
     return float(np.sum(np.fft.irfft(arr, n=M) * mult))
 
-S_ab = {}
-for deg in [2, 3, 4, 5, 6]:
-    for a in range(deg + 1):
-        b = deg - a
-        S_ab[(a, b)] = np.fft.irfft((F0 ** a) * (F1 ** b) * F_mult, n=M)
 
-def solve_pointwise(z0, z1, mon_list, basis_info, res_mod3):
+def pointwise_ratios(lhs, rhs):
+    ratios = np.full_like(rhs, np.inf)
+    np.divide(lhs, rhs, out=ratios, where=rhs > 0)
+    ratios[(rhs == 0) & (lhs == 0)] = 1.0
+    return ratios
+
+
+def solve_pointwise(z0, z1, mon_list, basis_info, res_mod3, *, holdout_count=0):
+    from scipy.optimize import linprog
+    # The last holdout_count rows only evaluate the candidate after fitting.
+    fit_count = len(z0) - holdout_count
+    if not 0 < fit_count <= len(z0):
+        raise ValueError("holdout_count must leave at least one fitting point")
     idx_N = np.arange(res_mod3, M, 3)
     K_b = len(basis_info)
     n_m = len(mon_list)
@@ -120,6 +158,9 @@ def solve_pointwise(z0, z1, mon_list, basis_info, res_mod3):
     scale[scale == 0] = 1.0
     M_pts /= scale[:, None]
     B_vals /= scale[:, None]
+
+    M_check, B_check = M_pts[fit_count:], B_vals[fit_count:]
+    M_pts, B_vals = M_pts[:fit_count], B_vals[:fit_count]
 
     n_vars = n_m + K_b + 1
     t_var = n_vars - 1
@@ -136,7 +177,7 @@ def solve_pointwise(z0, z1, mon_list, basis_info, res_mod3):
         A_ub.append(build_lhs_row(n_idx)); b_ub.append(0.0)
 
     phase_c = np.exp(-1j * np.linspace(0, 2 * np.pi, 12, endpoint=False))
-    seed_idx = np.linspace(0, len(z0) - 1, 260, dtype=int)
+    seed_idx = np.linspace(0, fit_count - 1, 260, dtype=int)
     for pi in seed_idx:
         mv = M_pts[pi]; bv = B_vals[pi]
         for ph in phase_c:
@@ -162,9 +203,7 @@ def solve_pointwise(z0, z1, mon_list, basis_info, res_mod3):
         p_vals = M_pts @ x[:n_m]
         rhs_vals = B_vals @ x[n_m : n_m + K_b]
         lhs_vals = np.abs(p_vals)
-        rel = np.full_like(rhs_vals, np.inf)
-        np.divide(lhs_vals, rhs_vals, out=rel, where=rhs_vals > 0)
-        rel[(rhs_vals == 0) & (lhs_vals == 0)] = 1.0
+        rel = pointwise_ratios(lhs_vals, rhs_vals)
         gaps = lhs_vals - rhs_vals
         wi_rel = int(np.argmax(rel))
         max_rel = float(rel[wi_rel])
@@ -189,47 +228,60 @@ def solve_pointwise(z0, z1, mon_list, basis_info, res_mod3):
             added += 1
         if added == 0:
             break
+    if holdout_count:
+        ratios = pointwise_ratios(np.abs(M_check @ x[:n_m]), B_check @ x[n_m : n_m + K_b])
+        check_rel = float(np.max(ratios))
+        print(f"    N={res_mod3} mod 3 | max |P|/RHS: fit={max_rel:.6f} holdout={check_rel:.6f}")
+        max_rel = max(max_rel, check_rel)
     # A negative majorant, or a zero majorant with nonzero |P|, cannot
     # be repaired by any finite rescaling of the candidate.
     true_ratio = true_lhs / max(1.0, max_rel) if math.isfinite(max_rel) else math.nan
     active = [(basis_info[k][0], round(M_costs[k] * x[n_m + k], 3)) for k in range(K_b) if M_costs[k] * x[n_m + k] > 0.005]
     return true_ratio, max_rel, active
 
-# 1. Pure-MPR Unconditional K = 5 (rho = 0.4044)
-print("=== 1. PURE-MPR UNCONDITIONAL K = 5 (rho = 0.4044) — POINTWISE L^2-MAJORANT ===")
-z0_m, z1_m = sample_4d_body(0.4044)
-mon_k5 = (
-    [(a, 5-a, +1) for a in range(6)]
-    + [(a, 4-a, -1) for a in range(5)]
-    + [(a, 3-a, -1) for a in range(4)]
-    + [(a, 2-a, -1) for a in range(3)]
-)
-bas_deg2_m = [
-    ("G",  np.abs(z0_m+z1_m)**2, log2,     spec_val(np.abs(Fall)**2),                      spec_val(np.abs(Fall)**2)),
-    ("Gt", np.abs(z0_m-z1_m)**2, log2,     spec_val(np.abs(F0)**2 + np.abs(F1)**2),        spec_val(np.abs(Ftil)**2)),
-    ("G0", np.abs(z0_m)**2,      0.5*log2, spec_val(np.abs(F0)**2),                        spec_val(np.abs(F0)**2)),
-    ("G1", np.abs(z1_m)**2,      0.5*log2, spec_val(np.abs(F1)**2),                        spec_val(np.abs(F1)**2)),
-]
-for r3 in [0, 1]:
-    rat, rel, act = solve_pointwise(z0_m, z1_m, mon_k5, bas_deg2_m, r3)
-    print(f"  N==={r3}(mod3): RATIO = {rat:.4f} (rel={rel:.4f}) | active={act}   [OLD V2 algebraic-div was ~1.015 / 1.011]")
+def main():
+    """Run both flagship frontiers at the default engine size."""
+    build_engine()
+    # 1. Pure-MPR Unconditional K = 5 (rho = 0.4044)
+    print("=== 1. PURE-MPR UNCONDITIONAL K = 5 (rho = 0.4044) — POINTWISE L^2-MAJORANT ===")
+    z0_m, z1_m = sample_4d_body(0.4044)
+    mon_k5 = (
+        [(a, 5-a, +1) for a in range(6)]
+        + [(a, 4-a, -1) for a in range(5)]
+        + [(a, 3-a, -1) for a in range(4)]
+        + [(a, 2-a, -1) for a in range(3)]
+    )
+    bas_deg2_m = [
+        ("G",  np.abs(z0_m+z1_m)**2, log2,     spec_val(np.abs(Fall)**2),                      spec_val(np.abs(Fall)**2)),
+        ("Gt", np.abs(z0_m-z1_m)**2, log2,     spec_val(np.abs(F0)**2 + np.abs(F1)**2),        spec_val(np.abs(Ftil)**2)),
+        ("G0", np.abs(z0_m)**2,      0.5*log2, spec_val(np.abs(F0)**2),                        spec_val(np.abs(F0)**2)),
+        ("G1", np.abs(z1_m)**2,      0.5*log2, spec_val(np.abs(F1)**2),                        spec_val(np.abs(F1)**2)),
+    ]
+    for r3 in [0, 1]:
+        rat, rel, act = solve_pointwise(z0_m, z1_m, mon_k5, bas_deg2_m, r3)
+        print(f"  N==={r3}(mod3): RATIO = {rat:.4f} (rel={rel:.4f}) | active={act}   [OLD V2 algebraic-div was ~1.015 / 1.011]")
 
-# 2. GRH Arbitrary-eps K = 6 (rho = 0.5001 * log 2 = 0.34664)
-print("\n=== 2. GRH ARBITRARY-eps K = 6 (rho = 0.34664) — POINTWISE DEGREE-4 L^2-MAJORANT ===")
-z0_g, z1_g = sample_4d_body(0.5001 * log2)
-mon_k6 = (
-    [(a, 6-a, +1) for a in range(7)]
-    + [(a, 5-a, -1) for a in range(6)]
-    + [(a, 4-a, -1) for a in range(5)]
-)
-bas_deg4_g = [
-    ("G^2",       np.abs((z0_g+z1_g)**2)**2,  0.0, spec_val(np.abs(Fall**2)**2),                               spec_val(np.abs(Fall**2)**2)),
-    ("Gt^2",      np.abs((z0_g-z1_g)**2)**2,  0.0, spec_val(np.abs(F0**2+F1**2)**2 + np.abs(2*F0*F1)**2),      spec_val(np.abs(Ftil**2)**2)),
-    ("G0^2-G1^2", np.abs(z0_g**2-z1_g**2)**2, 0.0, spec_val(np.abs(F0**2)**2 + np.abs(F1**2)**2),              spec_val(np.abs(F0**2-F1**2)**2)),
-    ("G0^2",      np.abs(z0_g**2)**2,         0.0, spec_val(np.abs(F0**2)**2),                                 spec_val(np.abs(F0**2)**2)),
-    ("G0*G1",     np.abs(z0_g*z1_g)**2,       0.0, spec_val(np.abs(F0*F1)**2),                                 spec_val(np.abs(F0*F1)**2)),
-    ("G1^2",      np.abs(z1_g**2)**2,         0.0, spec_val(np.abs(F1**2)**2),                                 spec_val(np.abs(F1**2)**2)),
-]
-for r3 in [0, 1]:
-    rat, rel, act = solve_pointwise(z0_g, z1_g, mon_k6, bas_deg4_g, r3)
-    print(f"  N==={r3}(mod3): RATIO = {rat:.4f} (rel={rel:.4f}) | active={act}   [OLD algebraic-div was 1.0201 / 1.0045]")
+    # 2. GRH Arbitrary-eps K = 6 (rho = 0.5001 * log 2 = 0.34664)
+    print("\n=== 2. GRH ARBITRARY-eps K = 6 (rho = 0.34664) — POINTWISE DEGREE-4 L^2-MAJORANT ===")
+    z0_g, z1_g = sample_4d_body(0.5001 * log2)
+    mon_k6 = (
+        [(a, 6-a, +1) for a in range(7)]
+        + [(a, 5-a, -1) for a in range(6)]
+        + [(a, 4-a, -1) for a in range(5)]
+    )
+    bas_deg4_g = [
+        ("G^2",       np.abs((z0_g+z1_g)**2)**2,  0.0, spec_val(np.abs(Fall**2)**2),                               spec_val(np.abs(Fall**2)**2)),
+        ("Gt^2",      np.abs((z0_g-z1_g)**2)**2,  0.0, spec_val(np.abs(F0**2+F1**2)**2 + np.abs(2*F0*F1)**2),      spec_val(np.abs(Ftil**2)**2)),
+        ("G0^2-G1^2", np.abs(z0_g**2-z1_g**2)**2, 0.0, spec_val(np.abs(F0**2)**2 + np.abs(F1**2)**2),              spec_val(np.abs(F0**2-F1**2)**2)),
+        ("G0^2",      np.abs(z0_g**2)**2,         0.0, spec_val(np.abs(F0**2)**2),                                 spec_val(np.abs(F0**2)**2)),
+        ("G0*G1",     np.abs(z0_g*z1_g)**2,       0.0, spec_val(np.abs(F0*F1)**2),                                 spec_val(np.abs(F0*F1)**2)),
+        ("G1^2",      np.abs(z1_g**2)**2,         0.0, spec_val(np.abs(F1**2)**2),                                 spec_val(np.abs(F1**2)**2)),
+    ]
+    for r3 in [0, 1]:
+        rat, rel, act = solve_pointwise(z0_g, z1_g, mon_k6, bas_deg4_g, r3)
+        print(f"  N==={r3}(mod3): RATIO = {rat:.4f} (rel={rel:.4f}) | active={act}   [OLD algebraic-div was 1.0201 / 1.0045]")
+
+
+
+if __name__ == "__main__":
+    main()

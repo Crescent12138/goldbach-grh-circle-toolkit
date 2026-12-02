@@ -23,6 +23,7 @@ Worked examples for all pure-Mathlib modules in `GoldbachCircleToolkit`:
 - `ExplicitChebyshevMertensKit`
 - `OscillatoryIntegralSmoothingKit`
 - `WeilDispersionKit`
+- `WindowCorrectionKit`
 - `ChebyshevKernelSieveKit`
 Pure Mathlib (zero GRH or external axioms).
 -/
@@ -46,6 +47,7 @@ import GoldbachCircleToolkit.SelbergSieveWheelKit
 import GoldbachCircleToolkit.ExplicitChebyshevMertensKit
 import GoldbachCircleToolkit.OscillatoryIntegralSmoothingKit
 import GoldbachCircleToolkit.WeilDispersionKit
+import GoldbachCircleToolkit.WindowCorrectionKit
 import GoldbachCircleToolkit.ChebyshevKernelSieveKit
 
 namespace GoldbachCircleToolkitExamples
@@ -583,8 +585,19 @@ theorem weilDispersionOneThirdMarginDemo {N R₀ M₁ L : ℝ}
   ⟨fun hR27 => kloosterman1926_two_sevenths_margin hN hR hL hR27 hM,
    fun hR13 => (weil_one_third_and_two_fifths_margin hN hR hL).1 hR13 hM⟩
 
-/-- Example 21a: 15-digit certified binary-bucket log grid at `n = 10^12`
-(`ChebyshevKernelSieveKit`): `rawBounds` has width `≤ 10^18` (`10^-12` after dividing by
+/-- Example 21: Windowed prime-power correction (`WindowCorrectionKit`): for every `n ≥ 4` and
+ANY window `W` inside `[0, n]`, the von Mangoldt Goldbach convolution over `W` minus the
+prime-log one is at most `4 * sqrt n * (log n)^2`.  Here `W = range (n + 1)` is the full range,
+whose difference is the global prime-power contamination. -/
+theorem windowCorrectionDemo (n : ℕ) (hn : 4 ≤ n) :
+    (∑ m ∈ Finset.range (n + 1), vonMangoldt m * vonMangoldt (n - m)) -
+      (∑ m ∈ Finset.range (n + 1),
+        (if Nat.Prime m then Real.log (m : ℝ) else 0) *
+          (if Nat.Prime (n - m) then Real.log ((n - m : ℕ) : ℝ) else 0)) ≤
+      (4 : ℝ) * √(n : ℝ) * (Real.log (n : ℝ)) ^ (2 : ℕ) :=
+  window_correction_le n hn (Finset.range (n + 1)) le_rfl
+
+/-- Example 22a (`ChebyshevKernelSieveKit`): `rawBounds` has width `≤ 10^18` (`10^-12` after dividing by
 `D_const = 10^30`) and `tagOK (10^12) = true` brackets `gridScale * log (10^12)`. -/
 theorem chebyshevLogGrid64BitDemo :
     (ChebyshevKernelSieve.rawBounds (10 ^ 12)).2 ≤
@@ -598,7 +611,7 @@ theorem chebyshevLogGrid64BitDemo :
   have htag := ChebyshevKernelSieve.tagOK_sound (10 ^ 12) hok
   exact ⟨hgap, htag.1, htag.2⟩
 
-/-- Example 21b: Exact `O(1)` `(card, wt)` recovery via `mod (2^64 - 1)^2` paired with
+/-- Example 22b: Exact `O(1)` `(card, wt)` recovery via `mod (2^64 - 1)^2` paired with
 zero-loss depth-13 `CTree` page lookup (`ChebyshevKernelSieveKit`). -/
 theorem chebyshevPolyCntWtCTreeDemo (S : Finset ℕ) (f : ℕ → ℕ)
     (hcard : S.card < ChebyshevKernelSieve.M64) (hwt : S.sum f < ChebyshevKernelSieve.M64)
@@ -613,7 +626,7 @@ theorem chebyshevPolyCntWtCTreeDemo (S : Finset ℕ) (f : ℕ → ℕ)
   obtain ⟨hc, hw⟩ := ChebyshevKernelSieve.polySum_cnt_wt_exact S f hcard hwt
   exact ⟨hc, hw, ChebyshevKernelSieve.digit64_seek_page512 v j hj⟩
 
-/-- Example 21c: Parameterized exact-integer quadratic room guard at rational threshold
+/-- Example 22c: Parameterized exact-integer quadratic room guard at rational threshold
 `47 / 50 = 0.94` paired with mod-30 wheel coprimality and periodic sieve bitmask soundness
 (`ChebyshevKernelSieveKit`). -/
 theorem chebyshevRoomGuardAndWheelDemo {scale a u b j L : ℕ}
