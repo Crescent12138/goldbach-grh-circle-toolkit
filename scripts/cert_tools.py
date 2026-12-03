@@ -210,12 +210,12 @@ def accept_budget(a: int, b: int, d: int) -> bool:
 
 
 def emit_segments(segments: list[tuple[int, int]], top: int, table: bytearray, lo: int) -> str:
-    """生成独立 seg_j 引理与 square_tail 的 case 拆分。"""
+    """生成接在证书辅助定义之后的 Lean 片段：独立 seg_j 引理与 square_tail 的 case 拆分。"""
     out = [
-        "import Mathlib",
-        "",
-        "/- 由 scripts/cert_tools.py 生成。需要先把证书辅助定义（basis / wt / packedSum /",
-        "   packedSum_sound / valid / page_result）落到本文件，tail 高度改成 %d。 -/" % top,
+        "/- 由 scripts/cert_tools.py 生成。这是一段要接在证书辅助定义之后的片段：",
+        "   前面必须有 basis / wt / packedSum / packedSum_sound / valid / page_result；",
+        "   生成前请把 `tailSum` 的高度与 `Ioc … 5000000` 改成 %d，而 `≤ 5000000` 那两处" % top,
+        "   （prime_of_check 的 hbig、packedSum_sound 的 hcap）保持不变。片段本身不含 import。 -/",
     ]
     for j, (_, b) in enumerate(segments):
         primes = primes_between(table, b, top)
@@ -243,7 +243,10 @@ def emit_segments(segments: list[tuple[int, int]], top: int, table: bytearray, l
         if j == 0:
             lower = "(by exact_mod_cast hlo)"
         else:
-            lower = "(by have hb : (%d:ℝ) < y := not_le.mp h%d; linarith)" % (a, j - 1)
+            # `page_result` wants `((a : ℕ) : ℝ) ≤ y`, while the negation gives the
+            # ℝ numeral; `simpa` bridges the coercion.
+            lower = ("(by have h : (%d:ℝ) ≤ y := le_of_lt (not_le.mp h%d); simpa using h)"
+                     % (a, j - 1))
         out.append(ind + "· exact page_result (a := %d) %s h%d seg%d (by unfold valid; decide +kernel)" % (a, lower, j, j))
         out.append(ind + "·")
         ind += "  "
@@ -252,7 +255,8 @@ def emit_segments(segments: list[tuple[int, int]], top: int, table: bytearray, l
     if last == 0:
         lower = "(by exact_mod_cast hlo)"
     else:
-        lower = "(by have hb : (%d:ℝ) < y := not_le.mp h%d; linarith)" % (a_last, last - 1)
+        lower = ("(by have h : (%d:ℝ) ≤ y := le_of_lt (not_le.mp h%d); simpa using h)"
+                 % (a_last, last - 1))
     out.append(ind + "exact page_result (a := %d) %s hhi seg%d (by unfold valid; decide +kernel)" % (a_last, lower, last))
     return "\n".join(out) + "\n"
 

@@ -168,6 +168,9 @@ class CliTests(unittest.TestCase):
             raw = out.read_bytes()
         self.assertNotIn(b"\r", raw)
         self.assertIn(b"square_tail", raw)
+        # The emitted text is a fragment appended below the certificate helpers,
+        # so it must not carry its own import line.
+        self.assertNotIn(b"\nimport ", raw)
 
     def test_emit_proves_later_segments_from_the_negated_cases(self) -> None:
         # The first branch may use the hypothesis; later branches must close the
@@ -182,7 +185,7 @@ class CliTests(unittest.TestCase):
         for line in lines[1:]:
             self.assertNotIn("exact_mod_cast hlo", line)
             self.assertIn("not_le.mp", line)
-            self.assertIn("linarith", line)
+            self.assertIn("simpa using h", line)
         self.assertIn("unfold valid; decide +kernel", text)
         self.assertIn("≤ 5000000", text)
         self.assertNotIn("decide : 120000 ≤ 120000", text)
