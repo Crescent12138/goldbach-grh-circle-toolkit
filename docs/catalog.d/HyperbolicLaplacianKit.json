@@ -1,0 +1,34 @@
+{
+  "id": "HyperbolicLaplacianKit",
+  "kind": "lean",
+  "stage": "harmonic",
+  "summary": "Upper half-plane Fricke involution, hyperbolic volume invariance, Green's identity, nonnegativity of cusp-form eigenvalues, oldform lifts, and unramified Hecke operators on Gamma0",
+  "path": "lean/GoldbachCircleToolkit/HyperbolicLaplacianKit.lean",
+  "symbols": [
+    "frickeInvolution",
+    "fricke_formula",
+    "fricke_volume",
+    "hypLaplacian",
+    "cusp_eigenvalue_nonnegative",
+    "heckeOp",
+    "hecke_coprime_coeff",
+    "cuspZero_rho_coprime"
+  ],
+  "references": [
+    "docs/attribution.d/HyperbolicLaplacianKit.md"
+  ],
+  "import": "GoldbachCircleToolkit.HyperbolicLaplacianKit",
+  "imports": [
+    "Mathlib.MeasureTheory.Integral.IntervalIntegral.Periodic",
+    "Mathlib.Analysis.SpecialFunctions.Complex.Log",
+    "Mathlib.Analysis.Calculus.DerivativeTest",
+    "Mathlib.Analysis.Complex.UpperHalfPlane.Measure",
+    "Mathlib.Analysis.Calculus.LineDeriv.IntegrationByParts",
+    "Mathlib.NumberTheory.ModularForms.Cusps",
+    "Mathlib.NumberTheory.ModularForms.CongruenceSubgroups",
+    "Mathlib.Tactic.FieldSimp",
+    "Mathlib.Tactic.NormNum",
+    "Mathlib.Tactic.Positivity",
+    "Mathlib.Tactic.Ring"
+  ]
+}
