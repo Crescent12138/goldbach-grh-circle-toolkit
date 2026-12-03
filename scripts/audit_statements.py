@@ -771,15 +771,19 @@ def statements_in_file(src):
 def statement_end(s, start):
     """Index of the `:=` that ends a declaration header: the first one at bracket
     depth 0 that is followed by `by` or a line break (a `let ... :=` inside the
-    statement is skipped); falls back to the first depth-0 `:=`."""
+    statement is skipped); falls back to the first depth-0 `:=`, and that fallback ends
+    the search at the next line starting in column 0 (a term-mode proof such as
+    `theorem a : P := rfl` must not run into the next declaration)."""
     depth, first = 0, -1
-    k = start
-    while k < len(s) - 1:
+    k, n = start, len(s)
+    while k < n - 1:
         c = s[k]
         if c in "([{⟨":
             depth += 1
         elif c in ")]}⟩":
             depth -= 1
+        elif c == "\n" and first >= 0 and not s[k + 1].isspace():
+            return first
         elif depth == 0 and s.startswith(":=", k):
             rest = s[k + 2:k + 40].lstrip(" \t")
             if rest.startswith("by") or rest.startswith("\n") or rest == "":
