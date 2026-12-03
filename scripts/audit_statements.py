@@ -891,6 +891,9 @@ def cmd_toolkit(args):
     if not examples.is_file():
         raise SystemExit(f"ERROR: toolkit mode needs {examples}")
     paths.append(examples)
+    examples_dir = lean / "Examples"
+    if examples_dir.is_dir():
+        paths.extend(sorted(p for p in examples_dir.glob("*.lean") if p.is_file()))
     findings, scanned = scan_files(paths)
     if not scanned:
         raise SystemExit(f"ERROR: toolkit mode found no theorem or lemma statements under {lean}")
