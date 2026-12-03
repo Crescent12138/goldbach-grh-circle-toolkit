@@ -159,4 +159,7 @@ def main():
 
 
 if __name__ == "__main__":
+    from utf8_stdio import configure_stdio
+
+    configure_stdio()
     main()

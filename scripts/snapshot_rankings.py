@@ -560,4 +560,7 @@ def main(argv: list[str] | None = None) -> int:
 
 
 if __name__ == "__main__":
+    from utf8_stdio import configure_stdio
+
+    configure_stdio()
     raise SystemExit(main())

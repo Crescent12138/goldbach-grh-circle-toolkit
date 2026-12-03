@@ -676,6 +676,9 @@ def main(argv=None):
 
 
 if __name__ == "__main__":
+    from utf8_stdio import configure_stdio
+
+    configure_stdio()
     try:
         sys.exit(main())
     except BrokenPipeError:  # output piped into `head` and the like
