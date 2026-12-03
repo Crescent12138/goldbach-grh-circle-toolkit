@@ -82,13 +82,19 @@ def _plain(value: Decimal) -> str:
     return format(value, "f")
 
 
-def _finite(value: float, what: str) -> float:
-    """Reject values a strict JSON parser cannot read (``Infinity``/``NaN``)."""
+def _finite(value: float, what: str, source: Decimal | None = None,
+            over_hint: str = "use a smaller --density or a shorter --target",
+            under_hint: str = "use a larger --density") -> float:
+    """Reject values a strict JSON parser cannot read.
+
+    ``Infinity``/``NaN`` are not JSON, and a positive ``Decimal`` that converts
+    to ``0.0`` would make the output self-contradictory (zero density, nonzero
+    bytes), so both are reported as range errors instead of being serialized.
+    """
     if not math.isfinite(value):
-        raise SystemExit(
-            f"{what} overflows the JSON number range; "
-            "use a smaller --density or a shorter --target"
-        )
+        raise SystemExit(f"{what} overflows the JSON number range; {over_hint}")
+    if source is not None and source > 0 and value == 0.0:
+        raise SystemExit(f"{what} underflows the JSON number range; {under_hint}")
     return value
 
 
@@ -127,7 +133,9 @@ def budget(density: Decimal, lo: Decimal | None = None,
     if density <= 0:
         raise SystemExit("--density must be positive")
     result = {
-        "density_bytes_per_span": _finite(float(density), "density"),
+        "density_bytes_per_span": _finite(float(density), "density", density,
+                                          over_hint="use a smaller --density",
+                                          under_hint="use a larger --density"),
         "cap_bytes": CAP_BYTES,
         "cap_mib": CAP_BYTES / MIB,
         # Longest span a single capped file can carry at this density.
@@ -143,9 +151,9 @@ def budget(density: Decimal, lo: Decimal | None = None,
         "target_lo": _plain(lo),
         "target_hi": _plain(hi),
         "target_span": _plain(span),
-        "required_bytes": _finite(float(need), "required bytes"),
-        "required_mib": _finite(float(need / MIB), "required MiB"),
-        "over_cap": _finite(float(need / CAP_BYTES), "over-cap ratio"),
+        "required_bytes": _finite(float(need), "required bytes", need),
+        "required_mib": _finite(float(need / MIB), "required MiB", need / MIB),
+        "over_cap": _finite(float(need / CAP_BYTES), "over-cap ratio", need / CAP_BYTES),
     })
     return result
 

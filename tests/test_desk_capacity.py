@@ -195,6 +195,12 @@ class BudgetTest(unittest.TestCase):
         with self.assertRaises(SystemExit):
             desk_capacity.budget(Decimal("1e308"), Decimal("0"), Decimal("100"))
 
+    def test_rejects_a_density_that_underflows_float(self) -> None:
+        # 1e-324 is a positive Decimal but float(1e-324) == 0.0; serializing it
+        # would report a zero density next to a nonzero byte count.
+        with self.assertRaises(SystemExit):
+            desk_capacity.budget(Decimal("1e-324"), Decimal("0"), Decimal("1e330"))
+
 
 class CliTest(unittest.TestCase):
     """Black-box checks of both subcommands, including the JSON output."""
@@ -222,6 +228,15 @@ class CliTest(unittest.TestCase):
         self.assertNotEqual(proc.returncode, 0)
         self.assertEqual(proc.stdout.strip(), "")
         self.assertIn("overflow", proc.stderr)
+        self.assertNotIn("Traceback", proc.stderr)
+
+    def test_budget_underflow_is_a_clean_error(self) -> None:
+        # 1e-324 is positive but underflows float; a zero density next to a
+        # nonzero byte count would be self-contradictory JSON.
+        proc = run_cli("budget", "--density", "1e-324", "--target", "0", "1e330", "--json")
+        self.assertNotEqual(proc.returncode, 0)
+        self.assertEqual(proc.stdout.strip(), "")
+        self.assertIn("underflow", proc.stderr)
         self.assertNotIn("Traceback", proc.stderr)
 
     def test_budget_text(self) -> None:
