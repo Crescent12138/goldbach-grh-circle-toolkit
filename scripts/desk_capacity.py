@@ -1,0 +1,206 @@
+#!/usr/bin/env python3
+"""Submission-size budget for explicit-interval certificates.
+
+An explicit certificate proves a bound on an interval ``[lo, hi]`` by shipping
+one record per grid cell.  Its size therefore grows linearly with the span, and
+the desk's 2 MiB per-file cap turns into a hard limit on the span a single
+submission can cover.  This script measures that limit from a real certificate
+and extrapolates it to a target interval.
+
+Two modes:
+
+    # measure an existing certificate and extrapolate to a target interval
+    python scripts/desk_capacity.py measure --cert path/to/Cert.lean \
+        --span 364830015504 640125255696 --target 1e12 1e13
+
+    # pure budget arithmetic from a known density (bytes per unit of x)
+    python scripts/desk_capacity.py budget --density 1.3748e-6 --target 1e12 1e13
+
+The script is offline and stdlib-only; it never executes the certificate.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import sys
+from decimal import Decimal, InvalidOperation
+from pathlib import Path
+
+CAP_BYTES = 2 * 1024 * 1024  # desk cap per submitted .lean file
+MIB = 1024 * 1024
+
+# A record is one grid cell of the certificate.  Both known frameworks put one
+# grid definition per cell (``def u<n> := makeU ...`` / ``def r<n> := make3 ...``),
+# so counting those definitions is the most reliable signal.
+_GRID_DEF_RE = re.compile(
+    r"(?m)^(?:private\s+)?(?:noncomputable\s+)?def\s+\w+\s*:=\s*make(?:U|3)\b"
+)
+
+# Fallback for files whose grid defs are generated or inlined: the known
+# frameworks name the per-cell theorem ``sU<n>`` (psi walk) or ``stB<n>``
+# (slot state); ``theorem <x> : Holds ...`` covers the generic shape.
+_RECORD_RES = (
+    re.compile(r"(?m)^theorem sU\d+"),
+    re.compile(r"(?m)^theorem stB\d+"),
+    re.compile(r"(?m)^theorem \w+ : Holds "),
+)
+
+
+def parse_number(text: str) -> Decimal:
+    """Parse an exact number: ``123``, ``1_000``, ``1e12``, ``1.5E13``."""
+    cleaned = text.strip().replace("_", "").replace(",", "")
+    try:
+        value = Decimal(cleaned)
+    except InvalidOperation as exc:  # pragma: no cover - argparse reports it
+        raise argparse.ArgumentTypeError(f"not a number: {text!r}") from exc
+    if not value.is_finite():
+        raise argparse.ArgumentTypeError(f"not a finite number: {text!r}")
+    return value
+
+
+def count_records(text: str) -> int | None:
+    """Record count, or None when no known shape is present.
+
+    Grid definitions (one per cell) win when present; otherwise fall back to the
+    largest count over the theorem naming schemes.
+    """
+    grid = len(_GRID_DEF_RE.findall(text))
+    if grid:
+        return grid
+    counts = [len(r.findall(text)) for r in _RECORD_RES]
+    best = max(counts) if counts else 0
+    return best or None
+
+
+def _plain(value: Decimal) -> str:
+    """Decimal as a plain positional string, never in exponent notation."""
+    return format(value, "f")
+
+
+def measure(cert: Path, lo: Decimal, hi: Decimal, records: int | None) -> dict:
+    if not cert.is_file():
+        raise SystemExit(f"no such file: {cert}")
+    data = cert.read_bytes()
+    text = data.decode("utf-8", "replace")
+    # The desk cap applies to the committed file (LF), not to a Windows
+    # checkout (CRLF), so size the newline-normalized text.
+    if "\r\n" in text:
+        text = text.replace("\r\n", "\n")
+    size = len(text.encode("utf-8"))
+    span = hi - lo
+    if span <= 0:
+        raise SystemExit("--span needs lo < hi")
+    if records is None:
+        records = count_records(text)
+    result = {
+        "cert": cert.name,
+        "bytes": size,
+        "span_lo": _plain(lo),
+        "span_hi": _plain(hi),
+        "span": _plain(span),
+        "records": records,
+        "bytes_per_span": float(Decimal(size) / span),
+    }
+    if records:
+        result["bytes_per_record"] = float(Decimal(size) / records)
+        result["span_per_record"] = float(span / records)
+    return result
+
+
+def budget(density: Decimal, lo: Decimal, hi: Decimal) -> dict:
+    span = hi - lo
+    if span <= 0:
+        raise SystemExit("--target needs lo < hi")
+    if density <= 0:
+        raise SystemExit("--density must be positive")
+    need = density * span
+    return {
+        "density_bytes_per_span": float(density),
+        "target_lo": _plain(lo),
+        "target_hi": _plain(hi),
+        "target_span": _plain(span),
+        "required_bytes": float(need),
+        "required_mib": float(need / MIB),
+        "cap_bytes": CAP_BYTES,
+        "cap_mib": CAP_BYTES / MIB,
+        "over_cap": float(need / CAP_BYTES),
+    }
+
+
+def _fmt(value: float) -> str:
+    return f"{value:,.4g}" if abs(value) < 1e5 else f"{value:,.1f}"
+
+
+def print_measure(result: dict) -> None:
+    print(f"certificate        : {result['cert']}")
+    print(f"file size          : {result['bytes']:,} B")
+    print(f"covered interval   : [{result['span_lo']}, {result['span_hi']}]")
+    print(f"span               : {_fmt(float(result['span']))}")
+    if result.get("records"):
+        print(f"records            : {result['records']:,}")
+        print(f"bytes per record   : {result['bytes_per_record']:.2f} B")
+        print(f"span per record    : {_fmt(result['span_per_record'])}")
+    print(f"bytes per unit span: {result['bytes_per_span']:.4e}")
+
+
+def print_budget(result: dict) -> None:
+    print(f"density            : {result['density_bytes_per_span']:.4e} B per unit of x")
+    print(f"target interval    : [{result['target_lo']}, {result['target_hi']}]")
+    print(f"target span        : {_fmt(float(result['target_span']))}")
+    print(f"required size      : {_fmt(result['required_mib'])} MiB "
+          f"({_fmt(result['required_bytes'])} B)")
+    print(f"cap                : {result['cap_mib']:.0f} MiB")
+    print(f"over cap           : {result['over_cap']:.2f}x")
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    common = argparse.ArgumentParser(add_help=False)
+    common.add_argument("--json", action="store_true", help="emit JSON on stdout")
+    sub = parser.add_subparsers(dest="mode", required=True)
+
+    p_measure = sub.add_parser("measure", parents=[common],
+                               help="measure a certificate and extrapolate")
+    p_measure.add_argument("--cert", type=Path, required=True)
+    p_measure.add_argument("--span", nargs=2, type=parse_number, required=True,
+                           metavar=("LO", "HI"), help="interval the certificate covers")
+    p_measure.add_argument("--records", type=int, default=None,
+                           help="record count (default: count sU/stB/Holds theorems)")
+    p_measure.add_argument("--target", nargs=2, type=parse_number, default=None,
+                           metavar=("LO", "HI"), help="interval to extrapolate to")
+
+    p_budget = sub.add_parser("budget", parents=[common],
+                              help="size budget from a known density")
+    p_budget.add_argument("--density", type=parse_number, required=True,
+                          help="bytes per unit of x")
+    p_budget.add_argument("--target", nargs=2, type=parse_number, required=True,
+                          metavar=("LO", "HI"))
+
+    args = parser.parse_args(argv)
+
+    if args.mode == "measure":
+        measured = measure(args.cert, args.span[0], args.span[1], args.records)
+        out = {"measure": measured}
+        if args.target:
+            out["budget"] = budget(Decimal(measured["bytes"]) / Decimal(measured["span"]),
+                                   args.target[0], args.target[1])
+        if args.json:
+            print(json.dumps(out, indent=2))
+        else:
+            print_measure(measured)
+            if "budget" in out:
+                print()
+                print_budget(out["budget"])
+        return 0
+
+    out = budget(args.density, args.target[0], args.target[1])
+    if args.json:
+        print(json.dumps(out, indent=2))
+    else:
+        print_budget(out)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
