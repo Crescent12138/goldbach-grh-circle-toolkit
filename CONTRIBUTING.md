@@ -77,7 +77,7 @@ lake exe cache get
 | `python .github/scripts/main_guard.py` | 静态安全与完整性守卫（第 6 节完整规则） | **每次改动都要**，这是 CI 唯一执行的检查 |
 | `python scripts/check_tool_catalog.py` | `docs/tool_catalog.json` 与仓库是否一致：路径存在、`import` = 路径推导出的模块名、`imports` 与源码直接 import 逐项对齐且顺序一致、id 唯一、`argv` 里的 `.py` 与 `path` 相同 | 改了 catalog、加了模块、改了某个模块的 `import` 头 |
 | `python -m unittest discover -s tests` | `scripts/` 的黑盒测试（stdlib `unittest`） | **每次改动都要**，末尾应为 `OK` |
-| `python verify.py --project <goldbach-proofs>/lean` | 编译全部模块 + 严格 LF 检查 + 对公开声明跑 `#print axioms`（只允许 `propext` / `Classical.choice` / `Quot.sound`） | 改了 `lean/` 下的任何 `.lean`、或改了 `verify.py` 的 `mods` / `AUDIT_DECLS` |
+| `python verify.py --project <goldbach-proofs>/lean` | 编译全部模块 + 严格 LF 检查 + 对公开声明跑 `#print axioms`（只允许 `propext` / `Classical.choice` / `Quot.sound`） | 改了 `lean/` 下的任何 `.lean`、或改了 `verify.py` |
 | `python scripts/to_delivery_fragment.py --module <Name> --out <dir>` | 能否剥出可直接抄进上游单文件提交的无头片段（去掉文件头与局部 `import GoldbachCircleToolkit.*`） | 新增模块、或改动会影响 `local_check_proof` 扫描的内容（注释里的整词、`@[...]` 特性等） |
 
 关于 `verify.py` 的几个坑，都实测过：
@@ -112,7 +112,7 @@ python scripts/tool_catalog.py --id verify_full_mathlib
 
 ## 4. 新增一个 Lean kit（主要贡献类型）
 
-一个模块不是「加一个 `.lean` 文件」就完事——它要在下面这 7 个位置同时登记（`verify.py` 里就有 3 处），否则下一个 agent 在工具目录里搜不到它，或者复验/交付链路直接漏掉。
+一个模块不是「加一个 `.lean` 文件」就完事——它要在下面这 4 个位置同时登记，否则下一个 agent 在工具目录里搜不到它，或者复验/交付链路直接漏掉。
 
 ### 4.1 同步清单
 
@@ -121,13 +121,12 @@ python scripts/tool_catalog.py --id verify_full_mathlib
 | 1 | `lean/GoldbachCircleToolkit/<Name>.lean` | 模块本体（多数以 `Kit` 结尾）：纯 Mathlib，0 `sorry`，标准三公理 |
 | 2 | `lean/Examples.lean` | 至少一个 `theorem <name>Demo …`，端到端调用新模块的主定理 |
 | 3 | `docs/tool_catalog.json` | 一个 `kind: "lean"` 条目（字段见 4.3） |
-| 4 | `verify.py` | 仅需在 `AUDIT_DECLS` 追加要审计的公开声明全名（模块列表与 `_AxiomAudit.lean` 导入已自动发现 `lean/GoldbachCircleToolkit/*.lean`） |
-| 5 | `ATTRIBUTION.md` | 第 1 节表格里写明性质（原创 / 精简重构 / 吸收来源）与著作权归属 |
+| 4 | `ATTRIBUTION.md` | 第 1 节表格里写明性质（原创 / 精简重构 / 吸收来源）与著作权归属 |
 
 补充：
 
 - **禁止在文档里写死模块总数 / 声明总数 / 示例总数**：不要在 `README.md`、`ATTRIBUTION.md`、`docs/tooling/TOOLKIT_GUIDE.md`、`docs/tooling/COMMUNITY_TOOLS_CATALOG.md` 里添加或手工递增「N 个模块」「M 条声明」「K 个示例」等硬编码字面量，也不必为此改动无关导航文档，以大幅降低并发 PR 冲突。真实总数以 `lean/GoldbachCircleToolkit/`、`verify.py` 与 `docs/tool_catalog.json` 为单一事实源（SSOT）。
-- `scripts/to_delivery_fragment.py` 与 `verify.py` 会自动扫描 `lean/GoldbachCircleToolkit/*.lean`，无需手工维护模块名单。
+- `scripts/to_delivery_fragment.py` 与 `verify.py` 会自动扫描 `lean/GoldbachCircleToolkit/*.lean`，无需手工维护模块名单；`verify.py` 还会自动枚举并审计每个模块的全部公开声明，无需手工维护声明名单。
 - `README.md` 模块清单条目为可选补充；如需在 `README.md` 介绍新模块，请使用无硬编码总数的描述。
 
 ### 4.2 模块本体要求
