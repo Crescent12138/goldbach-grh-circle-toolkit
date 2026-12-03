@@ -103,6 +103,18 @@ class TestProfiles(unittest.TestCase):
         bad=subprocess.run([sys.executable,str(script),'profile','--left','1/2','--right','1'],capture_output=True)
         self.assertNotEqual(bad.returncode,0)
 
+    def test_cli_malformed_rationals(self):
+        script = ROOT / 'scripts' / 'triangular_mobius_profiles.py'
+        for left, right in [('1/0', '1'), ('1', '1/0'), ('nope', '1')]:
+            with self.subTest(left=left, right=right):
+                bad = subprocess.run([sys.executable, str(script), 'profile',
+                                      '--left', left, '--right', right],
+                                     capture_output=True, text=True)
+                self.assertEqual(bad.returncode, 2)
+                self.assertIn('invalid rational', bad.stderr)
+                self.assertNotIn('Traceback', bad.stderr)
+                self.assertEqual(bad.stdout, '')
+
 
 if __name__=='__main__':
     unittest.main()

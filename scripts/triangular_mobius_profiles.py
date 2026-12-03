@@ -87,12 +87,20 @@ def barrier_grid(k: int, g: Kernel = product) -> tuple[tuple[Q, ...], Q]:
     return values, k*g(a, a)
 
 
+def parse_rational(value: str) -> Q:
+    """Convert malformed rationals into ordinary argparse usage errors."""
+    try:
+        return Q(value)
+    except (ValueError, ZeroDivisionError) as exc:
+        raise argparse.ArgumentTypeError(f'invalid rational: {value!r}') from exc
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest='mode', required=True)
     p = sub.add_parser('profile', help='compute exact truncated and full weights')
-    p.add_argument('--left', nargs='+', required=True, type=Q)
-    p.add_argument('--right', nargs='+', required=True, type=Q)
+    p.add_argument('--left', nargs='+', required=True, type=parse_rational)
+    p.add_argument('--right', nargs='+', required=True, type=parse_rational)
     b = sub.add_parser('barrier', help='compute telescoping grid for G=2uv')
     b.add_argument('--k', type=int, required=True)
     args = parser.parse_args(argv)

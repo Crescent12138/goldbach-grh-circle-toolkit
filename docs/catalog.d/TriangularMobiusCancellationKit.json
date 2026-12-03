@@ -13,7 +13,10 @@
     "TriangularMobiusCancellation.twoThree_triangle_eq_response",
     "TriangularMobiusCancellation.sum_twoThree_grid_eq",
     "TriangularMobiusCancellation.exists_positive_twoThree_grid",
-    "TriangularMobiusCancellation.squarefree_mobius_triangle_eq"
+    "TriangularMobiusCancellation.squarefree_mobius_triangle_eq",
+    "TriangularMobiusCancellation.exists_positive_twoThree_grid_linear_edge",
+    "TriangularMobiusCancellation.signedTriangle_quadratic_singleton_right",
+    "TriangularMobiusCancellation.profileSum_log_div_eq_one"
   ],
   "references": [
     "docs/attribution.d/TriangularMobiusCancellationKit.md",
