@@ -1,0 +1,18 @@
+{
+  "id": "FiniteFilterCardKit",
+  "kind": "lean",
+  "stage": "verify",
+  "summary": "有限过滤器基数的正性与严格下降判定",
+  "path": "lean/GoldbachCircleToolkit/FiniteFilterCardKit.lean",
+  "symbols": [
+    "GoldbachCircleToolkit.FiniteFilterCard.filter_card_pos_iff_exists",
+    "GoldbachCircleToolkit.FiniteFilterCard.filter_card_lt_iff_exists_not"
+  ],
+  "references": [
+    "docs/attribution.d/FiniteFilterCardKit.md"
+  ],
+  "import": "GoldbachCircleToolkit.FiniteFilterCardKit",
+  "imports": [
+    "Mathlib"
+  ]
+}

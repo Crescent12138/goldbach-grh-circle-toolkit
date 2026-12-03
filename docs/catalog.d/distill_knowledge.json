@@ -1,0 +1,19 @@
+{
+  "id": "distill_knowledge",
+  "kind": "cli",
+  "stage": "discover",
+  "summary": "自动化知识二次蒸馏、L0-L3 四层分类打分引导与上游高频重复纯 Mathlib 引理挖掘器",
+  "path": "scripts/distill_knowledge.py",
+  "argv": [
+    "python",
+    "scripts/distill_knowledge.py",
+    "distill",
+    "--help"
+  ],
+  "references": [
+    "docs/tooling/KNOWLEDGE_DISTILLATION.md",
+    "docs/TOOLKIT_TAXONOMY_AND_DISTILLATION.md",
+    "docs/knowledge_distillation_index.json",
+    "docs/attribution.d/KNOWLEDGE_DISTILLATION.md"
+  ]
+}
