@@ -161,7 +161,7 @@
 | 轮模筛法、Selberg 筛权恒等式与指定剩余类 | `SelbergSieveWheelKit`（M17：Selberg 奇无平方恒等式 + 任意无平方轮模 CRT 界）、`ArithProgCircleKit`、`FiberGaussCircleKit`、`PrescribedResiduePacketsAC` | `SelbergTwinG1Lower`、`GsfLogPowerLower`、`PrimeHarmonicAsymptotic`、`LocalizedPrimeWeightExtraction` |
 | Linnik 幂和重数、$K$-移位桥、零对角 Parseval 与次弧带符号优控 | `SelbergSieveWheelKit`（M17：任意底数幂和重数 + 6 幂 `77,760` + 精确 $K$ 项二幂拆分与短区间/有限 Goldbach 桥）、`LinnikZeroDiagMajorantKit`、`FejerSamplingKit` | 主干具体 $K=11/12$ 实例模块 |
 | 多项式 6/8 阶矩、障碍判定、重因子剥离与全次数 Weyl–Hua | `PolynomialMomentBarrierKit`、`QuadraticStructuralDecompKit`、`PolynomialEnergyKit`、`WeylDifferencingHuaKit` | `Hua/HughesWooleyCubicEighthMoment`、`MomentLadder`、`FourDistinctBlockSpectrum` |
-| 显式 $\psi/\theta/\text{Mertens}$ 极限收口、阶跃端点与缺失类 Fourier 峰值 | `ExplicitChebyshevMertensKit`（M18：$\psi-\theta$ + Schoenfeld $\theta$ + Mertens 零广义积分极限收口 + 严格/闭阶跃端点 + 加权缺失类 Fourier 峰值）、`PlancherelMellinPrimeKit` | `COH2357/goldbach-094-cert`（$[10^{12},10^{19}]$ 数值壁垒）、`CenteredBVSubHalf`、`CenteredTriangleReduction`、`ShortWindowImprovedDensity` |
+| 显式 $\psi/\theta/\text{Mertens}$ 极限收口、阶跃端点与缺失类 Fourier 峰值 | `ExplicitChebyshevMertensKit`（M18：$\psi-\theta$ + Schoenfeld $\theta$ + Mertens 零广义积分极限收口 + 严格/闭阶跃端点 + 加权缺失类 Fourier 峰值）、`ChebyshevKernelSieveKit`（M22：64-bit $\log$ 网格 + SWAR/256-格矩 + 打包多项式 + `CTree` 512-叶寻址 + 模 30 轮筛 + 房顶守卫）、`PlancherelMellinPrimeKit` | `COH2357/goldbach-094-cert`（$[10^{12},10^{19}]$ 数值壁垒）、`CenteredBVSubHalf`、`CenteredTriangleReduction`、`ShortWindowImprovedDensity` |
 | 多 Agent 攻坚、编译加速与提交前零失误质检 | `scripts/build_grh_stub.py`、`compile_fast.py`、`verify_full_mathlib.py`、`check_guards.py`、`to_delivery_fragment.py` | `goldbach-proof-teams`（PR `#7124`/`#7144`/`#7243`）、`WESSELL0` 回放预算评估、`lean-prune-tools` |
 
 ---

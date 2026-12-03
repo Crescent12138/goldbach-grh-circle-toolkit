@@ -266,6 +266,38 @@
       ]
     },
     {
+      "id": "ChebyshevKernelSieveKit",
+      "kind": "lean",
+      "stage": "explicit-bounds",
+      "summary": "15 位精度 64-bit 对数网格、Mod-30 轮筛、256-bit Moment-SWAR、base-2^64 多项式 (cnt, wt) 提取、CTree 页树与无浮点二次守卫",
+      "path": "lean/GoldbachCircleToolkit/ChebyshevKernelSieveKit.lean",
+      "symbols": [
+        "ChebyshevKernelSieve.logTwoBounds",
+        "ChebyshevKernelSieve.rawBounds_gap_le",
+        "ChebyshevKernelSieve.tightOK_and_gap",
+        "ChebyshevKernelSieve.repKMul_eq_repK",
+        "ChebyshevKernelSieve.fldDiv_eq_fld",
+        "ChebyshevKernelSieve.digit64Div_eq_digit64",
+        "ChebyshevKernelSieve.pat30Fast_testBit",
+        "ChebyshevKernelSieve.groupAllows_testBit",
+        "ChebyshevKernelSieve.swarStep_fast_inv",
+        "ChebyshevKernelSieve.momStep256_inv",
+        "ChebyshevKernelSieve.polySum_cnt_wt_exact",
+        "ChebyshevKernelSieve.digit64_seek_page512",
+        "ChebyshevKernelSieve.roomCheckExact_sound",
+        "ChebyshevKernelSieve.momStripUpper256_sound",
+        "ChebyshevKernelSieve.fiberSum_lower_of_tag"
+      ],
+      "import": "GoldbachCircleToolkit.ChebyshevKernelSieveKit",
+      "imports": [
+        "Mathlib"
+      ],
+      "references": [
+        "docs/CHEBYSHEV_KERNEL_SIEVE_KIT.md",
+        "docs/MIDSEG_EXTENSION_NOTES.md"
+      ]
+    },
+    {
       "id": "PolynomialMomentBarrierKit",
       "kind": "lean",
       "stage": "polynomial",
@@ -947,6 +979,17 @@
       "path": "docs/MIDSEG_EXTENSION_NOTES.md"
     },
     {
+      "id": "CHEBYSHEV_KERNEL_SIEVE_KIT",
+      "kind": "document",
+      "stage": "explicit-bounds",
+      "summary": "ChebyshevKernelSieveKit 架构、与 MIDSEG_EXTENSION_NOTES 四个结构性阻碍的对照及用法",
+      "path": "docs/CHEBYSHEV_KERNEL_SIEVE_KIT.md",
+      "references": [
+        "docs/MIDSEG_EXTENSION_NOTES.md",
+        "lean/GoldbachCircleToolkit/ChebyshevKernelSieveKit.lean"
+      ]
+    },
+    {
       "id": "SESSION_HANDOFF_2026-12-01",
       "kind": "document",
       "stage": "sieve-linnik",
@@ -1029,6 +1072,65 @@
       "path": "docs/tooling/DECENTRALIZED_VERIFICATION_SPEC.md",
       "references": [
         "scripts/decentralized_verifier.py"
+      ]
+    },
+    {
+      "id": "snapshot_rankings",
+      "kind": "cli",
+      "stage": "verify",
+      "summary": "基于完整定理名+归一化陈述签名比对上游复用、仓内依赖入度、无界定理多样性与陈述审计，输出 S–D 五级客观模块评估快照",
+      "path": "scripts/snapshot_rankings.py",
+      "argv": [
+        "python",
+        "scripts/snapshot_rankings.py",
+        "--format",
+        "markdown"
+      ],
+      "requires": "Python 3.10+（可选传入 --upstream <goldbach-proofs> 按完整陈述签名核实上游复用）",
+      "output": "JSON 快照或 Markdown 五级评估榜",
+      "references": [
+        "docs/tooling/RANKING_SNAPSHOT.md"
+      ]
+    },
+    {
+      "id": "RANKING_SNAPSHOT",
+      "kind": "document",
+      "stage": "verify",
+      "summary": "工具库模块周期性 S–D 引用快照规范：完整声明签名比对口径、四维评分模型与前沿储备豁免",
+      "path": "docs/tooling/RANKING_SNAPSHOT.md",
+      "references": [
+        "scripts/snapshot_rankings.py"
+      ]
+    },
+    {
+      "id": "BuchstabLevelKit",
+      "kind": "lean",
+      "stage": "iterate",
+      "summary": "Buchstab first-hit bookkeeping for the middle-third pair sieve: exact band split, box-weight telescope (log 2), minFac multiplicativity, and the band-to-cofactor-lane transport.",
+      "path": "lean/GoldbachCircleToolkit/BuchstabLevelKit.lean",
+      "symbols": [
+        "surv_card_buchstab",
+        "surv_card_lanes",
+        "level13_lower_of_band"
+      ],
+      "import": "GoldbachCircleToolkit.BuchstabLevelKit",
+      "imports": [
+        "Mathlib"
+      ]
+    },
+    {
+      "id": "FiniteBlockAnchorKit",
+      "kind": "lean",
+      "stage": "explicit-bounds",
+      "summary": "F03 有限块四个素数锚的 Lucas 证书",
+      "path": "lean/GoldbachCircleToolkit/FiniteBlockAnchorKit.lean",
+      "symbols": [
+        "f03RepairOffsets",
+        "f03_anchor_prime"
+      ],
+      "import": "GoldbachCircleToolkit.FiniteBlockAnchorKit",
+      "imports": [
+        "Mathlib"
       ]
     }
   ]

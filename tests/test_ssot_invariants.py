@@ -41,7 +41,7 @@ class SsotModuleDiscoveryTest(unittest.TestCase):
 
         ordered = verify_mod.discover_ordered_modules(REPO_ROOT / "lean")
         self.assertEqual(ordered[-1][0], "Examples")
-        verify_kits = [name.split(".", 1)[1] for name, _ in ordered[:-1]]
+        verify_kits = [name.split(".", 1)[1] for name, _ in ordered if name.startswith("GoldbachCircleToolkit.")]
         self.assertEqual(set(verify_kits), disk)
         self.assertEqual(len(verify_kits), len(disk))
 

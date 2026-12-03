@@ -4,6 +4,8 @@
 
 This repository explicitly distinguishes between **components authored independently by us** and **upstream / community works and mathematical literature created by others**.
 
+> **增量归属分片索引 / Drop-in Attribution Shards**：为避免多分支并发提交在同一张表格产生合并冲突，新增模块或工具的归属记录亦可作为独立 Markdown 分片存放于 [`docs/attribution.d/`](./docs/attribution.d/) 目录下（详见 [`docs/tooling/DROPIN_SHARDING.md`](./docs/tooling/DROPIN_SHARDING.md)）。
+
 ---
 
 ## 1. 本仓库中由我们独立编写与精简重构的部分 / Authored & Distilled by Us
@@ -37,6 +39,9 @@ This repository explicitly distinguishes between **components authored independe
 | `lean/GoldbachCircleToolkit/ResidueSecondMomentKit.lean` | `@Tsuihanxx` 独立贡献，Apache-2.0，纯 Mathlib，无新增公理 | `residue_second_moment` 用四元组换序证明固定目标余数类的有序和表示计数二阶矩恒等式。由 GPT‑6.2 Astra 经 Responses API 辅助生成，并经锁定工具链核验。 |
 | `lean/GoldbachCircleToolkit/MixedRadixRepresentationKit.lean` | `@Tsuihanxx` 独立贡献，Apache-2.0，纯 Mathlib，无新增公理 | 低位取模、无进位时的带权表示数与任意阶矩。由 GPT‑6.2 Astra Max 与 Sol Max 经 Responses API 辅助生成，Codex 编写数值实例并运行核验。 |
 | `lean/GoldbachCircleToolkit/ResidueCapacityMatchingKit.lean` | 精简重构与参数化推广的纯 Mathlib Lean 4.36.0 模块（静态守卫洁净，启发来源见第 2 节致谢） | 受 `Ghuffy1/erdos-1145`（见第 2 节）启发，独立重写并去除全部硬编码常数，提炼为五大通用引擎：分层剩余类容量安全扩展与任意阈值重子数界（`heavy_children_card_le`、`residueCap_union_of_safe`）、双模同时相位避让（`monochrome_mod_card_le`、`exists_simultaneous_good_index`、`exists_safe_additive_phase`）、互素仿射格点与整除链几何商和锚点避让（`affineGrid_residueCap`、`scaleQuotientSum_mul_le`、`exists_avoiding_anchor`、`coprime_linear_decomp`）、多尺度加性表示统一上界与补集无穷/有限增补界（`natSumReprs_coprime_affineGrids_card_le`、`multiscale_reprs_card_le`、`compl_infinite_of_setSumReprs_bounded`、`setSumReprs_union_finset_card_le`），以及平衡子集匹配、下取整商纤维与 `Nat.nth` 序统计跨界/单调包络比值收敛（`exists_balanced_subsets`、`floorQuotientFiber_card_le`、`nth_crossing_of_equiv`、`nth_dist_le_of_equiv_envelope`、`tendsto_ratio_one_of_dist_sq_le`）。零外部公理，仅依赖 `[propext, Classical.choice, Quot.sound]`。 |
+| `lean/GoldbachCircleToolkit/BuchstabLevelKit.lean` | 原创 Lean 模块（BaiSiQian，纯 Mathlib） | Buchstab 步进恒等式、箱权重望远镜与车道化计数。 |
+| `lean/GoldbachCircleToolkit/FiniteBlockAnchorKit.lean` | 原创 Lean 4.36.0 代码（纯 Mathlib）；锚点证书与上游 F02/F03 有限覆盖链相关 | 证明 F03 区间的四个大加数锚 `4·10^18 − {39221, 14649, 8759, 651}` 为素数（18 条 Lucas witness，按锚点闭包分层复用）；F02 位图筛链致谢 Anders Hafreager（PR 3706）、Lucas 证书 @26day（PR 3894），上游已合并 F03 模块 @aomagic-12（commit 50dffc9371）。零外部公理。 |
+| `lean/GoldbachCircleToolkit/ChebyshevKernelSieveKit.lean` | 原创 Lean 4.36.0 代码（纯 Mathlib，静态守卫洁净） | 从零独立编写：64-bit 高精度 $\log$ 网格与二次房顶守卫（`rawBounds_sound`、`tagOK_sound`、`tightOK_and_gap`、`roomCheckExact_sound`）、模 30 轮筛与 SWAR/256-格矩位打包（`pat30Fast_testBit`、`swarStep_fast_inv`、`momStep256_inv`、`repKMul_eq_repK`、`fldDiv_eq_fld`、`digit64Div_eq_digit64`）、$O(1)$ $(\mathrm{cnt},\mathrm{wt})$ 打包多项式、`CTree` 512-叶寻址与 $\psi(x)$ 纤维下界（`polySum_cnt_wt_exact`、`digit64_seek_page512`、`fiberSum_lower_of_tag`）。 |
 | `lean/Examples.lean` | 原创 Lean 4.36.0 调用示例（纯 Mathlib） | 独立编写的端到端调用示例集，覆盖 `lean/GoldbachCircleToolkit/` 下全部纯 Mathlib 模块的直接调用。 |
 | `verify.py` | 原创一键复验脚本 | 自动检测 `goldbach-proofs/lean` 缓存，自动发现并编译全部纯 Mathlib Lean 模块与 `Examples.lean` 至临时目录、校验严格 LF 行尾，并对自动枚举的全部公开声明逐条执行 `#print axioms` 严格白名单核验。 |
 | `docs/tooling/COMMUNITY_TOOLS_CATALOG.md` & `docs/tooling/TOOLKIT_GUIDE.md` | 独立整理的导航索引与场景化使用指南（不拷贝第三方源码） | 梳理截至 `2026-12-01` 的弱哥猜与哥猜社区六大类实用工具（均标注原作者与原 PR/仓库链接），并提供按任务场景的选型决策树与避坑指南。 |
@@ -46,6 +51,7 @@ This repository explicitly distinguishes between **components authored independe
 | `scripts/compile_fast.py` / `verify_full_mathlib.py` / `assemble_module.py` / `scan_open_gaps.py` / `to_delivery_fragment.py` | 原创工程脚本 | 秒级增量类型检查、全量 Mathlib 公理核验、多模块严格 LF 单文件拼装、基于 `gaps.json` 的未解决任务与 `comm_deps` 扫描，以及响应 Issue `#2` 的无头交付片段生成与 `local_check_proof` 批量复检脚本。 |
 | `scripts/check_guards.py` | 原创薄封装脚本（调用上游守卫） | CLI 封装脚本由我们独立编写；其内部调用的 `tools/goldbach.py` 与 `.github/scripts/outside-guard.mjs` 均为上游 `CGandGameEngineLearner/goldbach-proofs` 原作（见下方第 2 节）。 |
 | `scripts/decentralized_verifier.py` / `docs/tooling/DECENTRALIZED_VERIFICATION_SPEC.md` | 原创标准库沙箱化分布式验真与透明账本工具（`@YiMing-N8S`，Apache-2.0） | 强制离线无凭据沙箱（`sandbox-exec` / `bwrap` / 容器自检）下的增量 Lean 编译、`loadExts := false` 纯内核公理核验与 `leanchecker -v` 重放，配套 `allowed_signers` 白名单校验、OpenSSH `Ed25519` 签名回执及带签名树头（STH）与一致性证明的 RFC 6962 Merkle 账本。 |
+| `scripts/snapshot_rankings.py` / `docs/tooling/RANKING_SNAPSHOT.md` | 原创标准库模块引用与效用分级工具（`@YiMing-N8S`，Apache-2.0；复用本仓 `lemma_index.py` 与 `audit_statements.py`） | 基于完整定理名+归一化陈述签名比对（剔除裸词重名误报）、仓内依赖入度、无界定理多样性与陈述垃圾值审计的 S–D 五级客观模块评估引擎（支持前沿储备豁免 `frontier_exempt`）。 |
 | [K=6 全模裕度核算](./research_handoff/reports/k6_full_modulus_margin.md) | 解析文献输入与整数验证 | 普通四、六次迹界和素数差筛的归一化取自 Huixi Li、Zhixin Liu 的[预印本，第 3–4 节](https://arxiv.org/html/2610.15784v1)。奇偶三点分组、保留相位的四至六次尾界、固定系数及轮模测试均在本仓独立实现。 |
 | [K=6 体内反例](./research_handoff/reports/k6_full_modulus_margin.md#全域因子的一个必要下界) | 独立构造与区间验证 | 在本仓既有平稳四进制链检验点的基础上构造二阶整数边流，独立实现标准库验证器和回归测试。 |
 | `docs/LINNIK_GRH_ROADMAP.md` & `docs/tooling/WINDOWS_WORKFLOW.md` | 原创分析与工程文档 | 2026-12-01 题库冲刺路线图、硬障碍排雷与跨平台工作流笔记。 |
