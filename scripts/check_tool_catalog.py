@@ -29,6 +29,7 @@ from pathlib import Path, PurePosixPath
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 CATALOG_RELPATH = "docs/tool_catalog.json"
+CATALOG_SHARDS_DIR = "docs/catalog.d"
 SCHEMA_VERSION = 1
 KINDS = ("lean", "cli", "experiment", "document")
 _WINDOWS_DRIVE_RE = re.compile(r"^[A-Za-z]:")
@@ -206,18 +207,18 @@ def _check_script_entry(entry: dict, entry_id: str, problems: list[str]) -> None
         )
 
 
-def _check_entry(root: Path, index: int, entry: object, seen: dict[str, int], problems: list[str]) -> None:
+def _check_entry(root: Path, source_label: str, entry: object, seen: dict[str, str], problems: list[str]) -> None:
     if not isinstance(entry, dict):
-        problems.append(_problem("invalid-entry", f"#{index}", "entries", "entry must be a JSON object"))
+        problems.append(_problem("invalid-entry", source_label, "entries", "entry must be a JSON object"))
         return
     raw_id = entry.get("id")
-    entry_id = raw_id.strip() if _is_nonempty_str(raw_id) else f"#{index}"
+    entry_id = raw_id.strip() if _is_nonempty_str(raw_id) else source_label
     if not _is_nonempty_str(raw_id):
         problems.append(_problem("invalid-id", entry_id, "id", "must be a non-empty string"))
     elif raw_id in seen:
-        problems.append(_problem("duplicate-id", entry_id, "id", f"id already declared by entry #{seen[raw_id]}"))
+        problems.append(_problem("duplicate-id", entry_id, "id", f"id already declared by entry {seen[raw_id]}"))
     else:
-        seen[raw_id] = index
+        seen[raw_id] = source_label
 
     kind = entry.get("kind")
     if kind not in KINDS:
@@ -270,9 +271,45 @@ def check_catalog(root: Path | str) -> list[str]:
         problems.append(_problem("invalid-entries", "<catalog>", "entries", "must be a non-empty list"))
         return problems
 
-    seen: dict[str, int] = {}
+    seen: dict[str, str] = {}
     for index, entry in enumerate(entries):
-        _check_entry(root, index, entry, seen, problems)
+        _check_entry(root, f"#{index}", entry, seen, problems)
+
+    shard_dir = root / CATALOG_SHARDS_DIR
+    if shard_dir.is_dir():
+        for shard_path in sorted(shard_dir.glob("*.json")):
+            if not shard_path.is_file():
+                continue
+            rel_shard = f"{CATALOG_SHARDS_DIR}/{shard_path.name}"
+            try:
+                shard_obj = json.loads(shard_path.read_text(encoding="utf-8"))
+            except (OSError, UnicodeDecodeError) as exc:
+                problems.append(_problem("unreadable-shard", rel_shard, "shard", f"cannot read {rel_shard!r}: {exc}"))
+                continue
+            except json.JSONDecodeError as exc:
+                problems.append(_problem("invalid-json", rel_shard, "shard", f"{rel_shard!r} is not valid JSON: {exc}"))
+                continue
+            if not isinstance(shard_obj, dict) or "entries" in shard_obj:
+                problems.append(
+                    _problem(
+                        "invalid-shard",
+                        rel_shard,
+                        "shard",
+                        "each docs/catalog.d/<id>.json file must be a single catalog entry object",
+                    )
+                )
+                continue
+            raw_id = shard_obj.get("id")
+            if _is_nonempty_str(raw_id) and raw_id.strip() != shard_path.stem:
+                problems.append(
+                    _problem(
+                        "shard-filename-mismatch",
+                        raw_id.strip(),
+                        "id",
+                        f"shard filename {shard_path.name!r} must match entry id {raw_id.strip()!r}.json",
+                    )
+                )
+            _check_entry(root, rel_shard, shard_obj, seen, problems)
     return problems
 
 

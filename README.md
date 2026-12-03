@@ -151,7 +151,10 @@ Agent 程序入口见[工具目录](docs/tool_catalog.json)与[调用和交接�
 22. **[`lean/GoldbachCircleToolkit/JunkValueKit.lean`](./lean/GoldbachCircleToolkit/JunkValueKit.lean)**（186 行，社区贡献 `@JasperHuwww`，纯 Mathlib，静态守卫洁净）
     - **Mathlib 垃圾值约定与守卫形式**：逐条形式化发散 `∑'`=0（`tsum_harmonic`）、不可乘 `∏'`=1（`tprod_of_not_multipliable`）、不可积 `∫`=0（`integral_of_not_integrable`）、`deriv`/`logDeriv`、`x/0`、`log`/`sqrt`、ℕ 截断减法、`sSup`、`toReal`、`riemannZeta 1` 与 Γ 极点；复现 Li–Liu 谱范数前提击穿机制（`spike`、`unguarded_l2_holds_at_every_scale`）并给出 `eLpNorm` 守卫（`spike_eLpNorm_two`）及 4 条“非零值 ⟹ 良定义”引理。
 
-23. **[`lean/Examples.lean`](./lean/Examples.lean)** 与 **[`verify.py`](./verify.py)**（一键全量复验脚本）
+23. **[`lean/GoldbachCircleToolkit/FiniteBlockAnchorKit.lean`](./lean/GoldbachCircleToolkit/FiniteBlockAnchorKit.lean)**（独立贡献，静态守卫洁净）
+    - **F03 有限块锚点证书**：`f03RepairOffsets` 与 **`f03_anchor_prime`** —— 用 18 条 Mathlib Lucas witness（按锚点闭包分层复用，覆盖每个 `p−1` 的全部 ≥1024 素因子）证明四个修复锚 `4·10^18 − {39221, 14649, 8759, 651}` 均为素数。这是把有限哥德巴赫覆盖从 F02 的 `[4·10^18+262146, 4·10^18+524290)` 推进到 `[4·10^18+524290, 4·10^18+786434)` 所缺的大加数半边（小加数由 1032204 宽位图筛给出）。
+
+24. **[`lean/Examples.lean`](./lean/Examples.lean)** 与 **[`verify.py`](./verify.py)**（一键全量复验脚本）
     - 提供端到端可编译调用示例集，覆盖 `lean/GoldbachCircleToolkit/` 下全部纯 Mathlib 模块。
     - `verify.py` 自动发现并编译全部纯 Mathlib 模块与 `Examples.lean` 至临时目录、校验严格 LF 行尾，并对自动枚举的全部公开声明逐条执行 `#print axioms` 严格白名单审计（仅允许 `[propext, Classical.choice, Quot.sound]`）。
 
