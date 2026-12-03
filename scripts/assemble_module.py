@@ -3,7 +3,7 @@
 
 Strips the leading header (copyright comments and imports) from appended layer files,
 hoists any imports the base file does not already declare to the top of the assembled
-file, normalizes line endings to LF, and optionally validates statement SHA-256 hash.
+file, normalizes line endings to LF, and optionally checks a reference statement file's SHA-256.
 
 Independently authored.
 """
@@ -121,16 +121,21 @@ def main() -> int:
     ap.add_argument("--layers", nargs="*", type=Path, default=[], help="Additional .lean files (leading imports stripped)")
     ap.add_argument("--footer", type=Path, default=None, help="Optional trailing Lean snippet (e.g., final theorem wrapper)")
     ap.add_argument("--out", required=True, type=Path, help="Output .lean file path")
-    ap.add_argument("--check-stmt-file", type=Path, default=None, help="Optional text file containing exact target statement")
-    ap.add_argument("--expected-sha256", default=None, help="Expected SHA-256 of --check-stmt-file (UTF-8, LF)")
+    ap.add_argument("--check-stmt-file", type=Path,
+                    help="Reference statement file to hash with --expected-sha256. "
+                         "Use checklemma to verify the assembled module against the target statement.")
+    ap.add_argument("--expected-sha256", help="Expected SHA-256 of --check-stmt-file only (UTF-8, LF)")
     args = ap.parse_args()
 
-    if args.check_stmt_file and args.expected_sha256:
+    if (args.check_stmt_file is None) != (args.expected_sha256 is None):
+        ap.error("--check-stmt-file and --expected-sha256 must be used together")
+    if args.check_stmt_file is not None:
         stmt_text = args.check_stmt_file.read_text(encoding="utf-8").replace("\r\n", "\n")
         actual = hashlib.sha256(stmt_text.encode("utf-8")).hexdigest()
         if actual != args.expected_sha256.lower():
             raise SystemExit(f"Statement SHA-256 mismatch: expected {args.expected_sha256}, got {actual}")
-        print(f"Statement SHA-256 verified: {actual}")
+        print(f"Statement SHA-256 verified: {actual} (reference file only). "
+              "Use checklemma to verify the assembled module against the target statement.")
 
     all_paths = [args.base, *args.layers]
     merged = assemble(

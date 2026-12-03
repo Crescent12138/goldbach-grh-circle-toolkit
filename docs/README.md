@@ -15,6 +15,8 @@
 | [`tooling/TOOLKIT_GUIDE.md`](./tooling/TOOLKIT_GUIDE.md) | 6 大研究场景的工具选型决策树、实操手册与避坑清单。 |
 | [`tooling/COMMUNITY_TOOLS_CATALOG.md`](./tooling/COMMUNITY_TOOLS_CATALOG.md) | 上游与社区工具分类总目录（只做导航索引，不拷贝第三方源码）。 |
 | [`tooling/WINDOWS_WORKFLOW.md`](./tooling/WINDOWS_WORKFLOW.md) | Windows / PowerShell 本地工作流：代理断流、工作区复用、提交前检查。 |
+| [`tooling/DECENTRALIZED_VERIFICATION_SPEC.md`](./tooling/DECENTRALIZED_VERIFICATION_SPEC.md) | 沙箱化分布式增量 Lean 内核验真与 RFC 6962 透明账本（STH + 一致性证明）规范。 |
+| [`tooling/RANKING_SNAPSHOT.md`](./tooling/RANKING_SNAPSHOT.md) | 周期性 S–D 客观引用快照与模块效用评估规范（配套 `scripts/snapshot_rankings.py`）。 |
 | [`tool_catalog.json`](./tool_catalog.json) | 离线工具目录（`schema_version: 1`），机器可读的单一事实源；由 `scripts/tool_catalog.py` 查询。 |
 
 ## 二、研究 / 做题（本目录）
