@@ -3,7 +3,7 @@ Bonferroni inequalities for truncated inclusion–exclusion.
 
 For a natural number `x` and a distinguished index `j`, the alternating partial
 sums of the inclusion–exclusion expansion of the indicator of `{j}` bound that
-indicator from above when truncated at an odd level and from below when
+indicator from below when truncated at an odd level and from above when
 truncated at an even level.  Rewritten with descending factorials, the
 truncations become the Bonferroni inequalities used in rare-event bounds and in
 sieve-theoretic estimates.
@@ -69,7 +69,7 @@ def bonferroni (j K x : ℕ) : ℝ :=
   (x.choose j : ℝ) *
     ∑ k ∈ range (K + 1), (-1 : ℝ) ^ k * ((x - j).choose k : ℝ)
 
-/-- Odd Bonferroni truncations are upper bounds for the singleton indicator. -/
+/-- Odd Bonferroni truncations are lower bounds for the singleton indicator. -/
 theorem bonferroni_odd_le_indicator (j q x : ℕ) :
     bonferroni j (2 * q + 1) x ≤ if x = j then 1 else 0 := by
   rcases lt_trichotomy x j with hx | rfl | hx
@@ -81,7 +81,7 @@ theorem bonferroni_odd_le_indicator (j q x : ℕ) :
     simp [pow_succ, pow_mul]
     positivity
 
-/-- Even Bonferroni truncations are lower bounds for the singleton indicator. -/
+/-- Even Bonferroni truncations are upper bounds for the singleton indicator. -/
 theorem indicator_le_bonferroni_even (j q x : ℕ) :
     (if x = j then 1 else 0) ≤ bonferroni j (2 * q) x := by
   rcases lt_trichotomy x j with hx | rfl | hx
