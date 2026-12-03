@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Goldbach Proofs Third-Party Resources Contributors. All rights reserved.
+Copyright (c) 2026 waw129420-tech. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 
 L1 General Pure-Mathlib Complex Analysis Toolkit:
@@ -9,7 +9,7 @@ Disk & Derivative Control.
 
 Distilled and generalized from the community high-frequency cluster (`26–27` independent
 occurrences across `CGandGameEngineLearner/goldbach-proofs`, Apache-2.0, including
-`Conjectures/Goldbach/DeepThreeQuartersExceptionalZeroCriterion.lean`), placed in
+`Conjectures/**`), placed in
 `GoldbachCircleToolkit.AnalyticDiskDivisor` with arbitrary disk centers/radii,
 multiplicity-aware divisor polynomials, and zero external axioms.
 -/
@@ -155,7 +155,11 @@ lemma norm_blaschkeFactor_center {c ρ : ℂ} {R : ℝ} (hR : 0 < R) :
 If `f` is `DiffContOnCl` on `Metric.ball c R` (`0 < R`), bounded by `‖f z‖ ≤ M` on
 `Metric.sphere c R`, and factors on `Metric.closedBall c R` as `f z = divisorPoly Z m z * g z`
 with `g` also `DiffContOnCl` on `Metric.ball c R` and `Z ⊆ Metric.ball c R`, then
-`‖f c‖ * ∏ ρ ∈ Z, R ^ m ρ ≤ M * ∏ ρ ∈ Z, ‖ρ - c‖ ^ m ρ`. -/
+`‖f c‖ * ∏ ρ ∈ Z, R ^ m ρ ≤ M * ∏ ρ ∈ Z, ‖ρ - c‖ ^ m ρ`.
+
+Note: Mathlib's `Mathlib/Analysis/Complex/JensenFormula.lean` provides the general
+circle-average Jensen formula (`MeromorphicOn.circleAverage_log_norm`); this theorem gives
+a direct elementary Blaschke-product inequality on `DiffContOnCl`. -/
 theorem jensen_diskDivisor_product_bound {f g : ℂ → ℂ} {c : ℂ} {R M : ℝ}
     (hR : 0 < R)
     (hg : DiffContOnCl ℂ g (Metric.ball c R))
@@ -263,9 +267,10 @@ theorem jensen_diskDivisor_bound {f g : ℂ → ℂ} {c : ℂ} {r R M : ℝ}
   simpa only [Nat.cast_sum] using hlog
 
 /-- Direct corollary of `factor_inner_divisor` + `jensen_diskDivisor_bound`:
-any finite set `Z` of zeros of `f` inside `Metric.closedBall c r` (`0 < r < R`) satisfies
+any finite set `Z` of distinct zeros of `f` (not necessarily simple) inside
+`Metric.closedBall c r` (`0 < r < R`) satisfies
 `(Z.card : ℝ) ≤ Real.log (M / ‖f c‖) / Real.log (R / r)`. -/
-theorem jensen_simple_zeros_card_bound {f : ℂ → ℂ} {c : ℂ} {r R M : ℝ}
+theorem jensen_zeros_card_bound {f : ℂ → ℂ} {c : ℂ} {r R M : ℝ}
     (hr : 0 < r) (hrR : r < R) (hM : 0 < M) (hfc : f c ≠ 0)
     (hf : DiffContOnCl ℂ f (Metric.ball c R))
     (Z : Finset ℂ) (hZ : ∀ ρ ∈ Z, ρ ∈ Metric.closedBall c r ∧ f ρ = 0)
@@ -342,19 +347,43 @@ theorem logDeriv_mul_exists_analytic_remainder {f g : ℂ → ℂ} {c : ℂ} {R 
 
 /-- **Partial Fraction Decomposition of `f'/f` on a Disk** (simple-zero interface):
 If `f` is `DiffContOnCl` on `Metric.ball c R` (`0 < R`), `Z ⊆ Metric.ball c R` is the set of
-simple zeros of `f` in `Metric.ball c R` (meaning the cofactor after dividing out `∏_{ρ ∈ Z}(z-ρ)`
-is non-vanishing on `Metric.ball c R`), then there exists `h` differentiable on `Metric.ball c R`
-such that `logDeriv f z = (∑ ρ ∈ Z, 1 / (z - ρ)) + h z` for all `z ∈ Metric.ball c R \ Z`. -/
+zeros of `f` in `Metric.ball c R` (`hno_other`), and each `ρ ∈ Z` is a simple zero
+(`deriv f ρ ≠ 0`), then there exists `h` differentiable on `Metric.ball c R` such that
+`logDeriv f z = (∑ ρ ∈ Z, 1 / (z - ρ)) + h z` for all `z ∈ Metric.ball c R \ Z`. -/
 theorem logDeriv_partial_fraction_disk {f : ℂ → ℂ} {c : ℂ} {R : ℝ}
     (hf : DiffContOnCl ℂ f (Metric.ball c R)) (Z : Finset ℂ)
     (hZ : ∀ ρ ∈ Z, ρ ∈ Metric.ball c R ∧ f ρ = 0)
-    (hsimple : ∀ g : ℂ → ℂ, DiffContOnCl ℂ g (Metric.ball c R) →
-      (∀ z : ℂ, f z = (∏ ρ ∈ Z, (z - ρ)) * g z) → ∀ z ∈ Metric.ball c R, g z ≠ 0) :
+    (hno_other : ∀ z ∈ Metric.ball c R, z ∉ Z → f z ≠ 0)
+    (hderiv_ne : ∀ ρ ∈ Z, deriv f ρ ≠ 0) :
     ∃ h : ℂ → ℂ, DifferentiableOn ℂ h (Metric.ball c R) ∧
       ∀ z ∈ Metric.ball c R, z ∉ Z →
         logDeriv f z = (∑ ρ ∈ Z, (1 : ℂ) / (z - ρ)) + h z := by
   rcases factor_inner_divisor hf Z hZ with ⟨g, hg, hfac⟩
-  have hne := hsimple g hg hfac
+  have hne : ∀ z ∈ Metric.ball c R, g z ≠ 0 := by
+    intro z hz
+    by_cases hzZ : z ∈ Z
+    · let P : ℂ → ℂ := fun w => ∏ ρ ∈ Z.erase z, (w - ρ)
+      have hP_diff : Differentiable ℂ P := by
+        unfold P
+        fun_prop
+      have hopen : Metric.ball c R ∈ nhds z := Metric.isOpen_ball.mem_nhds hz
+      have hprod_eq : ∀ w : ℂ, f w = (w - z) * (P w * g w) := by
+        intro w
+        rw [hfac w, ← mul_assoc, Finset.mul_prod_erase Z (fun ρ => w - ρ) hzZ]
+      have hderiv_at : HasDerivAt (fun w => (w - z) * (P w * g w)) (P z * g z) z := by
+        have h1 : HasDerivAt (fun w : ℂ => w - z) (1 : ℂ) z := (hasDerivAt_id z).sub_const z
+        have h2 : HasDerivAt (fun w => P w * g w) (deriv (fun w => P w * g w) z) z :=
+          ((hP_diff.differentiableAt).mul (hg.1.differentiableAt hopen)).hasDerivAt
+        have hmul := h1.fun_mul h2
+        simpa [sub_self] using hmul
+      have hfeq : f = fun w => (w - z) * (P w * g w) := funext hprod_eq
+      have hder : deriv f z = P z * g z := by rw [hfeq, hderiv_at.deriv]
+      intro hgz0
+      apply hderiv_ne z hzZ
+      rw [hder, hgz0, mul_zero]
+    · intro hgz0
+      apply hno_other z hz hzZ
+      rw [hfac z, hgz0, mul_zero]
   have hrem := logDeriv_mul_exists_analytic_remainder (Z := Z) (m := fun _ => 1) hg.1 hne
     (fun z _ => by simpa [divisorPoly] using hfac z)
   simpa using hrem
@@ -365,104 +394,55 @@ theorem logDeriv_partial_fraction_disk {f : ℂ → ℂ} {c : ℂ} {R : ℝ}
 If `h : ℂ → ℂ` is `DiffContOnCl` on `Metric.ball c R` (`0 < R`) and satisfies
 `∀ z ∈ Metric.closedBall c R, (h z).re ≤ A`, then for every `0 ≤ r < R` and
 `z ∈ Metric.closedBall c r`,
-`‖h z - h c‖ ≤ (2 * r / (R - r)) * (A - (h c).re)`. -/
+`‖h z - h c‖ ≤ (2 * r / (R - r)) * (A - (h c).re)`.
+
+Derived from Mathlib's `Complex.borelCaratheodory_zero` (see
+`Mathlib/Analysis/Complex/BorelCaratheodory.lean`, which also provides `Complex.borelCaratheodory`). -/
 theorem borel_caratheodory_disk {h : ℂ → ℂ} {c : ℂ} {r R A : ℝ}
     (hr : 0 ≤ r) (hrR : r < R)
     (hh : DiffContOnCl ℂ h (Metric.ball c R))
     (hre : ∀ z ∈ Metric.closedBall c R, (h z).re ≤ A) :
     ∀ z ∈ Metric.closedBall c r, ‖h z - h c‖ ≤ (2 * r / (R - r)) * (A - (h c).re) := by
   have hR : 0 < R := lt_of_le_of_lt hr hrR
-  let A₁ : ℝ := A - (h c).re
-  have hA₁_nonneg : 0 ≤ A₁ := sub_nonneg.mpr (hre c (Metric.mem_closedBall_self (le_of_lt hR)))
-  by_cases hA₁_zero : A₁ = 0
-  · -- Degenerate case: `(h c).re = A` attains the maximum on the interior, so `h` is constant
-    -- (handled directly by applying the `A₁ > 0` case to `A + ε` and taking `ε → 0⁺`).
-    intro z hz
-    have hbound_eps : ∀ ε : ℝ, 0 < ε → ‖h z - h c‖ ≤ (2 * r / (R - r)) * ε := by
-      intro ε hε
-      let h₁ : ℂ → ℂ := fun w => h w - h c
-      have hh₁_dc : DiffContOnCl ℂ h₁ (Metric.ball c R) := hh.sub diffContOnCl_const
-      have hre₁ : ∀ w ∈ Metric.closedBall c R, (h₁ w).re ≤ ε := by
+  have hpos : ∀ A' : ℝ, (h c).re < A' → (∀ w ∈ Metric.closedBall c R, (h w).re ≤ A') →
+      ∀ z ∈ Metric.closedBall c r, ‖h z - h c‖ ≤ (2 * r / (R - r)) * (A' - (h c).re) := by
+    intro A' hlt hre' z hz
+    let M : ℝ := A' - (h c).re
+    have hM : 0 < M := sub_pos.mpr hlt
+    let f : ℂ → ℂ := fun w => h (c + w) - h c
+    have hf_diff : DifferentiableOn ℂ f (Metric.ball 0 R) := by
+      have htrans : DifferentiableOn ℂ (fun w : ℂ => h (c + w)) (Metric.ball 0 R) := by
+        refine hh.1.comp ((differentiable_const c).add differentiable_id).differentiableOn ?_
         intro w hw
-        have := hre w hw
-        simp only [h₁, sub_re]
-        linarith [show A - (h c).re = 0 from hA₁_zero]
-      have hden_ge : ∀ w ∈ Metric.closedBall c R,
-          ‖h₁ w‖ ≤ ‖(2 * (ε : ℂ)) - h₁ w‖ ∧ (2 * (ε : ℂ)) - h₁ w ≠ 0 := by
-        intro w hw
-        have hwre := hre₁ w hw
-        have hsq : ‖h₁ w‖ ^ 2 ≤ ‖(2 * (ε : ℂ)) - h₁ w‖ ^ 2 := by
-          rw [Complex.sq_norm, Complex.sq_norm, Complex.normSq_apply, Complex.normSq_apply]
-          simp only [sub_re, sub_im, mul_re, ofReal_re, ofReal_im, mul_zero, sub_zero,
-            re_ofNat, im_ofNat, mul_im, zero_mul, add_zero, zero_sub]
-          nlinarith
-        have hle : ‖h₁ w‖ ≤ ‖(2 * (ε : ℂ)) - h₁ w‖ := by
-          nlinarith [norm_nonneg (h₁ w), norm_nonneg ((2 * (ε : ℂ)) - h₁ w)]
-        have hne : (2 * (ε : ℂ)) - h₁ w ≠ 0 := by
-          intro h0; have := congrArg Complex.re h0; simp at this; linarith
-        exact ⟨hle, hne⟩
-      let φ : ℂ → ℂ := fun w => h₁ w / ((2 * (ε : ℂ)) - h₁ w)
-      have hφc : φ c = 0 := by simp [φ, h₁]
-      have hφ_le1 : ∀ w ∈ Metric.closedBall c R, ‖φ w‖ ≤ 1 := by
-        intro w hw
-        rcases hden_ge w hw with ⟨hle, hne⟩
-        rw [norm_div, div_le_one (norm_pos_iff.mpr hne)]
-        exact hle
-      have hφ_dc : DiffContOnCl ℂ φ (Metric.ball c R) := by
-        refine ⟨?_, ?_⟩
-        · intro w hw
-          exact (hh₁_dc.1 w hw).div ((differentiableWithinAt_const _).sub (hh₁_dc.1 w hw))
-            (hden_ge w (Metric.ball_subset_closedBall hw)).2
-        · intro w hw
-          have hw_cl : w ∈ Metric.closedBall c R := by rwa [closure_ball c (ne_of_gt hR)] at hw
-          exact (hh₁_dc.2 w hw).div ((continuousWithinAt_const).sub (hh₁_dc.2 w hw))
-            (hden_ge w hw_cl).2
-      rcases factor_linear_zero hφ_dc (Metric.mem_ball_self hR) hφc with ⟨hd_dc, hd_fac⟩
-      have hd_bound : ∀ w ∈ Metric.closedBall c R, ‖dslope φ c w‖ ≤ R⁻¹ := by
-        intro w hw
-        have hw_cl : w ∈ closure (Metric.ball c R) := by rwa [closure_ball c (ne_of_gt hR)]
-        refine Complex.norm_le_of_forall_mem_frontier_norm_le Metric.isBounded_ball hd_dc ?_ hw_cl
-        intro u hu
-        rw [frontier_ball c (ne_of_gt hR)] at hu
-        have hu_norm : ‖u - c‖ = R := by simpa [Metric.mem_sphere, dist_eq_norm] using hu
-        have hu_ne : u ≠ c := fun h => by rw [h, sub_self, norm_zero] at hu_norm; linarith
-        rw [dslope_of_ne φ hu_ne, slope_def_field, hφc, sub_zero, norm_div, hu_norm]
-        calc ‖φ u‖ / R ≤ 1 / R :=
-              div_le_div_of_nonneg_right (hφ_le1 u (Metric.sphere_subset_closedBall hu)) (le_of_lt hR)
-          _ = R⁻¹ := one_div R
-      have hz_norm : ‖z - c‖ ≤ r := by simpa [Metric.mem_closedBall, dist_eq_norm] using hz
-      have hφz_le : ‖φ z‖ ≤ r / R := by
-        have h1 := hd_bound z (Metric.closedBall_subset_closedBall (le_of_lt hrR) hz)
-        have h2 : ‖φ z‖ = ‖z - c‖ * ‖dslope φ c z‖ := by rw [hd_fac z, norm_mul]
-        rw [h2]
-        calc ‖z - c‖ * ‖dslope φ c z‖ ≤ r * R⁻¹ :=
-              mul_le_mul hz_norm h1 (norm_nonneg _) hr
-          _ = r / R := by rw [div_eq_mul_inv]
-      have hden_ne := (hden_ge z (Metric.closedBall_subset_closedBall (le_of_lt hrR) hz)).2
-      have hinv : h₁ z * (1 + φ z) = (2 * (ε : ℂ)) * φ z := by
-        simp only [φ]; field_simp [hden_ne]; ring
-      have h1_sub : 1 - r / R ≤ ‖1 + φ z‖ := by
-        have htri : (1 : ℝ) - ‖φ z‖ ≤ ‖1 + φ z‖ := by
-          have := norm_sub_norm_le (1 : ℂ) (-φ z)
-          simp only [sub_neg_eq_add, norm_neg, norm_one] at this
-          linarith
-        linarith
-      have h1_sub_pos : 0 < 1 - r / R := by
-        rw [sub_pos, div_lt_one hR]; exact hrR
-      have hnorm_eq : ‖h₁ z‖ * ‖1 + φ z‖ = 2 * ε * ‖φ z‖ := by
-        have h := congrArg norm hinv
-        simpa [norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hε] using h
-      have hmul : ‖h₁ z‖ * (1 - r / R) ≤ 2 * ε * (r / R) := by
-        calc ‖h₁ z‖ * (1 - r / R) ≤ ‖h₁ z‖ * ‖1 + φ z‖ :=
-              mul_le_mul_of_nonneg_left h1_sub (norm_nonneg _)
-          _ = 2 * ε * ‖φ z‖ := hnorm_eq
-          _ ≤ 2 * ε * (r / R) := mul_le_mul_of_nonneg_left hφz_le (by positivity)
-      have hdiv := (le_div_iff₀ h1_sub_pos).mpr hmul
-      have hsimp : 2 * ε * (r / R) / (1 - r / R) = (2 * r / (R - r)) * ε := by
-        have hRr : R - r ≠ 0 := ne_of_gt (sub_pos.mpr hrR)
-        field_simp [ne_of_gt hR, hRr]
-      simpa [h₁, hsimp] using hdiv
-    rw [show A - (h c).re = 0 from hA₁_zero, mul_zero]
+        simpa [Metric.mem_ball, dist_eq_norm] using hw
+      exact htrans.sub (differentiableOn_const _)
+    have hf_maps : Set.MapsTo f (Metric.ball 0 R) {w | w.re ≤ M} := by
+      intro w hw
+      have hcw : c + w ∈ Metric.closedBall c R := by
+        apply Metric.ball_subset_closedBall
+        simpa [Metric.mem_ball, dist_eq_norm] using hw
+      simp only [Set.mem_ofPred_eq, f, sub_re, M]
+      linarith [hre' (c + w) hcw]
+    have hzc_le : ‖z - c‖ ≤ r := by simpa [Metric.mem_closedBall, dist_eq_norm] using hz
+    have hzc_ball : z - c ∈ Metric.ball 0 R := by
+      simpa [Metric.mem_ball, dist_eq_norm] using lt_of_le_of_lt hzc_le hrR
+    have hf0 : f 0 = 0 := by simp [f]
+    have hbc := Complex.borelCaratheodory_zero hM hf_diff hf_maps hR hzc_ball hf0
+    have hf_val : f (z - c) = h z - h c := by simp [f]
+    rw [hf_val] at hbc
+    have hmono : 2 * M * ‖z - c‖ / (R - ‖z - c‖) ≤ (2 * r / (R - r)) * M := by
+      have hden1 : 0 < R - ‖z - c‖ := sub_pos.mpr (lt_of_le_of_lt hzc_le hrR)
+      have hden2 : 0 < R - r := sub_pos.mpr hrR
+      rw [show (2 * r / (R - r)) * M = 2 * M * r / (R - r) by ring]
+      rw [div_le_div_iff₀ hden1 hden2]
+      have h2 : 2 * M * R * ‖z - c‖ ≤ 2 * M * R * r := mul_le_mul_of_nonneg_left hzc_le (by positivity)
+      linarith
+    exact hbc.trans hmono
+  have hA_nonneg : 0 ≤ A - (h c).re :=
+    sub_nonneg.mpr (hre c (Metric.mem_closedBall_self (le_of_lt hR)))
+  by_cases hA_zero : A - (h c).re = 0
+  · intro z hz
+    rw [hA_zero, mul_zero]
     by_contra hgt
     push Not at hgt
     by_cases hr0 : r = 0
@@ -475,93 +455,12 @@ theorem borel_caratheodory_disk {h : ℂ → ℂ} {c : ℂ} {r R A : ℝ}
       have hcoeff_pos : 0 < 2 * r / (R - r) := div_pos (by linarith) (sub_pos.mpr hrR)
       let ε : ℝ := ‖h z - h c‖ / (2 * (2 * r / (R - r)))
       have hε_pos : 0 < ε := div_pos hgt (by positivity)
-      have hle := hbound_eps ε hε_pos
-      have hval : (2 * r / (R - r)) * ε = ‖h z - h c‖ / 2 := by
+      have hle := hpos (A + ε) (by linarith) (fun w hw => by linarith [hre w hw]) z hz
+      have hval : (2 * r / (R - r)) * (A + ε - (h c).re) = ‖h z - h c‖ / 2 := by
+        rw [show A + ε - (h c).re = ε by linarith [hA_zero]]
         simp only [ε]; field_simp [ne_of_gt hcoeff_pos]
       linarith
-  · have hA₁_pos : 0 < A₁ := lt_of_le_of_ne hA₁_nonneg (Ne.symm hA₁_zero)
-    let h₁ : ℂ → ℂ := fun w => h w - h c
-    have hh₁_dc : DiffContOnCl ℂ h₁ (Metric.ball c R) := hh.sub diffContOnCl_const
-    have hre₁ : ∀ w ∈ Metric.closedBall c R, (h₁ w).re ≤ A₁ := by
-      intro w hw
-      simp only [h₁, sub_re, A₁]
-      linarith [hre w hw]
-    have hden_ge : ∀ w ∈ Metric.closedBall c R,
-        ‖h₁ w‖ ≤ ‖(2 * (A₁ : ℂ)) - h₁ w‖ ∧ (2 * (A₁ : ℂ)) - h₁ w ≠ 0 := by
-      intro w hw
-      have hwre := hre₁ w hw
-      have hsq : ‖h₁ w‖ ^ 2 ≤ ‖(2 * (A₁ : ℂ)) - h₁ w‖ ^ 2 := by
-        rw [Complex.sq_norm, Complex.sq_norm, Complex.normSq_apply, Complex.normSq_apply]
-        simp only [sub_re, sub_im, mul_re, ofReal_re, ofReal_im, mul_zero, sub_zero,
-          re_ofNat, im_ofNat, mul_im, zero_mul, add_zero, zero_sub]
-        nlinarith
-      have hle : ‖h₁ w‖ ≤ ‖(2 * (A₁ : ℂ)) - h₁ w‖ := by
-        nlinarith [norm_nonneg (h₁ w), norm_nonneg ((2 * (A₁ : ℂ)) - h₁ w)]
-      have hne : (2 * (A₁ : ℂ)) - h₁ w ≠ 0 := by
-        intro h0; have := congrArg Complex.re h0; simp at this; linarith
-      exact ⟨hle, hne⟩
-    let φ : ℂ → ℂ := fun w => h₁ w / ((2 * (A₁ : ℂ)) - h₁ w)
-    have hφc : φ c = 0 := by simp [φ, h₁]
-    have hφ_le1 : ∀ w ∈ Metric.closedBall c R, ‖φ w‖ ≤ 1 := by
-      intro w hw
-      rcases hden_ge w hw with ⟨hle, hne⟩
-      rw [norm_div, div_le_one (norm_pos_iff.mpr hne)]
-      exact hle
-    have hφ_dc : DiffContOnCl ℂ φ (Metric.ball c R) := by
-      refine ⟨?_, ?_⟩
-      · intro w hw
-        exact (hh₁_dc.1 w hw).div ((differentiableWithinAt_const _).sub (hh₁_dc.1 w hw))
-          (hden_ge w (Metric.ball_subset_closedBall hw)).2
-      · intro w hw
-        have hw_cl : w ∈ Metric.closedBall c R := by rwa [closure_ball c (ne_of_gt hR)] at hw
-        exact (hh₁_dc.2 w hw).div ((continuousWithinAt_const).sub (hh₁_dc.2 w hw))
-          (hden_ge w hw_cl).2
-    rcases factor_linear_zero hφ_dc (Metric.mem_ball_self hR) hφc with ⟨hd_dc, hd_fac⟩
-    have hd_bound : ∀ w ∈ Metric.closedBall c R, ‖dslope φ c w‖ ≤ R⁻¹ := by
-      intro w hw
-      have hw_cl : w ∈ closure (Metric.ball c R) := by rwa [closure_ball c (ne_of_gt hR)]
-      refine Complex.norm_le_of_forall_mem_frontier_norm_le Metric.isBounded_ball hd_dc ?_ hw_cl
-      intro u hu
-      rw [frontier_ball c (ne_of_gt hR)] at hu
-      have hu_norm : ‖u - c‖ = R := by simpa [Metric.mem_sphere, dist_eq_norm] using hu
-      have hu_ne : u ≠ c := fun h => by rw [h, sub_self, norm_zero] at hu_norm; linarith
-      rw [dslope_of_ne φ hu_ne, slope_def_field, hφc, sub_zero, norm_div, hu_norm]
-      calc ‖φ u‖ / R ≤ 1 / R :=
-            div_le_div_of_nonneg_right (hφ_le1 u (Metric.sphere_subset_closedBall hu)) (le_of_lt hR)
-        _ = R⁻¹ := one_div R
-    intro z hz
-    have hz_norm : ‖z - c‖ ≤ r := by simpa [Metric.mem_closedBall, dist_eq_norm] using hz
-    have hφz_le : ‖φ z‖ ≤ r / R := by
-      have h1 := hd_bound z (Metric.closedBall_subset_closedBall (le_of_lt hrR) hz)
-      have h2 : ‖φ z‖ = ‖z - c‖ * ‖dslope φ c z‖ := by rw [hd_fac z, norm_mul]
-      rw [h2]
-      calc ‖z - c‖ * ‖dslope φ c z‖ ≤ r * R⁻¹ :=
-            mul_le_mul hz_norm h1 (norm_nonneg _) hr
-        _ = r / R := by rw [div_eq_mul_inv]
-    have hden_ne := (hden_ge z (Metric.closedBall_subset_closedBall (le_of_lt hrR) hz)).2
-    have hinv : h₁ z * (1 + φ z) = (2 * (A₁ : ℂ)) * φ z := by
-      simp only [φ]; field_simp [hden_ne]; ring
-    have h1_sub : 1 - r / R ≤ ‖1 + φ z‖ := by
-      have htri : (1 : ℝ) - ‖φ z‖ ≤ ‖1 + φ z‖ := by
-        have := norm_sub_norm_le (1 : ℂ) (-φ z)
-        simp only [sub_neg_eq_add, norm_neg, norm_one] at this
-        linarith
-      linarith
-    have h1_sub_pos : 0 < 1 - r / R := by
-      rw [sub_pos, div_lt_one hR]; exact hrR
-    have hnorm_eq : ‖h₁ z‖ * ‖1 + φ z‖ = 2 * A₁ * ‖φ z‖ := by
-      have h := congrArg norm hinv
-      simpa [norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hA₁_pos] using h
-    have hmul : ‖h₁ z‖ * (1 - r / R) ≤ 2 * A₁ * (r / R) := by
-      calc ‖h₁ z‖ * (1 - r / R) ≤ ‖h₁ z‖ * ‖1 + φ z‖ :=
-            mul_le_mul_of_nonneg_left h1_sub (norm_nonneg _)
-        _ = 2 * A₁ * ‖φ z‖ := hnorm_eq
-        _ ≤ 2 * A₁ * (r / R) := mul_le_mul_of_nonneg_left hφz_le (by positivity)
-    have hdiv := (le_div_iff₀ h1_sub_pos).mpr hmul
-    have hsimp : 2 * A₁ * (r / R) / (1 - r / R) = (2 * r / (R - r)) * A₁ := by
-      have hRr : R - r ≠ 0 := ne_of_gt (sub_pos.mpr hrR)
-      field_simp [ne_of_gt hR, hRr]
-    simpa [h₁, A₁, hsimp] using hdiv
+  · exact hpos A (by linarith [lt_of_le_of_ne hA_nonneg (Ne.symm hA_zero)]) hre
 
 /-- **Borel–Carathéodory Derivative Bound on a Disk**:
 If `h : ℂ → ℂ` is `DiffContOnCl` on `Metric.ball c R` (`0 < R`) and satisfies
