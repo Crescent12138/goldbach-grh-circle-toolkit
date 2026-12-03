@@ -1,0 +1,28 @@
+{
+  "id": "DirichletLRightHalfPlaneKit",
+  "kind": "lean",
+  "stage": "explicit-bounds",
+  "summary": "非主 Dirichlet 特征的整周期抵消与部分和界（≤q）、Dirichlet L 函数在 Re(s)>1 上的显式上界/柯西圆盘导数界/定量下界、基于紧致性的垂线与带状区域非零正下界（含越过 Re(s)=1 的无零点带延拓）以及实非主特征在 σ≥1 上的严格正性（沉淀自上游 32–33 次重复手证簇，Issue #175 候选包 E，L2 解析数论工具）",
+  "path": "lean/GoldbachCircleToolkit/DirichletLRightHalfPlaneKit.lean",
+  "import": "GoldbachCircleToolkit.DirichletLRightHalfPlaneKit",
+  "imports": [
+    "Mathlib"
+  ],
+  "references": [
+    "lean/Examples/DirichletLRightHalfPlaneDemo.lean",
+    "docs/attribution.d/DirichletLRightHalfPlaneKit.md"
+  ],
+  "symbols": [
+    "GoldbachCircleToolkit.DirichletLRightHalfPlane.dirichletChar_norm_le_one",
+    "GoldbachCircleToolkit.DirichletLRightHalfPlane.dirichletChar_full_period_sum_eq_zero",
+    "GoldbachCircleToolkit.DirichletLRightHalfPlane.dirichletChar_partial_sum_norm_le",
+    "GoldbachCircleToolkit.DirichletLRightHalfPlane.LFunction_norm_le_of_one_lt_re",
+    "GoldbachCircleToolkit.DirichletLRightHalfPlane.LFunction_deriv_norm_le_of_one_lt_re",
+    "GoldbachCircleToolkit.DirichletLRightHalfPlane.LFunction_norm_ge_of_two_lt_re",
+    "GoldbachCircleToolkit.DirichletLRightHalfPlane.LFunction_continuous_of_ne_one",
+    "GoldbachCircleToolkit.DirichletLRightHalfPlane.nonprincipal_line_lower",
+    "GoldbachCircleToolkit.DirichletLRightHalfPlane.nonprincipal_strip_lower",
+    "GoldbachCircleToolkit.DirichletLRightHalfPlane.nonprincipal_strip_extension_lower",
+    "GoldbachCircleToolkit.DirichletLRightHalfPlane.real_character_LFunction_pos_of_one_le"
+  ]
+}

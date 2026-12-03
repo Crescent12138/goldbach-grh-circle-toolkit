@@ -18,6 +18,7 @@
 | 2026-12-02 | `L-goldbach-cut-9f24f4a2a517fbf954004386`（含 `6d5aa254`，六二幂亚幂次移位，1710 pt） | 未领未交；已过核推至 `ε ≥ 0.249999`，剩余需局域化输入（见 `#7134`） | [2026-12-02-cut-9f24f4a2.md](./2026-12-02-cut-9f24f4a2.md) |
 | 2026-12-02 | `L-goldbach-cut-70ad4bb0ba5d935d28a8b871`（多项式三元组非对角碰撞，1587 pt） | 未领未交；已编译 94 行充要归约（闭合 `deg=3` 与稀疏 `deg≥4`），余 `DenseBound` | [2026-12-02-cut-70ad4bb0.md](./2026-12-02-cut-70ad4bb0.md) |
 | 2026-12-02 | `L-goldbach-cut-7c2f4dd8c39fb126e1b53829`（平方根壳层弧带积分，2000 pt，`cut_inactive`） | 2026-11-29 `missing_lemma` 归还；共轭反射、`O(n^(63/64))` 混合特征与本原系数 `q√q/φ(q)²` 已验 | [2026-12-02-cut-7c2f4dd8.md](./2026-12-02-cut-7c2f4dd8.md) |
+| 2026-12-03 | `L-goldbach-red-team-b-geometry-inverse-window`（逆元窗粗筛，262 pt） | 未领未交；L1–L3 已过核、条件归约零 `sorry`，余 `RoughLower`（筛水平需 `n^0.2134`，Weil 只到 `n^(1/6)`） | [2026-12-03-red-team-b-inverse-window.md](./2026-12-03-red-team-b-inverse-window.md) |
 
 ### #10 的一个短区间特例
 
