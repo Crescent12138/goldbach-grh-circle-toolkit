@@ -1,0 +1,40 @@
+{
+  "id": "KuznetsovHeckeAbstractKit",
+  "kind": "lean",
+  "stage": "harmonic",
+  "summary": "Fricke Kloosterman phase, Ramanujan sums, exact Gamma0 relative index, Hecke square convolution, Watt weighted Cauchy-Schwarz, Weil divisor head/tail bounds, and abstract Kuznetsov-Hecke fourth-moment assembly",
+  "path": "lean/GoldbachCircleToolkit/KuznetsovHeckeAbstractKit.lean",
+  "symbols": [
+    "kloosterman",
+    "fricke_phase",
+    "gamma0_relIndex_exact",
+    "hecke_square_by_index",
+    "watt_weighted_cauchy",
+    "kuznetsov_hecke_fourth_moment_assembly",
+    "oldform_fourth_moment_assembly",
+    "weil_divisor_head",
+    "weil_divisor_tail"
+  ],
+  "references": [
+    "docs/attribution.d/KuznetsovHeckeAbstractKit.md"
+  ],
+  "import": "GoldbachCircleToolkit.KuznetsovHeckeAbstractKit",
+  "imports": [
+    "Mathlib.Algebra.Field.ZMod",
+    "Mathlib.NumberTheory.ModularForms.CongruenceSubgroups",
+    "Mathlib.Algebra.BigOperators.Intervals",
+    "Mathlib.Analysis.SpecialFunctions.Complex.Log",
+    "Mathlib.Analysis.SpecialFunctions.Pow.Real",
+    "Mathlib.Data.Finset.NatDivisors",
+    "Mathlib.Data.Nat.Factorization.Induction",
+    "Mathlib.Data.Nat.Factorization.Basic",
+    "Mathlib.Data.ZMod.Units",
+    "Mathlib.NumberTheory.ArithmeticFunction.Moebius",
+    "Mathlib.Tactic.FieldSimp",
+    "Mathlib.Tactic.GCongr",
+    "Mathlib.Tactic.Linarith",
+    "Mathlib.Tactic.NormNum",
+    "Mathlib.Tactic.Positivity",
+    "Mathlib.Tactic.Ring"
+  ]
+}

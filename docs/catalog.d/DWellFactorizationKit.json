@@ -1,0 +1,32 @@
+{
+  "id": "DWellFactorizationKit",
+  "kind": "lean",
+  "stage": "sieve",
+  "summary": "Well-factorable greedy 2/3-bucket factorization, Pascadi anatomy criterion, Kuznetsov-Hecke spectral level envelopes, and Watt dual-endpoint oldform bounds",
+  "path": "lean/GoldbachCircleToolkit/DWellFactorizationKit.lean",
+  "symbols": [
+    "IsDWell",
+    "IsDWellLE",
+    "greedy_two_bucket_factorization",
+    "greedy_three_bucket_factorization",
+    "pascadi_anatomy_factorization",
+    "tier_peak_certificates",
+    "watt_global_gain",
+    "watt_shape_open_endpoint",
+    "fixed_shift_level_iff"
+  ],
+  "references": [
+    "docs/attribution.d/DWellFactorizationKit.md"
+  ],
+  "import": "GoldbachCircleToolkit.DWellFactorizationKit",
+  "imports": [
+    "Mathlib.Data.Nat.GCD.BigOperators",
+    "Mathlib.Data.Nat.Prime.Basic",
+    "Mathlib.Basic.Real.Basic",
+    "Mathlib.Tactic.Linarith",
+    "Mathlib.Tactic.Positivity",
+    "Mathlib.Tactic.Ring",
+    "Mathlib.Tactic.NormNum",
+    "Mathlib.Tactic.GCongr"
+  ]
+}
