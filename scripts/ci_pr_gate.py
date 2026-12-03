@@ -222,6 +222,71 @@ def classify_change_lane(rel: str, status: str) -> tuple[str, str]:
 # Gate 1: Static Security, Trojan Unicode, & Trusted Base `main_guard.py`
 # ---------------------------------------------------------------------------
 
+def _collect_tree_paths(pr_root: Path) -> list[str]:
+    """Collect repo-relative file paths from the Git tree (if present) and working tree.
+
+    Reading ``git ls-tree -r -z --name-only HEAD`` preserves exact case-sensitive
+    tree entries even when auditing on case-insensitive filesystems (Windows/macOS).
+    """
+    paths: set[str] = set()
+    git_exe = shutil.which("git")
+    if git_exe and (pr_root / ".git").exists():
+        try:
+            res = subprocess.run(
+                [git_exe, "-C", str(pr_root), "ls-tree", "-r", "-z", "--name-only", "HEAD"],
+                capture_output=True,
+                check=False,
+            )
+            if res.returncode == 0 and res.stdout:
+                for raw_entry in res.stdout.split(b"\x00"):
+                    if not raw_entry:
+                        continue
+                    rel = raw_entry.decode("utf-8", errors="replace").replace("\\", "/")
+                    if not rel.startswith((".git/", ".lake/")):
+                        paths.add(rel)
+        except OSError:
+            pass
+    for p in pr_root.rglob("*"):
+        if p.is_file():
+            rel = p.relative_to(pr_root).as_posix()
+            if not rel.startswith((".git/", ".lake/")):
+                paths.add(rel)
+    return sorted(paths)
+
+
+def find_case_collisions(rel_paths: list[str] | set[str]) -> list[tuple[str, str]]:
+    """Return sorted pairs of distinct repo-relative paths that collide on case-insensitive filesystems.
+
+    Checks every directory entry prefix (files and ancestor directories) so that:
+    - file-vs-file collisions (`a/Foo.json` vs `a/foo.json`),
+    - file-vs-directory collisions (`a/Foo` vs `a/foo/bar.md`), and
+    - directory-vs-directory casing collisions (`a/Foo/x.md` vs `a/foo/y.md`)
+    are all detected deterministically.
+    """
+    # Map folded prefix -> (exact_prefix, is_dir, representative_file_path)
+    seen: dict[str, tuple[str, bool, str]] = {}
+    collisions: set[tuple[str, str]] = set()
+    for raw in sorted(set(rel_paths)):
+        rel = raw.replace("\\", "/").strip("/")
+        if not rel:
+            continue
+        parts = rel.split("/")
+        for depth in range(1, len(parts) + 1):
+            prefix = "/".join(parts[:depth])
+            is_dir = depth < len(parts)
+            key = prefix.casefold()
+            prev = seen.get(key)
+            if prev is None:
+                seen[key] = (prefix, is_dir, rel)
+            else:
+                prev_prefix, prev_is_dir, prev_rel = prev
+                if prev_prefix != prefix or prev_is_dir != is_dir:
+                    pair = (prev_rel, rel) if prev_rel <= rel else (rel, prev_rel)
+                    if pair[0] != pair[1]:
+                        collisions.add(pair)
+    return sorted(collisions)
+
+
 def run_gate1_static_security(
     base_root: Path,
     pr_root: Path,
@@ -280,6 +345,14 @@ def run_gate1_static_security(
                 problems.append(
                     f"[LEAN_METAPROGRAMMING] {rel}:{line_no} uses forbidden elaborator/macro syntax {tok!r}"
                 )
+
+    # Check for case-insensitive path collisions using Git tree + working-tree paths
+    # (prevents Windows/macOS checkout overwrites for file/file, file/dir, and dir/dir).
+    tree_paths = _collect_tree_paths(pr_root)
+    for first, second in find_case_collisions(tree_paths):
+        problems.append(
+            f"[CASE_COLLISION] {first!r} and {second!r} collide on case-insensitive filesystems (Windows/macOS)"
+        )
 
     return {
         "gate": "G1_STATIC_SECURITY",
