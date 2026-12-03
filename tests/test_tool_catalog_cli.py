@@ -20,9 +20,15 @@ CATALOG_PATH = REPO_ROOT / "docs" / "tool_catalog.json"
 
 
 def load_catalog_entries() -> list[dict]:
-    """Return the catalog records the CLI is expected to filter."""
+    """Return the catalog records (monolith + docs/catalog.d/*.json) the CLI is expected to filter."""
     with CATALOG_PATH.open(encoding="utf-8") as handle:
-        return json.load(handle)["entries"]
+        entries = list(json.load(handle)["entries"])
+    shard_dir = REPO_ROOT / "docs" / "catalog.d"
+    if shard_dir.is_dir():
+        for sp in sorted(shard_dir.glob("*.json")):
+            if sp.is_file():
+                entries.append(json.loads(sp.read_text(encoding="utf-8")))
+    return entries
 
 
 def serialized(record: dict) -> str:
