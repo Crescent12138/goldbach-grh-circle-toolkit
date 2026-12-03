@@ -118,6 +118,30 @@ def split_cmd(text: str) -> list[str]:
     return [p.strip('"') for p in parts]
 
 
+def _compile(statements: list[str], starts: list[int], lines: list[str],
+             tmpdir: Path, lean_dir: Path, lean_cmd: str) -> list[dict]:
+    """Write the probe file into ``tmpdir``, compile it and attribute diagnostics."""
+    probe_file = tmpdir / "Probe.lean"
+    probe_file.write_text("\n".join(lines), encoding="utf-8")
+    cmd = split_cmd(lean_cmd) + ["-DmaxErrors=20000", str(probe_file)]
+    try:
+        proc = subprocess.run(
+            cmd, cwd=str(lean_dir), capture_output=True, text=True,
+            encoding="utf-8", errors="replace",
+        )
+    except OSError as exc:
+        raise SystemExit("ERROR: cannot run %s (%s)" % (lean_cmd, exc))
+
+    failed = {int(m) for m in ERROR_RE.findall(proc.stdout + proc.stderr)}
+    results = []
+    for idx, stmt in enumerate(statements):
+        lo = starts[idx]
+        hi = starts[idx + 1] if idx + 1 < len(starts) else 10 ** 9
+        closed = not any(lo <= line < hi for line in failed)
+        results.append({"index": idx, "closed": closed, "statement": stmt})
+    return results
+
+
 def probe(rows: list[dict], repo: Path, lean_cmd: str, keep: bool) -> list[dict]:
     """Compile every distinct statement and report which ones the battery closes."""
     statements: list[str] = []
@@ -141,26 +165,12 @@ def probe(rows: list[dict], repo: Path, lean_cmd: str, keep: bool) -> list[dict]
         lines.append("  " + TACTICS)
         lines.append("")
 
-    tmpdir = Path(tempfile.mkdtemp(prefix="premise_probe_"))
-    probe_file = tmpdir / "Probe.lean"
-    probe_file.write_text("\n".join(lines), encoding="utf-8")
-    cmd = split_cmd(lean_cmd) + ["-DmaxErrors=20000", str(probe_file)]
-    try:
-        proc = subprocess.run(cmd, cwd=str(lean_dir), capture_output=True, text=True)
-    except OSError as exc:
-        raise SystemExit("ERROR: cannot run %s (%s)" % (lean_cmd, exc))
-
-    failed = {int(m) for m in ERROR_RE.findall(proc.stdout + proc.stderr)}
-    results = []
-    for idx, stmt in enumerate(statements):
-        lo = starts[idx]
-        hi = starts[idx + 1] if idx + 1 < len(starts) else 10 ** 9
-        closed = not any(lo <= line < hi for line in failed)
-        results.append({"index": idx, "closed": closed, "statement": stmt})
-    if not keep:
-        probe_file.unlink(missing_ok=True)
-        tmpdir.rmdir()
-    return results
+    if keep:
+        tmpdir = Path(tempfile.mkdtemp(prefix="premise_probe_"))
+        print("probe file kept at %s" % (tmpdir / "Probe.lean"), file=sys.stderr)
+        return _compile(statements, starts, lines, tmpdir, lean_dir, lean_cmd)
+    with tempfile.TemporaryDirectory(prefix="premise_probe_") as td:
+        return _compile(statements, starts, lines, Path(td), lean_dir, lean_cmd)
 
 
 def main() -> int:
