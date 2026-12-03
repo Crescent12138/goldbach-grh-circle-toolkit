@@ -231,9 +231,10 @@ def Frozen : Prop :=
       ≤ C * ((W y : ℝ) + 1) * (X : ℝ) ^ (-δ)
 
 /-- The frozen proposition follows from a single window-scale second-moment
-estimate with a power saving.  This is the exact missing analytic input: the
-restricted count must concentrate around a positive main term at the scale
-`W y` of Li's exponent, uniformly in every window. -/
+estimate with a power saving.  This is a *sufficient* condition, not a
+necessary one, and it is expected to be FALSE as stated below: it centers the
+variance at `M X`, whereas the numerical mean of the restricted count is about
+`3.6 * M X`.  A useful reduction should recenter at the true main term. -/
 theorem frozen_of_window_energy (C δ : ℝ) (hC : 0 < C) (hδ : 0 < δ) (X₀ : ℕ)
     (hX₀ : 2 ≤ X₀)
     (hlocal : ∀ X : ℕ, X₀ ≤ X → ∀ y : ℕ, InRange X y →
