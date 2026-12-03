@@ -1,0 +1,212 @@
+#!/usr/bin/env python3
+"""Regression tests for scripts/desk_capacity.py.
+
+The script turns a measured certificate density (bytes per unit of ``x``) into
+the file size a target interval would need, and compares that with the desk's
+2 MiB per-file cap.  These tests pin the arithmetic to a real certificate
+(343,709 B over a span of 2.5e11 needs 11.8 MiB for 9e12, 5.9x over the cap) so
+that a silent change in the budget formula cannot slip through.
+
+Run from the repository root:
+  python -m unittest discover -s tests -p test_desk_capacity.py -v
+"""
+from __future__ import annotations
+
+import json
+import subprocess
+import sys
+import tempfile
+import unittest
+from decimal import Decimal
+from pathlib import Path
+
+REPO_ROOT = Path(__file__).resolve().parents[1]
+SCRIPT = REPO_ROOT / "scripts" / "desk_capacity.py"
+
+sys.path.insert(0, str(REPO_ROOT / "scripts"))
+
+import desk_capacity  # noqa: E402
+
+
+def run_cli(*args: str) -> subprocess.CompletedProcess:
+    """Run the CLI from the repository root and capture UTF-8 output."""
+    return subprocess.run(
+        [sys.executable, str(SCRIPT), *args],
+        cwd=REPO_ROOT,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        timeout=120,
+    )
+
+
+class ParseNumberTest(unittest.TestCase):
+    """``parse_number`` accepts the spellings used in the docs and rejects junk."""
+
+    def test_accepts_plain_exponent_and_separators(self) -> None:
+        self.assertEqual(desk_capacity.parse_number("1000"), Decimal("1000"))
+        self.assertEqual(desk_capacity.parse_number("1_000"), Decimal("1000"))
+        self.assertEqual(desk_capacity.parse_number("1,000"), Decimal("1000"))
+        self.assertEqual(desk_capacity.parse_number("1e12"), Decimal("1e12"))
+        self.assertEqual(desk_capacity.parse_number("1.5E13"), Decimal("1.5e13"))
+
+    def test_rejects_non_finite_and_garbage(self) -> None:
+        for bad in ("nan", "inf", "1.2.3", ""):
+            with self.assertRaises(Exception):
+                desk_capacity.parse_number(bad)
+
+
+class CountRecordsTest(unittest.TestCase):
+    """Record detection must survive every naming scheme in the framework."""
+
+    def test_counts_makeU_grid_defs(self) -> None:
+        text = (
+            "noncomputable def u1 := makeU 44 a b 0xcc 64 1 2 (by decide) sU1\n"
+            "noncomputable def u2 := makeU 44 a b 0xcc 64 3 4 (by decide) sU2\n"
+        )
+        self.assertEqual(desk_capacity.count_records(text), 2)
+
+    def test_counts_make3_grid_defs(self) -> None:
+        text = (
+            "private noncomputable def r1 := make3 a b true 0xcc 64 1 2 (by decide)\n"
+            "private noncomputable def r2 := make3 a b true 0xcc 64 3 4 (by decide)\n"
+            "private noncomputable def r3 := make3 a b true 0xcc 64 5 6 (by decide)\n"
+        )
+        self.assertEqual(desk_capacity.count_records(text), 3)
+
+    def test_grid_defs_win_over_theorem_lines(self) -> None:
+        # One grid def can be paired with several theorem lines; the def is the cell.
+        text = (
+            "noncomputable def u1 := makeU 44 a b 0xcc 64 1 2 (by decide) sU1\n"
+            "theorem sU1 : Holds 1 2 3 := (u1.down sU1).1\n"
+            "theorem sU1b : Holds 4 5 6 := (u1.down sU1).2\n"
+        )
+        self.assertEqual(desk_capacity.count_records(text), 1)
+
+    def test_counts_su_records(self) -> None:
+        text = "theorem sU1 : Holds 1 2 3\ntheorem sU2 : Holds 4 5 6\n"
+        self.assertEqual(desk_capacity.count_records(text), 2)
+
+    def test_counts_stb_records(self) -> None:
+        text = "theorem stB0 : X\ntheorem stB1 : X\ntheorem stB2 : X\n"
+        self.assertEqual(desk_capacity.count_records(text), 3)
+
+    def test_counts_holds_records(self) -> None:
+        text = "theorem alpha : Holds 7 8 9\n"
+        self.assertEqual(desk_capacity.count_records(text), 1)
+
+    def test_returns_none_when_no_scheme_matches(self) -> None:
+        self.assertIsNone(desk_capacity.count_records("theorem foo : True := trivial\n"))
+
+
+class MeasureTest(unittest.TestCase):
+    """``measure`` reads the file once and reports size, span and per-record cost."""
+
+    def setUp(self) -> None:
+        self._tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self._tmp.cleanup)
+        self.dir = Path(self._tmp.name)
+
+    def write(self, name: str, text: str) -> Path:
+        path = self.dir / name
+        path.write_text(text, encoding="utf-8")
+        return path
+
+    def test_reports_records_and_density(self) -> None:
+        cert = self.write("Cert.lean", "theorem sU1 : Holds 1 2 3\ntheorem sU2 : Holds 4 5 6\n")
+        size = len(cert.read_text(encoding="utf-8").encode("utf-8"))
+        result = desk_capacity.measure(cert, Decimal("0"), Decimal("100"), None)
+        self.assertEqual(result["records"], 2)
+        self.assertEqual(result["bytes"], size)
+        self.assertEqual(result["span"], "100")
+        self.assertAlmostEqual(result["span_per_record"], 50.0)
+        self.assertAlmostEqual(result["bytes_per_record"], size / 2)
+        self.assertAlmostEqual(result["bytes_per_span"], size / 100)
+
+    def test_crlf_checkout_sizes_as_committed(self) -> None:
+        # A Windows checkout adds one byte per line; the desk cap is on the
+        # committed (LF) file, so both spellings must measure the same.
+        lf = self.dir / "lf.lean"
+        lf.write_bytes(b"theorem sU1 : Holds 1 2 3\ntheorem sU2 : Holds 4 5 6\n")
+        crlf = self.dir / "crlf.lean"
+        crlf.write_bytes(lf.read_bytes().replace(b"\n", b"\r\n"))
+        self.assertGreater(crlf.stat().st_size, lf.stat().st_size)
+        self.assertEqual(
+            desk_capacity.measure(crlf, Decimal("0"), Decimal("100"), None)["bytes"],
+            desk_capacity.measure(lf, Decimal("0"), Decimal("100"), None)["bytes"],
+        )
+
+    def test_explicit_record_count_overrides_detection(self) -> None:
+        cert = self.write("Cert.lean", "theorem sU1 : Holds 1 2 3\n")
+        result = desk_capacity.measure(cert, Decimal("0"), Decimal("64"), 8)
+        self.assertEqual(result["records"], 8)
+        self.assertAlmostEqual(result["span_per_record"], 8.0)
+
+    def test_rejects_empty_span(self) -> None:
+        cert = self.write("Cert.lean", "theorem sU1 : Holds 1 2 3\n")
+        with self.assertRaises(SystemExit):
+            desk_capacity.measure(cert, Decimal("5"), Decimal("5"), None)
+
+    def test_rejects_missing_file(self) -> None:
+        with self.assertRaises(SystemExit):
+            desk_capacity.measure(self.dir / "nope.lean", Decimal("0"), Decimal("1"), None)
+
+
+class BudgetTest(unittest.TestCase):
+    """The budget formula is pinned to the leanest measured certificate."""
+
+    def test_matches_known_certificate_density(self) -> None:
+        # Taskeceaf3483: 343,709 B covering [5e11, 7.5e11].
+        density = Decimal(343_709) / Decimal("2.5e11")
+        result = desk_capacity.budget(density, Decimal("1e12"), Decimal("1e13"))
+        self.assertEqual(result["cap_bytes"], 2 * 1024 * 1024)
+        self.assertAlmostEqual(result["required_mib"], 11.8, places=1)
+        self.assertAlmostEqual(result["over_cap"], 5.9, places=1)
+
+    def test_rejects_degenerate_input(self) -> None:
+        with self.assertRaises(SystemExit):
+            desk_capacity.budget(Decimal("0"), Decimal("1"), Decimal("2"))
+        with self.assertRaises(SystemExit):
+            desk_capacity.budget(Decimal("1e-6"), Decimal("2"), Decimal("1"))
+
+
+class CliTest(unittest.TestCase):
+    """Black-box checks of both subcommands, including the JSON output."""
+
+    def test_budget_json(self) -> None:
+        proc = run_cli("budget", "--density", "1.3748e-6", "--target", "1e12", "1e13", "--json")
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        payload = json.loads(proc.stdout)
+        self.assertEqual(payload["cap_bytes"], 2 * 1024 * 1024)
+        self.assertEqual(payload["target_span"], "9000000000000")
+        self.assertAlmostEqual(payload["over_cap"], 5.9, places=1)
+
+    def test_budget_text(self) -> None:
+        proc = run_cli("budget", "--density", "1.3748e-6", "--target", "1e12", "1e13")
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        self.assertIn("over cap", proc.stdout)
+        self.assertIn("5.9", proc.stdout.replace(",", ""))
+
+    def test_measure_json_with_target(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            cert = Path(tmp) / "Cert.lean"
+            cert.write_text("theorem sU1 : Holds 1 2 3\n" * 4, encoding="utf-8")
+            proc = run_cli(
+                "measure", "--cert", str(cert), "--span", "0", "100",
+                "--target", "1e12", "1e13", "--json",
+            )
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        payload = json.loads(proc.stdout)
+        self.assertEqual(payload["measure"]["records"], 4)
+        self.assertEqual(payload["budget"]["target_span"], "9000000000000")
+
+    def test_measure_reports_missing_certificate(self) -> None:
+        proc = run_cli("measure", "--cert", "does-not-exist.lean", "--span", "0", "1")
+        self.assertNotEqual(proc.returncode, 0)
+        self.assertIn("no such file", proc.stderr)
+        self.assertNotIn("Traceback", proc.stderr)
+
+
+if __name__ == "__main__":
+    unittest.main()
