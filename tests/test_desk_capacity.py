@@ -41,6 +41,13 @@ def run_cli(*args: str) -> subprocess.CompletedProcess:
     )
 
 
+def strict_json(text: str):
+    """``json.loads`` that refuses the non-standard ``Infinity``/``NaN``."""
+    def reject(token: str):
+        raise ValueError(f"non-JSON constant: {token}")
+    return json.loads(text, parse_constant=reject)
+
+
 class ParseNumberTest(unittest.TestCase):
     """``parse_number`` accepts the spellings used in the docs and rejects junk."""
 
@@ -164,11 +171,29 @@ class BudgetTest(unittest.TestCase):
         self.assertAlmostEqual(result["required_mib"], 11.8, places=1)
         self.assertAlmostEqual(result["over_cap"], 5.9, places=1)
 
+    def test_max_span_is_the_inverse_of_the_density(self) -> None:
+        # 2 MiB / 1.3748e-6 B per unit of x = 1.5254e12, the span one file can
+        # carry at the leanest measured density (no --target needed).
+        result = desk_capacity.budget(Decimal("1.3748e-6"))
+        self.assertNotIn("target_span", result)
+        self.assertAlmostEqual(float(result["max_span"]) / 1e12, 1.5254, places=3)
+        self.assertEqual(
+            Decimal(result["max_span"]),
+            Decimal(2 * 1024 * 1024) / Decimal("1.3748e-6"),
+        )
+
     def test_rejects_degenerate_input(self) -> None:
         with self.assertRaises(SystemExit):
             desk_capacity.budget(Decimal("0"), Decimal("1"), Decimal("2"))
         with self.assertRaises(SystemExit):
             desk_capacity.budget(Decimal("1e-6"), Decimal("2"), Decimal("1"))
+
+    def test_rejects_a_product_that_overflows_float(self) -> None:
+        # 1e308 * 100 is finite in Decimal but not representable as a float;
+        # letting it reach json.dumps would print `Infinity`, which strict JSON
+        # parsers reject.
+        with self.assertRaises(SystemExit):
+            desk_capacity.budget(Decimal("1e308"), Decimal("0"), Decimal("100"))
 
 
 class CliTest(unittest.TestCase):
@@ -177,14 +202,32 @@ class CliTest(unittest.TestCase):
     def test_budget_json(self) -> None:
         proc = run_cli("budget", "--density", "1.3748e-6", "--target", "1e12", "1e13", "--json")
         self.assertEqual(proc.returncode, 0, proc.stderr)
-        payload = json.loads(proc.stdout)
+        payload = strict_json(proc.stdout)
         self.assertEqual(payload["cap_bytes"], 2 * 1024 * 1024)
         self.assertEqual(payload["target_span"], "9000000000000")
         self.assertAlmostEqual(payload["over_cap"], 5.9, places=1)
+        self.assertAlmostEqual(float(payload["max_span"]) / 1e12, 1.5254, places=3)
+
+    def test_budget_json_without_target_reports_max_span(self) -> None:
+        proc = run_cli("budget", "--density", "1.3748e-6", "--json")
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        payload = strict_json(proc.stdout)
+        self.assertNotIn("required_mib", payload)
+        self.assertAlmostEqual(float(payload["max_span"]) / 1e12, 1.5254, places=3)
+
+    def test_budget_overflow_is_a_clean_error(self) -> None:
+        # 1e308 * 100 overflows a float; the CLI must fail without printing
+        # non-JSON output (strict parsers reject `Infinity`).
+        proc = run_cli("budget", "--density", "1e308", "--target", "0", "100", "--json")
+        self.assertNotEqual(proc.returncode, 0)
+        self.assertEqual(proc.stdout.strip(), "")
+        self.assertIn("overflow", proc.stderr)
+        self.assertNotIn("Traceback", proc.stderr)
 
     def test_budget_text(self) -> None:
         proc = run_cli("budget", "--density", "1.3748e-6", "--target", "1e12", "1e13")
         self.assertEqual(proc.returncode, 0, proc.stderr)
+        self.assertIn("max span under cap", proc.stdout)
         self.assertIn("over cap", proc.stdout)
         self.assertIn("5.9", proc.stdout.replace(",", ""))
 
@@ -197,7 +240,7 @@ class CliTest(unittest.TestCase):
                 "--target", "1e12", "1e13", "--json",
             )
         self.assertEqual(proc.returncode, 0, proc.stderr)
-        payload = json.loads(proc.stdout)
+        payload = strict_json(proc.stdout)
         self.assertEqual(payload["measure"]["records"], 4)
         self.assertEqual(payload["budget"]["target_span"], "9000000000000")
 

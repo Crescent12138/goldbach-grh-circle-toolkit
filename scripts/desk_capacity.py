@@ -13,7 +13,10 @@ Two modes:
     python scripts/desk_capacity.py measure --cert path/to/Cert.lean \
         --span 364830015504 640125255696 --target 1e12 1e13
 
-    # pure budget arithmetic from a known density (bytes per unit of x)
+    # pure budget arithmetic: max span one capped file can carry at a density
+    python scripts/desk_capacity.py budget --density 1.3748e-6
+
+    # ... and the size a target interval would need at that density
     python scripts/desk_capacity.py budget --density 1.3748e-6 --target 1e12 1e13
 
 The script is offline and stdlib-only; it never executes the certificate.
@@ -22,6 +25,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import re
 import sys
 from decimal import Decimal, InvalidOperation
@@ -78,6 +82,16 @@ def _plain(value: Decimal) -> str:
     return format(value, "f")
 
 
+def _finite(value: float, what: str) -> float:
+    """Reject values a strict JSON parser cannot read (``Infinity``/``NaN``)."""
+    if not math.isfinite(value):
+        raise SystemExit(
+            f"{what} overflows the JSON number range; "
+            "use a smaller --density or a shorter --target"
+        )
+    return value
+
+
 def measure(cert: Path, lo: Decimal, hi: Decimal, records: int | None) -> dict:
     if not cert.is_file():
         raise SystemExit(f"no such file: {cert}")
@@ -108,28 +122,42 @@ def measure(cert: Path, lo: Decimal, hi: Decimal, records: int | None) -> dict:
     return result
 
 
-def budget(density: Decimal, lo: Decimal, hi: Decimal) -> dict:
+def budget(density: Decimal, lo: Decimal | None = None,
+           hi: Decimal | None = None) -> dict:
+    if density <= 0:
+        raise SystemExit("--density must be positive")
+    result = {
+        "density_bytes_per_span": _finite(float(density), "density"),
+        "cap_bytes": CAP_BYTES,
+        "cap_mib": CAP_BYTES / MIB,
+        # Longest span a single capped file can carry at this density.
+        "max_span": _plain(Decimal(CAP_BYTES) / density),
+    }
+    if lo is None or hi is None:
+        return result
     span = hi - lo
     if span <= 0:
         raise SystemExit("--target needs lo < hi")
-    if density <= 0:
-        raise SystemExit("--density must be positive")
     need = density * span
-    return {
-        "density_bytes_per_span": float(density),
+    result.update({
         "target_lo": _plain(lo),
         "target_hi": _plain(hi),
         "target_span": _plain(span),
-        "required_bytes": float(need),
-        "required_mib": float(need / MIB),
-        "cap_bytes": CAP_BYTES,
-        "cap_mib": CAP_BYTES / MIB,
-        "over_cap": float(need / CAP_BYTES),
-    }
+        "required_bytes": _finite(float(need), "required bytes"),
+        "required_mib": _finite(float(need / MIB), "required MiB"),
+        "over_cap": _finite(float(need / CAP_BYTES), "over-cap ratio"),
+    })
+    return result
 
 
 def _fmt(value: float) -> str:
     return f"{value:,.4g}" if abs(value) < 1e5 else f"{value:,.1f}"
+
+
+def _fmt_span(value: str) -> str:
+    """Format a plain span string; keep it exact if it does not fit a float."""
+    as_float = float(value)
+    return _fmt(as_float) if math.isfinite(as_float) else value
 
 
 def print_measure(result: dict) -> None:
@@ -146,11 +174,14 @@ def print_measure(result: dict) -> None:
 
 def print_budget(result: dict) -> None:
     print(f"density            : {result['density_bytes_per_span']:.4e} B per unit of x")
+    print(f"cap                : {result['cap_mib']:.0f} MiB")
+    print(f"max span under cap : {_fmt_span(result['max_span'])}")
+    if "target_span" not in result:
+        return
     print(f"target interval    : [{result['target_lo']}, {result['target_hi']}]")
     print(f"target span        : {_fmt(float(result['target_span']))}")
     print(f"required size      : {_fmt(result['required_mib'])} MiB "
           f"({_fmt(result['required_bytes'])} B)")
-    print(f"cap                : {result['cap_mib']:.0f} MiB")
     print(f"over cap           : {result['over_cap']:.2f}x")
 
 
@@ -166,7 +197,8 @@ def main(argv: list[str] | None = None) -> int:
     p_measure.add_argument("--span", nargs=2, type=parse_number, required=True,
                            metavar=("LO", "HI"), help="interval the certificate covers")
     p_measure.add_argument("--records", type=int, default=None,
-                           help="record count (default: count sU/stB/Holds theorems)")
+                           help="record count (default: count makeU/make3 grid "
+                                "defs, else sU/stB/Holds theorems)")
     p_measure.add_argument("--target", nargs=2, type=parse_number, default=None,
                            metavar=("LO", "HI"), help="interval to extrapolate to")
 
@@ -174,8 +206,10 @@ def main(argv: list[str] | None = None) -> int:
                               help="size budget from a known density")
     p_budget.add_argument("--density", type=parse_number, required=True,
                           help="bytes per unit of x")
-    p_budget.add_argument("--target", nargs=2, type=parse_number, required=True,
-                          metavar=("LO", "HI"))
+    p_budget.add_argument("--target", nargs=2, type=parse_number, default=None,
+                          metavar=("LO", "HI"),
+                          help="optional interval to size; without it only the "
+                               "max span under the cap is reported")
 
     args = parser.parse_args(argv)
 
@@ -186,7 +220,7 @@ def main(argv: list[str] | None = None) -> int:
             out["budget"] = budget(Decimal(measured["bytes"]) / Decimal(measured["span"]),
                                    args.target[0], args.target[1])
         if args.json:
-            print(json.dumps(out, indent=2))
+            print(json.dumps(out, indent=2, allow_nan=False))
         else:
             print_measure(measured)
             if "budget" in out:
@@ -194,9 +228,10 @@ def main(argv: list[str] | None = None) -> int:
                 print_budget(out["budget"])
         return 0
 
-    out = budget(args.density, args.target[0], args.target[1])
+    lo, hi = args.target if args.target else (None, None)
+    out = budget(args.density, lo, hi)
     if args.json:
-        print(json.dumps(out, indent=2))
+        print(json.dumps(out, indent=2, allow_nan=False))
     else:
         print_budget(out)
     return 0
