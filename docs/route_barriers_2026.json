@@ -46,7 +46,7 @@
       "title": "潘承洞双 Möbius 无素数恒等式与双大因子区域 Q（d, d' > √N）",
       "summary": "G(N) = ∑_{db+d'b'=N} μ(d)μ(d') log d log d'，min(d,d') ≤ √N 在 GRH 下给出主项，余下区域 Q 即潘承洞 1982 年 R_3。",
       "quantitative_barrier": "区域 Q 平凡界约 N(log N)^4 / 16，要求在每个二进分块内对达 N^c 的系数 b, b' 一致节省超过 (log N)^(-4)。",
-      "toolkit_symbols": ["GoldbachCircleToolkit.pan_double_moebius_goldbach_identity", "GoldbachCircleToolkit.pan_divisor_region_split"],
+      "toolkit_symbols": ["GoldbachCircleToolkit.RamareParity.pan_double_moebius_goldbach_identity", "GoldbachCircleToolkit.RamareParity.pan_divisor_region_split"],
       "tags": ["Pan-Chengdong", "R3", "moebius", "Type-II"]
     },
     {
@@ -56,7 +56,7 @@
       "title": "将 2026 标记整数（块素因子）定理直接施用于 Möbius 或二元变量",
       "summary": "尝试按含块素因子（marked/typical）与不含块素因子（unmarked）拆分求和，对标记部分用伸缩图消去。",
       "quantitative_barrier": "大于块上界的素数恒无块素因子（恒属 unmarked）；拆分后 G(N) 在等式两侧以相同系数 1 精确对消，标记部分的完备渐近仅给出 (k,k') ≠ (1,1) 时 kp + k'p' = N 的关系。",
-      "toolkit_symbols": ["GoldbachCircleToolkit.prime_unmarked_of_gt_block", "GoldbachCircleToolkit.marked_unmarked_binary_cancellation"],
+      "toolkit_symbols": ["GoldbachCircleToolkit.RamareParity.prime_unmarked_of_gt_block", "GoldbachCircleToolkit.RamareParity.marked_unmarked_binary_cancellation"],
       "tags": ["marked-integers", "dilation-graph", "cancellation", "OpenAI-011"]
     },
     {
@@ -93,7 +93,7 @@
       "title": "模 N 偶特征与奇特征能量差分解",
       "summary": "互素部分精确满足 G_coprime(N) = (1/φ(N)) (∑_{χ(-1)=1} - ∑_{χ(-1)=-1}) |ψ(N,χ)|^2。",
       "quantitative_barrier": "在区间长度等于导子 N 时每个既约类至多含 1 个素数；哥猜要求类 a 与 -a 的相关系数 > -1/log N，而 Cauchy-Schwarz 仅给 ≥ -1，Gamma 因子与平凡零点贡献远不足以填平。",
-      "toolkit_symbols": ["GoldbachCircleToolkit.even_sub_odd_dirichletChar_normSq_eq", "GoldbachCircleToolkit.opposite_unit_correlation_ge_neg_sq_sum"],
+      "toolkit_symbols": ["GoldbachCircleToolkit.RamareParity.even_sub_odd_dirichletChar_normSq_eq", "GoldbachCircleToolkit.RamareParity.opposite_unit_correlation_ge_neg_sq_sum"],
       "tags": ["Dirichlet-character", "even-odd", "orthogonality", "GRH"]
     },
     {
@@ -137,9 +137,9 @@
       "category": "2026-candidate",
       "status": "candidate-new",
       "title": "余因子符号盲性推论：精确 (k+1) 素因子移位素数与亚幂次余因子 N = p + a·q 渐近公式",
-      "summary": "在 Lichtman (arXiv:2611.28392 §6) 与 OpenAI 011 框架中，Ramaré 拆分并按余因子 q = v/a 取 Cauchy-Schwarz 后，主次弧界 Q^maj、Q^min 完全不含余因子权重 c(q)。取 c = 1_Prime 并对另一素数作 Vaughan 分解，可得 p + 2 = p_1...p_k·q 渐近公式（无需移位转移）及 GRH + 移位转移下的 N = p + a·q（a = N^{o(1)}，精确固定 Ω(N-p) = k+1，约 k ≥ 9）。",
+      "summary": "在 Lichtman (arXiv:2611.28392 §6) 与 OpenAI 011 框架中，Ramaré 拆分并按余因子 q = v/a 取 Cauchy-Schwarz 后，若外部双线性主次弧二阶矩界成立，则其上界右侧不含 c(q) 的符号（本仓 RamareParityIdentityKit 仅形式化该初等有限和 Cauchy-Schwarz 步骤，未形式化 Type II 估计本身）。取 c = 1_Prime 并对另一素数作 Vaughan 分解，综述提出 p + 2 = p_1...p_k·q 候选渐近公式及 GRH + 大移位转移下的 N = p + a·q 候选推论（尚未经完整证明核验）。",
       "quantitative_barrier": "当 k = 0 时块乘积集退化为 {1}，双线性伸缩图消失，故无法压至纯素数 N = p + q；需独立核验 Lichtman Propositions 8.2/9.1、Vaughan 分解区间对齐及最小 k 值。",
-      "toolkit_symbols": ["GoldbachCircleToolkit.ramare_marked_pointwise", "GoldbachCircleToolkit.cofactor_cauchy_schwarz_support", "GoldbachCircleToolkit.cofactor_cauchy_schwarz_prime_indicator"],
+      "toolkit_symbols": ["GoldbachCircleToolkit.RamareParity.ramare_marked_pointwise", "GoldbachCircleToolkit.RamareParity.cofactor_cauchy_schwarz_support", "GoldbachCircleToolkit.RamareParity.cofactor_cauchy_schwarz_prime_indicator"],
       "tags": ["candidate", "Lichtman", "OpenAI-011", "Ramare", "exact-omega", "shifted-primes"]
     },
     {
@@ -149,7 +149,7 @@
       "title": "引理 M（Lemma M）：GRH 下素数倍目标平均的反射 Liouville 相关性幂次节省",
       "summary": "对 P ≥ N^η，有 |∑_{P<p≤2P} C(pN)| ≪ π(P)·PN·P^(-1/5)·(PN)^ε，其中 C(M) = ∑_{0<m<M} λ(m)λ(M-m)。",
       "quantitative_barrier": "证明仅用圆法 + Vinogradov 素数指数和界 + Gallagher 引理 + GRH 下 ∑ λ(n)χ(n) 界（适合直接转 Lean 形式化）；但乘子需 P ≥ N^η，尚不足以供给伸缩图所需的 N^{o(1)} 乘子。",
-      "toolkit_symbols": ["GoldbachCircleToolkit.reflected_liouville_dilation_eq", "GoldbachCircleToolkit.vinogradov_reciprocal_sum"],
+      "toolkit_symbols": ["GoldbachCircleToolkit.RamareParity.reflected_liouville_dilation_eq", "GoldbachCircleToolkit.vinogradov_reciprocal_sum"],
       "tags": ["Lemma-M", "Liouville", "GRH", "Gallagher", "Vinogradov"]
     },
     {
@@ -177,7 +177,7 @@
       "title": "固定大偶数 N 上的移位 Möbius 相消 ∑_{p<N} μ(N-p) = o(π(N)) 与反射二点 Chowla C(N) ≪ N(log N)^(-c)",
       "summary": "对应主站 2026-12-02 新增的 63 题破奇偶路线（Lü-Wang-Wu Remark 3 / Lichtman 框架大移位版）。",
       "quantitative_barrier": "核心缺口为大移位转移（Shift Transfer）：移位 h = N 使伸缩图行列式满足 bmn ≡ ars (mod N)，需以模 N Kloosterman 和及模 N 剩余类方差替代固定移位的逐弧界。",
-      "toolkit_symbols": ["GoldbachCircleToolkit.dilation_determinant_identity", "GoldbachCircleToolkit.dilation_determinant_modEq_target"],
+      "toolkit_symbols": ["GoldbachCircleToolkit.RamareParity.dilation_determinant_identity", "GoldbachCircleToolkit.RamareParity.dilation_determinant_modEq_target"],
       "tags": ["shift-transfer", "Kloosterman", "Chowla", "Lue-Wang-Wu", "Lichtman"]
     }
   ]

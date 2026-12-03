@@ -25,6 +25,7 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_DB = REPO_ROOT / "docs" / "route_barriers_2026.json"
+MAX_VERIFY_N = 5000
 
 
 def load_entries(db_path: Path) -> list[dict[str, object]]:
@@ -141,7 +142,7 @@ def verify_identities(n_target: int, dilation_d: int = 3) -> dict[str, object]:
 
     pan_err = abs(g_weighted - (part_i + region_q))
 
-    # 2. Marked / unmarked binary cancellation with block primes in [2, isqrt(N)]
+    # 2. Marked / unmarked binary cancellation with toy block divisors in [2, isqrt(isqrt(N))]
     block_bound = max(2, math.isqrt(math.isqrt(n_target)))
     marked = [False] * n_target
     for k in range(1, n_target):
@@ -196,10 +197,28 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--query", default=None, help="Case-insensitive substring search across title/summary/barrier/tags")
     ap.add_argument("--category", default=None, help="Filter by category (e.g. parity-sieve, 2026-candidate, provable-target)")
     ap.add_argument("--status", default=None, help="Filter by status (blocked, candidate-new, audited-ready, likely-provable, open-route)")
-    ap.add_argument("--verify-identities", type=int, default=None, metavar="EVEN_N", help="Verify exact identities at even N >= 4")
+    ap.add_argument(
+        "--verify-identities",
+        type=int,
+        default=None,
+        metavar="EVEN_N",
+        help=f"Verify exact identities at even N >= 4 (default cap {MAX_VERIFY_N}; O(N * d(N)^2) work)",
+    )
+    ap.add_argument(
+        "--allow-large",
+        action="store_true",
+        help=f"Allow --verify-identities above the {MAX_VERIFY_N} safety cap",
+    )
     args = ap.parse_args(argv)
 
     if args.verify_identities is not None:
+        if args.verify_identities > MAX_VERIFY_N and not args.allow_large:
+            print(
+                f"error: --verify-identities {args.verify_identities} exceeds default cap {MAX_VERIFY_N} "
+                "(O(N * d(N)^2) divisor-pair work); pass --allow-large to override",
+                file=sys.stderr,
+            )
+            return 2
         report = verify_identities(args.verify_identities)
         print(json.dumps(report, ensure_ascii=False, indent=2))
         return 0 if bool(report["ok"]) else 1

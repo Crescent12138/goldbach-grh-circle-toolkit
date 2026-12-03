@@ -384,17 +384,17 @@
       "id": "RamareParityIdentityKit",
       "kind": "lean",
       "stage": "sieve-linnik",
-      "summary": "Ramaré 块因子分解、余因子符号盲性 Cauchy–Schwarz 界（含素数示性特化）、标记/未标记对消、潘承洞双 Möbius 区域拆分、偶/奇特征对偶相关性、Liouville 伸缩不变性与伸缩图行列式同余",
+      "summary": "围绕 Ramaré 分解、潘承洞双 Möbius 区域拆分、偶/奇特征正交化、Mathlib Liouville 函数与共享余因子行列式的初等恒等式及过滤有限和 Cauchy–Schwarz 不等式（不含 2026 Type II 色散估计本身）",
       "path": "lean/GoldbachCircleToolkit/RamareParityIdentityKit.lean",
       "symbols": [
-        "cofactor_cauchy_schwarz_support",
-        "cofactor_cauchy_schwarz_prime_indicator",
-        "marked_unmarked_binary_cancellation",
-        "pan_double_moebius_goldbach_identity",
-        "even_sub_odd_dirichletChar_normSq_eq",
-        "reflected_liouville_dilation_eq",
-        "sum_divisors_liouvilleInt_eq_sq_indicator",
-        "dilation_determinant_modEq_target"
+        "RamareParity.cofactor_cauchy_schwarz_support",
+        "RamareParity.cofactor_cauchy_schwarz_prime_indicator",
+        "RamareParity.marked_unmarked_binary_cancellation",
+        "RamareParity.pan_double_moebius_goldbach_identity",
+        "RamareParity.even_sub_odd_dirichletChar_normSq_eq",
+        "RamareParity.reflected_liouville_dilation_eq",
+        "RamareParity.sum_divisors_liouville_eq_sq_indicator",
+        "RamareParity.dilation_determinant_modEq_target"
       ],
       "references": [
         "docs/PARITY_BARRIERS_AND_2026_ROUTES.md",
@@ -1019,7 +1019,7 @@
       "id": "PARITY_BARRIERS_AND_2026_ROUTES",
       "kind": "document",
       "stage": "discover",
-      "summary": "哥德巴赫五类受阻路线排雷图谱、2026 加权伸缩图余因子符号脱耦机制与候选靶点指南",
+      "summary": "哥德巴赫五类受阻路线排雷图谱、围绕 2026 加权伸缩图框架的初等恒等式边界说明与未证候选靶点指南",
       "path": "docs/PARITY_BARRIERS_AND_2026_ROUTES.md",
       "references": [
         "docs/route_barriers_2026.json",

@@ -2,35 +2,41 @@
 Copyright (c) 2026 Crescent12138. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 
-Pure-Mathlib Lean 4.36.0 toolkit for Ramare block-factor decompositions,
-cofactor sign-blind Cauchy-Schwarz bounds, marked-unmarked binary cancellation,
+Elementary algebraic, combinatoric, character-orthogonality, and filtered
+Cauchy-Schwarz identities surrounding Ramare block-factor decompositions,
 Pan Chengdong double-Moebius region splits, even-odd Dirichlet character
-opposite-class orthogonality, reflected Liouville dilation identities, and
-weighted dilation-graph determinant congruences.
+opposite-class correlations, Mathlib's `ArithmeticFunction.liouville` function,
+and shared-cofactor determinant congruences.
 
-Provenance & Mathematical Context (independently formalized in pure Mathlib):
-  - Section 1 (Ramare Marked Decomposition & Cofactor Sign-Blindness):
-    formalizes the structural cofactor Cauchy-Schwarz step behind 2026
-    weighted dilation-graph parity-breaking estimates (Lichtman arXiv:2611.28392
-    Section 6; Lue-Wang-Wu arXiv:2610.20242) and its prime-cofactor
-    specialization from the 3 December 2026 Goldbach route synthesis.
-  - Section 2 (Prime Unmarkedness & Marked-Unmarked Binary Cancellation):
-    formalizes why splitting a binary sum into marked and unmarked pieces leaves
-    pure-prime representations untouched and cancels identically.
-  - Section 3 (Pan Chengdong Double-Moebius Identity & Region Q Split):
-    formalizes the prime-free von Mangoldt convolution identity and its exact
-    partition into Part I (min divisor <= D) and Region Q / R_3 (both > D).
-  - Section 4 (Even vs. Odd Dirichlet Character Orthogonality):
-    proves the exact opposite-class correlation formula
-    (sum_{even} - sum_{odd}) ||psi(chi)||^2 = totient(D) * sum_a w(a) * conj(w(-a))
-    together with the universal Cauchy-Schwarz lower barrier.
-  - Section 5 (Reflected Liouville Dilation & Square-Indicator Convolution):
-    proves C(dN; d | m) = C(N) and sum_{d | k} lambda(d) = 1_{IsSquare(k)}.
-  - Section 6 (Weighted Dilation-Graph Determinant Congruence):
-    proves b*m*n - a*r*s = h*(a - b) and its mod-N reduction at shift h = N.
+Scope Note (Accuracy & Non-Overclaim):
+  These theorems formalize ONLY the exact elementary identities and finite-sum
+  Cauchy-Schwarz inequalities around the Ramare / Pan / dilation-graph methods.
+  They do NOT formalize Lichtman's (`arXiv:2611.28392`) or Lue-Wang-Wu's
+  (`arXiv:2610.20242`) analytic Type II bilinear dispersion estimates, major or
+  minor arc bounds, or the shifted-prime / `N = p + a * q` asymptotic formulas.
+
+Sections:
+  1. Ramare pointwise divisor split & filtered Cauchy-Schwarz (`markMultiplicity`,
+     `ramare_marked_pointwise`, `norm_ramare_weight_le`,
+     `cofactor_cauchy_schwarz_support`, `cofactor_cauchy_schwarz_unit`,
+     `cofactor_cauchy_schwarz_prime_indicator`).
+  2. Prime unmarkedness & marked-unmarked binary convolution cancellation
+     (`prime_unmarked_of_gt_block`, `marked_unmarked_binary_cancellation`).
+  3. Pan Chengdong prime-free double-Moebius identity & Region Q split
+     (`pan_double_moebius_goldbach_identity`, `pan_divisor_region_split`).
+  4. Even vs. odd Dirichlet character opposite-class orthogonality
+     (`dirichletChar_neg_one_eq_one_or_neg_one`,
+     `even_sub_odd_dirichletChar_normSq_eq`,
+     `opposite_unit_correlation_ge_neg_sq_sum`).
+  5. Reflected `ArithmeticFunction.liouville` dilation invariance & `1 * lambda`
+     square-indicator identity (`liouville_sq_eq_one`,
+     `reflected_liouville_dilation_eq`, `sum_divisors_liouville_eq_sq_indicator`,
+     `liouville_conv_shifted_eq_squares`).
+  6. Shared-cofactor linear determinant identity & mod-target congruence
+     (`dilation_determinant_identity`, `dilation_determinant_modEq_target`).
 
 Depends ONLY on Mathlib (zero external assumptions; strictly standard kernel
-foundations [propext, Classical.choice, Quot.sound]).
+foundations `[propext, Classical.choice, Quot.sound]`).
 Static-guard clean: no double quotes, no guillemets, no percent operator.
 -/
 import Mathlib
@@ -40,9 +46,9 @@ section RamareParityIdentityKitSection
 open Finset
 open scoped BigOperators Classical Pointwise
 
-namespace GoldbachCircleToolkit
+namespace GoldbachCircleToolkit.RamareParity
 
-/-! ## Section 1: Ramare Block-Factor Identity & Cofactor Sign-Blind Cauchy-Schwarz -/
+/-! ## Section 1: Ramare Pointwise Split & Filtered Finite-Sum Cauchy-Schwarz -/
 
 /-- Number of block-factor candidates `a ∈ A` dividing `v`. -/
 def markMultiplicity (A : Finset ℕ) (v : ℕ) : ℕ :=
@@ -66,10 +72,11 @@ theorem norm_ramare_weight_le {m : ℕ} (hm : 1 ≤ m) (x : ℂ) :
   have hmR : (1 : ℝ) ≤ (m : ℝ) := by exact_mod_cast hm
   exact div_le_self (norm_nonneg x) hmR
 
-/-- Cofactor-blind Cauchy-Schwarz inequality with support refinement:
+/-- Elementary filtered finite-sum Cauchy-Schwarz inequality:
 if `c` vanishes outside `P` on `Q` and satisfies `‖c q‖ ≤ B` on `P`, then
-`‖∑_{q ∈ Q} c(q) S(q)‖² ≤ B² · |Q.filter P| · ∑_{q ∈ Q} ‖S(q)‖²`,
-independently of any sign cancellation in `c`. -/
+`‖∑_{q ∈ Q} c(q) S(q)‖² ≤ B² · |Q.filter P| · ∑_{q ∈ Q} ‖S(q)‖²`.
+Note: this is an elementary Cauchy-Schwarz step; estimating `∑_{q ∈ Q} ‖S(q)‖²`
+itself requires a separate analytic Type II bound not formalized here. -/
 theorem cofactor_cauchy_schwarz_support {ι : Type*} (Q : Finset ι)
     (P : ι → Prop) [DecidablePred P] (c S : ι → ℂ) {B : ℝ} (_hB : 0 ≤ B)
     (hsupp : ∀ q ∈ Q, ¬ P q → c q = 0)
@@ -110,8 +117,7 @@ theorem cofactor_cauchy_schwarz_support {ι : Type*} (Q : Finset ι)
       (mul_nonneg (sq_nonneg B) (Nat.cast_nonneg _))
   exact (hsq1.trans hcs).trans hmul
 
-/-- Unit-bounded cofactor Cauchy-Schwarz (`‖c q‖ ≤ 1`), showing that any bilinear bound on
-`∑_{q ∈ Q} ‖S q‖²` applies uniformly to every bounded cofactor weight `c`. -/
+/-- Unit-bounded finite-sum Cauchy-Schwarz (`‖c q‖ ≤ 1`). -/
 theorem cofactor_cauchy_schwarz_unit {ι : Type*} (Q : Finset ι)
     (c S : ι → ℂ) (hbnd : ∀ q ∈ Q, ‖c q‖ ≤ 1) :
     ‖∑ q ∈ Q, c q * S q‖ ^ 2 ≤ (Q.card : ℝ) * ∑ q ∈ Q, ‖S q‖ ^ 2 := by
@@ -119,8 +125,7 @@ theorem cofactor_cauchy_schwarz_unit {ι : Type*} (Q : Finset ι)
     (fun _ _ ht => False.elim (ht trivial)) (fun q hq _ => hbnd q hq)
   simpa using h
 
-/-- Prime-cofactor specialization (`c = 1_{Nat.Prime}`): bounds the prime-cofactor sum purely
-in terms of the prime count in `Q` and the sign-free second moment `∑_{q ∈ Q} ‖S q‖²`. -/
+/-- Elementary finite-sum Cauchy-Schwarz specialized to `Q.filter Nat.Prime`. -/
 theorem cofactor_cauchy_schwarz_prime_indicator (Q : Finset ℕ) (S : ℕ → ℂ) :
     ‖∑ q ∈ Q.filter Nat.Prime, S q‖ ^ 2 ≤
       ((Q.filter Nat.Prime).card : ℝ) * ∑ q ∈ Q, ‖S q‖ ^ 2 := by
@@ -138,7 +143,7 @@ theorem cofactor_cauchy_schwarz_prime_indicator (Q : Finset ℕ) (S : ℕ → �
 /-! ## Section 2: Prime Unmarkedness & Marked-Unmarked Binary Convolution Cancellation -/
 
 /-- Any prime `p` strictly exceeding all block elements `a ∈ A` (with `1 < a`) has
-`markMultiplicity A p = 0` (every prime above the block upper bound is unmarked). -/
+`markMultiplicity A p = 0`. -/
 theorem prime_unmarked_of_gt_block {A : Finset ℕ} {p : ℕ} (hp : Nat.Prime p)
     (hA : ∀ a ∈ A, 1 < a ∧ a < p) :
     markMultiplicity A p = 0 := by
@@ -150,7 +155,7 @@ theorem prime_unmarked_of_gt_block {A : Finset ℕ} {p : ℕ} (hp : Nat.Prime p)
   · exact Nat.lt_irrefl _ ha1
   · exact Nat.lt_irrefl _ hap
 
-/-- Exact marked-unmarked cancellation identity for binary additive convolutions:
+/-- Exact marked-unmarked algebraic cancellation for binary additive convolutions:
 subtracting the marked-total and unmarked-marked cross sums from the full binary sum
 leaves identically the purely unmarked binary sum. -/
 theorem marked_unmarked_binary_cancellation (N : ℕ) (M : ℕ → Prop) [DecidablePred M]
@@ -169,8 +174,8 @@ theorem marked_unmarked_binary_cancellation (N : ℕ) (M : ℕ → Prop) [Decida
 
 /-! ## Section 3: Pan Chengdong Prime-Free Double-Moebius Identity & Region Q Split -/
 
-/-- Prime-free double-Moebius representation of the weighted Goldbach sum `G(N)`:
-`∑_{1 ≤ n < N} Λ(n) Λ(N - n) = ∑_{1 ≤ n < N} (∑_{d ∣ n} μ(d) log d) (∑_{d' ∣ N - n} μ(d') log d')`. -/
+/-- Prime-free double-Moebius representation of the weighted Goldbach sum `G(N)`
+via `Λ(k) = -∑_{d ∣ k} μ(d) log d`. -/
 theorem pan_double_moebius_goldbach_identity (N : ℕ) :
     (∑ n ∈ Finset.Ico 1 N,
         ArithmeticFunction.vonMangoldt n * ArithmeticFunction.vonMangoldt (N - n)) =
@@ -217,9 +222,9 @@ theorem dirichletChar_neg_one_eq_one_or_neg_one {D : ℕ} [NeZero D]
     rw [sq, ← map_mul, neg_one_mul, neg_neg, map_one]
   exact sq_eq_one_iff.mp hsq
 
-/-- Exact opposite-class character parity identity:
+/-- Exact opposite-class Dirichlet character orthogonality identity:
 `∑_{χ(-1)=1} ‖ψ(χ)‖² - ∑_{χ(-1)=-1} ‖ψ(χ)‖² = φ(D) · ∑_{a ∈ (ZMod D)ˣ} w(a) · star(w(-a))`,
-valid for ALL `D ≥ 1` (including `D = 1, 2`). -/
+valid for all `D ≥ 1` (including `D = 1, 2`). -/
 theorem even_sub_odd_dirichletChar_normSq_eq {D : ℕ} [NeZero D]
     (w : (ZMod D)ˣ → ℂ) :
     let ψ : DirichletCharacter ℂ D → ℂ :=
@@ -306,8 +311,7 @@ theorem even_sub_odd_dirichletChar_normSq_eq {D : ℕ} [NeZero D]
       ite_eq_left (mem_univ (-a))]
   rw [Finset.sum_congr rfl (fun a _ => houter a), ← Finset.mul_sum]
 
-/-- Real-valued opposite-class correlation universal Cauchy-Schwarz lower bound
-`-∑_a w(a)² ≤ ∑_a w(a) w(-a)` (corresponding to correlation ≥ -1). -/
+/-- Real-valued opposite-class Cauchy-Schwarz lower bound `-∑_a w(a)² ≤ ∑_a w(a) w(-a)`. -/
 theorem opposite_unit_correlation_ge_neg_sq_sum {D : ℕ} [NeZero D]
     (w : (ZMod D)ˣ → ℝ) :
     - (∑ a : (ZMod D)ˣ, w a ^ 2) ≤ ∑ a : (ZMod D)ˣ, w a * w (-a) := by
@@ -324,38 +328,21 @@ theorem opposite_unit_correlation_ge_neg_sq_sum {D : ℕ} [NeZero D]
       _ _ (fun _ => rfl)
   linarith
 
-/-! ## Section 5: Reflected Liouville Dilation Invariance & Square-Indicator Convolution -/
+/-! ## Section 5: `ArithmeticFunction.liouville` Dilation Invariance & `1 * λ = 1_{IsSquare}` -/
 
-/-- Prime-factor multiplicity `Ω(n)` defined via `n.factorization`. -/
-def bigOmegaNat (n : ℕ) : ℕ :=
-  n.factorization.sum (fun _ k => k)
-
-/-- Integer-valued Liouville function `λ(n) = (-1)^Ω(n)` for `n ≥ 1` (with `λ(0) = 0`). -/
-def liouvilleInt (n : ℕ) : ℤ :=
-  if n = 0 then 0 else (-1 : ℤ) ^ bigOmegaNat n
-
-theorem bigOmegaNat_mul {a b : ℕ} (ha : a ≠ 0) (hb : b ≠ 0) :
-    bigOmegaNat (a * b) = bigOmegaNat a + bigOmegaNat b := by
-  unfold bigOmegaNat
-  rw [Nat.factorization_mul ha hb]
-  exact Finsupp.sum_add_index' (fun _ => rfl) (fun _ _ _ => rfl)
-
-theorem liouvilleInt_mul {a b : ℕ} (ha : a ≠ 0) (hb : b ≠ 0) :
-    liouvilleInt (a * b) = liouvilleInt a * liouvilleInt b := by
-  have hab : a * b ≠ 0 := mul_ne_zero ha hb
-  simp only [liouvilleInt, ha, hb, hab, ↓reduceIte, bigOmegaNat_mul ha hb, pow_add]
-
-theorem liouvilleInt_sq_eq_one {d : ℕ} (hd : d ≠ 0) :
-    liouvilleInt d * liouvilleInt d = 1 := by
-  simp only [liouvilleInt, hd, ↓reduceIte, ← mul_pow]
+/-- For every nonzero natural number `d`, `λ(d) * λ(d) = 1`. -/
+theorem liouville_sq_eq_one {d : ℕ} (hd : d ≠ 0) :
+    ArithmeticFunction.liouville d * ArithmeticFunction.liouville d = 1 := by
+  rw [ArithmeticFunction.liouville_apply hd, ← mul_pow]
   norm_num
 
 /-- Exact dilation invariance of reflected Liouville correlations:
 `∑_{1 ≤ m < dN, d ∣ m} λ(m) λ(dN - m) = ∑_{1 ≤ a < N} λ(a) λ(N - a)` for all `d ≥ 1`. -/
 theorem reflected_liouville_dilation_eq {d N : ℕ} (hd : 1 ≤ d) :
     (∑ m ∈ (Finset.Ico 1 (d * N)).filter (d ∣ ·),
-        liouvilleInt m * liouvilleInt (d * N - m)) =
-      ∑ a ∈ Finset.Ico 1 N, liouvilleInt a * liouvilleInt (N - a) := by
+        ArithmeticFunction.liouville m * ArithmeticFunction.liouville (d * N - m)) =
+      ∑ a ∈ Finset.Ico 1 N,
+        ArithmeticFunction.liouville a * ArithmeticFunction.liouville (N - a) := by
   have hd0 : d ≠ 0 := Nat.ne_of_gt (Nat.lt_of_lt_of_le Nat.zero_lt_one hd)
   symm
   refine Finset.sum_bij (fun a _ => d * a) ?_ ?_ ?_ ?_
@@ -378,15 +365,14 @@ theorem reflected_liouville_dilation_eq {d N : ℕ} (hd : 1 ≤ d) :
     have hkN : k < N := lt_of_mul_lt_mul_left hmkN (Nat.zero_le d)
     exact ⟨k, Finset.mem_Ico.mpr ⟨hk1, hkN⟩, rfl⟩
   · intro a ha
-    rcases Finset.mem_Ico.mp ha with ⟨ha1, haN⟩
-    have ha0 : a ≠ 0 := Nat.ne_of_gt (Nat.lt_of_lt_of_le Nat.zero_lt_one ha1)
-    have hsub0 : N - a ≠ 0 := Nat.sub_ne_zero_of_lt haN
     have hsub : d * N - d * a = d * (N - a) := (Nat.mul_sub_left_distrib d N a).symm
-    rw [hsub, liouvilleInt_mul hd0 ha0, liouvilleInt_mul hd0 hsub0]
-    calc liouvilleInt a * liouvilleInt (N - a)
-        = (liouvilleInt d * liouvilleInt d) * (liouvilleInt a * liouvilleInt (N - a)) := by
-            rw [liouvilleInt_sq_eq_one hd0, one_mul]
-      _ = (liouvilleInt d * liouvilleInt a) * (liouvilleInt d * liouvilleInt (N - a)) := by ring
+    rw [hsub, ArithmeticFunction.liouville_apply_mul, ArithmeticFunction.liouville_apply_mul]
+    calc ArithmeticFunction.liouville a * ArithmeticFunction.liouville (N - a)
+        = (ArithmeticFunction.liouville d * ArithmeticFunction.liouville d) *
+            (ArithmeticFunction.liouville a * ArithmeticFunction.liouville (N - a)) := by
+            rw [liouville_sq_eq_one hd0, one_mul]
+      _ = (ArithmeticFunction.liouville d * ArithmeticFunction.liouville a) *
+            (ArithmeticFunction.liouville d * ArithmeticFunction.liouville (N - a)) := by ring
 
 private lemma alternating_ones_sum (e : ℕ) :
     (∑ j ∈ Finset.range (e + 1), (-1 : ℤ) ^ j) = if Even e then 1 else 0 := by
@@ -414,27 +400,22 @@ private lemma alternating_ones_sum (e : ℕ) :
         norm_num
       omega
 
-private lemma liouvilleInt_prime_pow {p : ℕ} (hp : Nat.Prime p) (j : ℕ) :
-    liouvilleInt (p ^ j) = (-1 : ℤ) ^ j := by
-  induction j with
-  | zero => simp [liouvilleInt, bigOmegaNat]
-  | succ k ih =>
-    rw [pow_succ, liouvilleInt_mul (pow_ne_zero k hp.ne_zero) hp.ne_zero, ih]
-    have hp1 : liouvilleInt p = -1 := by
-      simp [liouvilleInt, hp.ne_zero, bigOmegaNat, hp.factorization]
-    rw [hp1, pow_succ]
+private lemma liouville_prime_pow {p : ℕ} (hp : Nat.Prime p) (j : ℕ) :
+    ArithmeticFunction.liouville (p ^ j) = (-1 : ℤ) ^ j := by
+  rw [ArithmeticFunction.liouville_apply (pow_ne_zero j hp.ne_zero),
+    ArithmeticFunction.cardFactors_apply_prime_pow hp]
 
-/-- Exact divisor sum of Liouville's function (`1 * λ = 1_{IsSquare}`):
+/-- Exact divisor sum of Mathlib's Liouville function (`1 * λ = 1_{IsSquare}`):
 for every `n ≥ 1`, `∑_{d ∣ n} λ(d) = 1` if `n` is a square and `0` otherwise. -/
-theorem sum_divisors_liouvilleInt_eq_sq_indicator {n : ℕ} (hn : 1 ≤ n) :
-    (∑ d ∈ n.divisors, liouvilleInt d) = if IsSquare n then 1 else 0 := by
+theorem sum_divisors_liouville_eq_sq_indicator {n : ℕ} (hn : 1 ≤ n) :
+    (∑ d ∈ n.divisors, ArithmeticFunction.liouville d) = if IsSquare n then 1 else 0 := by
   induction n using Nat.strong_induction_on with
   | ind n ih =>
     by_cases hn1 : n = 1
     · subst hn1
       have hsq1 : IsSquare (1 : ℕ) := ⟨1, rfl⟩
       rw [ite_eq_left hsq1]
-      simp [liouvilleInt, bigOmegaNat]
+      simp [ArithmeticFunction.liouville_apply_one]
     · have hn0 : n ≠ 0 := Nat.ne_of_gt (Nat.lt_of_lt_of_le Nat.zero_lt_one hn)
       let p := n.minFac
       have hp : Nat.Prime p := Nat.minFac_prime hn1
@@ -462,7 +443,6 @@ theorem sum_divisors_liouvilleInt_eq_sq_indicator {n : ℕ} (hn : 1 ≤ n) :
           _ < p ^ e * m := Nat.mul_lt_mul_of_pos_right
               (Nat.lt_of_lt_of_le (by decide : 1 < 2) hpe_ge2)
               (Nat.lt_of_lt_of_le Nat.zero_lt_one hm_pos)
-      -- Use Mathlib's `Nat.divisors_mul` directly!
       have hdiv_prod : n.divisors = image (fun x : ℕ × ℕ => x.1 * x.2)
           ((p ^ e).divisors ×ˢ m.divisors) := by
         rw [← hpe_mul_m, Nat.divisors_mul]
@@ -490,20 +470,21 @@ theorem sum_divisors_liouvilleInt_eq_sq_indicator {n : ℕ} (hn : 1 ≤ n) :
             _ = x₂.1 * x₂.2 := heq
         have heq2 : x₁.2 = x₂.2 := mul_left_cancel₀ hx2_ne0 heq_mul
         exact Prod.ext heq1 heq2
-      have hsplit : (∑ d ∈ n.divisors, liouvilleInt d) =
-          (∑ d₁ ∈ (p ^ e).divisors, liouvilleInt d₁) * (∑ d₂ ∈ m.divisors, liouvilleInt d₂) := by
+      have hsplit : (∑ d ∈ n.divisors, ArithmeticFunction.liouville d) =
+          (∑ d₁ ∈ (p ^ e).divisors, ArithmeticFunction.liouville d₁) *
+            (∑ d₂ ∈ m.divisors, ArithmeticFunction.liouville d₂) := by
         rw [hdiv_prod, Finset.sum_image hinj, Finset.sum_mul_sum, ← Finset.sum_product']
-        refine Finset.sum_congr rfl (fun x hx => ?_)
-        rcases Finset.mem_product.mp hx with ⟨hx1, hx2⟩
-        exact liouvilleInt_mul (Nat.pos_of_mem_divisors hx1).ne'
-          (Nat.pos_of_mem_divisors hx2).ne'
-      have hpe_sum : (∑ d₁ ∈ (p ^ e).divisors, liouvilleInt d₁) = if Even e then 1 else 0 := by
+        refine Finset.sum_congr rfl (fun x _ => ?_)
+        exact ArithmeticFunction.liouville_apply_mul x.1 x.2
+      have hpe_sum : (∑ d₁ ∈ (p ^ e).divisors, ArithmeticFunction.liouville d₁) =
+          if Even e then 1 else 0 := by
         rw [Nat.divisors_prime_pow hp, Finset.sum_map]
         simp only [Function.Embedding.coeFn_mk]
-        have hfn : ∀ j ∈ Finset.range (e + 1), liouvilleInt (p ^ j) = (-1 : ℤ) ^ j :=
-          fun j _ => liouvilleInt_prime_pow hp j
+        have hfn : ∀ j ∈ Finset.range (e + 1), ArithmeticFunction.liouville (p ^ j) = (-1 : ℤ) ^ j :=
+          fun j _ => liouville_prime_pow hp j
         rw [Finset.sum_congr rfl hfn, alternating_ones_sum]
-      have hm_sum : (∑ d₂ ∈ m.divisors, liouvilleInt d₂) = if IsSquare m then 1 else 0 :=
+      have hm_sum : (∑ d₂ ∈ m.divisors, ArithmeticFunction.liouville d₂) =
+          if IsSquare m then 1 else 0 :=
         ih m hm_lt hm_pos
       rw [hsplit, hpe_sum, hm_sum]
       have hsq_iff : IsSquare n ↔ (Even e ∧ IsSquare m) := by
@@ -540,32 +521,34 @@ theorem sum_divisors_liouvilleInt_eq_sq_indicator {n : ℕ} (hn : 1 ≤ n) :
       · have hnsq : ¬ IsSquare n := fun h => hev (hsq_iff.mp h).1
         rw [ite_eq_right hev, ite_eq_right hnsq]; simp
 
-/-- Shifted convolution identity (`writeup §4.3 #5`):
+/-- Shifted convolution identity:
 `∑_{1 ≤ k < N} (∑_{d ∣ k} λ(d)) f(N - k) = ∑_{1 ≤ k < N, IsSquare k} f(N - k)`. -/
 theorem liouville_conv_shifted_eq_squares (N : ℕ) (f : ℕ → ℝ) :
-    (∑ k ∈ Finset.Ico 1 N, (∑ d ∈ k.divisors, (liouvilleInt d : ℝ)) * f (N - k)) =
+    (∑ k ∈ Finset.Ico 1 N,
+        (∑ d ∈ k.divisors, (ArithmeticFunction.liouville d : ℝ)) * f (N - k)) =
       ∑ k ∈ (Finset.Ico 1 N).filter IsSquare, f (N - k) := by
   rw [Finset.sum_filter]
   refine Finset.sum_congr rfl (fun k hk => ?_)
   have hk1 : 1 ≤ k := (Finset.mem_Ico.mp hk).1
-  have h := sum_divisors_liouvilleInt_eq_sq_indicator hk1
-  have hR : (∑ d ∈ k.divisors, (liouvilleInt d : ℝ)) = if IsSquare k then 1 else 0 := by
+  have h := sum_divisors_liouville_eq_sq_indicator hk1
+  have hR : (∑ d ∈ k.divisors, (ArithmeticFunction.liouville d : ℝ)) =
+      if IsSquare k then 1 else 0 := by
     exact_mod_cast h
   rw [hR]
   by_cases hsq : IsSquare k <;> simp [hsq]
 
-/-! ## Section 6: Weighted Dilation-Graph Determinant Congruence (`b*m*n - a*r*s = h*(a - b)`) -/
+/-! ## Section 6: Shared-Cofactor Linear Determinant Identity (`b*m*n - a*r*s = h*(a - b)`) -/
 
-/-- Exact determinant identity for shared-cofactor pairs in weighted dilation graphs:
+/-- Elementary linear determinant identity for shared-cofactor pairs:
 if `m * n + h = a * q` and `r * s + h = b * q`, then `b * m * n - a * r * s = h * (a - b)`. -/
 theorem dilation_determinant_identity {a b m n r s q h : ℤ}
     (h1 : m * n + h = a * q) (h2 : r * s + h = b * q) :
     b * m * n - a * r * s = h * (a - b) := by
   linear_combination b * h1 - a * h2
 
-/-- Fixed-target shift specialization (`h = N`): when the shift equals the target `N`,
-any shared-cofactor pair `m * n + N = a * q`, `r * s + N = b * q` forces the determinant
-congruence `b * m * n ≡ a * r * s [ZMOD N]`. -/
+/-- Fixed-target shift specialization (`h = N`): when the shift equals `N`,
+any shared-cofactor pair `m * n + N = a * q`, `r * s + N = b * q` satisfies
+`b * m * n ≡ a * r * s [ZMOD N]`. -/
 theorem dilation_determinant_modEq_target {a b m n r s q N : ℤ}
     (h1 : m * n + N = a * q) (h2 : r * s + N = b * q) :
     b * m * n ≡ a * r * s [ZMOD N] := by
@@ -574,6 +557,6 @@ theorem dilation_determinant_modEq_target {a b m n r s q N : ℤ}
   have hdet := dilation_determinant_identity h1 h2
   linarith
 
-end GoldbachCircleToolkit
+end GoldbachCircleToolkit.RamareParity
 
 end RamareParityIdentityKitSection

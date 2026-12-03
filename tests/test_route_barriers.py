@@ -61,6 +61,10 @@ class RouteBarriersTest(unittest.TestCase):
             self.assertLessEqual(report["marked_cancellation_abs_err"], 1e-8)
             self.assertLessEqual(report["squares_conv_abs_err"], 1e-8)
 
+        capped = self._run_cli("--verify-identities", "6000")
+        self.assertEqual(capped.returncode, 2)
+        self.assertIn("--allow-large", capped.stderr)
+
 
 if __name__ == "__main__":
     unittest.main()
