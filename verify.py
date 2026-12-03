@@ -133,6 +133,11 @@ def discover_ordered_modules(lean_root: Path) -> list[tuple[str, Path]]:
     mods: list[tuple[str, Path]] = [
         (f"GoldbachCircleToolkit.{name}", files[name]) for name in ordered
     ]
+    examples_dir = lean_root / "Examples"
+    if examples_dir.is_dir():
+        for ex_file in sorted(examples_dir.glob("*.lean")):
+            if ex_file.is_file():
+                mods.append((f"Examples.{ex_file.stem}", ex_file))
     examples_path = lean_root / "Examples.lean"
     if examples_path.is_file():
         mods.append(("Examples", examples_path))
