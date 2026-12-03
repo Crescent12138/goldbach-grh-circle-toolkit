@@ -52,7 +52,13 @@ private lemma integral_cpow_neg_sub_one {a b : ℝ} (ha : 0 < a) (hab : a ≤ b)
 
 /-- **Complex-Exponent Abel Summation for Dirichlet Partial Sums**:
 For every `f : ℕ → ℂ`, `N : ℕ` with `1 ≤ N`, and `s : ℂ`,
-`∑ n ∈ Finset.Icc 1 N, f n * (n : ℂ) ^ (-s) = (∑ n ∈ Finset.Icc 1 N, f n) * (N : ℂ) ^ (-s) + s * ∫ u in (1 : ℝ)..(N : ℝ), (∑ n ∈ Finset.Icc 1 ⌊u⌋₊, f n) * (u : ℂ) ^ (-s - 1)`. -/
+`∑ n ∈ Finset.Icc 1 N, f n * (n : ℂ) ^ (-s) = (∑ n ∈ Finset.Icc 1 N, f n) * (N : ℂ) ^ (-s) + s * ∫ u in (1 : ℝ)..(N : ℝ), (∑ n ∈ Finset.Icc 1 ⌊u⌋₊, f n) * (u : ℂ) ^ (-s - 1)`.
+
+Note: This is the `w(u) = (u : ℂ) ^ (-s)` specialization of Mathlib's
+`sum_mul_eq_sub_integral_mul₀'` (`Mathlib/NumberTheory/AbelSummation.lean`), packaged here
+directly in `intervalIntegral` form over `(1 : ℝ)..(N : ℝ)` for complex Dirichlet tails
+(distinct from `ChebyshevKernelSieveKit.abel_sum_identity` and
+`ExplicitChebyshevMertensKit.primeRecipSumIoc_abel_eq`). -/
 theorem weighted_sum_abel (f : ℕ → ℂ) (N : ℕ) (hN : 1 ≤ N) (s : ℂ) :
     (∑ n ∈ Finset.Icc 1 N, f n * (n : ℂ) ^ (-s)) =
       (∑ n ∈ Finset.Icc 1 N, f n) * (N : ℂ) ^ (-s) +
@@ -275,10 +281,10 @@ theorem sum_rpow_neg_le_of_gt_one {σ : ℝ} (hσ : 1 < σ) (N : ℕ) :
 
 /-- **Discrepancy Tail Integrability on `[1, ∞)`**:
 If `E : ℝ → ℂ` is `AEStronglyMeasurable` on `Set.Ici (1 : ℝ)` and satisfies a power bound
-`‖E u‖ ≤ C * u ^ α` for all `u ≥ 1` (`0 ≤ C`), then `u ↦ E u * (u : ℂ) ^ (-s - 1)` is
+`‖E u‖ ≤ C * u ^ α` for all `u ≥ 1`, then `u ↦ E u * (u : ℂ) ^ (-s - 1)` is
 `IntegrableOn` `Set.Ici (1 : ℝ)` whenever `α < s.re`. -/
 theorem discrepancyTail_integrable {E : ℝ → ℂ} {C α : ℝ} {s : ℂ}
-    (_hC : 0 ≤ C) (hα : α < s.re)
+    (hα : α < s.re)
     (hmeas : AEStronglyMeasurable E (volume.restrict (Set.Ici (1 : ℝ))))
     (hbound : ∀ u ∈ Set.Ici (1 : ℝ), ‖E u‖ ≤ C * u ^ α) :
     IntegrableOn (fun u : ℝ => E u * (u : ℂ) ^ (-s - 1)) (Set.Ici (1 : ℝ)) volume := by
