@@ -1,0 +1,43 @@
+{
+  "id": "KuznetsovHeckeAbstractKit",
+  "kind": "lean",
+  "stage": "harmonic",
+  "summary": "Exact Gamma0 relative index [Gamma0 q : Gamma0 z], Fricke Kloosterman phase, Ramanujan sum divisor/multiplicativity identities bridged to CongruenceVarianceCircleKit.ramanujanSum, algebraic Hecke square convolution, abstract weighted Cauchy-Schwarz assembly, and elementary gcd-divisor head/tail sums",
+  "path": "lean/GoldbachCircleToolkit/KuznetsovHeckeAbstractKit.lean",
+  "symbols": [
+    "kloosterman",
+    "fricke_phase",
+    "cR_eq_ramanujanSum",
+    "zero_frequency_eq_ramanujanSum",
+    "gamma0_relIndex_exact",
+    "hecke_square_by_index",
+    "watt_weighted_cauchy",
+    "kuznetsov_hecke_fourth_moment_assembly",
+    "oldform_fourth_moment_assembly",
+    "weil_divisor_head",
+    "weil_divisor_tail"
+  ],
+  "references": [
+    "docs/attribution.d/KuznetsovHeckeAbstractKit.md"
+  ],
+  "import": "GoldbachCircleToolkit.KuznetsovHeckeAbstractKit",
+  "imports": [
+    "Mathlib.Algebra.Field.ZMod",
+    "Mathlib.NumberTheory.ModularForms.CongruenceSubgroups",
+    "Mathlib.Algebra.BigOperators.Intervals",
+    "Mathlib.Analysis.SpecialFunctions.Complex.Log",
+    "Mathlib.Analysis.SpecialFunctions.Pow.Real",
+    "Mathlib.Data.Finset.NatDivisors",
+    "Mathlib.Data.Nat.Factorization.Induction",
+    "Mathlib.Data.Nat.Factorization.Basic",
+    "Mathlib.Data.ZMod.Units",
+    "Mathlib.NumberTheory.ArithmeticFunction.Moebius",
+    "Mathlib.Tactic.FieldSimp",
+    "Mathlib.Tactic.GCongr",
+    "Mathlib.Tactic.Linarith",
+    "Mathlib.Tactic.NormNum",
+    "Mathlib.Tactic.Positivity",
+    "Mathlib.Tactic.Ring",
+    "GoldbachCircleToolkit.CongruenceVarianceCircleKit"
+  ]
+}
