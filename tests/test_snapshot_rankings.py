@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""Offline unit tests for scripts/snapshot_rankings.py (Phase-2 S-to-D citation grader)."""
+"""Offline unit tests for scripts/snapshot_rankings.py."""
 from __future__ import annotations
 
 import json
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -26,37 +27,55 @@ class SnapshotRankingsTest(unittest.TestCase):
         up = base / "upstream"
         (tk / "lean" / "GoldbachCircleToolkit").mkdir(parents=True)
         (tk / "docs").mkdir(parents=True)
+        (tk / "scripts").mkdir(parents=True)
+        for dep in ("audit_statements.py", "lemma_index.py"):
+            shutil.copy2(REPO_ROOT / "scripts" / dep, tk / "scripts" / dep)
         (up / "lean" / "Conjectures" / "Cuts").mkdir(parents=True)
         (up / "lean" / "Conjectures" / "Goldbach").mkdir(parents=True)
 
-        # CoreKit: rich proof body, imported by HigherKit, and inlined in 3 upstream tasks -> Tier S
-        core_body = "\n".join(
-            [f"theorem core_power_bound_{i} (n : Nat) : n <= n + {i} := by omega" for i in range(1, 9)]
-            + [f"-- extra proof depth line {j}" for j in range(1, 5)]
-        )
+        # CoreKit: unbounded distinct theorems, imported by HigherKit, and copied by statement in upstream
+        core_theorems = [
+            "theorem core_sobolev_envelope (X H Q : ℕ) (hQ : 2 ≤ Q) : X + H ≤ X + H + Q := by omega",
+            "theorem core_parseval_grid (N : ℕ) (f : ℕ → ℝ) (hN : 1 ≤ N) : (0 : ℝ) ≤ (N : ℝ) ^ 2 := by positivity",
+            # Generic helper name (`mul_conj`) that also appears in upstream with a DIFFERENT statement or as a call
+            "theorem mul_conj (a b : ℕ) (hab : a ≤ b) : b - a + a = b := by omega",
+        ]
         (tk / "lean" / "GoldbachCircleToolkit" / "CoreKit.lean").write_text(
-            "import Mathlib\n" + core_body + "\n" + "\n".join(f"lemma aux_step_{k} : True := trivial" for k in range(40)) + "\n",
+            "import Mathlib\n" + "\n".join(core_theorems) + "\n",
             encoding="utf-8",
             newline="\n",
         )
-        # HigherKit: imports CoreKit
-        (tk / "lean" / "GoldbachCircleToolkit" / "HigherKit.lean").write_text(
-            "import Mathlib\nimport GoldbachCircleToolkit.CoreKit\n"
-            + "\n".join(f"theorem higher_bridge_thm_{k} : True := trivial" for k in range(6))
+
+        # PaddedCollisionKit: shares bare identifier `mul_conj` in body + 30 duplicate trivial aliases (must NOT inflate!)
+        (tk / "lean" / "GoldbachCircleToolkit" / "PaddedCollisionKit.lean").write_text(
+            "import Mathlib\n"
+            "theorem mul_conj (x : ℕ) : x + 0 = x := by simp\n"
+            + "\n".join(f"theorem padded_alias_{k} : True := trivial\n-- padding line {k}" for k in range(30))
             + "\n",
             encoding="utf-8",
             newline="\n",
         )
-        # ThinUnusedKit: 1 trivial wrapper, 0 upstream hits, 0 dependents
-        (tk / "lean" / "GoldbachCircleToolkit" / "ThinUnusedKit.lean").write_text(
-            "import Mathlib\ntheorem thin_unused_wrapper : True := trivial\n",
+
+        # HigherKit: imports CoreKit + has an intentional V2 vacuous-range statement to test HIGH hygiene audit!
+        (tk / "lean" / "GoldbachCircleToolkit" / "HigherKit.lean").write_text(
+            "import Mathlib\nimport GoldbachCircleToolkit.CoreKit\n"
+            "theorem higher_unbounded (n m : ℕ) (h : n ≤ m) : n + 1 ≤ m + 1 := by omega\n"
+            "theorem higher_bad_vacuous : ∀ x : ℕ, 100 ≤ x → x ≤ 50 → x = 0 := by omega\n",
             encoding="utf-8",
             newline="\n",
         )
+
+        # FrontierKit: 0 upstream hits, 0 internal deps, but frontier_exempt=True in catalog
+        (tk / "lean" / "GoldbachCircleToolkit" / "FrontierKit.lean").write_text(
+            "import Mathlib\ntheorem frontier_seed (n : ℕ) : n ≤ n + 1 := by omega\n",
+            encoding="utf-8",
+            newline="\n",
+        )
+
         (tk / "lean" / "Examples.lean").write_text(
             "import GoldbachCircleToolkit.CoreKit\nimport GoldbachCircleToolkit.HigherKit\n"
-            "theorem demo1 : 1 <= 1 + 1 := core_power_bound_1 1\n"
-            "theorem demo2 : True := higher_bridge_thm_1\n",
+            "theorem demo1 : 1 + 2 ≤ 1 + 2 + 3 := core_sobolev_envelope 1 2 3 (by decide)\n"
+            "theorem demo2 : 1 + 1 ≤ 2 + 1 := higher_unbounded 1 2 (by decide)\n",
             encoding="utf-8",
             newline="\n",
         )
@@ -65,9 +84,31 @@ class SnapshotRankingsTest(unittest.TestCase):
                 {
                     "schema_version": 1,
                     "entries": [
-                        {"id": "CoreKit", "kind": "lean", "path": "lean/GoldbachCircleToolkit/CoreKit.lean", "symbols": ["core_power_bound_1"]},
-                        {"id": "HigherKit", "kind": "lean", "path": "lean/GoldbachCircleToolkit/HigherKit.lean", "symbols": ["higher_bridge_thm_1"]},
-                        {"id": "ThinUnusedKit", "kind": "lean", "path": "lean/GoldbachCircleToolkit/ThinUnusedKit.lean", "symbols": ["thin_unused_wrapper"]},
+                        {
+                            "id": "CoreKit",
+                            "kind": "lean",
+                            "path": "lean/GoldbachCircleToolkit/CoreKit.lean",
+                            "symbols": ["core_sobolev_envelope"],
+                        },
+                        {
+                            "id": "PaddedCollisionKit",
+                            "kind": "lean",
+                            "path": "lean/GoldbachCircleToolkit/PaddedCollisionKit.lean",
+                            "symbols": ["mul_conj"],
+                        },
+                        {
+                            "id": "HigherKit",
+                            "kind": "lean",
+                            "path": "lean/GoldbachCircleToolkit/HigherKit.lean",
+                            "symbols": ["higher_unbounded"],
+                        },
+                        {
+                            "id": "FrontierKit",
+                            "kind": "lean",
+                            "path": "lean/GoldbachCircleToolkit/FrontierKit.lean",
+                            "symbols": ["frontier_seed"],
+                            "frontier_exempt": True,
+                        },
                     ],
                 }
             )
@@ -76,32 +117,68 @@ class SnapshotRankingsTest(unittest.TestCase):
             newline="\n",
         )
 
-        # Populate 3 upstream merged tasks citing `core_power_bound_1`
-        for idx in range(1, 4):
-            (up / "lean" / "Conjectures" / "Cuts" / f"Task00000000000{idx}.lean").write_text(
-                f"import Mathlib\n-- Inlined from CoreKit\ntheorem use_{idx} := core_power_bound_1\n",
-                encoding="utf-8",
-                newline="\n",
-            )
+        # Upstream file 1 & 2: verified statement copies of CoreKit's headline theorem
+        (up / "lean" / "Conjectures" / "Goldbach" / "SharedEnvelope.lean").write_text(
+            "import Mathlib\n"
+            "theorem core_sobolev_envelope (X H Q : ℕ) (hQ : 2 ≤ Q) : X + H ≤ X + H + Q := by omega\n",
+            encoding="utf-8",
+            newline="\n",
+        )
+        (up / "lean" / "Conjectures" / "Cuts" / "Task000000000001.lean").write_text(
+            "import Mathlib\n"
+            "theorem core_sobolev_envelope (X H Q : ℕ) (hQ : 2 ≤ Q) : X + H ≤ X + H + Q := by omega\n",
+            encoding="utf-8",
+            newline="\n",
+        )
+        # Upstream file 3: imports SharedEnvelope (transitive copy importer of CoreKit!)
+        (up / "lean" / "Conjectures" / "Cuts" / "Task000000000002.lean").write_text(
+            "import Conjectures.Goldbach.SharedEnvelope\n"
+            "theorem task_goal (n : ℕ) : n + 1 ≤ n + 1 + 2 := core_sobolev_envelope n 1 2 (by decide)\n",
+            encoding="utf-8",
+            newline="\n",
+        )
+        # Upstream file 4: uses bare Mathlib `mul_conj` identifier in a proof — MUST NOT match PaddedCollisionKit!
+        (up / "lean" / "Conjectures" / "Cuts" / "Task000000000003.lean").write_text(
+            "import Mathlib\n"
+            "theorem unrelated_complex (z : ℂ) : z * star z = Complex.normSq z := by\n"
+            "  have _h := Complex.mul_conj z\n  simpa using _h\n",
+            encoding="utf-8",
+            newline="\n",
+        )
         return tk, up
 
-    def test_upstream_citations_promote_core_to_tier_s_and_two_cycle_unused_to_tier_d(self) -> None:
+    def test_statement_verified_matching_hygiene_anti_inflation_and_frontier_exemption(self) -> None:
         tk, up = self._make_fixture()
         snap1 = sr.compute_snapshot(tk, upstream_root=up)
         by_id1 = {r["id"]: r for r in snap1["rankings"]}
-        self.assertEqual(by_id1["CoreKit"]["tier"], "S")
-        self.assertEqual(by_id1["CoreKit"]["upstream_task_hits"], 3)
-        self.assertEqual(by_id1["CoreKit"]["internal_dependents"], 1)
 
-        # Second cycle with zero usage marks ThinUnusedKit as archive_candidate -> Tier D
+        # 1. CoreKit gets 2 statement copies + 1 copy importer = 3 verified upstream files -> Tier S
+        self.assertEqual(by_id1["CoreKit"]["upstream_statement_copies"], 2)
+        self.assertEqual(by_id1["CoreKit"]["upstream_copy_importers"], 1)
+        self.assertEqual(by_id1["CoreKit"]["upstream_total_files"], 3)
+        self.assertEqual(by_id1["CoreKit"]["tier"], "S")
+
+        # 2. PaddedCollisionKit gets ZERO false-positive hits from `Complex.mul_conj` and low substance despite 30 aliases
+        self.assertEqual(by_id1["PaddedCollisionKit"]["upstream_total_files"], 0)
+        self.assertLessEqual(by_id1["PaddedCollisionKit"]["distinct_unbounded_theorems"], 1)
+        self.assertLess(by_id1["PaddedCollisionKit"]["substance_score"], 5.0)
+
+        # 3. HigherKit's `x / 0 = 0` triggers real `audit_statements` HIGH finding -> penalizes hygiene_score
+        self.assertGreaterEqual(by_id1["HigherKit"]["audit_high"], 1)
+        self.assertLess(by_id1["HigherKit"]["hygiene_score"], 10.0)
+
+        # 4. Second cycle: PaddedCollisionKit becomes archive_candidate (Tier D), while FrontierKit is exempted!
         snap2 = sr.compute_snapshot(tk, upstream_root=up, previous_snapshot=snap1)
         by_id2 = {r["id"]: r for r in snap2["rankings"]}
-        self.assertTrue(by_id2["ThinUnusedKit"]["archive_candidate"])
-        self.assertEqual(by_id2["ThinUnusedKit"]["tier"], "D")
+        self.assertTrue(by_id2["PaddedCollisionKit"]["archive_candidate"])
+        self.assertEqual(by_id2["PaddedCollisionKit"]["tier"], "D")
+        self.assertTrue(by_id2["FrontierKit"]["frontier_exempt"])
+        self.assertFalse(by_id2["FrontierKit"]["archive_candidate"])
+        self.assertNotEqual(by_id2["FrontierKit"]["tier"], "D")
 
         md = sr.render_markdown(snap2)
-        self.assertIn("**S**", md)
         self.assertIn("建议归档", md)
+        self.assertIn("前沿储备豁免", md)
 
     def test_live_repository_cli_produces_valid_snapshot(self) -> None:
         res = subprocess.run(
@@ -113,7 +190,7 @@ class SnapshotRankingsTest(unittest.TestCase):
         )
         self.assertEqual(res.returncode, 0, res.stderr)
         data = json.loads(res.stdout)
-        self.assertEqual(data["schema_version"], 1)
+        self.assertEqual(data["schema_version"], 2)
         self.assertGreaterEqual(len(data["rankings"]), 24)
 
 
