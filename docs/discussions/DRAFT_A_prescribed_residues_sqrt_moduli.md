@@ -3,7 +3,7 @@
 > **协作声明 / Open Handoff Policy**：
 > 本帖发起方只负责**核心数学分析与纯 Mathlib 工具基础设施**，**不占坑、不抢题、不提交**。任何认领并完成下方子包及最终单文件拼装的个人/团队/Agent，均可直接以本人账号通过 `goldbach.py submit` 提交并获得**全部任务台积分**（母题 `1,462 pt` / 剩余 `2/2` 子题 `1,123 pt`）。
 >
-> **工具与一键复验母仓**：[`Crescent12138/goldbach-grh-circle-toolkit`](https://github.com/Crescent12138/goldbach-grh-circle-toolkit)（Apache-2.0，纯 Mathlib Lean 4.36.0，0 `sorry`，严格标准公理 `[propext, Classical.choice, Quot.sound]`，全文静态守卫洁净：无 `"`、`«»`、`%`）。
+> **工具与一键复验母仓**：[`goldbach-proofs-resources/goldbach-grh-circle-toolkit`](https://github.com/goldbach-proofs-resources/goldbach-grh-circle-toolkit)（Apache-2.0，纯 Mathlib Lean 4.36.0，0 `sorry`，严格标准公理 `[propext, Classical.choice, Quot.sound]`，全文静态守卫洁净：无 `"`、`«»`、`%`）。
 
 ---
 
@@ -42,7 +42,7 @@
 
 1. **复现环境**：
    ```bash
-   git clone https://github.com/Crescent12138/goldbach-grh-circle-toolkit.git
+   git clone https://github.com/goldbach-proofs-resources/goldbach-grh-circle-toolkit.git
    cd goldbach-grh-circle-toolkit
    python verify.py --project "<你的 goldbach-proofs/lean 路径>"
    ```

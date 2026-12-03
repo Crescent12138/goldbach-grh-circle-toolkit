@@ -7,7 +7,7 @@
 
 ## 一、核心新结论（已用纯 Mathlib Lean 4.36.0 形式化验证）
 
-在 [`Crescent12138/goldbach-grh-circle-toolkit`](https://github.com/Crescent12138/goldbach-grh-circle-toolkit) 新增模块 `lean/GoldbachCircleToolkit/PolynomialMomentBarrierKit.lean` 中，我们将 `#5624` Post 3 的单个 8 阶矩反例推广为**对全部阶数 $r \ge 2$ 成立的通用黑盒障碍定理**（`universal_quadratic_moment_barrier`，0 `sorry`，严格标准公理 `[propext, Classical.choice, Quot.sound]`）：
+在 [`goldbach-proofs-resources/goldbach-grh-circle-toolkit`](https://github.com/goldbach-proofs-resources/goldbach-grh-circle-toolkit) 新增模块 `lean/GoldbachCircleToolkit/PolynomialMomentBarrierKit.lean` 中，我们将 `#5624` Post 3 的单个 8 阶矩反例推广为**对全部阶数 $r \ge 2$ 成立的通用黑盒障碍定理**（`universal_quadratic_moment_barrier`，0 `sorry`，严格标准公理 `[propext, Classical.choice, Quot.sound]`）：
 
 - **定理（全 $r$ 二次矩障碍）**：
   对于**任意**整数 $r \ge 2$、**任意**目标指数 $\alpha \in (0, 1/2)$（包括 $\alpha = 3/7$），以及**任意**满足
@@ -39,7 +39,7 @@
 ## 三、一键复现验证命令
 
 ```bash
-git clone https://github.com/Crescent12138/goldbach-grh-circle-toolkit.git
+git clone https://github.com/goldbach-proofs-resources/goldbach-grh-circle-toolkit.git
 cd goldbach-grh-circle-toolkit
 python verify.py --project "<你的 goldbach-proofs/lean 路径>"
 # 其中 quadraticThreeSeventhsBarrierDemo（r=4 复现 #5624）与 universalSixthMomentBarrierDemo（r=3 L⁶ 障碍）

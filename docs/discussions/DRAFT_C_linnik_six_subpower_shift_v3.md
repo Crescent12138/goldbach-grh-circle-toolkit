@@ -37,7 +37,7 @@
 ## 三、一键复现现有数学工具与证书脚本
 
 ```bash
-git clone https://github.com/Crescent12138/goldbach-grh-circle-toolkit.git
+git clone https://github.com/goldbach-proofs-resources/goldbach-grh-circle-toolkit.git
 cd goldbach-grh-circle-toolkit
 
 # 1. 验证全部纯 Mathlib Lean 4.36.0 模块与标准公理

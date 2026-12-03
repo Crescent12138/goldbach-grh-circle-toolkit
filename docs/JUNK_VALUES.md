@@ -87,7 +87,7 @@ These are not junk values, but the effect is the same: a quantified variable has
 
 Both shapes come from cuts that split "for all large x" into a small range and a large range. The cut is valid, but the small-range premise says nothing. On desk main 9f6ccbb52, 106 accepted Task proofs close a V1 statement (for example `Task1c9940a9a71e7613ac9c5632` takes x1 = 1000) and 42 close a V2 statement. No open task has either shape.
 
-Credit: yanshiqwq proposed the rule in the review of Crescent12138/goldbach-grh-circle-toolkit#110, including the evaluation order that avoids reading exponents as bounds. MarchBeta2087's `tools/check_nonvacuity.py` (CGandGameEngineLearner/goldbach-proofs#7275) checks V2-type bounds over whole modules. V1 covers the existential form, which that check does not.
+Credit: yanshiqwq proposed the rule in the review of goldbach-proofs-resources/goldbach-grh-circle-toolkit#110, including the evaluation order that avoids reading exponents as bounds. MarchBeta2087's `tools/check_nonvacuity.py` (CGandGameEngineLearner/goldbach-proofs#7275) checks V2-type bounds over whole modules. V1 covers the existential form, which that check does not.
 
 ## The Lean cheat sheet
 

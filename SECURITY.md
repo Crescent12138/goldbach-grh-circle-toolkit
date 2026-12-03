@@ -6,8 +6,8 @@ The `main` branch of `goldbach-grh-circle-toolkit` is protected against unauthor
 
 1. **No Direct Pushes / Force-Pushes / Deletions**: All changes must enter via Pull Request. Force-pushing and deleting `main` are blocked for everyone (including administrators and tokens used by local AI agents) via Repository Ruleset `main-immutable-and-ci-gate`.
 2. **Tiered Review Governance (`CODEOWNERS`)**:
-   - **Content layer** (`lean/`, `docs/`, `research_handoff/`, general scripts/tests): requires passing CI (`main-guard`) and approval from a core maintainer (`@ClaydenPyridine`, `@JasperHuwww`, `@233zhang711`, `@YiMing-N8S`) or `@Crescent12138`.
-   - **Security, CI & verification gate layer** (`.github/`, `verify.py`, `scripts/check_*.py`, `AGENTS.md`, `SECURITY.md`): restricted to `@Crescent12138` to prevent self-modifying guards.
+   - **Content layer** (`lean/`, `docs/`, `research_handoff/`, general scripts/tests): requires passing CI (`main-guard`) and approval from a non-author organization maintainer (`@goldbach-proofs-resources/maintainers`).
+   - **Security, CI & verification gate layer** (`.github/`, `verify.py`, `scripts/check_*.py`, `AGENTS.md`, `SECURITY.md`): requires explicit review by a non-author organization owner/maintainer (`@Crescent12138` / `@goldbach-proofs-resources/maintainers`) with `require_last_push_approval` preventing self-approval.
    - Stale approvals are automatically dismissed on new pushes, and the author of the last push cannot self-approve (`require_last_push_approval`).
 3. **Automated Static Guard (`main-guard`)**: Every PR is checked for:
    - Strict LF line endings on `.lean`, `.py`, `.sh`, `.yml`, `.yaml` files
@@ -27,4 +27,4 @@ See [`AGENTS.md`](./AGENTS.md) for the full autonomous-agent contract:
 
 ## Reporting a Security or Integrity Issue
 
-If you discover a leaked credential, a soundness/axiom bypass in a verified Lean module, or a guard/workflow vulnerability, **do not publish a working bypass PoC in a public Issue**. Please contact `@Crescent12138` directly via GitHub or open a GitHub Private Security Advisory.
+If you discover a leaked credential, a soundness/axiom bypass in a verified Lean module, or a guard/workflow vulnerability, **do not publish a working bypass PoC in a public Issue**. Please open a [GitHub Private Security Advisory](https://github.com/goldbach-proofs-resources/goldbach-grh-circle-toolkit/security/advisories/new) or contact an organization owner directly.
