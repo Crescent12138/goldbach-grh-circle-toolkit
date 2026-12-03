@@ -69,7 +69,7 @@ def main() -> int:
     cmd.append(str(src))
 
     print(f"Typechecking {src.name} ...")
-    res = subprocess.run(cmd, cwd=lean_dir, env=env, capture_output=True, text=True)
+    res = subprocess.run(cmd, cwd=lean_dir, env=env, capture_output=True, text=True, encoding="utf-8", errors="replace")
     if res.stdout:
         print(res.stdout, end="")
     if res.stderr:

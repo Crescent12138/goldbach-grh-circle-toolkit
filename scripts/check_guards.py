@@ -75,7 +75,7 @@ def main() -> int:
 
         r1 = subprocess.run(
             [node_exe, str(guard_js), "imports", str(proof), str(imp_json), str(bimp_json)],
-            capture_output=True, text=True,
+            capture_output=True, text=True, encoding="utf-8", errors="replace",
         )
         if r1.returncode != 0:
             _print_failure("[2/3] outside-guard.mjs imports", r1)
@@ -86,7 +86,7 @@ def main() -> int:
         outdir.mkdir()
         r2 = subprocess.run(
             [node_exe, str(guard_js), "closure", str(repo), str(bimp_json), args.rel_path, str(outdir)],
-            capture_output=True, text=True,
+            capture_output=True, text=True, encoding="utf-8", errors="replace",
         )
         if r2.returncode != 0:
             _print_failure("[3/3] outside-guard.mjs closure", r2)
