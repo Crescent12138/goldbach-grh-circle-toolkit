@@ -2,6 +2,7 @@
 """Tests for scripts/import_route_ledger.py, the shards in docs/route_barriers.d/ and their search."""
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 import subprocess
@@ -217,6 +218,68 @@ class ImporterTests(unittest.TestCase):
                       "--repo-url", SOURCE["repo"], "--path", SOURCE["path"], "--commit", "main")
             self.assertEqual(res.returncode, 2)
             self.assertIn("40-character", res.stderr)
+
+
+TAGS_FIXTURE = """# Tags on several bullets
+
+## Exponent
+
+### F-EXP-101 · Scope tags, open without tags <a id="f-exp-101"></a>
+
+- track: exponent | status: FALSE | claim: One.
+- scope: example | tags: divisors
+- open: follow up
+
+### F-EXP-102 · Tags on scope and open <a id="f-exp-102"></a>
+
+- track: exponent | status: FALSE | claim: Two.
+- scope: example | tags: divisors, sieve
+- open: follow up | tags: sieve, moments
+
+### F-EXP-103 · A bullet of its own <a id="f-exp-103"></a>
+
+- track: exponent | status: FALSE | claim: Three.
+- tags: parity, Chowla
+- open: follow up | tags: parity
+"""
+
+
+class ReviewRegressionTests(unittest.TestCase):
+    """Cases raised in review of #228."""
+
+    def test_tags_from_every_bullet_are_kept(self) -> None:
+        shard, _ = L.build_shard(TAGS_FIXTURE, SOURCE)
+        tags = {e["id"]: e["tags"] for e in shard["entries"]}
+        self.assertEqual(tags["F-EXP-101"], ["divisors"])
+        self.assertEqual(tags["F-EXP-102"], ["divisors", "sieve", "moments"])
+        self.assertEqual(tags["F-EXP-103"], ["parity", "Chowla"])
+        opens = {e["id"]: e["open"] for e in shard["entries"]}
+        self.assertEqual(opens["F-EXP-101"], "follow up")
+        hits = R.filter_entries(shard["entries"], query="divisors")
+        self.assertEqual([h["id"] for h in hits], ["F-EXP-101", "F-EXP-102"])
+
+    def test_digest_is_of_the_file_bytes(self) -> None:
+        lf = FIXTURE.encode("utf-8")
+        crlf = FIXTURE.replace("\n", "\r\n").encode("utf-8")
+        shard_lf, _ = L.build_shard(lf, SOURCE)
+        shard_crlf, _ = L.build_shard(crlf, SOURCE)
+        self.assertEqual(shard_lf["source"]["sha256"], hashlib.sha256(lf).hexdigest())
+        self.assertEqual(shard_crlf["source"]["sha256"], hashlib.sha256(crlf).hexdigest())
+        self.assertNotEqual(shard_lf["source"]["sha256"], shard_crlf["source"]["sha256"])
+        self.assertEqual(shard_lf["entries"], shard_crlf["entries"])
+
+    def test_check_rejects_a_copy_with_other_line_endings(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            ledger = Path(tmp) / "LEDGER.md"
+            ledger.write_bytes(FIXTURE.encode("utf-8"))
+            out = Path(tmp) / "fixture-ledger.json"
+            shard, _ = L.build_shard(ledger.read_bytes(), SOURCE)
+            out.write_text(L.dumps(shard), encoding="utf-8")
+            self.assertEqual(run(IMPORTER, "check", str(ledger), str(out)).returncode, 0)
+            ledger.write_bytes(FIXTURE.replace("\n", "\r\n").encode("utf-8"))
+            res = run(IMPORTER, "check", str(ledger), str(out))
+            self.assertEqual(res.returncode, 1)
+            self.assertIn("sha256", res.stderr)
 
 
 class CommittedShardTests(unittest.TestCase):

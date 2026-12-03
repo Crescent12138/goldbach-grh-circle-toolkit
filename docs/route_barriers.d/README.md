@@ -24,7 +24,7 @@ The query is a case-insensitive substring of the ID, name, claim, the ledger's "
 
 ## What a shard keeps, and what it leaves out
 
-Each record keeps the route's ID, name, track, status (with `status_note` when the ledger's status had extra words), the evidence label of its refutation (`proved`, `checked by …`, `open`, …), the claim, the ledger's "open" line, tags, `terms`, section and a permalink pinned to the source commit. Entries that an addendum only names, with no text in the public file, appear with status `LISTED`.
+Each record keeps the route's ID, name, track, status (with `status_note` when the ledger's status had extra words), the evidence label of its refutation (`proved`, `checked by …`, `open`, …), the claim, the ledger's "open" line, tags (from every bullet of the entry that carries them), `terms`, section and a permalink pinned to the source commit. Entries that an addendum only names, with no text in the public file, appear with status `LISTED`.
 
 The refutation prose and its citations stay in the source ledger: follow `url`. This keeps the shard a pointer rather than a second copy that drifts, and avoids presenting citations nobody here can check as toolkit knowledge.
 
@@ -50,4 +50,4 @@ python scripts/import_route_ledger.py convert /tmp/LEDGER-FAILED-ROUTES.md \
 python scripts/import_route_ledger.py check /tmp/LEDGER-FAILED-ROUTES.md docs/route_barriers.d/goldbach-frontier.json
 ```
 
-The shard has one entry per line, so the refresh diff shows which routes changed. The importer warns when the ledger's index table and its entries disagree. A new ledger in the same format needs `--source-id`, `--repo-url`, `--path`, `--commit`, `--license`, `--notice` (the attribution line from the source's NOTICE file) and `--caveat`, plus an attribution shard. Name the shard after its source id; the tests check that.
+`check` compares the SHA-256 of the ledger file's bytes as stored, so a copy with other line endings or another encoding fails even when it parses to the same entries. The shard has one entry per line, so the refresh diff shows which routes changed. The importer warns when the ledger's index table and its entries disagree. A new ledger in the same format needs `--source-id`, `--repo-url`, `--path`, `--commit`, `--license`, `--notice` (the attribution line from the source's NOTICE file) and `--caveat`, plus an attribution shard. Name the shard after its source id; the tests check that.

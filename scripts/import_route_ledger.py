@@ -136,13 +136,25 @@ def _split_first(value: str) -> dict[str, str]:
     return out
 
 
+def _tag_list(text: str) -> list[str]:
+    return [clean(t, 80) for t in text.split(",") if t.strip()]
+
+
 def _split_tags(value: str) -> tuple[str, list[str]]:
+    """`body | tags: a, b` -> (`body`, [`a`, `b`])."""
     head, sep, tail = value.rpartition(" | tags:")
     if not sep:
-        if value.startswith("tags:"):
-            return "", [t.strip() for t in value[5:].split(",") if t.strip()]
         return value, []
-    return head, [clean(t, 80) for t in tail.split(",") if t.strip()]
+    return head, _tag_list(tail)
+
+
+def _merge_tags(entry: dict[str, object], tags: list[str]) -> None:
+    """Tags may sit on several bullets of one entry; keep all of them, first occurrence first."""
+    have = entry["tags"]
+    assert isinstance(have, list)
+    for tag in tags:
+        if tag and tag not in have:
+            have.append(tag)
 
 
 def parse_ledger(text: str) -> dict[str, object]:
@@ -208,7 +220,9 @@ def parse_ledger(text: str) -> dict[str, object]:
             elif key == "open":
                 body, tags = _split_tags(value)
                 current["open"] = clean(body)
-                current["tags"] = tags
+                _merge_tags(current, tags)
+            elif key == "tags":
+                _merge_tags(current, _tag_list(value))
             else:
                 if key == "killed-by":
                     ev = _EVIDENCE.match(value)
@@ -216,7 +230,7 @@ def parse_ledger(text: str) -> dict[str, object]:
                     value = value[ev.end() :] if ev else value
                 if " | tags:" in value:
                     value, tags = _split_tags(value)
-                    current["tags"] = tags
+                    _merge_tags(current, tags)
                 prose[id(current)].append(value)
             continue
         listed = _LISTED.match(line)
@@ -265,7 +279,15 @@ def permalink(source: dict[str, object], entry: dict[str, object]) -> str:
     return f"{base}?plain=1#L{entry['line']}"
 
 
-def build_shard(text: str, source: dict[str, object]) -> tuple[dict[str, object], list[str]]:
+def ledger_digest(data: bytes) -> str:
+    """SHA-256 of the ledger file exactly as stored (no newline or encoding normalization)."""
+    return hashlib.sha256(data).hexdigest()
+
+
+def build_shard(data: bytes | str, source: dict[str, object]) -> tuple[dict[str, object], list[str]]:
+    """Build a shard from the ledger's raw bytes (a str is taken as already-decoded file content)."""
+    raw = data.encode("utf-8") if isinstance(data, str) else data
+    text = raw.decode("utf-8")
     commit = str(source.get("commit", ""))
     if not _SHA.match(commit):
         raise ValueError(f"--commit must be a full 40-character lowercase SHA, got {commit!r}")
@@ -295,7 +317,7 @@ def build_shard(text: str, source: dict[str, object]) -> tuple[dict[str, object]
         "repo": str(source["repo"]).rstrip("/"),
         "path": str(source["path"]),
         "commit": commit,
-        "sha256": hashlib.sha256(text.encode("utf-8")).hexdigest(),
+        "sha256": ledger_digest(raw),
         "license": str(source.get("license") or ""),
         "notice": str(source.get("notice") or ""),
         "refereed": bool(source.get("refereed", False)),
@@ -366,16 +388,17 @@ def main(argv: list[str] | None = None) -> int:
     chk.add_argument("shard", type=Path)
 
     args = ap.parse_args(argv)
-    text = args.ledger.read_text(encoding="utf-8")
+    # Bytes, not read_text(): universal-newline decoding would turn CRLF into LF before hashing.
+    raw = args.ledger.read_bytes()
 
     if args.cmd == "check":
         current = json.loads(args.shard.read_text(encoding="utf-8"))
         source = dict(current.get("source", {}))
-        digest = hashlib.sha256(text.encode("utf-8")).hexdigest()
+        digest = ledger_digest(raw)
         if digest != source.get("sha256"):
             print(f"ledger sha256 {digest} differs from the shard's {source.get('sha256')}", file=sys.stderr)
             return 1
-        fresh, warnings = build_shard(text, source)
+        fresh, warnings = build_shard(raw, source)
         if dumps(fresh) != args.shard.read_text(encoding="utf-8"):
             print(f"{args.shard} is not what this importer produces from {args.ledger}; rerun convert", file=sys.stderr)
             return 1
@@ -383,7 +406,7 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     try:
-        shard, warnings = build_shard(text, _source_from_args(args))
+        shard, warnings = build_shard(raw, _source_from_args(args))
     except ValueError as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 2
