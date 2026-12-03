@@ -1,0 +1,10 @@
+{
+  "id": "DROPIN_SHARDING",
+  "kind": "document",
+  "stage": "iterate",
+  "summary": "单文件分片投递规范：通过 docs/catalog.d/、lean/Examples/ 与 docs/attribution.d/ 消除并发 PR 合并冲突",
+  "path": "docs/tooling/DROPIN_SHARDING.md",
+  "references": [
+    "docs/attribution.d/DROPIN_SHARDING.md"
+  ]
+}
