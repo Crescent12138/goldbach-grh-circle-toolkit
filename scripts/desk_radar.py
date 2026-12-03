@@ -48,16 +48,37 @@ def task(lid):
     time.sleep(2.6)          # 全局节流：避免 429
     return d
 
+def availability(t):
+    """Classify an /api/task snapshot for both release reports and later status checks."""
+    if not t:
+        return "UNKNOWN"
+    closure_flags = [t.get(key) for key in ("proved", "resolved", "claims_closed")]
+    if any(flag is True for flag in closure_flags):
+        return "CLOSED"
+    if t.get("refutation"):
+        return "REFUTATION"
+    active = t.get("active_claims")
+    pending = t.get("pending_verifications")
+    if type(pending) is int and pending > 0:
+        return "PENDING"
+    if type(active) is int and active > 0:
+        return "CLAIMED"
+    points = t.get("points")
+    if (any(flag is not False for flag in closure_flags)
+            or any(type(n) is not int or n != 0 for n in (active, pending))
+            or type(points) is not int):
+        return "UNKNOWN"
+    return "FREE" if points >= MIN_PTS else "BELOW_MIN"
+
 def is_free(t):
-    return (t and (t.get("points") or 0) >= MIN_PTS and not t.get("proved")
-            and not t.get("claims_closed") and (t.get("active_claims") or 0) == 0)
+    return availability(t) == "FREE"
 
 EXCL_PAT = re.compile(r"(0\.94|2\.964|2964|mertens|Mertens|JS32|js32|Johnston|梅滕斯|梅塞尔)", re.I)
 
 def classify(t):
     """返回 (excluded:bool, reason:str)"""
     ps = t.get("plain_statement") or {}
-    zh = ps.get("zh") if isinstance(ps, dict) else str(ps)
+    zh = (ps.get("zh") or "") if isinstance(ps, dict) else str(ps)
     en = ps.get("en") if isinstance(ps, dict) else ""
     st = t.get("statement") or ""
     blob = " ".join([zh or "", en or "", st[:1500]])
@@ -99,15 +120,15 @@ def handle_events(acts):
         if t is None:
             L("  REL %s %s task=ERR" % (time.strftime("%M:%S", time.localtime(at)), lid))
             continue
-        pts = t.get("points"); proved = t.get("proved"); closed = t.get("claims_closed"); act = t.get("active_claims")
-        free = is_free(t)
-        excl, why = classify(t)
+        pts = t.get("points")
+        status = availability(t)
+        free = status == "FREE"
+        excl, why = classify(t) if free else (False, "")
         ps = t.get("plain_statement") or {}
-        zh = ps.get("zh") if isinstance(ps, dict) else str(ps)
-        tag = "WINDOW" if (free and not excl) else ("SKIP" if excl else ("PTS" if not free else "OK?"))
-        L("  REL %s %-12s %s pts=%s free=%s act=%s | %s | %s" % (
-            time.strftime("%M:%S", time.localtime(at)), str(reason)[:12], lid[14:36], pts, free, act,
-            (why or "non-excluded"), summarize(zh)[:80]))
+        zh = (ps.get("zh") or "") if isinstance(ps, dict) else str(ps)
+        L("  REL %s %-12s %s pts=%s free=%s act=%s pending=%s status=%s | %s | %s" % (
+            time.strftime("%M:%S", time.localtime(at)), str(reason)[:12], lid[14:36], pts, free,
+            t.get("active_claims"), t.get("pending_verifications"), status, why, summarize(zh)[:80]))
         if free and not excl:
             rec = {"id": lid, "pts": pts, "at": at, "reason": reason, "zh": zh,
                    "track": t.get("track"), "parent": t.get("route_parent"), "st": t.get("statement") or ""}
@@ -124,18 +145,20 @@ def recheck():
     items = sorted([r for r in reported.values() if not r.get("closed_seen")], key=lambda r: -r["pts"])[:3]
     for r in items:
         t = task(r["id"])
-        if not t:
+        status = availability(t)
+        if status == "FREE":
+            L("  STATUS %s pts=%s still FREE" % (r["id"][14:36], t["points"]))
             continue
-        act = t.get("active_claims") or 0; pr = t.get("proved"); cl = t.get("claims_closed")
-        if pr or cl:
-            L("  STATUS %s pts=%s -> proved=%s closed=%s (窗口关闭)" % (r["id"][14:36], t.get("points"), pr, cl))
+        detail = t or {}
+        message = "  STATUS %s pts=%s status=%s act=%s pending=%s" % (
+            r["id"][14:36], detail.get("points"), status, detail.get("active_claims"),
+            detail.get("pending_verifications"))
+        if status == "CLOSED":
             r["closed_seen"] = True
-        elif act:
-            L("  STATUS %s pts=%s act=%s assignment=%s (被抢)" % (
-                r["id"][14:36], t.get("points"), act, json.dumps(t.get("assignment"), ensure_ascii=False)))
+        if type(detail.get("active_claims")) is int and detail["active_claims"] > 0:
             r["claimed_seen"] = True
-        else:
-            L("  STATUS %s pts=%s still FREE" % (r["id"][14:36], t.get("points")))
+            message += " assignment=" + json.dumps(detail.get("assignment"), ensure_ascii=False)
+        L(message)
 
 
 def build_parser() -> argparse.ArgumentParser:
