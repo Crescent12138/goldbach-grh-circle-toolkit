@@ -12,6 +12,8 @@ Run from the repository root:
 from __future__ import annotations
 
 import json
+import shlex
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -75,9 +77,11 @@ TASKS = {
 
 STUB = """import sys
 path = sys.argv[-1]
-lines = [i + 1 for i, line in enumerate(open(path, encoding="utf-8")) if line.startswith("example :")]
+with open(path, encoding="utf-8") as source:
+    lines = [i for i, line in enumerate(source, 1) if line.startswith("  first |")]
 if len(lines) > 1:
-    print("%s:%d:1: error: unsolved goals" % (path, lines[1]))
+    print("%s:%d:1: error: unsolved goals" % (path, lines[0]))
+    sys.exit(1)
 """
 
 
@@ -94,6 +98,14 @@ class PremiseProbeTest(unittest.TestCase):
 
     def tearDown(self) -> None:
         self.tmp.cleanup()
+
+    def stub_compiler(self, source: str) -> str:
+        stub = self.repo / "stub_lean.py"
+        stub.write_text(source, encoding="utf-8")
+        argv = [sys.executable, str(stub)]
+        if sys.platform == "win32":
+            return subprocess.list2cmdline(argv)
+        return shlex.join(argv)
 
     def test_extract_hypotheses_stops_at_matching_paren(self) -> None:
         text = (self.repo / "lean" / "Conjectures" / "Cuts" / "CutAAA.lean").read_text(encoding="utf-8")
@@ -117,14 +129,38 @@ class PremiseProbeTest(unittest.TestCase):
         self.assertFalse(by_id["L-desk-cut-orphan"]["matched"])
 
     def test_probe_skips_ambiguous_and_reports_closed(self) -> None:
-        stub = self.repo / "stub_lean.py"
-        stub.write_text(STUB, encoding="utf-8")
         by_summary = premise_probe.parse_cuts(self.repo)
         rows = premise_probe.resolve(premise_probe.load_tasks(self.tasks), by_summary)
-        results = premise_probe.probe(rows, self.repo, "%s %s" % (sys.executable, stub), keep=False)
+        results = premise_probe.probe(rows, self.repo, self.stub_compiler(STUB), keep=False)
         self.assertEqual(len(results), 1)
         self.assertTrue(results[0]["closed"])
         self.assertEqual(results[0]["statement"], "∀ (x1 : ℕ), 1 < x1 → ∃ x2 : ℕ, x1 < x2")
+
+    def test_probe_attributes_multiline_tactic_error_to_its_statement(self) -> None:
+        rows = [{"statement": "(\n  False\n  ∧\n  True\n)"}, {"statement": "True"}]
+        results = premise_probe.probe(rows, self.repo, self.stub_compiler(STUB), keep=False)
+        self.assertEqual([result["closed"] for result in results], [False, True])
+
+    def test_cli_fails_without_json_on_unattributed_compiler_errors(self) -> None:
+        diagnostics = {
+            "import failure": 'print(f"{sys.argv[-1]}:1:0: error: missing Mathlib")',
+            "other file": 'print("Mathlib.lean:4:1: error: invalid dependency")',
+            "launcher failure": 'print("error: toolchain is not installed", file=sys.stderr)',
+            "silent failure": "",
+        }
+        for name, diagnostic in diagnostics.items():
+            with self.subTest(name=name):
+                compiler = self.stub_compiler(f"import sys\n{diagnostic}\nsys.exit(1)\n")
+                result = subprocess.run(
+                    [sys.executable, str(SCRIPT), "--repo", str(self.repo),
+                     "--tasks", str(self.tasks), "--probe", "--lean-cmd", compiler],
+                    capture_output=True, encoding="utf-8",
+                )
+                self.assertNotEqual(result.returncode, 0)
+                self.assertEqual(result.stdout, "")
+                self.assertIn("Lean probe failed (exit 1)", result.stderr)
+                if name == "import failure":
+                    self.assertIn("missing Mathlib", result.stderr)
 
     def test_missing_cuts_dir_is_reported(self) -> None:
         empty = Path(self.tmp.name) / "empty"
