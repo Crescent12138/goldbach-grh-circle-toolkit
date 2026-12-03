@@ -1,0 +1,7 @@
+# Attribution Shard: `import_route_ledger`
+
+- **组件路径**：[`scripts/import_route_ledger.py`](../../scripts/import_route_ledger.py)、[`docs/route_barriers.d/`](../route_barriers.d/README.md)（含 `goldbach-frontier.json`）、[`scripts/route_barriers.py`](../../scripts/route_barriers.py) 的分片检索部分（`load_shards`、`--shards`/`--source`/`--brief`）、[`tests/test_route_ledger.py`](../../tests/test_route_ledger.py)
+- **性质与许可**：导入脚本、检索扩展与测试为 `@JasperHuwww` 原创的标准库 Python 实现，Apache-2.0 许可；`route_barriers.py` 与 `route_barriers_2026.json` 原由 `@YiMing-N8S` 贡献（#151），本组件只在其上增加分片读取，不改动原有条目与恒等式复核。
+- **外部数据来源**：`docs/route_barriers.d/goldbach-frontier.json` 的条目编号、名称、分类、状态、证据标签、claim、open 行与标签取自 goldbach-frontier 项目的失败路线台账 [`ledger/LEDGER-FAILED-ROUTES.md`](https://github.com/2batsloverandomartifactromps-dotcom/goldbach-frontier/blob/b9a1090c996159da138958e0939535a836e49d63/ledger/LEDGER-FAILED-ROUTES.md)，仓库 https://github.com/2batsloverandomartifactromps-dotcom/goldbach-frontier ，钉住提交 `b9a1090c996159da138958e0939535a836e49d63`（台账文件 sha256 `ecfd374057bce4ac80b2610dfdde0f82fb84d728e1f4e672c02593173fa04b87`）。原项目许可 Apache-2.0，其 NOTICE 署名为 "goldbach-frontier, Copyright 2026 the authors"。`terms` 字段是从各条目反驳与适用范围文字中机械抽取的人名与定理名，原文与引用未复制，检索结果链接回原台账。
+- **可信度说明**：原台账自述多数条目未经审稿，且不少条目引用未公开的工作报告；本仓把这些条目标为 `refereed: false`，只作认领或立项前的阅读指引，不作结论，CI 不读取。
+- **模型与工具声明**：代码、测试与文档由 Claude Opus 5.5（Claude Code）在 `@JasperHuwww` 指导下生成；条目解析结果与原台账索引表逐条核对（0 条不一致）。
