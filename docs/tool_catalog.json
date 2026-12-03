@@ -1015,6 +1015,35 @@
       "imports": [
         "Mathlib"
       ]
+    },
+    {
+      "id": "decentralized_verifier",
+      "kind": "cli",
+      "stage": "verify",
+      "summary": "沙箱化分布式增量 Lean 验真协议原型：BaseEnvHash 状态根、离线沙箱自检、loadExts=false 纯内核公理核验 + leanchecker 重放、allowed_signers Ed25519 回执与带签名树头/一致性证明的 RFC 6962 账本",
+      "path": "scripts/decentralized_verifier.py",
+      "argv": [
+        "python",
+        "scripts/decentralized_verifier.py",
+        "base-env",
+        "--project",
+        "UPSTREAM_LEAN"
+      ],
+      "requires": "Python 3.10+ 与 OpenSSH ssh-keygen；--lean 内核重放需 macOS sandbox-exec、Linux bwrap 或离线无凭据容器（--sandbox isolated）",
+      "output": "JSON 状态根、承诺包、Ed25519 签名回执、STH 与 Merkle 包含/一致性证明",
+      "references": [
+        "docs/tooling/DECENTRALIZED_VERIFICATION_SPEC.md"
+      ]
+    },
+    {
+      "id": "DECENTRALIZED_VERIFICATION_SPEC",
+      "kind": "document",
+      "stage": "verify",
+      "summary": "沙箱化分布式增量 Lean 内核验真协议规范：威胁模型、离线沙箱边界、防繁饰器伪造、签名者白名单与 RFC 6962 一致性证明",
+      "path": "docs/tooling/DECENTRALIZED_VERIFICATION_SPEC.md",
+      "references": [
+        "scripts/decentralized_verifier.py"
+      ]
     }
   ]
 }
