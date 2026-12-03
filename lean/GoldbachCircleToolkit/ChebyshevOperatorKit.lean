@@ -1,3 +1,7 @@
+/-
+Copyright (c) 2026 Flatseafly. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+-/
 import Mathlib
 
 /-!
@@ -14,7 +18,7 @@ Pure-Mathlib Lean 4.36.0 module formalizing:
 open scoped InnerProduct ComplexOrder BigOperators
 open ContinuousLinearMap Polynomial.Chebyshev
 
-namespace GoldbachCircleToolkit
+namespace GoldbachCircleToolkit.ChebyshevOperator
 
 section ScalarBounds
 
@@ -473,4 +477,4 @@ theorem norm_block_forced_recurrence_le (A : H →L[ℂ] H) (hA : IsSelfAdjoint 
 
 end EvenGramAndKrylov
 
-end GoldbachCircleToolkit
+end GoldbachCircleToolkit.ChebyshevOperator

@@ -1,3 +1,7 @@
+/-
+Copyright (c) 2026 Flatseafly. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+-/
 import GoldbachCircleToolkit.ChebyshevOperatorKit
 
 /-!
@@ -5,7 +9,7 @@ import GoldbachCircleToolkit.ChebyshevOperatorKit
 
 Formalizes:
 1. Finite and infinite tail sums `∑_{i=0}^{∞} 1 / (4(d+i+1)^2 - 1) = 1 / (2(2d+1))`.
-2. Reuses `abs_chebyshevT_eval_le_one` from `ChebyshevOperatorKit` to prove
+2. Reuses `GoldbachCircleToolkit.ChebyshevOperator.abs_chebyshevT_eval_le_one` from `ChebyshevOperatorKit` to prove
    absolute summability and uniform truncation error for the defining series.
 3. Full Fourier identification of `|cos θ|` on `AddCircle (2 * π)`:
    computes `fourierCoeff` for all `n : ℤ`, proves `Summable (fourierCoeff f)`
@@ -22,7 +26,7 @@ noncomputable section
 open scoped BigOperators Topology
 open Filter Set MeasureTheory
 
-namespace GoldbachCircleToolkit
+namespace GoldbachCircleToolkit.ChebyshevPositiveScalar
 
 section TailAndSeries
 
@@ -112,7 +116,7 @@ theorem cheb_cos (n : ℕ) (θ : ℝ) : cheb n (Real.cos θ) = Real.cos ((n : �
   rfl
 
 theorem cheb_abs_le_one (n : ℕ) (y : ℝ) (hy : |y| ≤ 1) : |cheb n y| ≤ 1 :=
-  abs_chebyshevT_eval_le_one (n : ℤ) hy
+  GoldbachCircleToolkit.ChebyshevOperator.abs_chebyshevT_eval_le_one (n : ℤ) hy
 
 theorem cheb_even_zero (i : ℕ) : cheb (2 * (i + 1)) 0 = (-1 : ℝ) ^ (i + 1) := by
   rw [← Real.cos_pi_div_two, cheb_cos]
@@ -789,4 +793,4 @@ theorem abs_max_sub_qPosScaled_le (d : ℕ) {R : ℝ} (hR : 0 < R) {x : ℝ} (hx
 
 end PositivePartApproximation
 
-end GoldbachCircleToolkit
+end GoldbachCircleToolkit.ChebyshevPositiveScalar

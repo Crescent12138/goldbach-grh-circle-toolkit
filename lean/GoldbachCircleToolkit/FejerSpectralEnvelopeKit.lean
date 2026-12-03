@@ -1,3 +1,7 @@
+/-
+Copyright (c) 2026 Flatseafly. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+-/
 import Mathlib
 
 /-!
@@ -11,7 +15,7 @@ Loewner operator envelope `operator_envelope` with exact `Q = J† ∘L J`.
 noncomputable section
 open Real Set MeasureTheory
 open scoped BigOperators
-namespace GoldbachCircleToolkit
+namespace GoldbachCircleToolkit.FejerSpectralEnvelope
 
 private def D (n : ℕ) (t : ℝ) : ℝ :=
   1 + 2 * ∑ k ∈ Finset.range n, Real.cos (((k : ℝ) + 1) * t)
@@ -546,4 +550,4 @@ theorem operator_envelope (m : ℕ) (hm : 0 < m) (R : ℝ) (hR : 0 < R)
     exact ⟨hlow, hupp⟩
 
 end Operators
-end GoldbachCircleToolkit
+end GoldbachCircleToolkit.FejerSpectralEnvelope

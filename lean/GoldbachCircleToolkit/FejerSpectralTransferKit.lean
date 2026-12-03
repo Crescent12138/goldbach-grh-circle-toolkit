@@ -1,3 +1,7 @@
+/-
+Copyright (c) 2026 Flatseafly. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+-/
 import GoldbachCircleToolkit.ChebyshevOperatorKit
 import GoldbachCircleToolkit.FejerSpectralEnvelopeKit
 
@@ -7,10 +11,10 @@ import GoldbachCircleToolkit.FejerSpectralEnvelopeKit
 Combines `ChebyshevOperatorKit` and `FejerSpectralEnvelopeKit` to prove:
 1. Odd-weight sum `hFejer m = (m^2 + 2) / 12` (even) / `(m^2 - 1) / 12` (odd)
    and the bijection between `Finset.range (m / 2)` and odd indices in `Finset.Ico 1 m`.
-2. Consistency of `filterOp m R Z = cfc (p m R) Z` with the finite Chebyshev
+2. Consistency of `GoldbachCircleToolkit.FejerSpectralEnvelope.filterOp m R Z = cfc (GoldbachCircleToolkit.FejerSpectralEnvelope.p m R) Z` with the finite Chebyshev
    operator sum `filterChebSum m R Z`.
-3. Operator norm bounds `‖filterOp m R Z‖ ≤ 1` and stability
-   `‖filterOp m R X - filterOp m R Y‖ ≤ 2 * ε * hFejer m / (Real.pi * R)`.
+3. Operator norm bounds `‖GoldbachCircleToolkit.FejerSpectralEnvelope.filterOp m R Z‖ ≤ 1` and stability
+   `‖GoldbachCircleToolkit.FejerSpectralEnvelope.filterOp m R X - GoldbachCircleToolkit.FejerSpectralEnvelope.filterOp m R Y‖ ≤ 2 * ε * hFejer m / (Real.pi * R)`.
 4. Non-commutative product perturbation `‖P X P - S Y S‖ ≤ ε * (1 + 4 * hFejer m / Real.pi)`.
 5. Cross-space compression stability `‖B_X - B_Y‖ ≤ D_m` and the full two-sided
    Fejér spectral certification:
@@ -21,7 +25,7 @@ Combines `ChebyshevOperatorKit` and `FejerSpectralEnvelopeKit` to prove:
 open scoped InnerProduct ComplexOrder BigOperators
 open ContinuousLinearMap
 
-namespace GoldbachCircleToolkit
+namespace GoldbachCircleToolkit.FejerSpectralTransfer
 
 section OddWeightBridge
 
@@ -183,16 +187,16 @@ variable {H K : Type*}
   [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
   [NormedAddCommGroup K] [InnerProductSpace ℂ K] [CompleteSpace K]
 
-/-- Explicit finite Chebyshev operator sum corresponding to `p m R`. -/
+/-- Explicit finite Chebyshev operator sum corresponding to `GoldbachCircleToolkit.FejerSpectralEnvelope.p m R`. -/
 noncomputable def filterChebSum (m : ℕ) (R : ℝ) (Z : H →L[ℂ] H) : H →L[ℂ] H :=
   (1 / 2 : ℝ) • (1 : H →L[ℂ] H) +
     (2 / Real.pi) • ∑ k ∈ Finset.range m,
       ((1 - ((k : ℝ) + 1) / (m : ℝ)) * Real.sin (((k : ℝ) + 1) * Real.pi / 2) /
-        ((k : ℝ) + 1)) • chebOpT (R⁻¹ • Z) ((k : ℤ) + 1)
+        ((k : ℝ) + 1)) • GoldbachCircleToolkit.ChebyshevOperator.chebOpT (R⁻¹ • Z) ((k : ℤ) + 1)
 
-/-- Consistency of `filterOp m R Z = cfc (p m R) Z` with the finite Chebyshev operator sum. -/
+/-- Consistency of `GoldbachCircleToolkit.FejerSpectralEnvelope.filterOp m R Z = cfc (GoldbachCircleToolkit.FejerSpectralEnvelope.p m R) Z` with the finite Chebyshev operator sum. -/
 theorem filterOp_eq_filterChebSum (m : ℕ) (R : ℝ) (Z : H →L[ℂ] H) (hZ : IsSelfAdjoint Z) :
-    filterOp m R Z = filterChebSum m R Z := by
+    GoldbachCircleToolkit.FejerSpectralEnvelope.filterOp m R Z = filterChebSum m R Z := by
   let q : Polynomial ℝ :=
     Polynomial.C (1 / 2 : ℝ) +
       Polynomial.C (2 / Real.pi) * ∑ k ∈ Finset.range m,
@@ -205,68 +209,68 @@ theorem filterOp_eq_filterChebSum (m : ℕ) (R : ℝ) (Z : H →L[ℂ] H) (hZ : 
     induction s using Finset.induction_on with
     | empty => simp
     | insert a s ha ih => simp [Finset.sum_insert ha, ih]
-  have hpeval : p m R = fun x : ℝ => q.eval x := by
+  have hpeval : GoldbachCircleToolkit.FejerSpectralEnvelope.p m R = fun x : ℝ => q.eval x := by
     ext x
-    simp only [p, q, Polynomial.eval_add, Polynomial.eval_C, Polynomial.eval_mul, eval_sum_aux]
+    simp only [GoldbachCircleToolkit.FejerSpectralEnvelope.p, q, Polynomial.eval_add, Polynomial.eval_C, Polynomial.eval_mul, eval_sum_aux]
     congr 2
     refine Finset.sum_congr rfl fun k _ => ?_
     simp [Polynomial.eval_comp, Polynomial.eval_X, div_eq_mul_inv, mul_comm R⁻¹ x]
-  unfold filterOp
+  unfold GoldbachCircleToolkit.FejerSpectralEnvelope.filterOp
   rw [hpeval, cfc_polynomial q Z]
   simp only [q, map_add, map_mul, map_sum, Polynomial.aeval_C, Polynomial.aeval_comp,
     Polynomial.aeval_X, Algebra.algebraMap_eq_smul_one, smul_mul_assoc, one_mul]
-  unfold filterChebSum chebOpT
+  unfold filterChebSum GoldbachCircleToolkit.ChebyshevOperator.chebOpT
   rfl
 
 
-/-- Norm bound `‖filterOp m R Z‖ ≤ 1` for self-adjoint `Z` with `‖Z‖ ≤ R`. -/
+/-- Norm bound `‖GoldbachCircleToolkit.FejerSpectralEnvelope.filterOp m R Z‖ ≤ 1` for self-adjoint `Z` with `‖Z‖ ≤ R`. -/
 theorem norm_filterOp_le_one (m : ℕ) (hm : 0 < m) (R : ℝ) (hR : 0 < R)
     (Z : H →L[ℂ] H) (hZ : IsSelfAdjoint Z) (hZR : ‖Z‖ ≤ R) :
-    ‖filterOp m R Z‖ ≤ 1 := by
-  unfold filterOp
+    ‖GoldbachCircleToolkit.FejerSpectralEnvelope.filterOp m R Z‖ ≤ 1 := by
+  unfold GoldbachCircleToolkit.FejerSpectralEnvelope.filterOp
   apply norm_cfc_le (by norm_num)
   intro x hx
   have hnorm : |x| ≤ R := by
     simpa [Real.norm_eq_abs] using
       (IsometricContinuousFunctionalCalculus.norm_spectrum_le Z hx hZ).trans hZR
-  have hsc := (scalar_envelope m hm R hR x hnorm)
+  have hsc := (GoldbachCircleToolkit.FejerSpectralEnvelope.scalar_envelope m hm R hR x hnorm)
   rw [Real.norm_eq_abs, abs_le]
   exact ⟨by linarith [hsc.1], hsc.2.1⟩
 
-/-- Self-adjointness of `filterOp m R Z`. -/
+/-- Self-adjointness of `GoldbachCircleToolkit.FejerSpectralEnvelope.filterOp m R Z`. -/
 theorem isSelfAdjoint_filterOp (m : ℕ) (R : ℝ) (Z : H →L[ℂ] H) :
-    IsSelfAdjoint (filterOp m R Z) := by
-  unfold filterOp
+    IsSelfAdjoint (GoldbachCircleToolkit.FejerSpectralEnvelope.filterOp m R Z) := by
+  unfold GoldbachCircleToolkit.FejerSpectralEnvelope.filterOp
   rw [IsSelfAdjoint, ← cfc_star]
   simp
 
 /-- Stability of the Fejér filter operator under non-commuting perturbations:
-`‖filterOp m R X - filterOp m R Y‖ ≤ 2 * ε * hFejer m / (Real.pi * R)`. -/
+`‖GoldbachCircleToolkit.FejerSpectralEnvelope.filterOp m R X - GoldbachCircleToolkit.FejerSpectralEnvelope.filterOp m R Y‖ ≤ 2 * ε * hFejer m / (Real.pi * R)`. -/
 theorem norm_filterOp_sub_le (m : ℕ) (hm : 1 ≤ m) (R : ℝ) (hR : 0 < R)
     (X Y : H →L[ℂ] H) (hX : IsSelfAdjoint X) (hY : IsSelfAdjoint Y)
     (hXR : ‖X‖ ≤ R) (hYR : ‖Y‖ ≤ R) {ε : ℝ} (hXY : ‖X - Y‖ ≤ ε) :
-    ‖filterOp m R X - filterOp m R Y‖ ≤ 2 * ε * hFejer m / (Real.pi * R) := by
+    ‖GoldbachCircleToolkit.FejerSpectralEnvelope.filterOp m R X - GoldbachCircleToolkit.FejerSpectralEnvelope.filterOp m R Y‖ ≤ 2 * ε * hFejer m / (Real.pi * R) := by
   rw [filterOp_eq_filterChebSum m R X hX, filterOp_eq_filterChebSum m R Y hY]
   unfold filterChebSum
   have hdiff :
       ((1 / 2 : ℝ) • (1 : H →L[ℂ] H) +
         (2 / Real.pi) • ∑ k ∈ Finset.range m,
           ((1 - ((k : ℝ) + 1) / (m : ℝ)) * Real.sin (((k : ℝ) + 1) * Real.pi / 2) /
-            ((k : ℝ) + 1)) • chebOpT (R⁻¹ • X) ((k : ℤ) + 1)) -
+            ((k : ℝ) + 1)) • GoldbachCircleToolkit.ChebyshevOperator.chebOpT (R⁻¹ • X) ((k : ℤ) + 1)) -
       ((1 / 2 : ℝ) • (1 : H →L[ℂ] H) +
         (2 / Real.pi) • ∑ k ∈ Finset.range m,
           ((1 - ((k : ℝ) + 1) / (m : ℝ)) * Real.sin (((k : ℝ) + 1) * Real.pi / 2) /
-            ((k : ℝ) + 1)) • chebOpT (R⁻¹ • Y) ((k : ℤ) + 1)) =
+            ((k : ℝ) + 1)) • GoldbachCircleToolkit.ChebyshevOperator.chebOpT (R⁻¹ • Y) ((k : ℤ) + 1)) =
       (2 / Real.pi) • ∑ k ∈ Finset.range m,
         ((1 - ((k : ℝ) + 1) / (m : ℝ)) * Real.sin (((k : ℝ) + 1) * Real.pi / 2) /
-          ((k : ℝ) + 1)) • (chebOpT (R⁻¹ • X) ((k : ℤ) + 1) - chebOpT (R⁻¹ • Y) ((k : ℤ) + 1)) := by
+          ((k : ℝ) + 1)) • (GoldbachCircleToolkit.ChebyshevOperator.chebOpT (R⁻¹ • X) ((k : ℤ) + 1) - GoldbachCircleToolkit.ChebyshevOperator.chebOpT (R⁻¹ • Y) ((k : ℤ) + 1)) := by
     rw [add_sub_add_left_eq_sub, ← smul_sub, ← Finset.sum_sub_distrib]
     congr 1
     refine Finset.sum_congr rfl fun k _ => ?_
     rw [smul_sub]
   rw [hdiff, norm_smul, Real.norm_of_nonneg (by positivity)]
-  have hAX_sa : IsSelfAdjoint (R⁻¹ • X) := isSelfAdjoint_smul_real hX R⁻¹
-  have hAY_sa : IsSelfAdjoint (R⁻¹ • Y) := isSelfAdjoint_smul_real hY R⁻¹
+  have hAX_sa : IsSelfAdjoint (R⁻¹ • X) := GoldbachCircleToolkit.ChebyshevOperator.isSelfAdjoint_smul_real hX R⁻¹
+  have hAY_sa : IsSelfAdjoint (R⁻¹ • Y) := GoldbachCircleToolkit.ChebyshevOperator.isSelfAdjoint_smul_real hY R⁻¹
   have hAX_n : ‖R⁻¹ • X‖ ≤ 1 := by
     rw [norm_smul, Real.norm_of_nonneg (inv_nonneg.mpr hR.le)]
     calc R⁻¹ * ‖X‖ ≤ R⁻¹ * R := by gcongr
@@ -281,12 +285,12 @@ theorem norm_filterOp_sub_le (m : ℕ) (hm : 1 ≤ m) (R : ℝ) (hR : 0 < R)
   have hsum :
       ‖∑ k ∈ Finset.range m,
         ((1 - ((k : ℝ) + 1) / (m : ℝ)) * Real.sin (((k : ℝ) + 1) * Real.pi / 2) /
-          ((k : ℝ) + 1)) • (chebOpT (R⁻¹ • X) ((k : ℤ) + 1) - chebOpT (R⁻¹ • Y) ((k : ℤ) + 1))‖ ≤
+          ((k : ℝ) + 1)) • (GoldbachCircleToolkit.ChebyshevOperator.chebOpT (R⁻¹ • X) ((k : ℤ) + 1) - GoldbachCircleToolkit.ChebyshevOperator.chebOpT (R⁻¹ • Y) ((k : ℤ) + 1))‖ ≤
       hFejer m * (ε / R) := by
     calc ‖∑ k ∈ Finset.range m, _‖
         ≤ ∑ k ∈ Finset.range m,
             ‖((1 - ((k : ℝ) + 1) / (m : ℝ)) * Real.sin (((k : ℝ) + 1) * Real.pi / 2) /
-              ((k : ℝ) + 1)) • (chebOpT (R⁻¹ • X) ((k : ℤ) + 1) - chebOpT (R⁻¹ • Y) ((k : ℤ) + 1))‖ :=
+              ((k : ℝ) + 1)) • (GoldbachCircleToolkit.ChebyshevOperator.chebOpT (R⁻¹ • X) ((k : ℤ) + 1) - GoldbachCircleToolkit.ChebyshevOperator.chebOpT (R⁻¹ • Y) ((k : ℤ) + 1))‖ :=
           norm_sum_le _ _
       _ ≤ ∑ k ∈ Finset.range m,
             ((1 - ((k : ℝ) + 1) / (m : ℝ)) * |Real.sin (((k : ℝ) + 1) * Real.pi / 2)| *
@@ -301,15 +305,15 @@ theorem norm_filterOp_sub_le (m : ℕ) (hm : 1 ≤ m) (R : ℝ) (hR : 0 < R)
           have hkpos : (0 : ℝ) < (k : ℝ) + 1 := by positivity
           rw [norm_smul, Real.norm_eq_abs, abs_div, abs_mul,
             abs_of_nonneg h1nonneg, abs_of_pos hkpos]
-          have hcheb := norm_chebOpT_sub_le (R⁻¹ • X) (R⁻¹ • Y) hAX_sa hAY_sa hAX_n hAY_n (k + 1)
-          have hcheb' : ‖chebOpT (R⁻¹ • X) ((k : ℤ) + 1) - chebOpT (R⁻¹ • Y) ((k : ℤ) + 1)‖ ≤
+          have hcheb := GoldbachCircleToolkit.ChebyshevOperator.norm_chebOpT_sub_le (R⁻¹ • X) (R⁻¹ • Y) hAX_sa hAY_sa hAX_n hAY_n (k + 1)
+          have hcheb' : ‖GoldbachCircleToolkit.ChebyshevOperator.chebOpT (R⁻¹ • X) ((k : ℤ) + 1) - GoldbachCircleToolkit.ChebyshevOperator.chebOpT (R⁻¹ • Y) ((k : ℤ) + 1)‖ ≤
               ((k : ℝ) + 1) ^ 2 * (ε / R) := by
             push_cast at hcheb
             calc _ ≤ ((k : ℝ) + 1) ^ 2 * ‖R⁻¹ • X - R⁻¹ • Y‖ := hcheb
               _ ≤ ((k : ℝ) + 1) ^ 2 * (ε / R) := by gcongr
           calc (1 - ((k : ℝ) + 1) / (m : ℝ)) * |Real.sin (((k : ℝ) + 1) * Real.pi / 2)| /
                 ((k : ℝ) + 1) *
-                ‖chebOpT (R⁻¹ • X) ((k : ℤ) + 1) - chebOpT (R⁻¹ • Y) ((k : ℤ) + 1)‖
+                ‖GoldbachCircleToolkit.ChebyshevOperator.chebOpT (R⁻¹ • X) ((k : ℤ) + 1) - GoldbachCircleToolkit.ChebyshevOperator.chebOpT (R⁻¹ • Y) ((k : ℤ) + 1)‖
               ≤ (1 - ((k : ℝ) + 1) / (m : ℝ)) * |Real.sin (((k : ℝ) + 1) * Real.pi / 2)| /
                   ((k : ℝ) + 1) * (((k : ℝ) + 1) ^ 2 * (ε / R)) := by gcongr
             _ = (1 - ((k : ℝ) + 1) / (m : ℝ)) * |Real.sin (((k : ℝ) + 1) * Real.pi / 2)| *
@@ -337,16 +341,16 @@ theorem filter_prod_sub_eq (P S X Y : H →L[ℂ] H) :
   abel
 
 /-- Non-commutative product perturbation bound:
-`‖filterOp m R X * X * filterOp m R X - filterOp m R Y * Y * filterOp m R Y‖ ≤ ε * (1 + 4 * hFejer m / Real.pi)`. -/
+`‖GoldbachCircleToolkit.FejerSpectralEnvelope.filterOp m R X * X * GoldbachCircleToolkit.FejerSpectralEnvelope.filterOp m R X - GoldbachCircleToolkit.FejerSpectralEnvelope.filterOp m R Y * Y * GoldbachCircleToolkit.FejerSpectralEnvelope.filterOp m R Y‖ ≤ ε * (1 + 4 * hFejer m / Real.pi)`. -/
 theorem norm_filter_prod_sub_le (m : ℕ) (hm : 1 ≤ m) (R : ℝ) (hR : 0 < R)
     (X Y : H →L[ℂ] H) (hX : IsSelfAdjoint X) (hY : IsSelfAdjoint Y)
     (hXR : ‖X‖ ≤ R) (hYR : ‖Y‖ ≤ R) {ε : ℝ} (hXY : ‖X - Y‖ ≤ ε) :
-    let P := filterOp m R X
-    let S := filterOp m R Y
+    let P := GoldbachCircleToolkit.FejerSpectralEnvelope.filterOp m R X
+    let S := GoldbachCircleToolkit.FejerSpectralEnvelope.filterOp m R Y
     ‖P * X * P - S * Y * S‖ ≤ ε * (1 + 4 * hFejer m / Real.pi) := by
   dsimp only
-  set P := filterOp m R X
-  set S := filterOp m R Y
+  set P := GoldbachCircleToolkit.FejerSpectralEnvelope.filterOp m R X
+  set S := GoldbachCircleToolkit.FejerSpectralEnvelope.filterOp m R Y
   have hP : ‖P‖ ≤ 1 := norm_filterOp_le_one m (by omega) R hR X hX hXR
   have hS : ‖S‖ ≤ 1 := norm_filterOp_le_one m (by omega) R hR Y hY hYR
   have hPS : ‖P - S‖ ≤ 2 * ε * hFejer m / (Real.pi * R) :=
@@ -380,10 +384,10 @@ theorem norm_filter_prod_sub_le (m : ℕ) (hm : 1 ≤ m) (R : ℝ) (hR : 0 < R)
     _ ≤ (2 * ε * hFejer m / (Real.pi * R)) * R + ε + R * (2 * ε * hFejer m / (Real.pi * R)) := by gcongr
     _ = ε * (1 + 4 * hFejer m / Real.pi) := hsum_eq
 
-/-- Compression norm bound `‖compress J A‖ ≤ ‖J‖^2 * ‖A‖`. -/
+/-- Compression norm bound `‖GoldbachCircleToolkit.FejerSpectralEnvelope.compress J A‖ ≤ ‖J‖^2 * ‖A‖`. -/
 theorem norm_compress_le (J : K →L[ℂ] H) (A : H →L[ℂ] H) :
-    ‖compress J A‖ ≤ ‖J‖ ^ 2 * ‖A‖ := by
-  unfold compress
+    ‖GoldbachCircleToolkit.FejerSpectralEnvelope.compress J A‖ ≤ ‖J‖ ^ 2 * ‖A‖ := by
+  unfold GoldbachCircleToolkit.FejerSpectralEnvelope.compress
   calc ‖J.adjoint.comp (A.comp J)‖
       ≤ ‖J.adjoint‖ * ‖A.comp J‖ := ContinuousLinearMap.opNorm_comp_le _ _
     _ ≤ ‖J‖ * (‖A‖ * ‖J‖) := by
@@ -392,12 +396,12 @@ theorem norm_compress_le (J : K →L[ℂ] H) (A : H →L[ℂ] H) :
         exact ContinuousLinearMap.opNorm_comp_le _ _
     _ = ‖J‖ ^ 2 * ‖A‖ := by ring
 
-/-- Self-adjointness of `compress J A` when `A` is self-adjoint. -/
+/-- Self-adjointness of `GoldbachCircleToolkit.FejerSpectralEnvelope.compress J A` when `A` is self-adjoint. -/
 theorem isSelfAdjoint_compress (J : K →L[ℂ] H) {A : H →L[ℂ] H} (hA : IsSelfAdjoint A) :
-    IsSelfAdjoint (compress J A) := by
+    IsSelfAdjoint (GoldbachCircleToolkit.FejerSpectralEnvelope.compress J A) := by
   rw [ContinuousLinearMap.isSelfAdjoint_iff'] at hA ⊢
   ext x
-  simp [compress, ContinuousLinearMap.adjoint_comp, hA, ContinuousLinearMap.comp_assoc]
+  simp [GoldbachCircleToolkit.FejerSpectralEnvelope.compress, ContinuousLinearMap.adjoint_comp, hA, ContinuousLinearMap.comp_assoc]
 
 /-- Self-adjointness of `P * X * P` when `P` and `X` are self-adjoint. -/
 theorem isSelfAdjoint_conj_sq {P X : H →L[ℂ] H} (hP : IsSelfAdjoint P) (hX : IsSelfAdjoint X) :
@@ -444,22 +448,22 @@ theorem fejer_two_sided_certification (m : ℕ) (hm : 1 ≤ m) (R : ℝ) (hR : 0
     (X Y : H →L[ℂ] H) (hX : IsSelfAdjoint X) (hY : IsSelfAdjoint Y)
     (hXR : ‖X‖ ≤ R) (hYR : ‖Y‖ ≤ R) {ε : ℝ} (hXY : ‖X - Y‖ ≤ ε)
     (J : K →L[ℂ] H) {U : ℝ} (hJU : ‖J‖ ^ 2 ≤ U) :
-    let S := filterOp m R Y
-    let B_Y := compress J (S * Y * S)
-    let G := compress J (positiveOp X)
+    let S := GoldbachCircleToolkit.FejerSpectralEnvelope.filterOp m R Y
+    let B_Y := GoldbachCircleToolkit.FejerSpectralEnvelope.compress J (S * Y * S)
+    let G := GoldbachCircleToolkit.FejerSpectralEnvelope.compress J (GoldbachCircleToolkit.FejerSpectralEnvelope.positiveOp X)
     let Q := J.adjoint.comp J
     let D_m := U * ε * (1 + 4 * hFejer m / Real.pi)
     B_Y - D_m • (1 : K →L[ℂ] K) ≤ G ∧
       G ≤ B_Y + D_m • (1 : K →L[ℂ] K) + (4 * R / (Real.pi * (m : ℝ))) • Q := by
   dsimp only
-  set P := filterOp m R X
-  set S := filterOp m R Y
-  set B_X := compress J (P * X * P)
-  set B_Y := compress J (S * Y * S)
-  set G := compress J (positiveOp X)
+  set P := GoldbachCircleToolkit.FejerSpectralEnvelope.filterOp m R X
+  set S := GoldbachCircleToolkit.FejerSpectralEnvelope.filterOp m R Y
+  set B_X := GoldbachCircleToolkit.FejerSpectralEnvelope.compress J (P * X * P)
+  set B_Y := GoldbachCircleToolkit.FejerSpectralEnvelope.compress J (S * Y * S)
+  set G := GoldbachCircleToolkit.FejerSpectralEnvelope.compress J (GoldbachCircleToolkit.FejerSpectralEnvelope.positiveOp X)
   set Q := J.adjoint.comp J
   set D_m := U * ε * (1 + 4 * hFejer m / Real.pi)
-  have h_env := operator_envelope m (by omega) R hR X hX hXR J
+  have h_env := GoldbachCircleToolkit.FejerSpectralEnvelope.operator_envelope m (by omega) R hR X hX hXR J
   dsimp only at h_env
   have hP_sa : IsSelfAdjoint P := isSelfAdjoint_filterOp m R X
   have hS_sa : IsSelfAdjoint S := isSelfAdjoint_filterOp m R Y
@@ -472,12 +476,12 @@ theorem fejer_two_sided_certification (m : ℕ) (hm : 1 ≤ m) (R : ℝ) (hR : 0
   have hh_nonneg : 0 ≤ 1 + 4 * hFejer m / Real.pi := by
     have := hFejer_nonneg m hm
     positivity
-  have hdiff_eq : B_X - B_Y = compress J (P * X * P - S * Y * S) := by
+  have hdiff_eq : B_X - B_Y = GoldbachCircleToolkit.FejerSpectralEnvelope.compress J (P * X * P - S * Y * S) := by
     ext x
-    simp [B_X, B_Y, compress, ContinuousLinearMap.comp_apply]
+    simp [B_X, B_Y, GoldbachCircleToolkit.FejerSpectralEnvelope.compress, ContinuousLinearMap.comp_apply]
   have hdiff_norm : ‖B_X - B_Y‖ ≤ D_m := by
     rw [hdiff_eq]
-    calc ‖compress J (P * X * P - S * Y * S)‖
+    calc ‖GoldbachCircleToolkit.FejerSpectralEnvelope.compress J (P * X * P - S * Y * S)‖
         ≤ ‖J‖ ^ 2 * ‖P * X * P - S * Y * S‖ := norm_compress_le J _
       _ ≤ U * (ε * (1 + 4 * hFejer m / Real.pi)) := by
           gcongr
@@ -498,4 +502,4 @@ theorem fejer_two_sided_certification (m : ℕ) (hm : 1 ≤ m) (R : ℝ) (hR : 0
 
 end ProductAndLoewnerTransfer
 
-end GoldbachCircleToolkit
+end GoldbachCircleToolkit.FejerSpectralTransfer
