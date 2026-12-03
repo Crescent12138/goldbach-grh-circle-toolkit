@@ -1,5 +1,7 @@
 # `docs/attempts/` — 平台任务尝试记录
 
+> **零冲突分片投递（新记录请勿修改本文件）**：下表保留历史记录并已冻结尾部追加。新增尝试记录请直接新建 `docs/attempts/YYYY-MM-DD-<slug>.md`（及配套目录）并在 [`docs/attempts/index.d/`](./index.d/README.md) 下放置独立索引卡片 `docs/attempts/index.d/YYYY-MM-DD-<slug>.md`，实现零共享文件冲突（详见 [`docs/tooling/DROPIN_SHARDING.md`](../tooling/DROPIN_SHARDING.md)）。
+
 本目录记录我们在 `goldbach-proofs` 平台上**领取并尝试过**的任务：命题原文、领取/释放状态、已有弹药、实际尝试路径、失败报错与复核建议。
 
 目的有两个：
