@@ -5,10 +5,11 @@ Three mechanical steps, then a recompile that checks every root keeps its type h
 axioms (the check of `prune_decls.py`):
 
 1. strip comments and doc comments, trailing blanks and empty lines;
-2. give the file's own declarations short names (`zq0`, `zq1`, ...). A name is renamed only
-   if it is not a root, is at least 5 characters, is the last component of exactly one
-   declaration of the file, and is not the last component of any outside constant the
-   file uses (so dot notation on Mathlib names is never touched);
+2. give the file's own theorems short names (`zq0`, `zq1`, ...). A name is renamed only if
+   it is a theorem that owns its source block alone, is not a root and is not mentioned in
+   a root block or a root's type, is at least 5 characters, is the last component of
+   exactly one declaration of the file, and is not the last component of any outside
+   constant the file uses (so dot notation on Mathlib names is never touched);
 3. for outside constants written fully qualified (`Finset.sum_le_sum`), add one
    `open Finset renaming sum_le_sum->yq0` line per namespace and use the short name,
    when that saves bytes.
