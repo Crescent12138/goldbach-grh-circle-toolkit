@@ -1,0 +1,30 @@
+{
+  "id": "ContinuousParsevalTrigKit",
+  "kind": "lean",
+  "stage": "harmonic",
+  "summary": "加性特征 e(x)=exp(2πix)、任意单位区间 [a,a+1] 正交性、任意有限整数/自然数/单射频率集复权指数和的连续 Plancherel 与 Parseval 恒等式、Fourier 系数提取及子区间 L² 上界（沉淀自上游 37 次重复手证榜首簇，Issue #175 候选包 A，L1 全 Lean 通用调和分析工具）",
+  "path": "lean/GoldbachCircleToolkit/ContinuousParsevalTrigKit.lean",
+  "import": "GoldbachCircleToolkit.ContinuousParsevalTrigKit",
+  "imports": [
+    "Mathlib",
+    "GoldbachCircleToolkit.FareySobolevKit"
+  ],
+  "references": [
+    "lean/Examples/ContinuousParsevalTrigDemo.lean",
+    "docs/attribution.d/ContinuousParsevalTrigKit.md"
+  ],
+  "symbols": [
+    "GoldbachCircleToolkit.ContinuousParseval.eChar_eq_phase",
+    "GoldbachCircleToolkit.ContinuousParseval.integral_eChar_int_shift",
+    "GoldbachCircleToolkit.ContinuousParseval.integral_eChar_int_unit",
+    "GoldbachCircleToolkit.ContinuousParseval.integral_eChar_mul_conj_shift",
+    "GoldbachCircleToolkit.ContinuousParseval.continuous_plancherel_int_shift",
+    "GoldbachCircleToolkit.ContinuousParseval.continuous_parseval_int_shift",
+    "GoldbachCircleToolkit.ContinuousParseval.continuous_parseval_int",
+    "GoldbachCircleToolkit.ContinuousParseval.continuous_parseval_nat",
+    "GoldbachCircleToolkit.ContinuousParseval.continuous_parseval_general",
+    "GoldbachCircleToolkit.ContinuousParseval.fourier_coeff_trigPoly_shift",
+    "GoldbachCircleToolkit.ContinuousParseval.continuous_parseval_subinterval_le",
+    "GoldbachCircleToolkit.ContinuousParseval.trigPoly_parseval_of_continuous"
+  ]
+}
