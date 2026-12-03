@@ -1,0 +1,28 @@
+{
+  "id": "RegularizedLSeriesMellinKit",
+  "kind": "lean",
+  "stage": "harmonic",
+  "summary": "Dirichlet 级数越过 Re s = 1 的正则化延拓 c + s∫R(t)t^{-s-1}、截断恒等式与显式截断界、小幂增长（含导数）、Mellin 尾积分全纯性、周期/非主特征和界与 Riesz 均值逆 Mellin 公式（#175 候选 B 的互补包，与 DirichletSeriesAbelTailKit 共存）",
+  "path": "lean/GoldbachCircleToolkit/RegularizedLSeriesMellinKit.lean",
+  "import": "GoldbachCircleToolkit.RegularizedLSeriesMellinKit",
+  "imports": [
+    "Mathlib"
+  ],
+  "symbols": [
+    "GoldbachCircleToolkit.RegularizedLSeriesMellin.weighted_cpow_sum_abel_real",
+    "GoldbachCircleToolkit.RegularizedLSeriesMellin.norm_weighted_cpow_sum_le",
+    "GoldbachCircleToolkit.RegularizedLSeriesMellin.cpowTailIntegral_differentiableAt",
+    "GoldbachCircleToolkit.RegularizedLSeriesMellin.norm_dirichletCharacter_sum_Icc_le",
+    "GoldbachCircleToolkit.RegularizedLSeriesMellin.regularizedLSeries_eq_LSeries_sub",
+    "GoldbachCircleToolkit.RegularizedLSeriesMellin.regularizedLSeries_eq_cutoff",
+    "GoldbachCircleToolkit.RegularizedLSeriesMellin.norm_regularizedLSeries_le_cutoff",
+    "GoldbachCircleToolkit.RegularizedLSeriesMellin.norm_regularizedLSeries_le_small_power",
+    "GoldbachCircleToolkit.RegularizedLSeriesMellin.norm_deriv_regularizedLSeries_le_small_power",
+    "GoldbachCircleToolkit.RegularizedLSeriesMellin.mellinInv_LSeries_div_riesz",
+    "GoldbachCircleToolkit.RegularizedLSeriesMellin.mellinInv_LSeries_eq_rieszMeanSum"
+  ],
+  "references": [
+    "lean/Examples/RegularizedLSeriesMellinDemo.lean",
+    "docs/attribution.d/RegularizedLSeriesMellinKit.md"
+  ]
+}
