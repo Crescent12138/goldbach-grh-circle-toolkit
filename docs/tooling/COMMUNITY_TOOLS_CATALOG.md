@@ -154,6 +154,7 @@
 | :--- | :--- | :--- |
 | 固定目标余数类的有序和表示数二阶矩 | `ResidueSecondMomentKit` （两个差值相反，首坐标余数互补） | 可用于任意两个有限整数集合 |
 | 混合进位制取模和表示数 | `MixedRadixRepresentationKit`（逐位权重、低位固定、无进位矩分解） | 支持任意交换半环系数 |
+| 分层剩余类容量、仿射格点加性表示与 `Nat.nth` 平衡匹配 | `ResidueCapacityMatchingKit`（安全扩展、双模避让、多尺度表示总装、补集无穷性与序统计跨界比值收敛） | 提炼推广自 `Ghuffy1/erdos-1145`，适用于加性补集与稀疏基构造 |
 | 弱哥猜 `1+1+1` 接入 GRH 或对接 $4\times 10^{18}$ | `scripts/build_grh_stub.py`（本地秒编） | `Migrated/Adapter/{GRH,SmallEvenInputBinaryGoldbach}.lean`、`calr3/ternary-goldbach`、`PR #7068` |
 | 主弧精确分解、Ramanujan 和与局部模型转移 | `FareySobolevKit`、`PrescribedResiduePacketsAC`、`CongruenceVarianceCircleKit` | 官方主干 26 模块（`MajorArcRamanujanExpansion`、`MajorArcModelTransfer`） |
 | 次弧 Vinogradov 倒数和 / Kloosterman 色散 / 振荡积分与平滑核 | `AnalyticTricksKit`、`VinogradovReciprocalKit`、`FejerSamplingKit`、`PlancherelMellinPrimeKit`、`KloostermanDispersionKit`、`OscillatoryIntegralSmoothingKit`（M19：VdC + 三角核 Mellin + Type-II 近邻质量） | `Type2*` 七模块簇（若攻 Type-II `(2,3)` 格）、`TwistedPrimeSumGRH`（若需 GRH 点态扭曲素数和） |
