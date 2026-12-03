@@ -1,0 +1,31 @@
+{
+  "id": "BinaryChunkNatPackingKit",
+  "kind": "lean",
+  "stage": "assemble",
+  "summary": "将超大自然数与自然数对递归拆分为 2^width 平衡二叉树叶子，保证无损还原、规范树双射唯一、按索引 O(h) 提取分块以及每片叶子满足 base-128 varint 字节预算",
+  "path": "lean/GoldbachCircleToolkit/BinaryChunkNatPackingKit.lean",
+  "symbols": [
+    "GoldbachCircleToolkit.BinaryChunkNatPacking.ChunkTree",
+    "GoldbachCircleToolkit.BinaryChunkNatPacking.split",
+    "GoldbachCircleToolkit.BinaryChunkNatPacking.assemble",
+    "GoldbachCircleToolkit.BinaryChunkNatPacking.varintBytes",
+    "GoldbachCircleToolkit.BinaryChunkNatPacking.chunkAt",
+    "GoldbachCircleToolkit.BinaryChunkNatPacking.assemble_split",
+    "GoldbachCircleToolkit.BinaryChunkNatPacking.assemblePair_splitPair",
+    "GoldbachCircleToolkit.BinaryChunkNatPacking.allLeaves_lt_split",
+    "GoldbachCircleToolkit.BinaryChunkNatPacking.varintBytes_le_of_lt_two_pow",
+    "GoldbachCircleToolkit.BinaryChunkNatPacking.allLeaves_varintBytes_le_split",
+    "GoldbachCircleToolkit.BinaryChunkNatPacking.assemble_lt_of_allLeaves_lt",
+    "GoldbachCircleToolkit.BinaryChunkNatPacking.split_assemble_of_allLeaves_lt",
+    "GoldbachCircleToolkit.BinaryChunkNatPacking.assemble_inj_of_allLeaves_lt",
+    "GoldbachCircleToolkit.BinaryChunkNatPacking.assemble_eq_sum_chunkAt",
+    "GoldbachCircleToolkit.BinaryChunkNatPacking.chunkAt_split"
+  ],
+  "references": [
+    "docs/attribution.d/BinaryChunkNatPackingKit.md"
+  ],
+  "import": "GoldbachCircleToolkit.BinaryChunkNatPackingKit",
+  "imports": [
+    "Mathlib"
+  ]
+}
