@@ -4,8 +4,8 @@ import Mathlib
 # Logarithmic Möbius divisor sums
 
 The full sum gives the von Mangoldt function. Splitting at a natural cutoff
-expresses the tail as the full sum minus its initial terms. Below the least
-prime factor, the initial segment consists only of the divisor 1.
+expresses the tail as the full sum minus its initial terms. If the cutoff
+`D` satisfies `1 ≤ D < n.minFac`, the initial segment consists only of the divisor 1.
 
 Contributed by @Tsuihanxx under Apache-2.0. The proofs use the Mathlib Möbius
 inversion and von Mangoldt identities.
