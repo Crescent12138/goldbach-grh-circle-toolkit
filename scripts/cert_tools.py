@@ -113,12 +113,17 @@ LEMMA_RE = re.compile(
 
 
 TAIL_HEIGHT_RE = re.compile(
-    r"tailSum\s*(?:\(\s*a\s*:\s*ℕ\s*\))?\s*:=\s*localSum\s+a\s+(\d+)"
+    r"tailSum\s*(?:\(\s*a\s*:\s*(?:ℕ|Nat)\s*\))?\s*(?::\s*(?:ℕ|Nat)\s*)?:=\s*localSum\s+a\s+(\d+)"
 )
 
 
 def parse_tail_height(text: str) -> int | None:
-    """读出 `tailSum a := localSum a <N>` 里的求和上界 N。"""
+    """读出 `tailSum a := localSum a <N>` 里的求和上界 N。
+
+    三种合法写法都要认：省略返回类型的 `abbrev tailSum (a : ℕ) := localSum a N`、
+    写明返回类型的 `def tailSum (a : ℕ) : ℕ := localSum a N`，以及用 ASCII
+    `Nat` 拼写类型的版本。
+    """
     match = TAIL_HEIGHT_RE.search(text)
     return int(match.group(1)) if match else None
 
@@ -169,6 +174,13 @@ def verify_reference(text: str, top: int | None = None) -> dict:
     if not entries:
         raise ValueError("no tail lemmas found")
     tail_height = parse_tail_height(text)
+    if tail_height is None:
+        # Silently skipping the top-endpoint comparison would let a wrong upper
+        # bound through, so a whole-chain run without a readable bound is an error.
+        raise ValueError(
+            "cannot read the tailSum upper bound from the module text; "
+            "expected `tailSum (a : ℕ) := localSum a N` (with or without `: ℕ`)"
+        )
     by_lo = sorted(entries.items(), key=lambda kv: kv[1]["lo"])
     for name, entry in by_lo:
         if entry["a"] != entry["lo"]:
@@ -182,7 +194,7 @@ def verify_reference(text: str, top: int | None = None) -> dict:
                 "%s: slice starts at %d but %s ends at %d"
                 % (next_name, nxt["lo"], prev_name, prev["hi"])
             )
-    if tail_height is not None and by_lo[-1][1]["hi"] != tail_height:
+    if by_lo[-1][1]["hi"] != tail_height:
         raise ValueError(
             "highest slice ends at %d but tailSum sums up to %d"
             % (by_lo[-1][1]["hi"], tail_height)

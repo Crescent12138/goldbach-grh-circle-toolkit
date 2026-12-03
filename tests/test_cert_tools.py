@@ -74,9 +74,21 @@ class PackedFormatTests(unittest.TestCase):
             cert_tools.check_lemma(bogus, table)
 
 
-def _synthetic_chain(table: bytearray, top: int, bounds: list[int]) -> str:
-    """Build a two-or-more lemma chain text the parser accepts."""
-    parts = []
+def _synthetic_chain(table: bytearray, top: int, bounds: list[int],
+                     tail_height: int | None = None, typed: bool = False) -> str:
+    """Build a two-or-more lemma chain text the parser accepts.
+
+    `tail_height` defaults to `top`; pass a different value to model a chain whose
+    declared summation bound disagrees with the highest packed slice. `typed`
+    switches the `tailSum` declaration to the explicit-return-type spelling.
+    """
+    if tail_height is None:
+        tail_height = top
+    if typed:
+        header = "private def tailSum (a : ℕ) : ℕ := localSum a %d\n" % tail_height
+    else:
+        header = "private abbrev tailSum (a : ℕ) := localSum a %d\n" % tail_height
+    parts = [header]
     prev_total = 0
     for i in range(len(bounds) - 1, -1, -1):
         a = bounds[i]
@@ -131,6 +143,32 @@ class ReferenceChainTests(unittest.TestCase):
         with self.assertRaises(ValueError) as caught:
             cert_tools.verify_reference(tampered)
         self.assertIn("ends at", str(caught.exception))
+
+    def test_chain_accepts_explicitly_typed_tail_height(self) -> None:
+        # A legal `def tailSum (a : ℕ) : ℕ := localSum a N` must be read too;
+        # otherwise the top-endpoint check would be skipped silently.
+        table = cert_tools.sieve(300)
+        text = _synthetic_chain(table, 300, [100, 200], typed=True)
+        self.assertEqual(cert_tools.parse_tail_height(text), 300)
+        summary = cert_tools.verify_reference(text)
+        self.assertEqual(summary["lemmas"], 2)
+
+    def test_chain_rejects_tail_height_mismatch(self) -> None:
+        table = cert_tools.sieve(300)
+        # The chain packs up to 300 but declares a summation bound of 290.
+        text = _synthetic_chain(table, 300, [100, 200], tail_height=290)
+        with self.assertRaises(ValueError) as caught:
+            cert_tools.verify_reference(text)
+        self.assertIn("tailSum sums up to", str(caught.exception))
+
+    def test_chain_rejects_missing_tail_height(self) -> None:
+        table = cert_tools.sieve(300)
+        text = _synthetic_chain(table, 300, [100, 200])
+        stripped, count = re.subn(r"private abbrev tailSum[^\n]*\n", "", text)
+        self.assertEqual(count, 1)
+        with self.assertRaises(ValueError) as caught:
+            cert_tools.verify_reference(stripped)
+        self.assertIn("cannot read the tailSum upper bound", str(caught.exception))
 
 
 class PlanTests(unittest.TestCase):
