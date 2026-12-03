@@ -32,7 +32,7 @@ Agent 程序入口见[工具目录](docs/tool_catalog.json)与[调用和交接�
 | **固定余数类的表示数二阶矩** | `ResidueSecondMomentKit` | 将同一余数类的平方表示数总量写成相反差值和互补余数的计数乘积。 |
 | **混合进位制的有限表示计数** | `MixedRadixRepresentationKit` | 低位取模、逐位带权表示数及任意阶矩分解。 |
 | **分层剩余类容量、仿射格点表示界与序统计匹配** | `ResidueCapacityMatchingKit` | 分层剩余类安全扩展与重子计数、双模同时相位避让、互素仿射格点表示界与多尺度总装、整除链锚点避让、平衡子集匹配及 `Nat.nth` 序统计跨界与比值收敛（提炼推广自 `Ghuffy1/erdos-1145`）。 |
-| **Selberg 筛权、无平方轮模、Linnik 幂和桥与加性组合** | `SelbergSieveWheelKit`、`LinnikZeroDiagMajorantKit`、`GreedyHittingSet` | 通用无平方乘性卷积与 Selberg 奇无平方筛权精确恒等式、任意无平方轮模容许剩余类 CRT 精确积与 $\varphi(W)^2$ 上界、任意底数有序幂和纤维重数统一界（二进制 6 幂 `77,760`）、精确 $K$ 项二幂拆分与短区间/有限 Goldbach → Linnik $K$-移位桥；偶/奇二幂单一项零对角 Parseval、带符号 `L² + Re(H)` 次弧优控桥、零概率确定性贪心命中集 |
+| **Selberg 筛权、无平方轮模、Linnik 幂和桥与加性组合** | `SelbergSieveWheelKit`、`LinnikZeroDiagMajorantKit`、`LinnikK6WheelTailKit`、`GreedyHittingSet` | 通用无平方乘性卷积与 Selberg 奇无平方筛权精确恒等式、任意无平方轮模容许剩余类 CRT 精确积与 $\varphi(W)^2$ 上界、任意底数有序幂和纤维重数统一界（二进制 6 幂 `77,760`）、精确 $K$ 项二幂拆分与短区间/有限 Goldbach → Linnik $K$-移位桥；偶/奇二幂单一项零对角 Parseval、带符号 `L² + Re(H)` 次弧优控桥、**K=6 轮模 Ramanujan 和精确欧拉积、模 3 立方根轨道矩 $D_4/D_5/D_6$、保留相位的全模 Cauchy–Schwarz 尾界与双圆盘上半圆盘 Taylor 方格归约**、零概率确定性贪心命中集 |
 | **显式 Chebyshev / Mertens 极限收口、阶跃端点与缺失类 Fourier 峰值** | `ExplicitChebyshevMertensKit` | 无条件显式 $\psi(x)-\theta(x)$ 素数幂桥与 Schoenfeld/RH $\theta$-转移、Mertens 精确 Abel 求和 + 相对误差包络 + 零广义积分 $b\to\infty$ 极限收口至 Meissel–Mertens 常数 $M_0$（内置 `c·t/log t` 与 RH 幂次 `c·t^α` 闭式界）、严格/闭阶跃和连续区间有限端点判据，以及任意加权缺失剩余类迫使非零有理 Fourier 峰值 $\ge (\sum w)/(d-1)$ |
 | **高阶矩障碍、通用多项式能量与全次数 Weyl–Hua 引擎** | `PolynomialMomentBarrierKit`、`QuadraticStructuralDecompKit`、`PolynomialEnergyKit`、`WeylDifferencingHuaKit` | 全 $r\ge 2$ 二次黑盒矩 $1/2$ 障碍、贪心重整除纤维剥离、全次数 $\deg P\ge 2$ 差分核与 $E_2/E_3$ 界、纯 Mathlib Eisenstein 整数 $\mathbb{Z}[\omega]$ 范数除数界 $\le 6\tau(M)$、定量移位等差 $E_3$ 与 $q_{\mathrm{res}}$ 精确对冲，以及**全次数 $k\ge 2$ Weyl 差分法、显式 Weyl 次弧指数和界与全次数 Hua 引理** |
 | **冻结陈述垃圾值约定与守卫速查** | `JunkValueKit` | Mathlib 垃圾值约定逐条成定理（发散 `∑'`=0、不可乘 `∏'`=1、不可积 `∫`=0、`deriv`/`logDeriv`、`x/0`、ℕ 截断减法、`sSup`、`toReal`、`riemannZeta 1`、Γ 极点），Li–Liu 谱范数前提无平方可积守卫击穿机制（`unguarded_l2_holds_at_every_scale`）与 `eLpNorm` 守卫形式（`spike_eLpNorm_two`） |
@@ -174,6 +174,12 @@ Agent 程序入口见[工具目录](docs/tool_catalog.json)与[调用和交接�
 - **分层剩余类容量与双模同时避让**：`heavy_children_card_le`、`at_most_one_heavy_child`、`residueCap_union_of_safe`、`safe_coset_shifts_card_ge`、`monochrome_mod_card_le`、`exists_simultaneous_good_index` 与 `exists_safe_additive_phase`。
 - **互素仿射格点、整除链锚点与多尺度表示界**：`affineGrid_residueCap`、`affineGrid_param_injective`、`affineGrid_disjoint_of_avoid`、`scaleQuotientSum_mul_le`、`exists_avoiding_anchor`、`coprime_linear_decomp`、`natSumReprs_coprime_affineGrids_card_le`、`eligible_scales_card_le`、`multiscale_reprs_card_le`、`compl_infinite_of_setSumReprs_bounded` 与 `setSumReprs_union_finset_card_le`。
 - **平衡局部-全局匹配与 `Nat.nth` 序统计收敛**：`exists_balanced_subsets`、`floorQuotientFiber_card_le`、`pairDisjointFinsets_rel`、`pairDisjointNatFamilies_rel`、`nth_crossing_of_equiv`、`nth_dist_le_of_equiv_envelope`、`nth_dist_sq_le_of_equiv_sq` 与 `tendsto_ratio_one_of_dist_sq_le`（启发与归属见 [`ATTRIBUTION.md`](./ATTRIBUTION.md)）。
+
+#### **[`lean/GoldbachCircleToolkit/LinnikK6WheelTailKit.lean`](./lean/GoldbachCircleToolkit/LinnikK6WheelTailKit.lean)**（1,385 行，独立原创，纯 Mathlib，静态守卫洁净；对应 [`k6_full_modulus_margin.md`](./research_handoff/reports/k6_full_modulus_margin.md) 与 `#7134` Packet 2）
+
+- **无平方轮模 Ramanujan 和精确欧拉积**：`wheelRamanujanSum_prime`、`wheelRamanujanSum_mul_of_coprime`、`prime_wheel_factor`、**`wheel_ramanujan_sum_eq`** 与实部版 **`wheel_ramanujan_sum_re_eq`**（对任意无平方轮模 $M$，如 $55335$，严格证明 $\sum_{q\mid M} c_q(h)/\varphi(q)^2 = \frac{M}{\varphi(M)^2}\prod_{p\mid M}(p-2+\mathbf{1}_{p\mid h})$）。
+- **模 3 立方根轨道矩 $D_4, D_5, D_6$ 与保留相位和**：`sum_fin3_normSq_fourier`、**`orbitMoment_four_eq`**、**`orbitMoment_six_eq`**、**`orbitMoment_five_le_sqrt`**、径向下界 `orbitMoment_four_ge_radial` / `orbitMoment_six_ge_radial`、立方实部展开 `normSq_one_add_cube`、**`mod3_orbit_homogBivPoly_sum`**（$A_{k,N}$）、**`mod3_orbit_costPoly_sum`** 与模 3 剩余类交换对称 `mod3WeightedPoly_swap`。
+- **全模省略轨道 Cauchy–Schwarz 尾界与双圆盘归约**：**`omitted_numerator_tail_bound`**（$c_4\tau_4+c_5\sqrt{\tau_4\tau_6}+c_6\tau_6$）、`omitted_cost_tail_bound`、`full_modulus_ratio_bridge`、**`bidisk_pointwise_reduction_upperHalfDisk`**（将闭双圆盘 $\max(\|x\|,\|y\|)\le h$ 逐点不等式经共轭对称归约至闭上半单位圆盘）以及复多项式 Taylor 方格上界 **`poly_taylor_box_bound`**。
 
 ### B. 工程开发脚本与内部工具书（`scripts/` & `docs/`）
 

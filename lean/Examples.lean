@@ -28,6 +28,7 @@ Worked examples for all pure-Mathlib modules in `GoldbachCircleToolkit`:
 - `ResidueSecondMomentKit`
 - `MixedRadixRepresentationKit`
 - `ResidueCapacityMatchingKit`
+- `LinnikK6WheelTailKit`
 Pure Mathlib (zero GRH or external axioms).
 -/
 import GoldbachCircleToolkit.FareySobolevKit
@@ -55,6 +56,7 @@ import GoldbachCircleToolkit.JunkValueKit
 import GoldbachCircleToolkit.ResidueSecondMomentKit
 import GoldbachCircleToolkit.MixedRadixRepresentationKit
 import GoldbachCircleToolkit.ResidueCapacityMatchingKit
+import GoldbachCircleToolkit.LinnikK6WheelTailKit
 
 namespace GoldbachCircleToolkitExamples
 
@@ -692,5 +694,22 @@ theorem nthEquivRatioConvergenceDemo {S T : Set ℕ} (hS : S.Infinite) (hT : T.I
   · exact (Nat.nth_strictMono hT).tendsto_atTop
   · intro i
     exact (nth_dist_sq_le_of_equiv_sq hS hT e he i).trans (Nat.mul_le_mul_left 25 (min_le_right _ _))
+
+/-- Example 23: K=6 full-modulus wheel-tail and mod-3 cube-root orbit bridge (`LinnikK6WheelTailKit`):
+for any complex orbit coordinates `(x, y)` and wheel modulus `M = 15 = 3 * 5` with `h = 6`,
+combines the exact real Ramanujan wheel Euler product, the closed-form quartic mod-3 orbit
+moment `D_4(x, y)`, and the Cauchy-Schwarz fifth-moment bridge `D_5(x, y) ≤ √(D_4(x, y) * D_6(x, y))`. -/
+theorem linnikK6WheelTailDemo (x y : ℂ) :
+    (∑ q ∈ (15 : ℕ).divisors, (wheelRamanujanSum q 6).re / ((Nat.totient q : ℝ) ^ 2) =
+      ((15 : ℝ) / ((Nat.totient 15 : ℝ) ^ 2)) *
+        ∏ p ∈ (15 : ℕ).primeFactors, ((p : ℝ) - 2 + if (p : ℤ) ∣ 6 then 1 else 0)) ∧
+    orbitMoment 4 x y =
+      (3 / 4 : ℝ) * (‖x + y‖ ^ 4 + ‖x‖ ^ 4 + 4 * ‖x‖ ^ 2 * ‖y‖ ^ 2 + ‖y‖ ^ 4) ∧
+    orbitMoment 5 x y ≤ Real.sqrt (orbitMoment 4 x y * orbitMoment 6 x y) := by
+  have h15 : Squarefree (15 : ℕ) := by
+    rw [show (15 : ℕ) = 3 * 5 by norm_num]
+    exact (Nat.squarefree_mul (by decide : Nat.Coprime 3 5)).mpr
+      ⟨(by decide : Nat.Prime 3).squarefree, (by decide : Nat.Prime 5).squarefree⟩
+  exact ⟨wheel_ramanujan_sum_re_eq h15 6, orbitMoment_four_eq x y, orbitMoment_five_le_sqrt x y⟩
 
 end GoldbachCircleToolkitExamples

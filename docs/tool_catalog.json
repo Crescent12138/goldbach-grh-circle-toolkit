@@ -1000,6 +1000,26 @@
       "path": "docs/JUNK_VALUES.md"
     },
     {
+      "id": "LinnikK6WheelTailKit",
+      "kind": "lean",
+      "stage": "sieve-linnik",
+      "summary": "K=6 轮模 Ramanujan 和欧拉积、模 3 立方根轨道矩、全模尾界与双圆盘上半圆盘归约",
+      "path": "lean/GoldbachCircleToolkit/LinnikK6WheelTailKit.lean",
+      "symbols": [
+        "wheel_ramanujan_sum_eq",
+        "orbitMoment_four_eq",
+        "orbitMoment_six_eq",
+        "mod3_orbit_homogBivPoly_sum",
+        "omitted_numerator_tail_bound",
+        "bidisk_pointwise_reduction_upperHalfDisk",
+        "poly_taylor_box_bound"
+      ],
+      "import": "GoldbachCircleToolkit.LinnikK6WheelTailKit",
+      "imports": [
+        "Mathlib"
+      ]
+    },
+    {
       "id": "decentralized_verifier",
       "kind": "cli",
       "stage": "verify",
