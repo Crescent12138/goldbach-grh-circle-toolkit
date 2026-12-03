@@ -50,19 +50,11 @@ jobs:
         id: detect_lean
         run: |
           python3 - <<'PY'
-          import importlib.util, os, sys
+          import os, sys
           from pathlib import Path
           gate_py = Path("trusted-base/scripts/ci_pr_gate.py")
           if not gate_py.is_file():
-              # Bootstrap safety: validate pr-tree with trusted-base main_guard before importing pr-tree helper
-              mg_path = Path("trusted-base/.github/scripts/main_guard.py")
-              spec = importlib.util.spec_from_file_location("_mg", mg_path)
-              mg = importlib.util.module_from_spec(spec)
-              spec.loader.exec_module(mg)
-              mg.ROOT = Path("pr-tree").resolve()
-              if mg.main() != 0:
-                  raise SystemExit(1)
-              gate_py = Path("pr-tree/scripts/ci_pr_gate.py")
+              raise SystemExit("FATAL: trusted-base/scripts/ci_pr_gate.py missing on base branch")
           sys.path.insert(0, str(gate_py.parent.resolve()))
           import ci_pr_gate as G
           changes = G.diff_trees(Path("trusted-base"), Path("pr-tree"))
@@ -79,7 +71,8 @@ jobs:
         run: |
           SRC_ENV="trusted-base/.github/ci-lean-env"
           if [ ! -d "$SRC_ENV" ]; then
-            SRC_ENV="pr-tree/.github/ci-lean-env"
+            echo "FATAL: $SRC_ENV missing on trusted-base" >&2
+            exit 1
           fi
           mkdir -p "$RUNNER_TEMP/lean-mathlib-env"
           cp "$SRC_ENV/lean-toolchain" "$SRC_ENV/lakefile.toml" "$SRC_ENV/lake-manifest.json" "$RUNNER_TEMP/lean-mathlib-env/"
@@ -91,15 +84,13 @@ jobs:
           path: |
             ~/.elan
             ${{ runner.temp }}/lean-mathlib-env/.lake
-          key: lean-mathlib-v4.36.0-${{ runner.os }}-${{ hashFiles('trusted-base/.github/ci-lean-env/lake-manifest.json', 'pr-tree/.github/ci-lean-env/lake-manifest.json') }}
-          restore-keys: |
-            lean-mathlib-v4.36.0-${{ runner.os }}-
+          key: lean-mathlib-v4.36.0-${{ runner.os }}-${{ hashFiles('trusted-base/.github/ci-lean-env/lean-toolchain', 'trusted-base/.github/ci-lean-env/lakefile.toml', 'trusted-base/.github/ci-lean-env/lake-manifest.json') }}
 
       - name: Install elan & hydrate pinned Mathlib .olean cache
         if: steps.detect_lean.outputs.touches_lean == 'true'
         run: |
           if [ ! -x "$HOME/.elan/bin/lake" ]; then
-            curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+            curl -sSf https://raw.githubusercontent.com/leanprover/elan/36ddaff586712bd1b667caf5ee2a55137eb5a89a/elan-init.sh | sh -s -- -y --default-toolchain none
           fi
           export PATH="$HOME/.elan/bin:$PATH"
           cd "$RUNNER_TEMP/lean-mathlib-env"
@@ -115,7 +106,8 @@ jobs:
         run: |
           GATE_PY="trusted-base/scripts/ci_pr_gate.py"
           if [ ! -f "$GATE_PY" ]; then
-            GATE_PY="pr-tree/scripts/ci_pr_gate.py"
+            echo "FATAL: $GATE_PY missing on trusted-base" >&2
+            exit 1
           fi
           EXTRA_ARGS=()
           if [ -n "$PR_NUM" ]; then

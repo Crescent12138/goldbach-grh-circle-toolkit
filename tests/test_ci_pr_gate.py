@@ -306,6 +306,52 @@ class CiPrGateTest(unittest.TestCase):
             self.assertEqual(rep["final_decision"], G.VERDICT_READY)
             self.assertTrue(rep["weak_model_can_approve_and_merge"])
 
+    def test_nested_lean_escalates_and_import_lean_blocked_and_g1_short_circuits(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            base = Path(td) / "base"
+            pr = Path(td) / "pr"
+            _make_minimal_repo(base)
+            shutil.copytree(base, pr)
+
+            # 1) Nested subdirectory under GoldbachCircleToolkit must NOT get SAFE_MATH_SHARD
+            lane, _ = G.classify_change_lane("lean/GoldbachCircleToolkit/Sub/Hidden.lean", "A")
+            self.assertEqual(lane, G.LANE_INFRA)
+
+            # 2) Direct `import Lean` in verified shard is blocked by G1, and G1 failure short-circuits G5
+            (pr / "lean" / "GoldbachCircleToolkit" / "MetaEscape.lean").write_text(
+                "import Lean\n\ntheorem t (n : ℕ) : n = n + 0 := by omega\n",
+                encoding="utf-8",
+                newline="\n",
+            )
+            rep = G.evaluate_pr_trees(base, pr, skip_tests=False, lean_project=base)
+            self.assertEqual(rep["final_decision"], G.VERDICT_BLOCKED)
+            self.assertIn("[LEAN_METAPROGRAMMING]", "\n".join(rep["problems"]))
+            self.assertEqual(rep["gates"]["G3_GOVERNANCE_AND_TESTS"]["sandbox_used"], "skipped")
+            self.assertEqual(rep["gates"]["G5_LEAN_KERNEL_REPLAY"]["status"], "SKIPPED")
+
+    def test_fail_on_blocked_rejects_pending_lean_kernel_ci(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            base = Path(td) / "base"
+            pr = Path(td) / "pr"
+            _make_minimal_repo(base)
+            shutil.copytree(base, pr)
+
+            (pr / "lean" / "Examples.lean").write_text(
+                "import GoldbachCircleToolkit.BaseSampleKit\n\n"
+                "theorem base_example : 0 ≤ (2 : ℝ) ^ 2 + (3 : ℝ) ^ 2 := by\n"
+                "  exact GoldbachCircleToolkit.BaseSample.sum_sq_nonneg_demo 2 3 (by norm_num)\n",
+                encoding="utf-8",
+                newline="\n",
+            )
+            rc = G.main([
+                "evaluate",
+                "--base-root", str(base),
+                "--pr-root", str(pr),
+                "--skip-tests",
+                "--fail-on-blocked",
+            ])
+            self.assertEqual(rc, 1)
+
 
 if __name__ == "__main__":
     unittest.main()

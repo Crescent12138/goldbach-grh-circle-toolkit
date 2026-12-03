@@ -2,15 +2,16 @@
 #
 # Content layer (math modules, docs, research handoffs, general tooling):
 # Any organization maintainer may approve and merge once CI passes.
-* @goldbach-proofs-resources/maintainers @Crescent12138 @YiMing-N8S @JasperHuwww @yanshiqwq @233zhang711 @insaner517 @1942853632 @ClaydenPyridine @zhu-chen
-/lean/ @goldbach-proofs-resources/maintainers @Crescent12138 @YiMing-N8S @JasperHuwww @yanshiqwq @233zhang711 @insaner517 @1942853632 @ClaydenPyridine @zhu-chen
-/docs/ @goldbach-proofs-resources/maintainers @Crescent12138 @YiMing-N8S @JasperHuwww @yanshiqwq @233zhang711 @insaner517 @1942853632 @ClaydenPyridine @zhu-chen
-/research_handoff/ @goldbach-proofs-resources/maintainers @Crescent12138 @YiMing-N8S @JasperHuwww @yanshiqwq @233zhang711 @insaner517 @1942853632 @ClaydenPyridine @zhu-chen
+* @goldbach-proofs-resources/maintainers @Crescent12138 @buyixian @YiMing-N8S @JasperHuwww @yanshiqwq @233zhang711 @insaner517 @1942853632 @ClaydenPyridine @zhu-chen
+/lean/ @goldbach-proofs-resources/maintainers @Crescent12138 @buyixian @YiMing-N8S @JasperHuwww @yanshiqwq @233zhang711 @insaner517 @1942853632 @ClaydenPyridine @zhu-chen
+/docs/ @goldbach-proofs-resources/maintainers @Crescent12138 @buyixian @YiMing-N8S @JasperHuwww @yanshiqwq @233zhang711 @insaner517 @1942853632 @ClaydenPyridine @zhu-chen
+/research_handoff/ @goldbach-proofs-resources/maintainers @Crescent12138 @buyixian @YiMing-N8S @JasperHuwww @yanshiqwq @233zhang711 @insaner517 @1942853632 @ClaydenPyridine @zhu-chen
 
 # Governance, CI security guard, and verification gate layer:
 # Requires non-author maintainer/owner review (require_last_push_approval) to prevent self-modifying guards.
 /.github/ @Crescent12138 @goldbach-proofs-resources/maintainers
 /verify.py @Crescent12138 @goldbach-proofs-resources/maintainers
+/scripts/ci_pr_gate.py @Crescent12138 @goldbach-proofs-resources/maintainers
 /scripts/check_tool_catalog.py @Crescent12138 @goldbach-proofs-resources/maintainers
 /scripts/check_links.py @Crescent12138 @goldbach-proofs-resources/maintainers
 /AGENTS.md @Crescent12138 @goldbach-proofs-resources/maintainers

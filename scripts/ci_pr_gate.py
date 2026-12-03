@@ -100,7 +100,8 @@ TROJAN_UNICODE_RE = re.compile(
 
 # Lean metaprogramming / elaborator override tokens forbidden in verified math shards
 LEAN_METAPROGRAMMING_RE = re.compile(
-    r"(?:@\s*\[[^\]]*\b(?:command_elab|term_elab|tactic|macro|elab|simproc|app_unexpander)\b[^\]]*\])"
+    r"(?:@\s*\[[^\]]*\b(?:command_elab|term_elab|tactic|macro|elab|simproc|app_unexpander|csimp)\b[^\]]*\])"
+    r"|\b(?:public\s+|meta\s+)*import\s+Lean(?:\.[A-Za-z0-9_']+)*\b"
     r"|\b(?:elab_rules|elab|macro_rules|macro|syntax|infixl|infixr|infix|prefix|postfix|notation"
     r"|run_elab|run_meta|Lean\.Elab|Lean\.Meta|Lean\.Parser|Qq)\b"
 )
@@ -205,8 +206,8 @@ def classify_change_lane(rel: str, status: str) -> tuple[str, str]:
         return LANE_INFRA, f"{rel} ({status}) touches GRH-dependent TwistedPrimeSumGRH (requires upstream GRH build)"
 
     if (
-        (rel.startswith("lean/GoldbachCircleToolkit/") and rel.endswith(".lean"))
-        or (rel.startswith("lean/Examples/") and rel.endswith(".lean"))
+        (rel.startswith("lean/GoldbachCircleToolkit/") and rel.endswith(".lean") and rel.count("/") == 2)
+        or (rel.startswith("lean/Examples/") and rel.endswith(".lean") and rel.count("/") == 2)
         or rel == "lean/Examples.lean"
     ):
         return LANE_MATH, f"{rel} ({status}) is a verified pure-Mathlib Lean module/example"
@@ -879,7 +880,9 @@ def compute_lean_build_plan(
     """
     ordered = verify_mod.discover_ordered_modules(lean_root)
     mod_to_path = {m: p for m, p in ordered}
-    import_re = re.compile(r"^\s*import\s+((?:GoldbachCircleToolkit|Examples)(?:\.[A-Za-z0-9_']+)?)\b")
+    import_re = re.compile(
+        r"^\s*(?:public\s+|meta\s+)*import\s+((?:GoldbachCircleToolkit|Examples)(?:\.[A-Za-z0-9_']+)?)\b"
+    )
 
     deps: dict[str, set[str]] = {m: set() for m, _ in ordered}
     rev_deps: dict[str, set[str]] = {m: set() for m, _ in ordered}
@@ -980,15 +983,31 @@ def run_gate5_lean_kernel_replay(
 
     verify_mod = _load_module_from(REPO_ROOT / "verify.py", "_gate5_verify")
     lean_root = (pr_root / "lean").resolve()
+    ordered = verify_mod.discover_ordered_modules(lean_root)
+    discovered_rels = {"lean/" + p.relative_to(lean_root).as_posix() for _, p in ordered}
+    missing_rels = sorted(changed_lean_rels - discovered_rels)
+    if missing_rels:
+        return {
+            "gate": "G5_LEAN_KERNEL_REPLAY",
+            "status": "FAIL",
+            "compiled_modules": [],
+            "audited_modules": [],
+            "verified_constants": 0,
+            "problems": [
+                f"[UNTRACKED_LEAN_TARGET] {r}: not discovered by verify.discover_ordered_modules"
+                for r in missing_rels
+            ],
+            "warnings": [],
+        }
     plan, target_mods = compute_lean_build_plan(lean_root, changed_lean_rels, verify_mod)
     if not plan:
         return {
             "gate": "G5_LEAN_KERNEL_REPLAY",
-            "status": "NOT_APPLICABLE",
+            "status": "FAIL",
             "compiled_modules": [],
             "audited_modules": [],
             "verified_constants": 0,
-            "problems": [],
+            "problems": ["[EMPTY_BUILD_PLAN] changed Lean modules produced an empty build plan"],
             "warnings": [],
         }
 
@@ -1239,9 +1258,29 @@ def evaluate_pr_trees(
 
     g1 = run_gate1_static_security(base_root, pr_root, changes)
     g2 = run_gate2_lane_triage(changes)
-    g3 = run_gate3_governance_and_tests(base_root, pr_root, sandbox_mode=sandbox_mode, skip_tests=skip_tests)
+    # Fail-fast RCE defense: never execute candidate Python tests or candidate Lean files if G1 failed
+    g1_failed = g1["status"] == "FAIL"
+    g3 = run_gate3_governance_and_tests(
+        base_root,
+        pr_root,
+        sandbox_mode=sandbox_mode,
+        skip_tests=(skip_tests or g1_failed),
+    )
+    if g1_failed:
+        g3.setdefault("warnings", []).append("Candidate unittest execution skipped due to G1_STATIC_SECURITY failure")
     g4 = run_gate4_math_quality_and_dedup(base_root, pr_root, changes)
-    g5 = run_gate5_lean_kernel_replay(pr_root, changes, lean_project=lean_project, elan_home=elan_home)
+    if g1_failed:
+        g5: dict[str, Any] = {
+            "gate": "G5_LEAN_KERNEL_REPLAY",
+            "status": "SKIPPED",
+            "compiled_modules": [],
+            "audited_modules": [],
+            "verified_constants": 0,
+            "problems": [],
+            "warnings": ["Candidate Lean compilation skipped due to G1_STATIC_SECURITY failure"],
+        }
+    else:
+        g5 = run_gate5_lean_kernel_replay(pr_root, changes, lean_project=lean_project, elan_home=elan_home)
     g6 = run_gate6_merge_clean(repo_git_dir, base_sha, pr_sha)
 
     gates = [g1, g2, g3, g4, g5, g6]
@@ -1744,7 +1783,7 @@ def main(argv: list[str] | None = None) -> int:
             args.md_out.write_text(md_text, encoding="utf-8", newline="\n")
 
         print(md_text, end="")
-        if args.fail_on_blocked and report["final_decision"] == VERDICT_BLOCKED:
+        if args.fail_on_blocked and report["final_decision"] in (VERDICT_BLOCKED, VERDICT_PENDING_LEAN):
             return 1
         return 0
 
