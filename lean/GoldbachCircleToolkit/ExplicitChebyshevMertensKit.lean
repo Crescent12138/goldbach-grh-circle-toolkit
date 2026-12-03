@@ -31,7 +31,7 @@ Upstream Provenance & Problems Solved:
    (no improper integrals required), covering both `c * t / log t` (PNT-type)
    and `c * t^alpha` (`alpha < 1`, RH-type) error envelopes.
 3. Section 3 (`strictSupportSum_bounds_iff_endpoints`,
-   `closedSupportSum_bounds_iff_endpoints`, `closedSupportSum_bounds_Icc_of_endpoints`):
+   `closedSupportSum_bounds_Icc_of_endpoints`):
    In [upstream PR #7110](https://github.com/CGandGameEngineLearner/goldbach-proofs/pull/7110), `@yousizaitianqiong` gave the strict prime-sum criterion
    [`Conjectures.Goldbach.StrictSumEndpointCriterion`](https://github.com/yousizaitianqiong/goldbach-proofs/blob/3a273ecfc83f5f827733cfedddd5be590232fb5e/lean/Conjectures/Goldbach/StrictSumEndpointCriterion.lean#L118), which `@Crescent12138` generalized here.
    Solves continuous-interval verification of step-function bounds (such as
