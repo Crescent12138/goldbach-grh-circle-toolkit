@@ -1,0 +1,23 @@
+{
+  "id": "HardyLittlewoodPairCorrelationKit",
+  "kind": "lean",
+  "stage": "harmonic",
+  "summary": "非对角项平移重排、von Mangoldt 高斯 L² 平移分解、Abel 求和与基于显式对角/非对角/误差分解假设的抽象 |α| ≥ 1 对关联极限包装定理",
+  "path": "lean/GoldbachCircleToolkit/HardyLittlewoodPairCorrelationKit.lean",
+  "import": "GoldbachCircleToolkit.HardyLittlewoodPairCorrelationKit",
+  "imports": [
+    "GoldbachCircleToolkit.MontgomeryTheorem1973Kit"
+  ],
+  "symbols": [
+    "ZetaZeroDensityFoundation.offdiag_sum_rearrange_by_shift",
+    "ZetaZeroDensityFoundation.dirichlet_vonMangoldt_gaussian_l2_shift_decomp",
+    "ZetaZeroDensityFoundation.abel_summation_shifted_correlation",
+    "ZetaZeroDensityFoundation.gaussian_l2_pole_neg_half_vanish_alpha_ge_one",
+    "ZetaZeroDensityFoundation.gaussian_l2_left_integral_vanish_alpha_ge_one",
+    "ZetaZeroDensityFoundation.montgomery_pair_correlation_alpha_ge_one_from_hl"
+  ],
+  "references": [
+    "lean/Examples/MontgomeryConditionalPairCorrelationDemo.lean",
+    "docs/attribution.d/HardyLittlewoodPairCorrelationKit.md"
+  ]
+}

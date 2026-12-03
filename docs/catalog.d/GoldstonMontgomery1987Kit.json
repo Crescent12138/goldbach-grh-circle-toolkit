@@ -1,0 +1,26 @@
+{
+  "id": "GoldstonMontgomery1987Kit",
+  "kind": "lean",
+  "stage": "harmonic",
+  "summary": "Fejér–sinc 核界、GM 短窗零点和的高斯 L² 恒等式、谱积分计算及基于显式 VarianceSpectrumBridge 假设的谱-方差渐近等价传递定理",
+  "path": "lean/GoldbachCircleToolkit/GoldstonMontgomery1987Kit.lean",
+  "import": "GoldbachCircleToolkit.GoldstonMontgomery1987Kit",
+  "imports": [
+    "GoldbachCircleToolkit.HardyLittlewoodPairCorrelationKit"
+  ],
+  "symbols": [
+    "ZetaZeroDensityFoundation.norm_sq_exp_I_sub_one_eq",
+    "ZetaZeroDensityFoundation.fejerSincKernel_eq_norm_sq_div",
+    "ZetaZeroDensityFoundation.fejerSincKernel_le_sq",
+    "ZetaZeroDensityFoundation.fejerSincKernel_le_four_div_sq",
+    "ZetaZeroDensityFoundation.gmWindowZeroSum_gaussian_l2_identity",
+    "ZetaZeroDensityFoundation.goldston_montgomery_spectral_integral_eval",
+    "ZetaZeroDensityFoundation.goldston_montgomery_pair_correlation_implies_variance",
+    "ZetaZeroDensityFoundation.goldston_montgomery_variance_implies_pair_correlation",
+    "ZetaZeroDensityFoundation.goldston_montgomery_1987_equivalence"
+  ],
+  "references": [
+    "lean/Examples/MontgomeryConditionalPairCorrelationDemo.lean",
+    "docs/attribution.d/GoldstonMontgomery1987Kit.md"
+  ]
+}
