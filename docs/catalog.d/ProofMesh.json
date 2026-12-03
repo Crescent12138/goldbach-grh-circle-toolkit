@@ -1,0 +1,10 @@
+{
+  "id": "ProofMesh",
+  "kind": "document",
+  "stage": "iterate",
+  "summary": "外部 Lean 4 多 Agent 协作工具。通过 MCP 认领闭合子引理、交接草稿并拼装单文件证明，接入方法见场景 F。",
+  "path": "docs/tooling/TOOLKIT_GUIDE.md",
+  "references": [
+    "docs/tooling/COMMUNITY_TOOLS_CATALOG.md"
+  ]
+}
