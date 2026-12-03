@@ -753,7 +753,10 @@ def scan_ranges(flat):
     return findings
 
 
-THEOREM_RE = re.compile(r"(?m)^(?:private\s+)?(?:theorem|lemma)\s+([^\s:(]+)")
+# column 0 only (statement_end stops at the next column-0 line); attributes and
+# modifiers may share the line: `@[simp] protected theorem foo`
+THEOREM_RE = re.compile(r"(?m)^(?:@\[[^\]]*\][ \t]*)*(?:(?:private|protected|nonrec|noncomputable)[ \t]+)*"
+                        r"(?:theorem|lemma)[ \t]+([^\s:(]+)")
 
 
 def statements_in_file(src):
@@ -1030,7 +1033,7 @@ def cmd_repo(args):
         if p.name.startswith("Cut"):
             src = p.read_text(encoding="utf-8", errors="replace")
             for k, plain, stmt in cut_children(src):
-                children.append((str(p.relative_to(root)), k, plain, stmt))
+                children.append((p.relative_to(root).as_posix(), k, plain, stmt))
     # A cut premise is matched to an open task through its English wording only when
     # that wording is unique among premises and among open tasks: generic wordings
     # ("Large range: for every x1 above 1, ...") are reused by many cuts.
@@ -1051,7 +1054,7 @@ def cmd_repo(args):
     for p in sorted(cuts_dir.glob("*.lean")):
         if p.name.startswith(("Task", "Refute")):
             src = p.read_text(encoding="utf-8", errors="replace")
-            rel = str(p.relative_to(root))
+            rel = p.relative_to(root).as_posix()
             for name, stmt in statements_in_file(src):
                 if name.startswith("Conjectures.Cuts."):
                     records.append({"kind": "refute" if p.name.startswith("Refute") else "task",
@@ -1065,7 +1068,7 @@ def cmd_repo(args):
             continue
         src = p.read_text(encoding="utf-8", errors="replace")
         for h in scan_proof(src, refutation="Refute" in p.name):
-            h["source"] = str(p.relative_to(root))
+            h["source"] = p.relative_to(root).as_posix()
             proof_hits.append(h)
     report = build_report(records, proof_hits)
     if args.json:
