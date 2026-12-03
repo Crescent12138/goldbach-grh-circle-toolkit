@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Goldbach Proofs Third-Party Resources Contributors. All rights reserved.
+Copyright (c) 2026 waw129420-tech. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 
 L2 General Pure-Mathlib Exponential & Character Sum Toolkit:
@@ -15,6 +15,7 @@ occurrences across `CGandGameEngineLearner/goldbach-proofs`, Apache-2.0, includi
 `GoldbachCircleToolkit.CoprimeRamanujan` with zero external axioms.
 -/
 import Mathlib
+import GoldbachCircleToolkit.CongruenceVarianceCircleKit
 
 open Complex ArithmeticFunction
 open scoped BigOperators
@@ -27,6 +28,40 @@ namespace GoldbachCircleToolkit.CoprimeRamanujan
 noncomputable def ramanujanSum (q : ℕ) (a : ℤ) : ℂ :=
   ∑ b ∈ (Finset.range q).filter (fun b => Nat.Coprime b q),
     Complex.exp (2 * (Real.pi : ℂ) * Complex.I * ((a : ℂ) * (b : ℂ) / (q : ℂ)))
+
+/-- **Bridge to `GoldbachCircleToolkit.ramanujanSum` (`CongruenceVarianceCircleKit`)**:
+for every `q ≥ 1` (`[NeZero q]`) and `a : ℤ`, the coprime-range sum `ramanujanSum q a`
+agrees with `GoldbachCircleToolkit.ramanujanSum q a` over `(ZMod q)ˣ`. -/
+theorem ramanujanSum_eq_toolkit (q : ℕ) [NeZero q] (a : ℤ) :
+    ramanujanSum q a = GoldbachCircleToolkit.ramanujanSum q a := by
+  unfold ramanujanSum GoldbachCircleToolkit.ramanujanSum
+  refine Finset.sum_bij
+    (fun b hb => ZMod.unitOfCoprime b (Finset.mem_filter.mp hb).2)
+    (fun _ _ => Finset.mem_univ _) ?_ ?_ ?_
+  · intro b₁ hb₁ b₂ hb₂ hEq
+    have hval : (b₁ : ZMod q) = (b₂ : ZMod q) := congrArg Units.val hEq
+    have hb1_lt : b₁ < q := Finset.mem_range.mp (Finset.mem_filter.mp hb₁).1
+    have hb2_lt : b₂ < q := Finset.mem_range.mp (Finset.mem_filter.mp hb₂).1
+    rw [ZMod.natCast_eq_natCast_iff] at hval
+    have := hval
+    change b₁ % q = b₂ % q at this
+    rwa [Nat.mod_eq_of_lt hb1_lt, Nat.mod_eq_of_lt hb2_lt] at this
+  · intro u _
+    refine ⟨u.val.val, Finset.mem_filter.mpr ⟨Finset.mem_range.mpr (ZMod.val_lt u.val), ?_⟩, ?_⟩
+    · have hcop : Nat.Coprime u.val.val q := (ZMod.isUnit_iff_coprime u.val.val q).mp (by
+        simp)
+      exact hcop
+    · apply Units.ext
+      simp [ZMod.coe_unitOfCoprime]
+  · intro b hb
+    have hb_lt : b < q := Finset.mem_range.mp (Finset.mem_filter.mp hb).1
+    unfold GoldbachCircleToolkit.modPhase
+    rw [fourier_coe_apply]
+    have hval : ((ZMod.unitOfCoprime b (Finset.mem_filter.mp hb).2 : ZMod q).val : ℝ) = (b : ℝ) := by
+      simp [ZMod.coe_unitOfCoprime, ZMod.val_natCast, Nat.mod_eq_of_lt hb_lt]
+    rw [hval]
+    congr 1
+    simp [mul_assoc, mul_div_assoc]
 
 /-- Complete additive character orthogonality modulo `q` (`1 ≤ q`):
 `∑_{0 ≤ b < q} exp(2πi a b / q) = if (q : ℤ) ∣ a then (q : ℂ) else 0`. -/
@@ -477,7 +512,7 @@ theorem ramanujanSum_holder_mul (q : ℕ) (hq : 1 ≤ q) (a : ℤ) :
     have h2 : 1 ≤ q₂ := by omega
     rw [ramanujanSum_mul_coprime h1 h2 hcop a]
     have hgcd_mul : Nat.gcd a.natAbs (q₁ * q₂) = Nat.gcd a.natAbs q₁ * Nat.gcd a.natAbs q₂ :=
-      Nat.Coprime.gcd_mul_left_cancel_right a.natAbs hcop |> fun _ => hcop.gcd_mul a.natAbs
+      hcop.gcd_mul a.natAbs
     have hdiv_mul : q₁ * q₂ / Nat.gcd a.natAbs (q₁ * q₂) =
         (q₁ / Nat.gcd a.natAbs q₁) * (q₂ / Nat.gcd a.natAbs q₂) := by
       rw [hgcd_mul]
@@ -517,10 +552,11 @@ theorem ramanujanSum_holder (q : ℕ) (hq : 1 ≤ q) (a : ℤ) :
   rw [div_mul_eq_mul_div, eq_div_iff htot_ne]
   exact hmul
 
-/-- **Singular-Series Local Euler Factor Identity**:
-For squarefree `q ≥ 1` with `Nat.Coprime a.natAbs q`,
+/-- **Squarefree Singular-Series `q`-Term Identity** (distinct from a local Euler factor `1 + ...`;
+for the `(ZMod q)ˣ` formulation on `main`, see `GoldbachCircleToolkit.CongruenceVarianceCircleKit`):
+for squarefree `q ≥ 1` with `Nat.Coprime a.natAbs q`,
 `‖ramanujanSum q a‖ ^ 2 / (Nat.totient q : ℝ) ^ 2 = ∏ p ∈ q.primeFactors, (1 : ℝ) / ((p : ℝ) - 1) ^ 2`. -/
-theorem singular_series_local_factor_sq (q : ℕ) (hq : 1 ≤ q) (hsq : Squarefree q) (a : ℤ)
+theorem singular_series_term_sq_of_squarefree (q : ℕ) (hq : 1 ≤ q) (hsq : Squarefree q) (a : ℤ)
     (hcop : Nat.Coprime a.natAbs q) :
     ‖ramanujanSum q a‖ ^ 2 / (Nat.totient q : ℝ) ^ 2 =
       ∏ p ∈ q.primeFactors, (1 : ℝ) / ((p : ℝ) - 1) ^ 2 := by
