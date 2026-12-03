@@ -163,6 +163,13 @@ class LemmaIndexTests(unittest.TestCase):
         self.assertNotIn("y", out)
         self.assertIn('"s -- t"', out)
 
+    def test_mutual_end_keeps_the_namespace(self):
+        src = ("namespace Foo\nmutual\ndef ev : Nat → Bool\n  | 0 => true\n  | n + 1 => od n\n"
+               "def od : Nat → Bool\n  | 0 => false\n  | n + 1 => ev n\nend\n"
+               "theorem after_mutual : ev 0 = true := rfl\nend Foo\n")
+        decls, _ = L.scan_module("T", src)
+        self.assertEqual([d["name"] for d in decls], ["Foo.after_mutual"])
+
 
 if __name__ == "__main__":
     unittest.main()
