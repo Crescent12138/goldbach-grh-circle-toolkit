@@ -28,6 +28,7 @@ SECRET_PATTERNS = [
 VERIFIED_LEAN_PREFIXES = (
     "lean/GoldbachCircleToolkit/",
     "lean/TwistedPrimeSumGRH/",
+    "lean/Examples/",
 )
 VERIFIED_LEAN_FILES = {
     "lean/Examples.lean",
