@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Goldbach Proofs Third-Party Resources Contributors. All rights reserved.
+Copyright (c) 2026 waw129420-tech. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 
 L2 General Pure-Mathlib Analytic Number Theory Toolkit:
@@ -10,7 +10,7 @@ on `σ ≥ 1` (`real_character_LFunction_pos_of_one_le`).
 
 Distilled and generalized from the community high-frequency cluster (`32–33` independent
 occurrences across `CGandGameEngineLearner/goldbach-proofs`, Apache-2.0, including
-`Conjectures/Cuts/Task99e80d58f6e0903252cdff36.lean`), placed in
+`Conjectures/**` (commit `f2566a035f7d8d52d5a12e28e66f966e8c425e52`)), placed in
 `GoldbachCircleToolkit.DirichletLStrip` with zero external axioms.
 -/
 import Mathlib
