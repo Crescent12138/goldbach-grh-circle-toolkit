@@ -2,19 +2,28 @@
 Copyright (c) 2026 ll3me. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 
-Pure-Mathlib Lean 4.36.0 abstract Kuznetsov-Hecke fourth-moment toolkit:
+Pure-Mathlib Lean 4.36.0 abstract algebraic and elementary toolkit supporting
+Kuznetsov-Hecke fourth-moment calculations:
 - `kloosterman`, `fricke_phase`: Fricke involution Kloosterman phase identity
-- `Ramanujan.cR`: Ramanujan sum multiplicativity and prime-power evaluation
+- `Ramanujan.cR`, `cR_eq_ramanujanSum`, `zero_frequency_eq_ramanujanSum`:
+  Ramanujan sum divisor-sum expansion, multiplicativity, prime-power evaluation,
+  gcd bound, and explicit bridge to `CongruenceVarianceCircleKit.ramanujanSum`
   (adapted in structure from the Apache-2.0 Goldbach project modules
   `RamanujanSumBasics` and `RamanujanSumBounds`, rewritten independently)
 - `gamma0_relIndex_exact`: exact relative index `[Gamma0 q : Gamma0 z]` for `q | z`
 - `hecke_coefficient_reindex`, `hecke_square_by_index`, `watt_weighted_cauchy`:
-  Hecke square convolution and Watt weighted Cauchy-Schwarz inequalities
-- `kuznetsov_hecke_fourth_moment_assembly`, `oldform_fourth_moment_assembly`:
-  abstract fourth-moment spectral assembly
-- `weil_divisor_head`, `weil_divisor_tail`: explicit Weil gcd-divisor head and tail bounds
+  algebraic Hecke square convolution identity and harmonic-weighted Cauchy-Schwarz
+- `FourthMomentData`, `kuznetsov_hecke_fourth_moment_assembly`,
+  `NormalizedOldMoment`, `oldform_fourth_moment_assembly`:
+  abstract Cauchy-Schwarz + pointwise-bound assembly on arbitrary finite weighted
+  families (no link to the Kuznetsov trace formula or automorphic forms is
+  formalized in this module)
+- `weil_divisor_head`, `weil_divisor_tail`: elementary bounds on the gcd-divisor sums
+  `∑_{c ≤ L} √gcd(A, c)` and `∑_{L < c ≤ R} √gcd(A, c) / c^(3/2)` that remain after
+  applying Weil's Kloosterman bound (Weil's bound itself is not used or proved here)
 
-Depends ONLY on Mathlib (zero external assumptions; standard kernel foundations).
+Depends ONLY on Mathlib and `GoldbachCircleToolkit.CongruenceVarianceCircleKit`
+(zero external assumptions; standard kernel foundations).
 -/
 import Mathlib.Algebra.Field.ZMod
 import Mathlib.NumberTheory.ModularForms.CongruenceSubgroups
@@ -32,6 +41,7 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
+import GoldbachCircleToolkit.CongruenceVarianceCircleKit
 
 namespace GoldbachCircleToolkit.Kuznetsov
 
@@ -485,7 +495,7 @@ theorem fricke_phase {c : ℕ} [NeZero c] (z : ℕ) (hz : Nat.Coprime c z)
 
 def residuePhase {c : ℕ} (x : ZMod c) : ℂ := Ramanujan.E ((x.val : ℝ)/c)
 
-theorem phase_mul_nat {c : ℕ} [NeZero c] (a k : ℕ) :
+theorem residuePhase_mul_nat {c : ℕ} [NeZero c] (a k : ℕ) :
     residuePhase ((k*a : ℕ) : ZMod c) = Ramanujan.E ((a : ℝ)*k/c) := by
   have hc : (c : ℝ) ≠ 0 := by exact_mod_cast NeZero.ne c
   have h := Nat.mod_add_div (k*a) c
@@ -514,7 +524,29 @@ theorem zero_frequency_eq {c : ℕ} [NeZero c] (k : ℕ) :
   apply Fintype.sum_equiv e
   intro x
   change residuePhase (_ + _) = Ramanujan.E (((x : ZMod c).val : ℝ)*k/c)
-  simpa using phase_mul_nat (c := c) (x : ZMod c).val k
+  simpa using residuePhase_mul_nat (c := c) (x : ZMod c).val k
+
+/-- Bridges `Ramanujan.cR c k` (coprime sum over `[0, c - 1]`) to
+`GoldbachCircleToolkit.ramanujanSum c (k : ℤ)` (sum over `(ZMod c)ˣ` in
+`CongruenceVarianceCircleKit`). -/
+theorem cR_eq_ramanujanSum (c : ℕ) [NeZero c] (k : ℕ) :
+    Ramanujan.cR c k = GoldbachCircleToolkit.ramanujanSum c (k : ℤ) := by
+  rw [← zero_frequency_eq]
+  unfold kloosterman GoldbachCircleToolkit.ramanujanSum GoldbachCircleToolkit.modPhase
+  refine Finset.sum_congr rfl fun x _ => ?_
+  have h0 : residuePhase ((k : ZMod c) * (x : ZMod c) + 0 * (↑(x⁻¹) : ZMod c)) =
+      Ramanujan.E (((x : ZMod c).val : ℝ) * (k : ℝ) / (c : ℝ)) := by
+    simpa using residuePhase_mul_nat (c := c) (x : ZMod c).val k
+  rw [h0, fourier_coe_apply]
+  unfold Ramanujan.E
+  congr 1
+  push_cast
+  ring
+
+/-- The zero-frequency Kloosterman sum agrees with `GoldbachCircleToolkit.ramanujanSum`. -/
+theorem zero_frequency_eq_ramanujanSum {c : ℕ} [NeZero c] (k : ℕ) :
+    kloosterman (residuePhase (c := c)) k 0 = GoldbachCircleToolkit.ramanujanSum c (k : ℤ) :=
+  (zero_frequency_eq k).trans (cR_eq_ramanujanSum c k)
 
 theorem ramanujan_zero_frequency_bound {c : ℕ} [NeZero c] (k : ℕ) :
     ‖kloosterman (residuePhase (c := c)) k 0‖ ≤ (Nat.gcd c k : ℝ) := by
@@ -993,7 +1025,10 @@ theorem watt_weighted_cauchy (L : ℕ) (S : ℕ → ℂ) :
     _ ≤ _ := Finset.sum_mul_sq_le_sq_mul_sq T a b
     _ = _ := by simp [a,b,T,mul_pow,inv_pow,Real.sq_sqrt]
 
-/-- A finite spectral family with a nonnegative weight and two supplied moment estimates. -/
+/-- Abstract data for an arbitrary finite weighted family `(family, weight, eigen, amplitude)`
+equipped with assumed second-moment bound `A₁` and fourth-moment bound `A₂`.
+Nothing in this structure ties `eigen` or `amplitude` to the Kuznetsov trace formula,
+Maass forms, or Hecke eigenvalues; those analytic inputs are supplied by the caller. -/
 structure FourthMomentData (ι : Type*) where
   family : Finset ι
   weight : ι → ℝ
@@ -1005,6 +1040,9 @@ structure FourthMomentData (ι : Type*) where
   second : ∑ i ∈ family, weight i * ‖eigen i‖^2 ≤ A₁
   fourth : ∑ i ∈ family, weight i * ‖amplitude i‖^4 ≤ A₂
 
+/-- Abstract weighted Cauchy-Schwarz plus pointwise bound on an arbitrary `FourthMomentData`
+family. This theorem formalizes only the finite-sum Cauchy-Schwarz assembly step and does
+not prove or invoke the Kuznetsov trace formula or any automorphic moment estimate. -/
 theorem kuznetsov_hecke_fourth_moment_assembly {ι : Type*} (F : FourthMomentData ι)
     {A f : ℝ} (hA : 0 ≤ A) (bound : ∀ i ∈ F.family, ‖F.eigen i‖ ≤ A^(f/2)) :
     ∑ i ∈ F.family, F.weight i * ‖F.eigen i‖^2 * ‖F.amplitude i‖^2 ≤
@@ -1039,6 +1077,8 @@ theorem kuznetsov_hecke_fourth_moment_assembly {ι : Type*} (F : FourthMomentDat
   · rw [Finset.not_nonempty_iff_eq_empty.mp hem,Finset.sum_empty]
     positivity
 
+/-- Extends `FourthMomentData` with level parameters `q | z`, dilation `g | z / q`, and
+assumed index value `gamma0Index q z`. Still purely abstract (no automorphic forms). -/
 structure NormalizedOldMoment (ι : Type*) extends FourthMomentData ι where
   q : ℕ
   z : ℕ
@@ -1055,6 +1095,9 @@ structure NormalizedOldMoment (ι : Type*) extends FourthMomentData ι where
   shift_nonneg : 0 ≤ shift
   hecke_bound : ∀ i ∈ family, ‖eigen i‖ ≤ shift^(exponent/2)
 
+/-- Combines the abstract Cauchy-Schwarz assembly `kuznetsov_hecke_fourth_moment_assembly`
+with the index-weight inequality `(gamma0Index q z)⁻¹ ≤ q / z` and cancellation of `g`.
+No automorphic oldform basis theory is formalized here. -/
 theorem oldform_fourth_moment_assembly {ι : Type*} (F : NormalizedOldMoment ι)
     (M : ℝ) (hM : 0 ≤ M) :
     (F.indexValue⁻¹*F.g)*(M/F.g)*
@@ -1069,9 +1112,15 @@ theorem oldform_fourth_moment_assembly {ι : Type*} (F : NormalizedOldMoment ι)
       (mul_nonneg (F.weight_nonneg i hi) (sq_nonneg _)) (sq_nonneg _))
   · positivity
 
+/-- Elementary gcd square-root factor `√gcd(A, c)` appearing in divisor sums that remain
+after applying Weil's Kloosterman bound (Weil's bound itself is not proved or used here). -/
 def gcdRoot (A c : ℕ) : ℝ := Real.sqrt (A.gcd c)
+
+/-- Elementary weighted gcd factor `√gcd(A, c) / c^(3/2)`. -/
 def gcdDecay (A c : ℕ) : ℝ := gcdRoot A c / (c : ℝ)^(3/2 : ℝ)
 
+/-- Elementary divisor-sum upper bound on `∑_{1 ≤ c ≤ K} √gcd(A, c)`, i.e. the gcd head sum
+left over after applying Weil's bound to Kloosterman sums (Weil's bound itself is not used). -/
 theorem weil_divisor_head_nat {A : ℕ} (hA : 0 < A) (K : ℕ) :
     ∑ c ∈ firstFactors K, gcdRoot A c ≤
       (K : ℝ) * ∑ d ∈ A.divisors, (Real.sqrt d)⁻¹ := by
@@ -1100,12 +1149,15 @@ theorem weil_divisor_head_nat {A : ℕ} (hA : 0 < A) (K : ℕ) :
       calc ((K/d : ℕ):ℝ)*Real.sqrt d*Real.sqrt d = ((K/d : ℕ):ℝ)*d := by rw [mul_assoc,← sq,ds]
            _ ≤ _ := dd
 
+/-- Real-cutoff form of the elementary gcd head sum `∑_{1 ≤ c ≤ L} √gcd(A, c)`
+(the divisor sum remaining after Weil's Kloosterman bound; Weil's bound is not invoked). -/
 theorem weil_divisor_head {A : ℕ} (hA : 0 < A) {L : ℝ} (hL : 1 ≤ L) :
     ∑ c ∈ firstFactors ⌊L⌋₊, gcdRoot A c ≤ L * ∑ d ∈ A.divisors, (d : ℝ)^(-(1/2 : ℝ)) := by
   have h := weil_divisor_head_nat hA ⌊L⌋₊
   simp_rw [Real.rpow_neg (Nat.cast_nonneg _),← Real.sqrt_eq_rpow]
   exact h.trans (mul_le_mul_of_nonneg_right (Nat.floor_le (by linarith)) (by positivity))
 
+/-- Coarse divisor-count bound `∑_{1 ≤ c ≤ L} √gcd(A, c) ≤ L * τ(A)` (elementary gcd sum). -/
 theorem weil_head_card {A : ℕ} (hA : 0 < A) {L : ℝ} (hL : 1 ≤ L) :
     ∑ c ∈ firstFactors ⌊L⌋₊, gcdRoot A c ≤ L * A.divisors.card := by
   apply (weil_divisor_head_nat hA ⌊L⌋₊).trans
@@ -1117,6 +1169,7 @@ theorem weil_head_card {A : ℕ} (hA : 0 < A) {L : ℝ} (hL : 1 ≤ L) :
       exact inv_le_one_of_one_le₀ (Real.one_le_sqrt.mpr hh)
     _ = _ := by simp
 
+/-- Dyadic-shell bound on the elementary gcd tail sum `∑_{L < c ≤ 2L} √gcd(A, c) / c^(3/2)`. -/
 theorem weil_shell {A : ℕ} (hA : 0 < A) {L : ℝ} (hL : 1 ≤ L) :
     ∑ c ∈ Finset.Ioc ⌊L⌋₊ ⌊2*L⌋₊, gcdDecay A c ≤ 2*A.divisors.card / Real.sqrt L := by
   have hl : 0 < L := by linarith
@@ -1138,6 +1191,7 @@ theorem weil_shell {A : ℕ} (hA : 0 < A) {L : ℝ} (hL : 1 ≤ L) :
       rw [show (3/2:ℝ) = 1/2+1 by norm_num,Real.rpow_add_one hl.ne',← Real.sqrt_eq_rpow]
       field_simp
 
+/-- Geometric sum over `n` dyadic shells for the elementary gcd tail sum `gcdDecay`. -/
 theorem weil_tail_powers {A : ℕ} (hA : 0 < A) (n : ℕ) (L : ℝ) (hL : 1 ≤ L) :
     ∑ c ∈ Finset.Ioc ⌊L⌋₊ ⌊2^n*L⌋₊, gcdDecay A c ≤ 7*A.divisors.card/Real.sqrt L := by
   induction n generalizing L with
@@ -1157,7 +1211,10 @@ theorem weil_tail_powers {A : ℕ} (hA : 0 < A) (n : ℕ) (L : ℝ) (hL : 1 ≤ 
     field_simp
     nlinarith [mul_le_mul_of_nonneg_right hrat (Nat.cast_nonneg A.divisors.card)]
 
-/-- A real cutoff is rounded down on both ends of the half-open summation interval. -/
+/-- Elementary tail bound `∑_{L < c ≤ R} √gcd(A, c) / c^(3/2) ≤ 7 * L^(-1/2) * τ(A)`
+(the divisor tail sum remaining after applying Weil's Kloosterman bound; Weil's bound
+itself is not proved or used here). A real cutoff is rounded down on both ends of the
+half-open summation interval. -/
 theorem weil_divisor_tail {A : ℕ} (hA : 0 < A) (L R : ℝ) (hL : 1 ≤ L) :
     ∑ c ∈ Finset.Ioc ⌊L⌋₊ ⌊R⌋₊, gcdDecay A c ≤ 7*L^(-(1/2:ℝ))*A.divisors.card := by
   obtain ⟨n,hn⟩ := pow_unbounded_of_one_lt R (by norm_num : (1:ℝ)<2)

@@ -2,11 +2,13 @@
   "id": "KuznetsovHeckeAbstractKit",
   "kind": "lean",
   "stage": "harmonic",
-  "summary": "Fricke Kloosterman phase, Ramanujan sums, exact Gamma0 relative index, Hecke square convolution, Watt weighted Cauchy-Schwarz, Weil divisor head/tail bounds, and abstract Kuznetsov-Hecke fourth-moment assembly",
+  "summary": "Exact Gamma0 relative index [Gamma0 q : Gamma0 z], Fricke Kloosterman phase, Ramanujan sum divisor/multiplicativity identities bridged to CongruenceVarianceCircleKit.ramanujanSum, algebraic Hecke square convolution, abstract weighted Cauchy-Schwarz assembly, and elementary gcd-divisor head/tail sums",
   "path": "lean/GoldbachCircleToolkit/KuznetsovHeckeAbstractKit.lean",
   "symbols": [
     "kloosterman",
     "fricke_phase",
+    "cR_eq_ramanujanSum",
+    "zero_frequency_eq_ramanujanSum",
     "gamma0_relIndex_exact",
     "hecke_square_by_index",
     "watt_weighted_cauchy",
@@ -35,6 +37,7 @@
     "Mathlib.Tactic.Linarith",
     "Mathlib.Tactic.NormNum",
     "Mathlib.Tactic.Positivity",
-    "Mathlib.Tactic.Ring"
+    "Mathlib.Tactic.Ring",
+    "GoldbachCircleToolkit.CongruenceVarianceCircleKit"
   ]
 }

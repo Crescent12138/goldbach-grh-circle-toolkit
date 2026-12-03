@@ -10,18 +10,18 @@ namespace GoldbachCircleToolkitExamples.DWellFactorization
 
 open GoldbachCircleToolkit.DWellFactorization
 
-/-- Peak certificates for the three Kuznetsov-Hecke spectral parameter tiers. -/
-theorem tierPeakCertificatesDemo :
+/-- Piecewise-linear maximization arithmetic for `ℓKH` at three rational parameter pairs. -/
+theorem khEnvelopeMaxDemo :
     IsGreatest (Set.range (ℓKH 1 (1 / 2))) (13 / 24) ∧
     IsGreatest (Set.range (ℓKH (3 / 5) (1 / 2))) (23 / 40) ∧
     IsGreatest (Set.range (ℓKH (7 / 32) (7 / 32))) (233 / 384) :=
-  tier_peak_certificates
+  khEnvelope_max_eq
 
-/-- Global dual-endpoint Watt gain at the transition point `s = 2/3`. -/
-theorem wattGlobalGainDemo :
+/-- Rational evaluation of the explicit piecewise-linear formula `wattOldformLoss` at `s = 2/3`. -/
+theorem wattOldformLossEvalDemo :
     7 / 48 - wattOldformLoss (7 / 32) (7 / 32) (41 / 192) 1 (2 / 3) = 287 / 12288 ∧
     (0 : ℝ) < 287 / 12288 :=
-  watt_global_gain
+  wattOldformLoss_eval_two_thirds
 
 /-- Greedy two-bucket factorization on an empty list recovers `1 * 1 = 1`. -/
 theorem greedyTwoBucketEmptyDemo :

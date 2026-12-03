@@ -2,18 +2,34 @@
 Copyright (c) 2026 ll3me. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 
-Pure-Mathlib Lean 4.36.0 toolkit for well-factorable sieve factorization and
-Kuznetsov-Hecke / Watt spectral level envelopes:
-- `IsDWell`, `IsDWellLE`, `greedy_two_bucket_factorization`,
-  `greedy_three_bucket_factorization`, `third_bucket_fallback`:
-  two- and three-bucket greedy factorization for well-factorable moduli
-- `pascadi_reserved_factors`, `pascadi_small_third`, `pascadi_anatomy_factorization`:
-  finite factorization criteria with reserved factors and fallback capacities
-- `ℓKH`, `ℓKH₃`, `kh_peak_bound`, `tier_peak_certificates`,
-  `fixed_shift_window_iff`, `fixed_shift_level_iff`:
-  Kuznetsov-Hecke spectral level envelopes (including tiers 13/24, 23/40, 233/384)
-- `wattOldformLoss`, `watt_global_gain`, `watt_shape_uniform`,
-  `watt_shape_open_endpoint`: dual-endpoint Watt oldform loss envelopes
+Pure-Mathlib Lean 4.36.0 toolkit in two parts:
+1. Combinatorial well-factorable list factorization:
+   - `IsDWell`, `IsDWellLE`, `greedy_two_bucket_factorization`,
+     `greedy_three_bucket_factorization`, `third_bucket_fallback`:
+     two- and three-bucket greedy factorization for well-factorable prime lists
+     (Iwaniec, Acta Arith. 37 (1980), 307-320; Lichtman, arXiv:2309.08522, Lemma 6.4;
+     Pascadi, arXiv:2505.00653, Lemmas 5.6-5.7)
+   - `pascadi_reserved_factors`, `pascadi_small_third`, `pascadi_anatomy_factorization`:
+     three-factor splitting criteria with reserved head factors and fallback capacities
+     (Pascadi, arXiv:2505.00653, Section 5.2, Lemmas 5.6-5.8 and Proposition 5.9;
+     Lichtman, arXiv:2309.08522, Proposition 6.5)
+2. Piecewise-linear exponent-optimization arithmetic (explicitly written formulas):
+   - `khPenalty`, `uKH`, `ℓKH`, `khWing`, `ℓKH₃`, `khEnvelope_max_eq`,
+     `fixed_shift_window_iff`, `fixed_shift_level_iff`
+   - `dispersionBudget`, `fixedSwitchMargin`, `shiftOptionOne`, `shiftOptionTwo`,
+     `regularLoss`, `wattAtOne`, `wattAtTransition`, `wattOldformLoss`,
+     `wattOldformLoss_eval_two_thirds`, `wattOldformLoss_le_seven_sixtyfourths`,
+     `wattOldformLoss_lt_iff_gt`
+
+Scope Notice (Honesty & Non-Overclaim):
+  Part 1 proves genuine combinatorial factorization theorems for `IsDWellLE` lists.
+  Part 2 checks ONLY the piecewise-linear optimization arithmetic and algebraic
+  equivalences of explicitly written real-valued exponent formulas (motivated by
+  Lichtman arXiv:2309.08522 Sections 5-6, Pascadi arXiv:2505.00653 Section 5.2 /
+  Proposition 3.5, and Watt, J. Number Theory 53 (1995), 179-210). This module
+  does NOT formalize the analytic derivation of these exponent formulas from the
+  Kuznetsov trace formula, Hecke theory, Watt's mean-value theorem, or any prime
+  level-of-distribution theorem.
 
 Depends ONLY on Mathlib (zero external assumptions; standard kernel foundations).
 -/
@@ -78,6 +94,9 @@ theorem greedy_two_loaded {A B : ℝ} (ps : List ℕ) (a b : ℕ)
       exact ⟨u,p*v,by simpa [mul_left_comm,mul_assoc] using congrArg (p*·) hu,
         ha',by simpa [mul_assoc] using hb'⟩
 
+/-- Two-bucket greedy factorization for well-factorable lists (Iwaniec,
+A new form of the error term in the linear sieve, Acta Arith. 37 (1980), 307-320):
+any `IsDWellLE (A * B)` list splits into two products bounded by `A` and `B`. -/
 theorem greedy_two_bucket_factorization {A B : ℝ} {ps : List ℕ}
     (ha : 1 ≤ A) (hb : 1 ≤ B) (h : IsDWellLE (A*B) ps) :
     ∃ u v : ℕ, u*v = ps.prod ∧ (u : ℝ) ≤ A ∧ (v : ℝ) ≤ B := by
@@ -135,6 +154,9 @@ theorem greedy_three_loaded {A B C w : ℝ} (ps : List ℕ) (a b c : ℕ)
     · push_cast at h₅ ⊢; nlinarith
     · exact ⟨a*c,by simp; ring⟩
 
+/-- Three-bucket greedy factorization with middle-bucket overflow tracking,
+following Lichtman (arXiv:2309.08522, Lemma 6.4) and Pascadi
+(arXiv:2505.00653, Lemmas 5.6-5.7). -/
 theorem greedy_three_bucket_factorization {A B C w : ℝ} {ps : List ℕ}
     (ha : 1 ≤ A) (hb : 1 ≤ B) (hc : 1 ≤ C) (hw : ∀ p ∈ ps, (p : ℝ) ≤ w)
     (h : IsDWellLE (A*B*C) ps) : ThreeBins A B C w ps 1 1 1 := by
@@ -142,6 +164,8 @@ theorem greedy_three_bucket_factorization {A B C w : ℝ} {ps : List ℕ}
     (by simpa using hb) (by simpa using hc) hw
   simpa using h.2.2
 
+/-- Degenerate third-bucket fallback when the formal third-bucket capacity `x / b < 1`,
+re-splitting via two buckets with `k = 1` (Pascadi, arXiv:2505.00653, Lemmas 5.6-5.7). -/
 theorem third_bucket_fallback {A B x b : ℝ} {ps : List ℕ}
     (ha : 1 ≤ A) (hb : 1 ≤ B) (h : IsDWellLE (A*B) ps)
     (hpos : 0 < b) (hcap : x/b < 1) (hB : B ≤ x) :
@@ -289,6 +313,9 @@ theorem fixed_middle_or_fallback {D A K v u N X Y : ℝ} {ps : List ℕ} {a b c 
     exact sieve_capacity_certificate (C:=1) hi hj (by norm_num)
       (by simpa using hf) (by simpa using hKY)
 
+/-- Reserved-head-factor splitting with two-bucket fallback when `K / b < 1`,
+formalizing the combinatorial step of Pascadi (arXiv:2505.00653, Section 5.2,
+Lemmas 5.6-5.7 and Proposition 5.9) and Lichtman (arXiv:2309.08522, Proposition 6.5). -/
 theorem pascadi_reserved_factors {D A K v u N X Y : ℝ} (head tail : List ℕ) (b t : ℕ)
     (hD : D ≤ A*K) (ha : 1 ≤ A) (hK : 1 ≤ K) (hv : 1 ≤ v) (hX₀ : 0 ≤ X)
     (h : IsDWellLE D (head++tail))
@@ -306,6 +333,9 @@ theorem pascadi_reserved_factors {D A K v u N X Y : ℝ} (head tail : List ℕ) 
     (le_max_left 1 (K/b)) ht (h.2.2.mono hcap)
   exact fixed_middle_or_fallback hD ha hK hv hX₀ h hX hY hf hik hi h₂ h₃ hk
 
+/-- Small-third-factor branch after placing the two head factors `p, q`
+(Pascadi, arXiv:2505.00653, Lemmas 5.7-5.8 and Proposition 5.9;
+Lichtman, arXiv:2309.08522, Lemma 6.4). -/
 theorem pascadi_small_third {D A B C w N X Y : ℝ} {p q : ℕ} (tail : List ℕ)
     (hD : D ≤ A*B*C) (ha : 1 ≤ A) (hb : 1 ≤ B) (hc : 1 ≤ C)
     (h : IsDWellLE D (p::q::tail))
@@ -323,7 +353,11 @@ theorem pascadi_small_third {D A B C w N X Y : ℝ} {p q : ℕ} (tail : List ℕ
   · exact fixed_middle_certificate hi (by exact_mod_cast (show (0:ℝ) < b by linarith))
       hl.le hu hcap hX' hY' hX₀
 
-/-- Finite factorization criterion with independent capacities and two absolute output bounds. -/
+/-- Finite three-factor anatomy criterion for `IsDWellLE` lists with independent real
+capacities `A, B, C` and output bounds `X, Y`, abstracting the six-case head-factor
+splitting of Pascadi (On the exponents of distribution of primes and smooth numbers,
+arXiv:2505.00653, Section 5.2, Lemmas 5.6-5.8 and Proposition 5.9) and Lichtman
+(arXiv:2309.08522, Proposition 6.5). -/
 theorem pascadi_anatomy_factorization {D A B C w N X Y : ℝ} (p q r : ℕ) (tail : List ℕ)
     (ha : 1 ≤ A) (hb : 1 ≤ B) (hc : 1 ≤ C) (hD : D ≤ A*B*C)
     (h : IsDWellLE D (p::q::r::tail)) (hpu : (p:ℝ) ≤ B*w)
@@ -363,7 +397,10 @@ theorem pascadi_anatomy_factorization {D A B C w N X Y : ℝ} (p q r : ℕ) (tai
     · simpa [htr] using hr
     · exact (show (t:ℝ) ≤ r by exact_mod_cast (List.pairwise_cons.mp htail).1 t ht).trans hr
 
-/-- Finite-place cost at the fixed large shift. -/
+/-- Piecewise-linear finite-place exponent penalty `f / 2 + max 0 (1 / 4 - b)` encoding the
+fixed-large-shift budget with finite-place parameter `f` (motivated by combining
+Lichtman, arXiv:2309.08522, Sections 5-6 with finite-place Ramanujan-Petersson parameter `f`).
+Theorems below check only the algebraic / piecewise-linear arithmetic of this explicit formula. -/
 noncomputable def khPenalty (f b : ℝ) := f/2 + max 0 (1/4-b)
 
 theorem khPenalty_monotone (f k : ℝ) (hk : 1 ≤ k) :
@@ -373,20 +410,38 @@ theorem khPenalty_monotone (f k : ℝ) (hk : 1 ≤ k) :
   unfold khPenalty
   simp only [max_def]; split_ifs <;> nlinarith
 
+/-- Piecewise-linear upper endpoint `u(V)` for the middle factor exponent `b` in the
+parameterized `(f, i)` exponent model motivated by Lichtman (arXiv:2309.08522,
+Lemma 6.3) and Pascadi (arXiv:2505.00653, Section 5.2). Only the piecewise-linear
+arithmetic of this explicit formula is verified in this module. -/
 noncomputable def uKH (f i V : ℝ) :=
   min ((1-(1+i)*V)/(3/2-2*i)) (min ((7-2*f-8*V)/8) ((4-f-4*V)/6))
 
+/-- Piecewise-linear single-factor exponent envelope `ℓ(t)` obtained by inverting
+`2 * V - 1 ≤ t ≤ uKH f i V` (see `fixed_shift_level_iff`), motivated by Lichtman
+(arXiv:2309.08522, Section 6) and Pascadi (arXiv:2505.00653, Section 5.2). Only the
+piecewise-linear optimization arithmetic of this explicit formula is verified here;
+no analytic level-of-distribution theorem for primes is proved in this module. -/
 noncomputable def ℓKH (f i t : ℝ) :=
   min ((1+t)/2) (min ((1-(3/2-2*i)*t)/(1+i))
     (min ((7-2*f)/8-t) (1-f/4-3*t/2)))
 
+/-- Margin-gated cutoff returning `x` when `x ≥ y + 2 * δ` and `0` otherwise
+(encoding the `2 * δ` margin threshold of Pascadi, arXiv:2505.00653, Section 5.2). -/
 noncomputable def khGate (δ x y : ℝ) := if x ≥ y+2*δ then x else 0
 
+/-- Piecewise-linear wing candidate `w(t, u, v)` in the three-factor exponent model
+(encoding the wing term of Pascadi, arXiv:2505.00653, Section 5.2, equation (5.8),
+parameterized by spectral parameters `(f, i)`). Only the piecewise-linear arithmetic
+of this formula is verified here. -/
 noncomputable def khWing (f i δ t u v : ℝ) :=
   khGate δ (min ((5-4*i-(3-4*i)*v)/(8-6*i))
     (min ((15-2*f-8*v)/24) (min ((10-f-6*v)/16) (1-2*u-2*δ)))) ((1+t)/2)
 
-/-- Eight choices of the reserved factors, including both orders of the two head factors. -/
+/-- Piecewise-linear maximum over eight three-factor exponent candidates, including both
+orders of the two head factors `(t, u)` (encoding the eight-branch formula of Pascadi,
+arXiv:2505.00653, Section 5.2, equation (5.8), with symmetric second wing `khWing f i δ u t v`).
+Only the algebraic equivalence in `le_three_level_iff` is verified here. -/
 noncomputable def ℓKH₃ (f i δ t u v : ℝ) :=
   max (max (ℓKH f i t) (ℓKH f i u))
     (max (max (ℓKH f i (t+u)) (ℓKH f i (t+u+v)))
@@ -394,8 +449,14 @@ noncomputable def ℓKH₃ (f i δ t u v : ℝ) :=
         (max (khGate δ (ℓKH f i (t+v)) (t+2*u+v))
              (khGate δ (ℓKH f i (u+v)) (2*t+u+v)))))
 
+/-- Linear dispersion-budget expression `2 - τ - q₁ - 5 * q₂ - 2 * q₃`
+encoding the exponent sum from the three-slot bilinear dispersion setup
+(Lichtman, arXiv:2309.08522, Sections 5-6). -/
 noncomputable def dispersionBudget (τ q₁ q₂ q₃ : ℝ) := 2-τ-q₁-5*q₂-2*q₃
 
+/-- Piecewise-linear margin `dispersionBudget t t (1 - 2 * t) 0 - khPenalty f (1 - 2 * t)`
+at the symmetric slice `q₁ = τ = t`, `q₂ = 1 - 2 * t`, `q₃ = 0`. Only the arithmetic of
+this explicit formula is verified here. -/
 noncomputable def fixedSwitchMargin (f t : ℝ) :=
   dispersionBudget t t (1-2*t) 0 - khPenalty f (1-2*t)
 
@@ -408,20 +469,25 @@ theorem fixedSwitchMargin_eq (f t : ℝ) (ht : 3/8 ≤ t) :
 theorem finite_param_tolerance (f t : ℝ) (ht : 3/8 ≤ t) :
     2*fixedSwitchMargin f t = 12*t-9/2-f := by rw [fixedSwitchMargin_eq f t ht]; ring
 
-theorem tier_one_switch :
+/-- Direct rational evaluation of `fixedSwitchMargin` and `dispersionBudget` at
+`(f, t) = (1, 589 / 1250)` (arithmetic check only). -/
+theorem fixedSwitchMargin_eval_one :
     fixedSwitchMargin 1 (589/1250) = 193/2500 ∧
     0 < fixedSwitchMargin 1 (589/1250) ∧
     dispersionBudget (589/1250) (589/1250) (1-2*(589/1250)) 0 - 1 = -144/625 ∧
     (8*(589/1250)-3 - (6*(589/1250)-2)/2 : ℝ) = 89/250 := by
   norm_num [fixedSwitchMargin, dispersionBudget, khPenalty, max_def]
 
-theorem tier_two_switch :
+/-- Direct rational evaluation of `fixedSwitchMargin` and `dispersionBudget` at
+`(f, t) = (3 / 5, 1087 / 2500)` (arithmetic check only). -/
+theorem fixedSwitchMargin_eval_three_fifths :
     fixedSwitchMargin (3/5) (1087/2500) = 147/2500 ∧
     0 < fixedSwitchMargin (3/5) (1087/2500) ∧
     dispersionBudget (1087/2500) (1087/2500) (1-2*(1087/2500)) 0 - 3/5 = -76/625 ∧
     (8*(1087/2500)-3 - (6*(1087/2500)-2)/2 : ℝ) = 87/500 := by
   norm_num [fixedSwitchMargin, dispersionBudget, khPenalty, max_def]
 
+/-- Global upper bound `ℓKH f i t ≤ 5 / 8 - f / 12` for the piecewise-linear function `ℓKH`. -/
 theorem kh_peak_bound (f i t : ℝ) :
     ℓKH f i t ≤ 5/8-f/12 := by
   have h₁ : ℓKH f i t ≤ (1+t)/2 := min_le_left _ _
@@ -438,53 +504,85 @@ private theorem tier_two_peak : ℓKH (3/5) (1/2) (3/20) = 23/40 ∧ (1/2:ℝ) <
 private theorem tier_three_peak : ℓKH (7/32) (7/32) (41/192) = 233/384 ∧ (3/5:ℝ) < 233/384 := by
   norm_num [ℓKH,min_def]
 
+/-- Piecewise-linear exponent model for the first shift-dependent spectral option
+`max (f * s) (i * (c - 3 * b))` (arithmetic model only; not derived from Kuznetsov here). -/
 noncomputable def shiftOptionOne (f i b c s : ℝ) := max (f*s) (i*(c-3*b))
+
+/-- Piecewise-linear exponent model for the second shift-dependent spectral option
+`f * s / 2 + max 0 (s / 2 - 2 * b) / 2 + i * max 0 (c - s)`
+(arithmetic model only; not derived from Kuznetsov here). -/
 noncomputable def shiftOptionTwo (f i b c s : ℝ) :=
   f*s/2 + max 0 (s/2-2*b)/2 + i*max 0 (c-s)
 
-theorem tier_one_uniform {s : ℝ} (_hs : 0 ≤ s) (h : s ≤ 1) :
+/-- Linear bound on `shiftOptionTwo 1 (1 / 2) (1 / 12) 1 s` for `s ∈ [0, 1]`
+(arithmetic check only). -/
+theorem shiftOptionTwo_le_one {s : ℝ} (_hs : 0 ≤ s) (h : s ≤ 1) :
     shiftOptionTwo 1 (1/2) (1/12) 1 s ≤ 5-8*(13/24) := by
   unfold shiftOptionTwo; simp only [max_def]; split_ifs <;> linarith
 
-theorem tier_two_uniform {s : ℝ} (_hs : 0 ≤ s) (h : s ≤ 1) :
+/-- Linear bound on `min (shiftOptionOne ...) (shiftOptionTwo ...)` at
+`(f, i, b, c) = (3 / 5, 1 / 2, 3 / 20, 1)` for `s ∈ [0, 1]` (arithmetic check only). -/
+theorem shiftOption_min_le_three_fifths {s : ℝ} (_hs : 0 ≤ s) (h : s ≤ 1) :
     min (shiftOptionOne (3/5) (1/2) (3/20) 1 s)
       (shiftOptionTwo (3/5) (1/2) (3/20) 1 s) ≤ 5-8*(23/40) := by
   unfold shiftOptionOne shiftOptionTwo
   simp only [min_def,max_def]; split_ifs <;> linarith
 
-theorem pure_r8_tier_two {s : ℝ} (hs : 0 ≤ s) (h : s ≤ 1) :
+/-- Linear bound on `shiftOptionTwo (3 / 5) (1 / 2) (1 / 8) 1 s` for `s ∈ [0, 1]`
+(arithmetic check only). -/
+theorem shiftOptionTwo_le_nine_sixteenths {s : ℝ} (hs : 0 ≤ s) (h : s ≤ 1) :
     shiftOptionTwo (3/5) (1/2) (1/8) 1 s ≤ 5-8*(9/16) := by
   unfold shiftOptionTwo; simp only [max_def]; split_ifs <;> linarith
 
-theorem pure_r8_tier_two_ceiling (V : ℝ)
+/-- Upper bound `V ≤ 9 / 16` from `shiftOptionTwo (3 / 5) (1 / 2) (2 * V - 1) 1 0 ≤ 5 - 8 * V`
+(arithmetic check only). -/
+theorem shiftOptionTwo_zero_le_nine_sixteenths (V : ℝ)
     (h : shiftOptionTwo (3/5) (1/2) (2*V-1) 1 0 ≤ 5-8*V) : V ≤ 9/16 := by
   unfold shiftOptionTwo at h
   simp only [max_def] at h; split_ifs at h <;> linarith
 
+/-- Piecewise-linear regular-spectrum loss term `f * s / 2 + max 0 (s / 2 - 2 * b) / 2`
+in the dual-endpoint oldform exponent model (motivated by Watt, J. Number Theory 53 (1995),
+179-210 and Pascadi, arXiv:2505.00653, Proposition 3.5). Arithmetic model only. -/
 noncomputable def regularLoss (f b s : ℝ) := f*s/2+max 0 (s/2-2*b)/2
 
+/-- Piecewise-linear endpoint loss at `R = 1` in the dual-endpoint oldform exponent model
+motivated by Watt (1995) and Pascadi (arXiv:2505.00653, Proposition 3.5). Arithmetic model only. -/
 noncomputable def wattAtOne (f i b c s : ℝ) :=
   regularLoss f b s + i/2*max 0 (2*max 0 (c-s)-b)
 
+/-- Piecewise-linear endpoint loss at the transition point `R_* = Z / M^(3/2)` in the
+dual-endpoint oldform exponent model motivated by Watt (1995) and Pascadi
+(arXiv:2505.00653, Proposition 3.5). Arithmetic model only. -/
 noncomputable def wattAtTransition (f i b c s : ℝ) :=
   f*s/2 + (max (3*b/2) (s/2)-2*b)/2 + i*max 0 (c-s)
 
-/-- The old-level bound retains both endpoints before taking the better spectral estimate. -/
+/-- Piecewise-linear dual-endpoint oldform exponent model retaining both endpoints
+`wattAtOne` (`R = 1`) and `wattAtTransition` (`R_*`) before taking the minimum with
+`shiftOptionOne` (motivated by Watt, J. Number Theory 53 (1995), 179-210 and Pascadi,
+arXiv:2505.00653, Proposition 3.5). Only the piecewise-linear arithmetic of this
+formula is verified in this module; Watt's mean-value theorem is not formalized here. -/
 noncomputable def wattOldformLoss (f i b c s : ℝ) :=
   max (min (f*s) (regularLoss f b s))
     (min (shiftOptionOne f i b c s) (max (wattAtOne f i b c s) (wattAtTransition f i b c s)))
 
-theorem watt_global_gain :
+/-- Direct rational evaluation of `wattOldformLoss` at `(7/32, 7/32, 41/192, 1, 2/3)`
+(arithmetic check only). -/
+theorem wattOldformLoss_eval_two_thirds :
     7/48-wattOldformLoss (7/32) (7/32) (41/192) 1 (2/3) = 287/12288 ∧
     (0:ℝ) < 287/12288 := by
   norm_num [wattOldformLoss,wattAtOne,wattAtTransition,regularLoss,shiftOptionOne,min_def,max_def]
 
-theorem watt_local_obstruction :
+/-- Direct rational evaluation of `wattOldformLoss` at `(7/32, 7/32, 1/4, 57/64, 49/96)`
+exceeding `7 / 64` by `7 / 3072` (arithmetic check only). -/
+theorem wattOldformLoss_eval_counterexample :
     wattOldformLoss (7/32) (7/32) (1/4) (57/64) (49/96)-7/64 = 7/3072 ∧
     (0:ℝ) < 7/3072 := by
   norm_num [wattOldformLoss,wattAtOne,wattAtTransition,regularLoss,shiftOptionOne,min_def,max_def]
 
-theorem watt_shape_uniform {b c s : ℝ} (hb : 51/200 ≤ b) (hB : b ≤ 73/256)
+/-- Piecewise-linear upper bound `wattOldformLoss (7/32) (7/32) b c s ≤ 7/64` on the box
+`b ∈ [51/200, 73/256]`, `c ≤ 13/25 + b`, `s ∈ [0, 1]` (arithmetic check only). -/
+theorem wattOldformLoss_le_seven_sixtyfourths {b c s : ℝ} (hb : 51/200 ≤ b) (hB : b ≤ 73/256)
     (hc : c ≤ 13/25+b) (_hs : 0 ≤ s) (hS : s ≤ 1) :
     wattOldformLoss (7/32) (7/32) b c s ≤ 7/64 := by
   unfold wattOldformLoss
@@ -501,9 +599,11 @@ theorem watt_shape_uniform {b c s : ℝ} (hb : 51/200 ≤ b) (hB : b ≤ 73/256)
       · unfold wattAtTransition
         simp only [max_def]; split_ifs <;> linarith
 
-theorem watt_shape_fixed (b c : ℝ) (hb : 51/200 ≤ b) (hB : b ≤ 73/256)
+/-- Exact value `wattOldformLoss (7/32) (7/32) b c 1 = 7/64` on the same box
+(arithmetic check only). -/
+theorem wattOldformLoss_at_one_eq (b c : ℝ) (hb : 51/200 ≤ b) (hB : b ≤ 73/256)
     (hc : c ≤ 13/25+b) : wattOldformLoss (7/32) (7/32) b c 1 = 7/64 := by
-  apply le_antisymm (watt_shape_uniform hb hB hc (by norm_num) (by norm_num))
+  apply le_antisymm (wattOldformLoss_le_seven_sixtyfourths hb hB hc (by norm_num) (by norm_num))
   unfold wattOldformLoss
   apply le_trans _ (le_max_left _ _)
   apply le_min
@@ -512,7 +612,9 @@ theorem watt_shape_fixed (b c : ℝ) (hb : 51/200 ≤ b) (hB : b ≤ 73/256)
     have := le_max_left (0:ℝ) (1/2-2*b)
     linarith
 
-theorem watt_shape_open_endpoint {a : ℝ} (hb : 51/200 ≤ 51/100-a)
+/-- Equivalence characterizing `∀ s ∈ [0, 1], wattOldformLoss ... < 4 * a - 79 / 100`
+as `1439 / 6400 < a` on the parameterized box (arithmetic check only). -/
+theorem wattOldformLoss_lt_iff_gt {a : ℝ} (hb : 51/200 ≤ 51/100-a)
     (hB : 51/100-a ≤ 73/256) :
     (∀ s : ℝ, 0 ≤ s → s ≤ 1 →
       wattOldformLoss (7/32) (7/32) (51/100-a) (99/100-a) s < 4*a-79/100) ↔
@@ -520,10 +622,12 @@ theorem watt_shape_open_endpoint {a : ℝ} (hb : 51/200 ≤ 51/100-a)
   have hc : 99/100-a ≤ 13/25+(51/100-a) := by linarith
   constructor
   · intro h; have hh := h 1 (by norm_num) (by norm_num)
-    rw [watt_shape_fixed _ _ hb hB hc] at hh; linarith
+    rw [wattOldformLoss_at_one_eq _ _ hb hB hc] at hh; linarith
   · intro h s hs hS
-    exact lt_of_le_of_lt (watt_shape_uniform hb hB hc hs hS) (by linarith)
+    exact lt_of_le_of_lt (wattOldformLoss_le_seven_sixtyfourths hb hB hc hs hS) (by linarith)
 
+/-- Algebraic equivalence between `b ∈ [2 * V - 1, uKH f i V]` and the three explicit linear
+inequalities defining `uKH` (algebraic check only). -/
 theorem fixed_shift_window_iff (f i V b : ℝ) (hi : 0 < 3/2-2*i) :
     (2*V-1 ≤ b ∧ b ≤ uKH f i V) ↔
     2*V-1 ≤ b ∧ (3/2-2*i)*b ≤ 1-(1+i)*V ∧
@@ -539,6 +643,8 @@ theorem fixed_shift_window_iff (f i V b : ℝ) (hi : 0 < 3/2-2*i) :
     refine ⟨h,by nlinarith,?_,?_⟩ <;>
       simp only [max_def] at h₂ <;> split_ifs at h₂ <;> linarith
 
+/-- Algebraic equivalence `V ≤ ℓKH f i t ↔ 2 * V - 1 ≤ t ∧ t ≤ uKH f i V`
+(piecewise-linear inversion check only). -/
 theorem fixed_shift_level_iff (f i V t : ℝ) (hi : 0 < 3/2-2*i) (hden : 0 < 1+i) :
     V ≤ ℓKH f i t ↔ 2*V-1 ≤ t ∧ t ≤ uKH f i V := by
   unfold ℓKH uKH
@@ -547,10 +653,12 @@ theorem fixed_shift_level_iff (f i V t : ℝ) (hi : 0 < 3/2-2*i) (hden : 0 < 1+i
     le_div_iff₀ (by norm_num : (0:ℝ)<8)]
   constructor <;> rintro ⟨h₁,h₂,h₃,h₄⟩ <;> refine ⟨?_,?_,?_,?_⟩ <;> nlinarith
 
-theorem switch_tolerances :
+/-- Direct rational evaluation of `2 * fixedSwitchMargin` at the two parameter pairs
+`(1, 589 / 1250)` and `(3 / 5, 1087 / 2500)` (arithmetic check only). -/
+theorem fixedSwitchMargin_double_eval :
     2*fixedSwitchMargin 1 (589/1250) = 193/1250 ∧
     2*fixedSwitchMargin (3/5) (1087/2500) = 147/1250 := by
-  rw [tier_one_switch.1,tier_two_switch.1]
+  rw [fixedSwitchMargin_eval_one.1,fixedSwitchMargin_eval_three_fifths.1]
   norm_num
 
 theorem kh_peak_attained {f i t : ℝ} (h : ℓKH f i t = 5/8-f/12) :
@@ -559,7 +667,11 @@ theorem kh_peak_attained {f i t : ℝ} (h : ℓKH f i t = 5/8-f/12) :
   rintro _ ⟨s,rfl⟩
   exact (kh_peak_bound f i s).trans_eq h.symm
 
-theorem tier_peak_certificates :
+/-- Exact maxima of the piecewise-linear function `ℓKH f i` for the three rational
+parameter pairs `(1, 1/2)`, `(3/5, 1/2)`, and `(7/32, 7/32)` (`13/24`, `23/40`, `233/384`).
+Checks only the maximization arithmetic of the explicit formula `ℓKH`; does not establish
+an analytic prime level-of-distribution theorem. -/
+theorem khEnvelope_max_eq :
     IsGreatest (Set.range (ℓKH 1 (1/2))) (13/24) ∧
     IsGreatest (Set.range (ℓKH (3/5) (1/2))) (23/40) ∧
     IsGreatest (Set.range (ℓKH (7/32) (7/32))) (233/384) := by
@@ -571,6 +683,8 @@ theorem tier_peak_certificates :
   · rw [← tier_three_peak.1]
     exact kh_peak_attained (tier_three_peak.1.trans (by norm_num))
 
+/-- Unfolding `V ≤ ℓKH₃ f i δ t u v` into its eight piecewise-linear branches
+(algebraic check only). -/
 theorem le_three_level_iff (f i δ t u v V : ℝ) :
     V ≤ ℓKH₃ f i δ t u v ↔
     V ≤ ℓKH f i t ∨ V ≤ ℓKH f i u ∨ V ≤ ℓKH f i (t+u) ∨ V ≤ ℓKH f i (t+u+v) ∨
@@ -578,6 +692,8 @@ theorem le_three_level_iff (f i δ t u v V : ℝ) :
     V ≤ khGate δ (ℓKH f i (t+v)) (t+2*u+v) ∨ V ≤ khGate δ (ℓKH f i (u+v)) (2*t+u+v) := by
   simp only [ℓKH₃,le_max_iff,or_assoc]
 
+/-- Consequence `2 * V - 1 + v ≤ uKH f i V ∧ V ≤ 1 - 2 * u - 2 * δ` from the explicit
+piecewise-linear inequality `V ≤ khWing f i δ t u v` (algebraic check only). -/
 theorem khWing_constraints {f i δ t u v V : ℝ} (hV : 0 < V)
     (hi : 0 < 3/2-2*i) (hw : V ≤ khWing f i δ t u v) :
     2*V-1+v ≤ uKH f i V ∧ V ≤ 1-2*u-2*δ := by

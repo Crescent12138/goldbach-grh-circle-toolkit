@@ -16,7 +16,12 @@ theorem gamma0RelIndexDemo :
       gamma0Index 2 6 :=
   gamma0_relIndex_exact (q := 2) (z := 6) (by norm_num) (by norm_num) (by decide)
 
-/-- Explicit Weil divisor head bound at `A = 6`, `L = 10`. -/
+/-- Bridge between `Ramanujan.cR` and `CongruenceVarianceCircleKit.ramanujanSum`. -/
+theorem cREqRamanujanSumDemo (k : ℕ) :
+    Ramanujan.cR 6 k = GoldbachCircleToolkit.ramanujanSum 6 (k : ℤ) :=
+  cR_eq_ramanujanSum 6 k
+
+/-- Elementary gcd-divisor head bound at `A = 6`, `L = 10`. -/
 theorem weilDivisorHeadDemo :
     ∑ c ∈ firstFactors ⌊(10 : ℝ)⌋₊, gcdRoot 6 c ≤
       (10 : ℝ) * ∑ d ∈ (6 : ℕ).divisors, (d : ℝ) ^ (-(1 / 2 : ℝ)) :=
