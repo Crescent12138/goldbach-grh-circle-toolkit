@@ -11,6 +11,9 @@ Contents:
     `range (n + 1)`, the von Mangoldt Goldbach sum over `W` minus the prime-log
     Goldbach sum over `W` is at most `4 * sqrt n * (log n)^2`, where
     `w k = if Nat.Prime k then log k else 0`.
+  - `window_correction_le_sharp`: the same difference is at most
+    `2 * log n * (log 4 * sqrt n + 2 * n^(1/3) * log n)`, obtained from the
+    sibling module's explicit Chebyshev prime-power bridge.
   - `window_correction_ico_le`: the same window difference on the frozen window
     `Ico (n / 2) (n / 2 + n / 8)` is at most `8 * sqrt n * (log n)^2`.
 
@@ -22,19 +25,25 @@ and each factor `vonMangoldt k - w k` is the nonnegative weight
 prime powers. Bounding `vonMangoldt (n - m) <= log n` and `w m <= log n` reduces the window
 difference to `(log n) * (sum f over W + sum (f (n - .)) over W)`. Both window sums are
 dominated by the full sum `sum_{k <= n} f k`, which is exactly Chebyshev's `psi - theta` and
-is therefore `<= 2 * sqrt n * log n` (`Chebyshev.psi_sub_theta_le`). The total is
+is therefore `<= 2 * sqrt n * log n` (`Chebyshev.psi_sub_theta_le`). The shared
+intermediate theorem `window_correction_sub_le_two_log_mul_psi_sub_theta` exposes the
+bound before that last estimate; the new sharp version instead consumes
+`chebyshev_psi_sub_theta_bounds` from `ExplicitChebyshevMertensKit`. The total is
 `2 (log n) * 2 sqrt n log n = 4 sqrt n (log n)^2`. No Goldbach input is used: the correction
 is a prime-power *counting* statement.
 
-Attribution: independently authored for this toolkit (zero upstream module dependencies,
-pure Mathlib). The window form sharpens the platform `ProperPowerCorrection` target from
+Attribution: original window correction independently authored for this toolkit;
+the shared intermediate theorem and the explicit-bridge variant were added by
+@wjc1207. No external project modules are imported. The window form sharpens
+the platform `ProperPowerCorrection` target from
 `C * sqrt n * (log n)^3` to `4 * sqrt n * (log n)^2`, and localizes
 `PlancherelMellinPrimeKit.mangoldtConv_le_primePairCount` (a full-range trimming bound)
 to an arbitrary subwindow.
-Depends ONLY on Mathlib (zero external axioms; strictly [propext, Classical.choice, Quot.sound]).
+Pure-Mathlib dependency closure; one direct internal toolkit import. Zero external axioms; strictly [propext, Classical.choice, Quot.sound].
 Static-guard clean: no double quotes, no guillemets, no percent operator.
 -/
 import Mathlib
+import GoldbachCircleToolkit.ExplicitChebyshevMertensKit
 
 section WindowCorrectionKitSection
 
@@ -45,24 +54,23 @@ namespace GoldbachCircleToolkit
 
 /-! ## Section 1: Windowed Prime-Power Correction -/
 
-/-- **Window prime-power correction, general form.**
-For any set `W` of naturals below `n`, the von Mangoldt Goldbach sum minus the prime-log
-Goldbach sum over `W` is at most `4 * sqrt n * (log n)^2`.  (The von Mangoldt side can only
-be bigger, so the difference is nonnegative, but only the upper bound is needed.) -/
-theorem window_correction_le (n : ℕ) (hn : 4 ≤ n) (W : Finset ℕ)
+/-- Common prime-power correction estimate before choosing an explicit
+`psi - theta` bound.  The statement and hypotheses are exactly those of
+`window_correction_le`; no Goldbach hypothesis is needed. -/
+theorem window_correction_sub_le_two_log_mul_psi_sub_theta (n : ℕ) (hn : 4 ≤ n) (W : Finset ℕ)
     (hWsub : W ⊆ Finset.range (n + 1)) :
     (∑ m ∈ W,
         ArithmeticFunction.vonMangoldt m * ArithmeticFunction.vonMangoldt (n - m)) -
       (∑ m ∈ W,
         (if Nat.Prime m then Real.log (m : ℝ) else 0) *
           (if Nat.Prime (n - m) then Real.log ((n - m : ℕ) : ℝ) else 0)) ≤
-      (4 : ℝ) * √(n : ℝ) * (Real.log (n : ℝ)) ^ (2 : ℕ) := by
+      2 * Real.log (n : ℝ) * (Chebyshev.psi (n : ℝ) - Chebyshev.theta (n : ℝ)) := by
   let w : ℕ → ℝ := fun k => if Nat.Prime k then Real.log (k : ℝ) else 0
   let f : ℕ → ℝ :=
     fun k => if IsPrimePow k ∧ ¬ Nat.Prime k then ArithmeticFunction.vonMangoldt k else 0
   change (∑ m ∈ W, ArithmeticFunction.vonMangoldt m * ArithmeticFunction.vonMangoldt (n - m)) -
       (∑ m ∈ W, w m * w (n - m)) ≤
-    (4 : ℝ) * √(n : ℝ) * (Real.log (n : ℝ)) ^ (2 : ℕ)
+    2 * Real.log (n : ℝ) * (Chebyshev.psi (n : ℝ) - Chebyshev.theta (n : ℝ))
   -- ## basic facts about `Λ`, `w` and the proper-prime-power weight `f`
   have hΛ_nonneg : ∀ k : ℕ, (0 : ℝ) ≤ ArithmeticFunction.vonMangoldt k := fun k =>
     ArithmeticFunction.vonMangoldt_nonneg
@@ -171,12 +179,9 @@ theorem window_correction_le (n : ℕ) (hn : 4 ≤ n) (W : Finset ℕ)
       exact Finset.mem_filter.mpr ⟨Finset.mem_Ioc.mpr ⟨by omega, by omega⟩, hk.2.2⟩
     · intro k _ _
       exact hΛ_nonneg k
-  have hS_bound : (∑ k ∈ Finset.range (n + 1), f k) ≤ 2 * √(n : ℝ) * Real.log (n : ℝ) :=
-    le_trans hS_le_psi (Chebyshev.psi_sub_theta_le hn1)
-  -- ## assemble the constants: `D <= 2 (log n) S <= 4 sqrt n (log n)^2`
   have hfin : (∑ m ∈ W, f m) * Real.log (n : ℝ) +
       Real.log (n : ℝ) * (∑ m ∈ W, f (n - m)) ≤
-      (4 : ℝ) * √(n : ℝ) * (Real.log (n : ℝ)) ^ (2 : ℕ) := by
+      2 * Real.log (n : ℝ) * (Chebyshev.psi (n : ℝ) - Chebyshev.theta (n : ℝ)) := by
     have hL := hlog_nonneg
     have h1 : (∑ m ∈ W, f m) * Real.log (n : ℝ) ≤
         (∑ k ∈ Finset.range (n + 1), f k) * Real.log (n : ℝ) :=
@@ -184,15 +189,69 @@ theorem window_correction_le (n : ℕ) (hn : 4 ≤ n) (W : Finset ℕ)
     have h2 : Real.log (n : ℝ) * (∑ m ∈ W, f (n - m)) ≤
         Real.log (n : ℝ) * (∑ k ∈ Finset.range (n + 1), f k) :=
       mul_le_mul_of_nonneg_left hS2 hL
-    have h3 : 2 * Real.log (n : ℝ) * (2 * √(n : ℝ) * Real.log (n : ℝ)) =
-        4 * (√(n : ℝ) * (Real.log (n : ℝ) * Real.log (n : ℝ))) := by ring
-    have h4 : (4 : ℝ) * (√(n : ℝ) * (Real.log (n : ℝ) * Real.log (n : ℝ))) ≤
-        (4 : ℝ) * √(n : ℝ) * (Real.log (n : ℝ)) ^ (2 : ℕ) := by
-      have hsq : (Real.log (n : ℝ)) ^ (2 : ℕ) = Real.log (n : ℝ) * Real.log (n : ℝ) := by ring
-      rw [hsq]
-      exact le_of_eq (by ring)
-    nlinarith [h1, h2, h3, h4]
+    have h3 : (∑ k ∈ Finset.range (n + 1), f k) * Real.log (n : ℝ) ≤
+        (Chebyshev.psi (n : ℝ) - Chebyshev.theta (n : ℝ)) * Real.log (n : ℝ) :=
+      mul_le_mul_of_nonneg_right hS_le_psi hL
+    nlinarith [h1, h2, h3]
   linarith [hD_le, hfin]
+
+/-- **Window prime-power correction, backwards-compatible form.**
+This is the original public bound, now obtained by applying Mathlib's
+`Chebyshev.psi_sub_theta_le` to the shared intermediate estimate. -/
+theorem window_correction_le (n : ℕ) (hn : 4 ≤ n) (W : Finset ℕ)
+    (hWsub : W ⊆ Finset.range (n + 1)) :
+    (∑ m ∈ W,
+        ArithmeticFunction.vonMangoldt m * ArithmeticFunction.vonMangoldt (n - m)) -
+      (∑ m ∈ W,
+        (if Nat.Prime m then Real.log (m : ℝ) else 0) *
+          (if Nat.Prime (n - m) then Real.log ((n - m : ℕ) : ℝ) else 0)) ≤
+      (4 : ℝ) * √(n : ℝ) * (Real.log (n : ℝ)) ^ (2 : ℕ) := by
+  have hn1 : (1 : ℝ) ≤ (n : ℝ) := by exact_mod_cast (by omega : 1 ≤ n)
+  have hlog : (0 : ℝ) ≤ Real.log (n : ℝ) := Real.log_nonneg hn1
+  calc
+    (∑ m ∈ W,
+        ArithmeticFunction.vonMangoldt m * ArithmeticFunction.vonMangoldt (n - m)) -
+      (∑ m ∈ W,
+        (if Nat.Prime m then Real.log (m : ℝ) else 0) *
+          (if Nat.Prime (n - m) then Real.log ((n - m : ℕ) : ℝ) else 0))
+        ≤ 2 * Real.log (n : ℝ) * (Chebyshev.psi (n : ℝ) - Chebyshev.theta (n : ℝ)) :=
+      window_correction_sub_le_two_log_mul_psi_sub_theta n hn W hWsub
+    _ ≤ 2 * Real.log (n : ℝ) * (2 * √(n : ℝ) * Real.log (n : ℝ)) :=
+      mul_le_mul_of_nonneg_left (Chebyshev.psi_sub_theta_le hn1)
+        (mul_nonneg (by norm_num) hlog)
+    _ = (4 : ℝ) * √(n : ℝ) * (Real.log (n : ℝ)) ^ (2 : ℕ) := by ring
+
+
+/-- **Sharper window prime-power correction via the explicit `psi - theta` bridge.**
+For any set `W` of naturals below `n`, the same convolution difference is at most
+`2 * log n * (log 4 * sqrt n + 2 * n^(1/3) * log n)`.  This keeps the same hypotheses
+as `window_correction_le`, and is a separate additive API rather than a signature change. -/
+theorem window_correction_le_sharp (n : ℕ) (hn : 4 ≤ n) (W : Finset ℕ)
+    (hWsub : W ⊆ Finset.range (n + 1)) :
+    (∑ m ∈ W,
+        ArithmeticFunction.vonMangoldt m * ArithmeticFunction.vonMangoldt (n - m)) -
+      (∑ m ∈ W,
+        (if Nat.Prime m then Real.log (m : ℝ) else 0) *
+          (if Nat.Prime (n - m) then Real.log ((n - m : ℕ) : ℝ) else 0)) ≤
+      2 * Real.log (n : ℝ) *
+        (Real.log 4 * √(n : ℝ) + 2 * (n : ℝ) ^ (1 / 3 : ℝ) * Real.log (n : ℝ)) := by
+  have hn1 : (1 : ℝ) ≤ (n : ℝ) := by exact_mod_cast (by omega : 1 ≤ n)
+  have hlog : (0 : ℝ) ≤ Real.log (n : ℝ) := Real.log_nonneg hn1
+  calc
+    (∑ m ∈ W,
+        ArithmeticFunction.vonMangoldt m * ArithmeticFunction.vonMangoldt (n - m)) -
+      (∑ m ∈ W,
+        (if Nat.Prime m then Real.log (m : ℝ) else 0) *
+          (if Nat.Prime (n - m) then Real.log ((n - m : ℕ) : ℝ) else 0))
+        ≤ 2 * Real.log (n : ℝ) * (Chebyshev.psi (n : ℝ) - Chebyshev.theta (n : ℝ)) :=
+      window_correction_sub_le_two_log_mul_psi_sub_theta n hn W hWsub
+    _ ≤ 2 * Real.log (n : ℝ) *
+        (Real.log 4 * √(n : ℝ) + 2 * (n : ℝ) ^ (1 / 3 : ℝ) * Real.log (n : ℝ)) := by
+      apply mul_le_mul_of_nonneg_left _ (mul_nonneg (by norm_num) hlog)
+      rw [← chebPsiSum_eq_chebyshev (x := (n : ℝ)),
+        ← chebThetaSum_eq_chebyshev (x := (n : ℝ))]
+      exact (chebyshev_psi_sub_theta_bounds (x := (n : ℝ))
+        (by exact_mod_cast (by omega : 2 ≤ n))).2
 
 /-- **Window `Ico (n / 2) (n / 2 + n / 8)` frozen form.**  For every `n >= 4` the von
 Mangoldt Goldbach convolution over `[n / 2, n / 2 + n / 8)` exceeds the prime-log one by at

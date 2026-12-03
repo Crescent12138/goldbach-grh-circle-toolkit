@@ -134,8 +134,30 @@ def plan_fragments(catalog: dict, module_id: str) -> list[str]:
 
 
 def load_catalog(path: Path | str = DEFAULT_CATALOG) -> dict:
-    """Load a tool catalog JSON document."""
-    return json.loads(Path(path).read_text(encoding="utf-8"))
+    """Load a tool catalog JSON document, merging sibling catalog.d/*.json shards when present."""
+    cat_path = Path(path)
+    data = json.loads(cat_path.read_text(encoding="utf-8"))
+    if isinstance(data, dict) and isinstance(data.get("entries"), list):
+        shard_dir = cat_path.parent / "catalog.d"
+        if shard_dir.is_dir() and cat_path.name == "tool_catalog.json":
+            merged = list(data["entries"])
+            for sp in sorted(shard_dir.glob("*.json")):
+                if not sp.is_file():
+                    continue
+                try:
+                    obj = json.loads(sp.read_text(encoding="utf-8"))
+                except (OSError, json.JSONDecodeError) as exc:
+                    print(f"warning: skipping malformed catalog shard {sp}: {exc}", file=sys.stderr)
+                    continue
+                if not isinstance(obj, dict) or "entries" in obj or not isinstance(obj.get("id"), str) or not obj.get("id"):
+                    print(
+                        f"warning: skipping malformed catalog shard {sp}: expected a single entry object with 'id'",
+                        file=sys.stderr,
+                    )
+                    continue
+                merged.append(obj)
+            data = dict(data, entries=merged)
+    return data
 
 
 def main(argv: list[str] | None = None) -> int:
