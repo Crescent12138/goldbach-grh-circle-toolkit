@@ -112,6 +112,17 @@ LEMMA_RE = re.compile(
 )
 
 
+TAIL_HEIGHT_RE = re.compile(
+    r"tailSum\s*(?:\(\s*a\s*:\s*ℕ\s*\))?\s*:=\s*localSum\s+a\s+(\d+)"
+)
+
+
+def parse_tail_height(text: str) -> int | None:
+    """读出 `tailSum a := localSum a <N>` 里的求和上界 N。"""
+    match = TAIL_HEIGHT_RE.search(text)
+    return int(match.group(1)) if match else None
+
+
 def parse_reference(text: str) -> dict[str, dict]:
     """从模块文本里抽出全部 tail 引理的参数。"""
     found = {}
@@ -142,15 +153,40 @@ def check_lemma(entry: dict, table: bytearray) -> list[int]:
 
 
 def verify_reference(text: str, top: int | None = None) -> dict:
-    """核对整个 tail 链：切片真值、权重和、以及累计下界的递推。
+    """核对整个 tail 链：切片真值、权重和、端点和累计下界的递推。
 
     `total` 是引理声明的累计下界，`slice` 是本段打包和。参考实现里相邻两段
     满足 `total = 上一段 total + 本段 slice`；把某一段的 `total` 改大，
     解码与权重都不受影响，只有这个递推能抓住。
+
+    还要核对定理声明的端点，因为 `tailSum` 的实参和 `packedSum` 的切片是两处
+    独立写的数：把 `tailSum 4992181` 改成 `tailSum 4999999` 而保留打包参数时，
+    切片本身仍然解码正确，但 `(4999999, 5000000]` 里没有素数，声明的正下界
+    不成立。这里额外要求每条定理的 `tailSum` 起点等于切片的 `lo`、相邻切片
+    首尾相接、最高切片的 `hi` 等于 `tailSum` 的求和上界。
     """
     entries = parse_reference(text)
     if not entries:
         raise ValueError("no tail lemmas found")
+    tail_height = parse_tail_height(text)
+    by_lo = sorted(entries.items(), key=lambda kv: kv[1]["lo"])
+    for name, entry in by_lo:
+        if entry["a"] != entry["lo"]:
+            raise ValueError(
+                "%s: theorem states tailSum %d but the packed slice starts at %d"
+                % (name, entry["a"], entry["lo"])
+            )
+    for (prev_name, prev), (next_name, nxt) in zip(by_lo, by_lo[1:]):
+        if nxt["lo"] != prev["hi"]:
+            raise ValueError(
+                "%s: slice starts at %d but %s ends at %d"
+                % (next_name, nxt["lo"], prev_name, prev["hi"])
+            )
+    if tail_height is not None and by_lo[-1][1]["hi"] != tail_height:
+        raise ValueError(
+            "highest slice ends at %d but tailSum sums up to %d"
+            % (by_lo[-1][1]["hi"], tail_height)
+        )
     ordered = sorted(entries.items(), key=lambda kv: kv[1]["a"], reverse=True)
     table = sieve(max(e["hi"] for e in entries.values()))
     prev_total = 0

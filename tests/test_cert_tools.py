@@ -110,6 +110,28 @@ class ReferenceChainTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             cert_tools.verify_reference(tampered)
 
+    def test_chain_rejects_tampered_statement_start(self) -> None:
+        # Reviewer's second experiment: move only the `tailSum` argument of one
+        # lemma and keep the packed slice as is. The slice still decodes, but the
+        # stated interval no longer matches the data.
+        table = cert_tools.sieve(300)
+        text = _synthetic_chain(table, 300, [100, 200])
+        tampered, count = re.subn(r"tailSum 100\b", "tailSum 150", text)
+        self.assertEqual(count, 1)
+        with self.assertRaises(ValueError) as caught:
+            cert_tools.verify_reference(tampered)
+        self.assertIn("packed slice starts at", str(caught.exception))
+
+    def test_chain_rejects_gap_between_slices(self) -> None:
+        table = cert_tools.sieve(300)
+        text = _synthetic_chain(table, 300, [100, 200])
+        # Shorten the lower slice so it no longer touches the next one.
+        tampered, count = re.subn(r"packedSum 200 (\d+) 100 ", r"packedSum 190 \1 100 ", text)
+        self.assertEqual(count, 1)
+        with self.assertRaises(ValueError) as caught:
+            cert_tools.verify_reference(tampered)
+        self.assertIn("ends at", str(caught.exception))
+
 
 class PlanTests(unittest.TestCase):
     def test_single_segment_when_accept_always(self) -> None:
