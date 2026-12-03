@@ -93,6 +93,11 @@ import GoldbachCircleToolkit.FiniteCosetSpectralKit
 import GoldbachCircleToolkit.PositiveSpectralExcessKit
 import GoldbachCircleToolkit.WeightedCovarianceKit
 import GoldbachCircleToolkit.RamareParityIdentityKit
+import GoldbachCircleToolkit.ChebyshevOperatorKit
+import GoldbachCircleToolkit.FejerSpectralEnvelopeKit
+import GoldbachCircleToolkit.FejerSpectralTransferKit
+import GoldbachCircleToolkit.ChebyshevPositiveScalarKit
+import GoldbachCircleToolkit.ChebyshevPositiveApproximationKit
 
 namespace GoldbachCircleToolkitExamples
 
@@ -1136,3 +1141,36 @@ theorem buchstabLevelDemo :
       = (GoldbachCircleToolkit.surv 66 4).card := by
   have h := GoldbachCircleToolkit.surv_card_split (n := 66) (by decide : (4 : Nat) <= 27)
   omega
+
+section ChebyshevSpectralClosureDemo
+open scoped InnerProduct ComplexOrder
+open ContinuousLinearMap
+
+/-- End-to-end demonstration of the SPEC-02B Chebyshev & Fejér spectral toolkit:
+1. Scalar Chebyshev and positive-part truncation bounds (`d = 1`, `y = 0` sharpness).
+2. Non-commutative Chebyshev stability and even-moment Gram identity on `ℂ`.
+3. Direct positive-part and Fejér two-sided Loewner certification on `ℂ`. -/
+theorem chebyshevSpectralClosureDemo (R ε : ℝ) (hR : 0 < R) (hε : 0 ≤ ε)
+    (X Y : ℂ →L[ℂ] ℂ) (hX : IsSelfAdjoint X) (hY : IsSelfAdjoint Y)
+    (hXR : ‖X‖ ≤ R) (hYR : ‖Y‖ ≤ R) (hXY : ‖X - Y‖ ≤ ε)
+    (J : ℂ →L[ℂ] ℂ) :
+    (|max (0 : ℝ) 0 - GoldbachCircleToolkit.qPos 1 0| = 1 / (3 * Real.pi)) ∧
+    (GoldbachCircleToolkit.compressOp J (GoldbachCircleToolkit.chebOpT (R⁻¹ • Y) (2 * (1 : ℤ))) =
+      (2 : ℝ) • ((GoldbachCircleToolkit.chebOpT (R⁻¹ • Y) 1 ∘L J)† ∘L
+        (GoldbachCircleToolkit.chebOpT (R⁻¹ • Y) 1 ∘L J)) - J† ∘L J) ∧
+    (let G := GoldbachCircleToolkit.compress J (GoldbachCircleToolkit.positiveOp X)
+     let H1 := GoldbachCircleToolkit.chebPosApproxOp 1 R X Y J
+     let E1 := R * ‖J‖ ^ 2 / (Real.pi * (2 * (1 : ℝ) + 1)) +
+       8 * ‖J‖ ^ 2 * ε * (1 : ℝ) / (3 * Real.pi)
+     H1 - E1 • (1 : ℂ →L[ℂ] ℂ) ≤ G ∧ G ≤ H1 + E1 • (1 : ℂ →L[ℂ] ℂ)) := by
+  refine ⟨?_, ?_, ?_⟩
+  · have h := GoldbachCircleToolkit.qPos_at_zero_error 1
+    refine h.trans ?_
+    push_cast
+    ring
+  · exact GoldbachCircleToolkit.compressOp_chebOpT_two_mul (R⁻¹ • Y)
+      (GoldbachCircleToolkit.isSelfAdjoint_smul_real hY R⁻¹) J 1
+  · exact GoldbachCircleToolkit.loewner_positiveOp_chebPosApproxOp 1 hR X Y hX hY hXR hYR hXY
+      J le_rfl
+
+end ChebyshevSpectralClosureDemo
