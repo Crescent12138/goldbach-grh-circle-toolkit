@@ -222,6 +222,20 @@ def classify_change_lane(rel: str, status: str) -> tuple[str, str]:
 # Gate 1: Static Security, Trojan Unicode, & Trusted Base `main_guard.py`
 # ---------------------------------------------------------------------------
 
+def find_case_collisions(rel_paths: list[str] | set[str]) -> list[tuple[str, str]]:
+    """Return sorted pairs of distinct repo-relative paths that collide on case-insensitive filesystems."""
+    seen: dict[str, str] = {}
+    collisions: list[tuple[str, str]] = []
+    for rel in sorted(set(rel_paths)):
+        key = rel.lower()
+        prev = seen.get(key)
+        if prev is not None and prev != rel:
+            collisions.append((prev, rel))
+        else:
+            seen[key] = rel
+    return collisions
+
+
 def run_gate1_static_security(
     base_root: Path,
     pr_root: Path,
@@ -280,6 +294,18 @@ def run_gate1_static_security(
                 problems.append(
                     f"[LEAN_METAPROGRAMMING] {rel}:{line_no} uses forbidden elaborator/macro syntax {tok!r}"
                 )
+
+    # Check for case-insensitive path collisions (prevents Windows/macOS checkout overwrites)
+    tree_paths = [
+        p.relative_to(pr_root).as_posix()
+        for p in pr_root.rglob("*")
+        if p.is_file()
+        and not p.relative_to(pr_root).as_posix().startswith((".git/", ".lake/"))
+    ]
+    for first, second in find_case_collisions(tree_paths):
+        problems.append(
+            f"[CASE_COLLISION] {first!r} and {second!r} differ only in case and overwrite each other on Windows/macOS"
+        )
 
     return {
         "gate": "G1_STATIC_SECURITY",

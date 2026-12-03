@@ -352,6 +352,28 @@ class CiPrGateTest(unittest.TestCase):
             ])
             self.assertEqual(rc, 1)
 
+    def test_find_case_collisions_positive_and_negative(self) -> None:
+        self.assertEqual(
+            G.find_case_collisions([
+                "docs/catalog.d/alpha.json",
+                "docs/catalog.d/beta.json",
+            ]),
+            [],
+        )
+        self.assertEqual(
+            G.find_case_collisions([
+                "docs/catalog.d/TRIANGULAR_MOBIUS_PROFILES.json",
+                "docs/catalog.d/triangular_mobius_profiles.json",
+                "README.md",
+            ]),
+            [
+                (
+                    "docs/catalog.d/TRIANGULAR_MOBIUS_PROFILES.json",
+                    "docs/catalog.d/triangular_mobius_profiles.json",
+                )
+            ],
+        )
+
 
 if __name__ == "__main__":
     unittest.main()
