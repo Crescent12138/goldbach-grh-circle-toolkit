@@ -1,0 +1,23 @@
+{
+  "id": "LowDegreeMajorantKit",
+  "kind": "lean",
+  "stage": "sieve-linnik",
+  "summary": "原点优控障碍的正向补充：非消失基充分修复、任意范数可加群直和、显式常数与 norm z <= 1 上的多项式双次数块 majorant",
+  "path": "lean/GoldbachCircleToolkit/LowDegreeMajorantKit.lean",
+  "symbols": [
+    "GoldbachCircleToolkit.LowDegreeMajorant.continuous_bounded_at_origin",
+    "GoldbachCircleToolkit.LowDegreeMajorant.nonvanishing_basis_majorant",
+    "GoldbachCircleToolkit.LowDegreeMajorant.two_block_direct_sum",
+    "GoldbachCircleToolkit.LowDegreeMajorant.poly_finset_tail_bound",
+    "GoldbachCircleToolkit.LowDegreeMajorant.poly_vanishing_order_bound",
+    "GoldbachCircleToolkit.LowDegreeMajorant.poly_low_high_split",
+    "GoldbachCircleToolkit.LowDegreeMajorant.poly_degree_split_majorant"
+  ],
+  "references": [
+    "docs/attribution.d/LowDegreeMajorantKit.md"
+  ],
+  "import": "GoldbachCircleToolkit.LowDegreeMajorantKit",
+  "imports": [
+    "Mathlib"
+  ]
+}
