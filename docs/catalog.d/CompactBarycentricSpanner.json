@@ -1,0 +1,14 @@
+{
+  "id": "CompactBarycentricSpanner",
+  "kind": "lean",
+  "stage": "assemble",
+  "summary": "从紧致且张满实坐标空间的向量集合中选出一组基，使集合内所有向量在该基下的每个坐标绝对值至多为 1。",
+  "path": "lean/GoldbachCircleToolkit/CompactBarycentricSpanner.lean",
+  "symbols": [
+    "exists_barycentric_spanner_of_isCompact"
+  ],
+  "import": "GoldbachCircleToolkit.CompactBarycentricSpanner",
+  "imports": [
+    "Mathlib"
+  ]
+}
