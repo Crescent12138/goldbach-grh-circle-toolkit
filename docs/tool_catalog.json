@@ -763,7 +763,7 @@
       "id": "audit_statements",
       "kind": "cli",
       "stage": "verify",
-      "summary": "冻结陈述/证明的垃圾值与空范围审计（J1–J13、V1–V2、空真结案提示 P1），可审计整个 goldbach-proofs 检出",
+      "summary": "冻结陈述/证明的垃圾值与空范围审计（J1–J13、V1–V2、空真结案提示 P1），toolkit 模式扫描本仓定理与引理，repo 模式用于上游 goldbach-proofs 检出",
       "path": "scripts/audit_statements.py",
       "argv": [
         "python",
