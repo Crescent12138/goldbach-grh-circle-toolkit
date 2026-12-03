@@ -1,0 +1,27 @@
+{
+  "id": "PackedConv32Kit",
+  "kind": "lean",
+  "stage": "residue",
+  "summary": "纯 Mathlib 2^w 打包字并行上界批检（word32AllLe）、奇偶拆道 64 位乘法求和（sumPaired32/sumFast32）、分块卷积剖面检查（checkChunksTree32/boundConv_le）及截断 ZMod 有符号 CRT 多通道线性重构卷积（walshMod8_packed_recover / crtMod10_packed_recover）",
+  "path": "lean/GoldbachCircleToolkit/PackedConv32Kit.lean",
+  "symbols": [
+    "GoldbachCircleToolkit.PackedConv32.word32AllLe_sound",
+    "GoldbachCircleToolkit.PackedConv32.sumPaired32_eq",
+    "GoldbachCircleToolkit.PackedConv32.sumFast32_eq",
+    "GoldbachCircleToolkit.PackedConv32.checkChunksTree32_sound",
+    "GoldbachCircleToolkit.PackedConv32.boundConv_le",
+    "GoldbachCircleToolkit.PackedConv32.boundSumConv_le",
+    "GoldbachCircleToolkit.PackedConv32.signedLow_eq_emod",
+    "GoldbachCircleToolkit.PackedConv32.evalWordZ_mul",
+    "GoldbachCircleToolkit.PackedConv32.mod_mul_recover",
+    "GoldbachCircleToolkit.PackedConv32.walshMod8_packed_recover",
+    "GoldbachCircleToolkit.PackedConv32.crtMod10_packed_recover"
+  ],
+  "references": [
+    "docs/attribution.d/PackedConv32Kit.md"
+  ],
+  "import": "GoldbachCircleToolkit.PackedConv32Kit",
+  "imports": [
+    "Mathlib"
+  ]
+}
