@@ -5,12 +5,14 @@
 from __future__ import annotations
 
 import json
+import os
 import shutil
 import subprocess
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 for p in (str(REPO_ROOT), str(REPO_ROOT / "scripts")):
@@ -137,6 +139,58 @@ class DropinShardingTest(unittest.TestCase):
             encoding="utf-8",
         )
         self.assertEqual(mg.returncode, 0, mg.stdout + mg.stderr)
+
+    def test_verify_builds_and_audits_example_shard(self) -> None:
+        root = self._make_repo()
+        (root / "lean" / "Examples" / "ShardedKitDemo.lean").write_text(
+            "import GoldbachCircleToolkit.BaseKit\ntheorem demo_ok : True := base_ok\n",
+            encoding="utf-8",
+            newline="\n",
+        )
+        project = root / "project"
+        project.mkdir()
+        (project / "lean-toolchain").write_text(
+            "leanprover/lean4:v4.36.0\n", encoding="utf-8", newline="\n"
+        )
+        expected_modules = ["GoldbachCircleToolkit.BaseKit", "Examples.ShardedKitDemo"]
+        outputs: list[Path] = []
+        audited: list[str] = []
+
+        def fake_run(cmd, *, cwd, env, capture_output, text):
+            self.assertEqual(cwd, project)
+            if "-o" in cmd:
+                out_olean = Path(cmd[cmd.index("-o") + 1])
+                # Like Lean, the mock writes the output without creating its parent.
+                out_olean.write_bytes(b"OLEAN")
+                outputs.append(out_olean)
+                return subprocess.CompletedProcess(cmd, 0, stdout="", stderr="")
+
+            build_dir = Path(env["LEAN_PATH"].split(os.pathsep)[0])
+            self.assertEqual(
+                [p.relative_to(build_dir).as_posix() for p in outputs],
+                ["GoldbachCircleToolkit/BaseKit.olean", "Examples/ShardedKitDemo.olean"],
+            )
+            for output in outputs:
+                self.assertEqual(output.read_bytes(), b"OLEAN")
+            audited.extend(env["AUDIT_MODULES"].split(","))
+            self.assertEqual(audited, expected_modules)
+            audit_source = Path(cmd[-1]).read_text(encoding="utf-8")
+            for module in expected_modules:
+                self.assertIn(f"import {module}\n", audit_source)
+            report = "".join(
+                f"AXIOMS\t{module}\tpublic\t{module}.mock_decl\tpropext\n"
+                for module in expected_modules
+            ) + "AUDIT\tdeclarations=2\tmodules=2\n"
+            return subprocess.CompletedProcess(cmd, 0, stdout=report, stderr="")
+
+        with (
+            mock.patch.object(verify_mod, "__file__", str(root / "verify.py")),
+            mock.patch.object(sys, "argv", ["verify.py", "--project", str(project)]),
+            mock.patch.object(verify_mod.subprocess, "check_output", return_value="BASE_PATH\n"),
+            mock.patch.object(verify_mod.subprocess, "run", side_effect=fake_run),
+        ):
+            self.assertEqual(verify_mod.main(), 0)
+        self.assertEqual(audited, expected_modules)
 
     def test_shard_filename_mismatch_and_duplicate_id_are_rejected(self) -> None:
         root = self._make_repo()

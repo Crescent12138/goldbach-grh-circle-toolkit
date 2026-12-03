@@ -191,6 +191,7 @@ def main() -> int:
 
         for mod_name, src in mods:
             out_olean = build_dir.joinpath(*mod_name.split(".")).with_suffix(".olean")
+            out_olean.parent.mkdir(parents=True, exist_ok=True)
             print(f"[build] {mod_name} ...")
             res = subprocess.run(
                 [lean_exe, "-R", str(lean_root), "-o", str(out_olean), str(src)],
