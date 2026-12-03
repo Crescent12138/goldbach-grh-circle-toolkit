@@ -93,15 +93,18 @@
       "id": "WindowCorrectionKit",
       "kind": "lean",
       "stage": "harmonic",
-      "summary": "任意子窗口 von Mangoldt 与素数权之差 ≤ 4√n log²n（窗口素数幂修正）",
+      "summary": "窗口素数幂修正及由同仓显式 ψ−θ 桥得到的更紧形式",
       "path": "lean/GoldbachCircleToolkit/WindowCorrectionKit.lean",
       "symbols": [
+        "window_correction_sub_le_two_log_mul_psi_sub_theta",
         "window_correction_le",
+        "window_correction_le_sharp",
         "window_correction_ico_le"
       ],
       "import": "GoldbachCircleToolkit.WindowCorrectionKit",
       "imports": [
-        "Mathlib"
+        "Mathlib",
+        "GoldbachCircleToolkit.ExplicitChebyshevMertensKit"
       ]
     },
     {
@@ -260,6 +263,38 @@
       "import": "GoldbachCircleToolkit.ExplicitChebyshevMertensKit",
       "imports": [
         "Mathlib"
+      ]
+    },
+    {
+      "id": "ChebyshevKernelSieveKit",
+      "kind": "lean",
+      "stage": "explicit-bounds",
+      "summary": "15 位精度 64-bit 对数网格、Mod-30 轮筛、256-bit Moment-SWAR、base-2^64 多项式 (cnt, wt) 提取、CTree 页树与无浮点二次守卫",
+      "path": "lean/GoldbachCircleToolkit/ChebyshevKernelSieveKit.lean",
+      "symbols": [
+        "ChebyshevKernelSieve.logTwoBounds",
+        "ChebyshevKernelSieve.rawBounds_gap_le",
+        "ChebyshevKernelSieve.tightOK_and_gap",
+        "ChebyshevKernelSieve.repKMul_eq_repK",
+        "ChebyshevKernelSieve.fldDiv_eq_fld",
+        "ChebyshevKernelSieve.digit64Div_eq_digit64",
+        "ChebyshevKernelSieve.pat30Fast_testBit",
+        "ChebyshevKernelSieve.groupAllows_testBit",
+        "ChebyshevKernelSieve.swarStep_fast_inv",
+        "ChebyshevKernelSieve.momStep256_inv",
+        "ChebyshevKernelSieve.polySum_cnt_wt_exact",
+        "ChebyshevKernelSieve.digit64_seek_page512",
+        "ChebyshevKernelSieve.roomCheckExact_sound",
+        "ChebyshevKernelSieve.momStripUpper256_sound",
+        "ChebyshevKernelSieve.fiberSum_lower_of_tag"
+      ],
+      "import": "GoldbachCircleToolkit.ChebyshevKernelSieveKit",
+      "imports": [
+        "Mathlib"
+      ],
+      "references": [
+        "docs/CHEBYSHEV_KERNEL_SIEVE_KIT.md",
+        "docs/MIDSEG_EXTENSION_NOTES.md"
       ]
     },
     {
@@ -944,6 +979,17 @@
       "path": "docs/MIDSEG_EXTENSION_NOTES.md"
     },
     {
+      "id": "CHEBYSHEV_KERNEL_SIEVE_KIT",
+      "kind": "document",
+      "stage": "explicit-bounds",
+      "summary": "ChebyshevKernelSieveKit 架构、与 MIDSEG_EXTENSION_NOTES 四个结构性阻碍的对照及用法",
+      "path": "docs/CHEBYSHEV_KERNEL_SIEVE_KIT.md",
+      "references": [
+        "docs/MIDSEG_EXTENSION_NOTES.md",
+        "lean/GoldbachCircleToolkit/ChebyshevKernelSieveKit.lean"
+      ]
+    },
+    {
       "id": "SESSION_HANDOFF_2026-12-01",
       "kind": "document",
       "stage": "sieve-linnik",
@@ -1000,18 +1046,27 @@
       "path": "docs/JUNK_VALUES.md"
     },
     {
-      "id": "PartialSummationKit",
+      "id": "LinnikMechanism2Mod3Kit",
       "kind": "lean",
-      "stage": "explicit-bounds",
-      "summary": "窗口计数与素数计数的分部求和恒等式（Li 2026 Lemma 6.1 的有限形式）",
-      "path": "lean/GoldbachCircleToolkit/PartialSummationKit.lean",
+      "stage": "sieve-linnik",
+      "summary": "机制2四次二幂精确对角计数 2L^2-L、有符号整数移位 Parseval、|S G^2|^2 上界筛桥与模3三次单位根 D4/D6 精确恒等式及下界",
+      "path": "lean/GoldbachCircleToolkit/LinnikMechanism2Mod3Kit.lean",
       "symbols": [
-        "partial_summation_identity",
-        "sum_Ico_inv_mul_succ"
+        "two_pow_add_eq_iff",
+        "dyadicQuadDiag_card",
+        "integral_normSq_expPoly_mul_phase_int",
+        "integral_normSq_expPoly_mul_normSq_dyadicSq",
+        "integral_normSq_expPoly_mul_normSq_dyadicSq_upper_sieve",
+        "sum_mod3_normSq_eq",
+        "mod3Moment_two_eq",
+        "mod3Moment_three_eq",
+        "mod3Moment_two_ge",
+        "mod3Moment_three_ge"
       ],
-      "import": "GoldbachCircleToolkit.PartialSummationKit",
+      "import": "GoldbachCircleToolkit.LinnikMechanism2Mod3Kit",
       "imports": [
-        "Mathlib"
+        "Mathlib",
+        "GoldbachCircleToolkit.LinnikZeroDiagMajorantKit"
       ]
     },
     {
@@ -1041,6 +1096,269 @@
       "path": "docs/tooling/DECENTRALIZED_VERIFICATION_SPEC.md",
       "references": [
         "scripts/decentralized_verifier.py"
+      ]
+    },
+    {
+      "id": "snapshot_rankings",
+      "kind": "cli",
+      "stage": "verify",
+      "summary": "基于完整定理名+归一化陈述签名比对上游复用、仓内依赖入度、无界定理多样性与陈述审计，输出 S–D 五级客观模块评估快照",
+      "path": "scripts/snapshot_rankings.py",
+      "argv": [
+        "python",
+        "scripts/snapshot_rankings.py",
+        "--format",
+        "markdown"
+      ],
+      "requires": "Python 3.10+（可选传入 --upstream <goldbach-proofs> 按完整陈述签名核实上游复用）",
+      "output": "JSON 快照或 Markdown 五级评估榜",
+      "references": [
+        "docs/tooling/RANKING_SNAPSHOT.md"
+      ]
+    },
+    {
+      "id": "RANKING_SNAPSHOT",
+      "kind": "document",
+      "stage": "verify",
+      "summary": "工具库模块周期性 S–D 引用快照规范：完整声明签名比对口径、四维评分模型与前沿储备豁免",
+      "path": "docs/tooling/RANKING_SNAPSHOT.md",
+      "references": [
+        "scripts/snapshot_rankings.py"
+      ]
+    },
+    {
+      "id": "BuchstabLevelKit",
+      "kind": "lean",
+      "stage": "iterate",
+      "summary": "Buchstab first-hit bookkeeping for the middle-third pair sieve: exact band split, box-weight telescope (log 2), minFac multiplicativity, and the band-to-cofactor-lane transport.",
+      "path": "lean/GoldbachCircleToolkit/BuchstabLevelKit.lean",
+      "symbols": [
+        "surv_card_buchstab",
+        "surv_card_lanes",
+        "level13_lower_of_band"
+      ],
+      "import": "GoldbachCircleToolkit.BuchstabLevelKit",
+      "imports": [
+        "Mathlib"
+      ]
+    },
+    {
+      "id": "FiniteBlockAnchorKit",
+      "kind": "lean",
+      "stage": "explicit-bounds",
+      "summary": "F03 有限块四个素数锚的 Lucas 证书",
+      "path": "lean/GoldbachCircleToolkit/FiniteBlockAnchorKit.lean",
+      "symbols": [
+        "f03RepairOffsets",
+        "f03_anchor_prime"
+      ],
+      "import": "GoldbachCircleToolkit.FiniteBlockAnchorKit",
+      "imports": [
+        "Mathlib"
+      ]
+    },
+    {
+      "id": "DepthConservationKit",
+      "kind": "lean",
+      "stage": "harmonic",
+      "summary": "交错有限差分与平方自由整数全对数深度 Möbius 和消去定理",
+      "path": "lean/GoldbachCircleToolkit/DepthConservationKit.lean",
+      "symbols": [
+        "depthSum",
+        "altConst",
+        "altLinear",
+        "altBilinear",
+        "altLinear_eq_zero_of_two_le_card",
+        "altBilinear_eq_zero_of_three_le_card",
+        "squarefree_depthSum_eq_zero_of_three_le_card"
+      ],
+      "import": "GoldbachCircleToolkit.DepthConservationKit",
+      "imports": [
+        "Mathlib"
+      ]
+    },
+    {
+      "id": "PadicOrbitIndexKit",
+      "kind": "lean",
+      "stage": "residue",
+      "summary": "一般 p-adic 超度量、Hensel 开方与本原单位根提升、循环 DFT 轨道投影、对角 Z_p-格相对指数与驯分歧扩张 Q_p(p^(1/d))",
+      "path": "lean/GoldbachCircleToolkit/PadicOrbitIndexKit.lean",
+      "symbols": [
+        "ultrametric_norm_sub_le_max",
+        "ultrametric_norm_add_eq_left",
+        "ultrametric_norm_finset_sum_le",
+        "ultrametric_norm_finset_sum_lt",
+        "ultrametric_norm_tsum_le",
+        "padicInt_emb_norm_eq",
+        "padicInt_isUnit_of_norm_sub_lt_one",
+        "padicInt_exists_pow_root_of_one_sub_small",
+        "padicInt_exists_primitiveRoot",
+        "primitiveRoot_geom_sum_eq",
+        "primitiveRoot_orbit_dft_proj",
+        "padicInt_diagSub_index",
+        "padicInt_diag_lattice_relIndex",
+        "padicInt_lattice_relIndex_sandwich",
+        "ultrametric_log_term_norm_le",
+        "ultrametric_log_summable",
+        "exists_tame_ramified_padic_ext"
+      ],
+      "import": "GoldbachCircleToolkit.PadicOrbitIndexKit",
+      "imports": [
+        "Mathlib"
+      ]
+    },
+    {
+      "id": "ArithmeticDivisorConstantsKit",
+      "kind": "lean",
+      "stage": "polynomial-energy",
+      "summary": "显式除数亚多项式界 τ(n) ≤ C(δ)n^δ、高斯整数两平方和计数 r₂(n) ≤ 4τ(n)、Hadamard 四元组对称幂纤维界 R₄(S,Q,T) ≤ 12(τ|K|+τ|R|+1)、孪生素数常数 C₂ 真收敛与 1/2 < C₂ < 7/10 上下界及 Meissel-Mertens 素数级数可和性",
+      "path": "lean/GoldbachCircleToolkit/ArithmeticDivisorConstantsKit.lean",
+      "symbols": [
+        "divisor_card_le_rpow",
+        "divisor_card_pow_le_rpow",
+        "gaussianInt_normSet_card_le_four_mul_divisors",
+        "sum_two_squares_pairs_card_le",
+        "hadamard_quad_fibre_card_le",
+        "twinPrimeFactor_primes_multipliable",
+        "twinPrimeConstant_bounds",
+        "mertensPrimeSeries_summable"
+      ],
+      "references": [
+        "README.md"
+      ],
+      "import": "GoldbachCircleToolkit.ArithmeticDivisorConstantsKit",
+      "imports": [
+        "Mathlib"
+      ]
+    },
+    {
+      "id": "DirichletMomentParityReductionKit",
+      "kind": "lean",
+      "stage": "explicit-bounds",
+      "summary": "通用奇模 q'→2q' Chebyshev ψ 误差转移、奇偶 Dirichlet 特征正交与对称窗反对称权消没、素数 Dirichlet 多项式 2k 阶矩 ≤ k!(∑|a_p|²)^k、迭代盒核指数衰减及 Ramanujan/GCD 二次尾和与区间计数界",
+      "path": "lean/GoldbachCircleToolkit/DirichletMomentParityReductionKit.lean",
+      "symbols": [
+        "psiAP_two_mul_error_of_odd",
+        "dirichletChar_odd_orthogonality",
+        "oddChar_symmetric_window_vanish",
+        "prime_dirichletPoly_even_moment_le",
+        "iteratedBoxKernel_exp_decay",
+        "gcd_div_sq_tail_sum_le",
+        "gcd_gt_interval_card_le"
+      ],
+      "references": [
+        "README.md"
+      ],
+      "import": "GoldbachCircleToolkit.DirichletMomentParityReductionKit",
+      "imports": [
+        "Mathlib"
+      ]
+    },
+    {
+      "id": "LargeValuesRankinSieveKit",
+      "kind": "lean",
+      "stage": "sieve",
+      "summary": "Halasz-Montgomery 大值对偶与 Boas-Bellman 不等式、2k 阶矩/Chebyshev 尾界与二进壳鸽笼、Rankin 光滑数 Ψ(X,y) 与尾倒数和 Euler 乘积界、调和/素数倒数窗对数界",
+      "path": "lean/GoldbachCircleToolkit/LargeValuesRankinSieveKit.lean",
+      "symbols": [
+        "halasz_montgomery_duality_sq",
+        "halasz_montgomery_card_le",
+        "boas_bellman_bessel_sq",
+        "card_large_complex_sum_le_div_even_moment",
+        "exists_dyadic_shell_card_ge",
+        "rankin_smooth_count_le",
+        "rankin_smooth_tail_reciprocal_le",
+        "rankin_smooth_count_le_exp",
+        "harmonic_Ioc_le_log_ratio",
+        "prime_reciprocal_Ioc_le_log_ratio"
+      ],
+      "references": [
+        "docs/tooling/TOOLKIT_GUIDE.md"
+      ],
+      "import": "GoldbachCircleToolkit.LargeValuesRankinSieveKit",
+      "imports": [
+        "Mathlib"
+      ]
+    },
+    {
+      "id": "LinearProgramPackingDualityKit",
+      "kind": "lean",
+      "stage": "verify",
+      "summary": "有限维 LP 弱对偶与互补松弛、Farkas 不可行证书、有向图散度守恒与严格分离排除环流、旋转单位正方形投影宽 [1, √2] 及网络最大流最小割弱对偶",
+      "path": "lean/GoldbachCircleToolkit/LinearProgramPackingDualityKit.lean",
+      "symbols": [
+        "lp_weak_duality_le",
+        "lp_weak_duality_eq_iff_complementary_slackness",
+        "lp_farkas_infeasibility",
+        "no_nonzero_2d_circulation_of_strict_separation",
+        "axis_aligned_packing_objective_eq",
+        "one_le_projWidth",
+        "projWidth_le_sqrt_two",
+        "flow_value_le_cut_capacity"
+      ],
+      "references": [
+        "docs/tooling/TOOLKIT_GUIDE.md"
+      ],
+      "import": "GoldbachCircleToolkit.LinearProgramPackingDualityKit",
+      "imports": [
+        "Mathlib"
+      ]
+    },
+    {
+      "id": "IncidenceCollinearityKit",
+      "kind": "lean",
+      "stage": "polynomial",
+      "summary": "无三点共线 2n 上界与 Erdős 模抛物线/Hall 模双曲线下界、Kővári–Sós–Turán K_{2,t} 关联上界、Sidon (B₂) 差集界与精确加性能量 E(A) = 2|A|² - |A|",
+      "path": "lean/GoldbachCircleToolkit/IncidenceCollinearityKit.lean",
+      "symbols": [
+        "noThreeCollinear_grid_card_le_two_mul",
+        "modParabola_noThreeCollinear",
+        "erdos_noThreeInLine_prime_lower",
+        "modHyperbola_noThreeCollinear",
+        "kovari_sos_turan_k2t_quadratic",
+        "kovari_sos_turan_c4_free_bound",
+        "sidon_Icc_card_bound",
+        "additive_energy_ge_fourth_div_sumset",
+        "sidon_additive_energy_eq"
+      ],
+      "references": [
+        "docs/tooling/TOOLKIT_GUIDE.md"
+      ],
+      "import": "GoldbachCircleToolkit.IncidenceCollinearityKit",
+      "imports": [
+        "Mathlib"
+      ]
+    },
+    {
+      "id": "FiniteCoverageKit",
+      "kind": "lean",
+      "stage": "explicit-bounds",
+      "summary": "从有限一阶、二阶矩下界超过阈值的候选数，给出非零支集界的精确余量和取等条件",
+      "path": "lean/GoldbachCircleToolkit/FiniteCoverageKit.lean",
+      "symbols": [
+        "GoldbachCircleToolkit.FiniteCoverage.threshold_coverage_bound",
+        "GoldbachCircleToolkit.FiniteCoverage.positive_coverage_bound",
+        "GoldbachCircleToolkit.FiniteCoverage.double_support_slack_eq_pairwise_squares",
+        "GoldbachCircleToolkit.FiniteCoverage.support_bound_eq_iff_constant"
+      ],
+      "import": "GoldbachCircleToolkit.FiniteCoverageKit",
+      "imports": [
+        "Mathlib"
+      ]
+    },
+    {
+      "id": "PartialSummationKit",
+      "kind": "lean",
+      "stage": "explicit-bounds",
+      "summary": "窗口计数与素数计数的分部求和恒等式（Li 2026 Lemma 6.1 的有限形式）",
+      "path": "lean/GoldbachCircleToolkit/PartialSummationKit.lean",
+      "symbols": [
+        "partial_summation_identity",
+        "sum_Ico_inv_mul_succ"
+      ],
+      "import": "GoldbachCircleToolkit.PartialSummationKit",
+      "imports": [
+        "Mathlib"
       ]
     }
   ]
