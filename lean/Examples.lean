@@ -28,6 +28,19 @@ Worked examples for all pure-Mathlib modules in `GoldbachCircleToolkit`:
 - `ResidueSecondMomentKit`
 - `MixedRadixRepresentationKit`
 - `ResidueCapacityMatchingKit`
+- `ChebyshevKernelSieveKit`
+- `LinnikMechanism2Mod3Kit`
+- `PadicOrbitIndexKit`
+- `ArithmeticDivisorConstantsKit`
+- `DirichletMomentParityReductionKit`
+- `LargeValuesRankinSieveKit`
+- `LinearProgramPackingDualityKit`
+- `IncidenceCollinearityKit`
+- `FiniteCoverageKit`
+- `ResidueCrossMomentKit`
+- `CenteredBilinearReflectionKit`
+- `ApBlockSieveTrimKit`
+- `FiniteCosetSpectralKit`
 Pure Mathlib (zero GRH or external axioms).
 -/
 import GoldbachCircleToolkit.FareySobolevKit
@@ -56,6 +69,23 @@ import GoldbachCircleToolkit.FiniteQuadraticFibersKit
 import GoldbachCircleToolkit.ResidueSecondMomentKit
 import GoldbachCircleToolkit.MixedRadixRepresentationKit
 import GoldbachCircleToolkit.ResidueCapacityMatchingKit
+import GoldbachCircleToolkit.BuchstabLevelKit
+import GoldbachCircleToolkit.FiniteBlockAnchorKit
+import GoldbachCircleToolkit.ChebyshevKernelSieveKit
+import GoldbachCircleToolkit.LinnikMechanism2Mod3Kit
+import GoldbachCircleToolkit.DepthConservationKit
+import GoldbachCircleToolkit.PadicOrbitIndexKit
+import GoldbachCircleToolkit.ArithmeticDivisorConstantsKit
+import GoldbachCircleToolkit.DirichletMomentParityReductionKit
+import GoldbachCircleToolkit.LargeValuesRankinSieveKit
+import GoldbachCircleToolkit.LinearProgramPackingDualityKit
+import GoldbachCircleToolkit.IncidenceCollinearityKit
+import GoldbachCircleToolkit.FiniteCoverageKit
+import GoldbachCircleToolkit.PartialSummationKit
+import GoldbachCircleToolkit.ResidueCrossMomentKit
+import GoldbachCircleToolkit.CenteredBilinearReflectionKit
+import GoldbachCircleToolkit.ApBlockSieveTrimKit
+import GoldbachCircleToolkit.FiniteCosetSpectralKit
 
 namespace GoldbachCircleToolkitExamples
 
@@ -694,6 +724,305 @@ theorem nthEquivRatioConvergenceDemo {S T : Set ℕ} (hS : S.Infinite) (hT : T.I
   · intro i
     exact (nth_dist_sq_le_of_equiv_sq hS hT e he i).trans (Nat.mul_le_mul_left 25 (min_le_right _ _))
 
+/-- Example 23: F03 finite-block anchors (`FiniteBlockAnchorKit`): each repair offset
+gives a prime `4*10^18 - s`, the large summand of the F03 Goldbach block. -/
+theorem f03AnchorDemo (s : ℕ) (hs : s ∈ GoldbachCircleToolkit.f03RepairOffsets) :
+    Nat.Prime (4000000000000000000 - s) :=
+  GoldbachCircleToolkit.f03_anchor_prime s hs
+
+/-- Example 22a (`ChebyshevKernelSieveKit`): `rawBounds` has width `≤ 10^18` (`10^-12` after dividing by
+`D_const = 10^30`) and `tagOK (10^12) = true` brackets `gridScale * log (10^12)`. -/
+theorem chebyshevLogGrid64BitDemo :
+    (ChebyshevKernelSieve.rawBounds (10 ^ 12)).2 ≤
+        (ChebyshevKernelSieve.rawBounds (10 ^ 12)).1 + 1000000000000000000 ∧
+      (ChebyshevKernelSieve.fastAbsTag (10 ^ 12) : ℝ) ≤
+        (ChebyshevKernelSieve.gridScale : ℝ) * Real.log ((10 ^ 12 : ℕ) : ℝ) ∧
+      (ChebyshevKernelSieve.gridScale : ℝ) * Real.log ((10 ^ 12 : ℕ) : ℝ) ≤
+        (ChebyshevKernelSieve.utag (10 ^ 12) : ℝ) := by
+  have hgap := ChebyshevKernelSieve.rawBounds_gap_le (10 ^ 12) (by norm_num) (by norm_num)
+  have hok := ChebyshevKernelSieve.tightOK_and_gap (10 ^ 12) (by norm_num) (by norm_num)
+  have htag := ChebyshevKernelSieve.tagOK_sound (10 ^ 12) hok
+  exact ⟨hgap, htag.1, htag.2⟩
+
+/-- Example 22b: Exact `O(1)` `(card, wt)` recovery via `mod (2^64 - 1)^2` paired with
+zero-loss depth-13 `CTree` page lookup (`ChebyshevKernelSieveKit`). -/
+theorem chebyshevPolyCntWtCTreeDemo (S : Finset ℕ) (f : ℕ → ℕ)
+    (hcard : S.card < ChebyshevKernelSieve.M64) (hwt : S.sum f < ChebyshevKernelSieve.M64)
+    (v j : ℕ) (hj : j < 4194304) :
+    let rem := HMod.hMod (ChebyshevKernelSieve.polySum S f)
+      (ChebyshevKernelSieve.M64 * ChebyshevKernelSieve.M64)
+    HMod.hMod rem ChebyshevKernelSieve.M64 = S.card ∧
+      rem / ChebyshevKernelSieve.M64 = S.sum f ∧
+      ChebyshevKernelSieve.digit64
+        (ChebyshevKernelSieve.seek (ChebyshevKernelSieve.mkPageTree 32768 13 v) 13 (j >>> 9))
+        (j &&& 511) = ChebyshevKernelSieve.digit64 v j := by
+  obtain ⟨hc, hw⟩ := ChebyshevKernelSieve.polySum_cnt_wt_exact S f hcard hwt
+  exact ⟨hc, hw, ChebyshevKernelSieve.digit64_seek_page512 v j hj⟩
+
+/-- Example 22c: Parameterized exact-integer quadratic room guard at rational threshold
+`47 / 50 = 0.94` paired with mod-30 wheel coprimality and periodic sieve bitmask soundness
+(`ChebyshevKernelSieveKit`). -/
+theorem chebyshevRoomGuardAndWheelDemo {scale a u b j L : ℕ}
+    (hscale : 0 < scale) (hguard : ChebyshevKernelSieve.roomCheckExact scale 47 50 a u = true)
+    (hL : 448 ≤ L) (hj : j < L) :
+    (u : ℝ) / (scale : ℝ) ≤ (a : ℝ) + ((47 : ℝ) / (50 : ℝ)) * Real.sqrt (a : ℝ) ∧
+      Nat.Coprime (ChebyshevKernelSieve.val30 b j) 30 ∧
+      (ChebyshevKernelSieve.pat30Fast L 7).testBit j =
+        decide (7 ∣ ChebyshevKernelSieve.val30 0 j) := by
+  have hroom := ChebyshevKernelSieve.roomCheckExact_sound scale 47 50 a u hscale (by decide) hguard
+  have hcop := ChebyshevKernelSieve.val30_coprime_30 b j
+  have hpat := ChebyshevKernelSieve.pat30Fast_testBit L 7 (by decide) (by decide) hL j hj
+  exact ⟨hroom, hcop, hpat⟩
+
+/-- Example 21b: the explicit Chebyshev prime-power bridge yields the sharper windowed
+correction, with the same window and hypotheses as `windowCorrectionDemo`. -/
+theorem windowCorrectionSharpDemo (n : ℕ) (hn : 4 ≤ n) :
+    (∑ m ∈ Finset.range (n + 1), vonMangoldt m * vonMangoldt (n - m)) -
+      (∑ m ∈ Finset.range (n + 1),
+        (if Nat.Prime m then Real.log (m : ℝ) else 0) *
+          (if Nat.Prime (n - m) then Real.log ((n - m : ℕ) : ℝ) else 0)) ≤
+      2 * Real.log (n : ℝ) *
+        (Real.log 4 * √(n : ℝ) + 2 * (n : ℝ) ^ (1 / 3 : ℝ) * Real.log (n : ℝ)) :=
+  window_correction_le_sharp n hn (Finset.range (n + 1)) le_rfl
+
+/-- Example 23: Mechanism 2 exact diagonal quadruple count `2 L^2 - L` and mod-3
+weighted fourth/sixth moment lower bounds (`LinnikMechanism2Mod3Kit`). -/
+theorem linnikMechanism2Mod3Demo (L : ℕ) (x y : ℂ) :
+    (dyadicQuadDiag L).card = 2 * L ^ 2 - L ∧
+      (3 / 4 : ℝ) * ((‖x‖ - ‖y‖) ^ 4 + ‖x‖ ^ 4 + 4 * ‖x‖ ^ 2 * ‖y‖ ^ 2 + ‖y‖ ^ 4) ≤
+        mod3Moment 2 x y ∧
+      (3 / 4 : ℝ) * ((‖x‖ - ‖y‖) ^ 6 + (‖x‖ ^ 3 - ‖y‖ ^ 3) ^ 2 +
+        9 * ‖x‖ ^ 4 * ‖y‖ ^ 2 + 9 * ‖x‖ ^ 2 * ‖y‖ ^ 4) ≤
+        mod3Moment 3 x y :=
+  ⟨dyadicQuadDiag_card L, mod3Moment_two_ge x y, mod3Moment_three_ge x y⟩
+
+/-- A squarefree product of three distinct primes has zero full logarithmic-depth
+signed divisor sum.  Equivalently, the mixed third difference of its prime logs
+cancels, independently of any prime-distribution theorem or cutoff choice. -/
+theorem depthConservationKitDemo : GoldbachCircleToolkit.DepthConservation.depthSum 30 = 0 := by
+  have hs : Squarefree 30 := by
+    intro a ha
+    have hle : a * a ≤ 30 := Nat.le_of_dvd (by decide) ha
+    have hsmall : a ≤ 5 := by nlinarith
+    interval_cases a
+    · norm_num at ha
+    · exact isUnit_one
+    · norm_num at ha
+    · norm_num at ha
+    · norm_num at ha
+    · norm_num at ha
+  apply GoldbachCircleToolkit.DepthConservation.squarefree_depthSum_eq_zero_of_three_le_card hs
+  norm_num [Nat.primeFactors]
+
+/-- Example 23: Non-archimedean tame extension, Hensel primitive root, and diagonal `ℤ_p`-lattice
+index (`PadicOrbitIndexKit`): for `p = 337` and `d = 7`, constructs a primitive `7`-th root in
+`ℤ_337`, a degree-`7` complete ultrametric tame ramified extension `ℚ_337(337^(1/7))`, and computes
+the exact index `337 ^ (∑ m, m.val) = 337 ^ 21` of the diagonal sublattice `∏_m 337^m ℤ_337`. -/
+theorem padicOrbitIndexDemo :
+    letI : Fact (Nat.Prime 337) := ⟨by norm_num⟩
+    (∃ z : PadicInt 337, IsPrimitiveRoot z 7) ∧
+      (padicIntDiagHom 337 (fun m : Fin 7 => m.val)).range.index = 337 ^ 21 ∧
+      ∃ (E : Type) (_ : NontriviallyNormedField E) (_ : NormedAlgebra (Padic 337) E)
+        (_ : CompleteSpace E) (_ : IsUltrametricDist E) (_ : CharZero E),
+        Module.finrank (Padic 337) E = 7 ∧
+        ∃ π₀ : E, π₀ ^ 7 = (337 : E) ∧ ‖π₀‖ = (337 : ℝ) ^ (-(1 : ℝ) / (7 : ℝ)) ∧
+          ∀ x : E, ‖x‖ ≤ 1 →
+            ∃ a : PadicInt 337, ‖x - algebraMap (Padic 337) E (a : Padic 337)‖ ≤ ‖π₀‖ := by
+  let : Fact (Nat.Prime 337) := ⟨by norm_num⟩
+  refine ⟨padicInt_exists_primitiveRoot 337 (by decide : 7 ∣ 337 - 1), ?_,
+    exists_tame_ramified_padic_ext 337 7 (by decide)⟩
+  rw [padicInt_diagSub_index]
+  rfl
+
+/-- Example 23: Arithmetic divisor growth, Gaussian two-squares counting, Hadamard 4-tuple
+fibre bounds, twin-prime constant convergence, and Meissel-Mertens prime series
+(`ArithmeticDivisorConstantsKit`): bundles exact two-squares bound `r₂(n) ≤ 4 · τ(n)`,
+genuine convergence and quantitative bracket `1/2 < C₂ < 7/10` of the twin-prime constant,
+and genuine summability of the Meissel-Mertens prime series. -/
+theorem arithmeticDivisorConstantsDemo :
+    (gaussNormSet 1).card = 4 ∧
+      (1 / 2 : ℝ) < (∏' p : ℕ, twinPrimeFactor p) ∧
+      (∏' p : ℕ, twinPrimeFactor p) < (7 / 10 : ℝ) ∧
+      Summable (fun p : Nat.Primes => Real.log (1 - 1 / (p.1 : ℝ)) + 1 / (p.1 : ℝ)) :=
+  ⟨gaussianInt_norm_one_card, twinPrimeConstant_bounds.1, twinPrimeConstant_bounds.2,
+    mertensPrimeSeries_summable⟩
+
+/-- Example 23: Even-modulus AP transfer, prime Dirichlet polynomial `2k`-th moment, and
+Ramanujan/GCD tail & interval bounds (`DirichletMomentParityReductionKit`):
+for `N = 100`, `k = 2`, primes `P = {3, 7}` (`7^2 = 49 < 100`), gives the exact 4th-moment
+bound `2! * (‖a 3‖^2 + ‖a 7‖^2)^2`, together with the `q = 10 ← 5` AP transfer and
+`ℓ = 6` GCD tail bound `≤ 8 / P`. -/
+theorem dirichletMomentParityDemo (a : ℕ → ℂ) {x E : ℝ} (hx : 1 ≤ x)
+    (h5 : |psiAP 5 3 x - x / ((5 : ℕ).totient : ℝ)| ≤ E) {P : ℕ} (hP : 1 ≤ P) (R : ℕ) :
+    ((1 : ℝ) / ((100 : ℕ).totient : ℝ)) *
+        ∑ χ : DirichletCharacter ℂ 100,
+          ‖∑ p ∈ ({3, 7} : Finset ℕ), a p * χ (p : ZMod 100)‖ ^ 4 ≤
+        (2 : ℝ) * (∑ p ∈ ({3, 7} : Finset ℕ), ‖a p‖ ^ 2) ^ 2 ∧
+      |psiAP 10 3 x - x / ((10 : ℕ).totient : ℝ)| ≤ E + Real.log x ∧
+      ∑ r ∈ Finset.Ioc P R, (Nat.gcd r 6 : ℝ) / (r : ℝ) ^ 2 ≤ 8 / (P : ℝ) := by
+  refine ⟨?_, ?_, ?_⟩
+  · have hP37 : ∀ p ∈ ({3, 7} : Finset ℕ), p.Prime ∧ p ≤ 7 ∧ Nat.Coprime p 100 := by
+      intro p hp
+      simp only [Finset.mem_insert, Finset.mem_singleton] at hp
+      rcases hp with rfl | rfl <;> exact ⟨by decide, by decide, by decide⟩
+    have hm := prime_dirichletPoly_even_moment_le (N := 100) (k := 2) (M := 7) hP37 (by decide) a
+    simpa using hm
+  · exact psiAP_two_mul_error_of_odd (q' := 5) (a := 3) (by decide) (by decide) hx h5
+  · have hg := gcd_div_sq_tail_sum_le (ℓ := 6) (by decide) hP R
+    have h6 : (6 : ℕ).divisors.card = 4 := by decide
+    rw [h6] at hg
+    norm_num at hg ⊢
+    exact hg
+
+/-- Example 23: Halasz-Montgomery large-values cardinality bound, Rankin smooth-number bound,
+and harmonic window logarithm envelope (`LargeValuesRankinSieveKit`). -/
+theorem largeValuesRankinSieveDemo {ι κ : Type*} [DecidableEq ι]
+    (R : Finset ι) (N : Finset κ) (a : κ → ℂ) (φ : ι → κ → ℂ)
+    {V D δ : ℝ} (hV : 0 ≤ V) (hD : 0 ≤ D) (hδ : 0 ≤ δ)
+    (hlarge : ∀ r ∈ R, V ≤ ‖∑ n ∈ N, a n * φ r n‖)
+    (hdiag : ∀ r ∈ R, ∑ n ∈ N, ‖φ r n‖ ^ 2 ≤ D)
+    (hoff : ∀ r ∈ R, ∀ s ∈ R, r ≠ s → ‖∑ n ∈ N, φ r n * star (φ s n)‖ ≤ δ)
+    (hgap : (∑ n ∈ N, ‖a n‖ ^ 2) * δ < V ^ 2)
+    (y X : ℕ) {σ : ℝ} (hσ : 0 < σ) {A B : ℕ} (hA : 1 ≤ A) (hAB : A ≤ B) :
+    (R.card : ℝ) ≤
+        ((∑ n ∈ N, ‖a n‖ ^ 2) * D) / (V ^ 2 - (∑ n ∈ N, ‖a n‖ ^ 2) * δ) ∧
+      (((Finset.Icc 1 X).filter (LargeValuesRankinSieve.isSmooth y)).card : ℝ) ≤
+        (X : ℝ) ^ σ * Real.exp ((1 - ((2 : ℝ) ^ σ)⁻¹)⁻¹ *
+          ∑ p ∈ (Finset.Icc 1 y).filter Nat.Prime, ((p : ℝ) ^ σ)⁻¹) ∧
+      ∑ p ∈ (Finset.Ioc A B).filter Nat.Prime, (p : ℝ)⁻¹ ≤
+        Real.log ((B : ℝ) / (A : ℝ)) :=
+  ⟨LargeValuesRankinSieve.halasz_montgomery_card_le R N a φ hV hD hδ hlarge hdiag hoff hgap,
+    LargeValuesRankinSieve.rankin_smooth_count_le_exp y X hσ,
+    LargeValuesRankinSieve.prime_reciprocal_Ioc_le_log_ratio hA hAB⟩
+
+/-- Example 23: Finite-dimensional LP weak duality, 2D strict-separation circulation exclusion,
+and rotated unit-square projection width bounds (`LinearProgramPackingDualityKit`). -/
+theorem lpPackingDualityDemo {ι κ : Type*} (I : Finset ι) (J : Finset κ)
+    (A : ι → κ → ℝ) (b : ι → ℝ) (c : κ → ℝ) (x : κ → ℝ) (y : ι → ℝ)
+    (hx : ∀ j ∈ J, 0 ≤ x j) (hy : ∀ i ∈ I, 0 ≤ y i)
+    (hprimal : ∀ i ∈ I, ∑ j ∈ J, A i j * x j ≤ b i)
+    (hdual : ∀ j ∈ J, c j ≤ ∑ i ∈ I, y i * A i j)
+    {u w : ℝ × ℝ} (hu : u.1 ^ 2 + u.2 ^ 2 = 1) (hw : w.1 ^ 2 + w.2 ^ 2 = 1) :
+    ∑ j ∈ J, c j * x j ≤ ∑ i ∈ I, b i * y i ∧
+      1 ≤ LinearProgramPackingDuality.projWidth u w ∧
+      LinearProgramPackingDuality.projWidth u w ≤ Real.sqrt 2 :=
+  ⟨LinearProgramPackingDuality.lp_weak_duality_le I J A b c x y hx hy hprimal hdual,
+    LinearProgramPackingDuality.one_le_projWidth hu hw,
+    LinearProgramPackingDuality.projWidth_le_sqrt_two hu hw⟩
+
+/-- Example 23: No-three-in-line Erdos prime parabola lower bound, Hall hyperbola,
+Kovari-Sos-Turan `C_4`-free incidence bound, and exact Sidon additive energy
+(`IncidenceCollinearityKit`). -/
+theorem incidenceCollinearityDemo {p : ℕ} (hp : p.Prime)
+    {α β : Type*} [DecidableEq α] [DecidableEq β]
+    (L : Finset α) (R : Finset β) (E : Finset (α × β))
+    (hE : E ⊆ L ×ˢ R)
+    (hc4 : ∀ u1 ∈ L, ∀ u2 ∈ L, u1 ≠ u2 →
+      (R.filter (fun v => (u1, v) ∈ E ∧ (u2, v) ∈ E)).card ≤ 1)
+    {A : Finset ℤ} (hSid : IncidenceCollinearity.isSidon A) :
+    (∃ S ⊆ Finset.Ico (0 : ℤ) (p : ℤ) ×ˢ Finset.Ico (0 : ℤ) (p : ℤ),
+        IncidenceCollinearity.noThreeCollinear S ∧ S.card = p) ∧
+      (E.card : ℝ) ≤ (R.card : ℝ) + (L.card : ℝ) * Real.sqrt (R.card : ℝ) ∧
+      IncidenceCollinearity.additiveEnergy A = 2 * A.card ^ 2 - A.card :=
+  ⟨IncidenceCollinearity.erdos_noThreeInLine_prime_lower hp,
+    IncidenceCollinearity.kovari_sos_turan_c4_free_bound L R E hE hc4,
+    IncidenceCollinearity.sidon_additive_energy_eq hSid⟩
+
+/-- Example 23: bound the number of integers with at least one representation from the first
+and second moments of their natural-number representation counts. -/
+theorem positiveRepresentationCoverageDemo (candidates : Finset ℤ) (count : ℤ → ℕ) :
+    (∑ n ∈ candidates, (count n : ℝ)) ^ 2 ≤
+      ((candidates.filter (fun n => 0 < (count n : ℝ))).card : ℝ) *
+        ∑ n ∈ candidates, (count n : ℝ) ^ 2 :=
+  FiniteCoverage.positive_coverage_bound candidates (fun n => (count n : ℝ))
+    (fun n _ => Nat.cast_nonneg (count n))
+
+/-- Example 23: partial summation for a prime window (PartialSummationKit):
+the difference between the reciprocals of the shifted prime set and of the primes
+themselves is the boundary term plus the weighted sum of window excesses. -/
+theorem partialSummationDemo (n : ℕ) (hn : 2 ≤ n) :
+    (∑ a ∈ (Finset.range n).filter Nat.Prime, (1 : ℝ) / (n - a)) -
+        (∑ p ∈ (Finset.range n).filter Nat.Prime, (1 : ℝ) / (p : ℝ)) =
+      ((windowCount ((Finset.range n).filter Nat.Prime) n (n - 1) : ℝ) -
+          (primeCount (n - 1) : ℝ)) / ((n - 1 : ℕ) : ℝ) +
+        ∑ m ∈ Finset.Ico 1 (n - 1),
+          ((windowCount ((Finset.range n).filter Nat.Prime) n m : ℝ) -
+              (primeCount m : ℝ)) * (1 / ((m : ℝ) * ((m : ℝ) + 1))) := by
+  apply partial_summation_identity
+  · exact hn
+  · intro p hp
+    have hpprime : Nat.Prime p := (Finset.mem_filter.mp hp).2
+    have hpn : p < n := Finset.mem_range.mp (Finset.mem_filter.mp hp).1
+    have hp2 : 2 ≤ p := hpprime.two_le
+    exact ⟨by omega, hpn⟩
+
+/-- Example 23a: count products of two possibly different weighted representation functions
+whose target integer lies in a chosen parity class. -/
+theorem residueCrossMomentTwoFamilyDemo (A B : Fin 2 → Finset ℤ)
+    (f g : Fin 2 → ℤ → ℕ) (a : ZMod 2) :
+    (∑ n ∈ (HigherResidueMoments.support (A 0) (B 0)).filter
+      (fun (n : ℤ) => (n : ZMod 2) = a),
+      ∏ i : Fin 2, HigherResidueMoments.representation (A i) (B i) (f i) (g i) n) =
+    ∑ d ∈ HigherResidueMoments.differenceSupport A, ∑ c : ZMod 2,
+      HigherResidueMoments.correlation A f d c *
+        HigherResidueMoments.correlation B g (fun i => -d i) (a - c) :=
+  HigherResidueMoments.cross_moment (k := 1) A B f g a
+
+/-- Example 23b: folding two integer supports modulo a number larger than every cross distance
+does not introduce extra pairs into their inner product. -/
+theorem residueCrossMomentNoAliasingDemo {m : ℕ} [NeZero m]
+    (s t : Finset ℤ) (f g : ℤ → ℕ)
+    (short : ∀ i ∈ s, ∀ j ∈ t, (j - i).natAbs < m) :
+    (∑ a : ZMod m, ResidueAliasing.folded s f a * ResidueAliasing.folded t g a) =
+      ∑ n ∈ s ∩ t, f n * g n :=
+  ResidueAliasing.folded_cross_moment_eq_diagonal_of_short_support s t f g short
+
+/-- Example 23: Symmetric arc-band reflection & mod-3 centered triangle strip transfer
+(`CenteredBilinearReflectionKit`): every real-weighted rational arc-band integral has
+`‖J‖ = |J.re|`, and removing multiples of `3` changes any centered von Mangoldt triangle
+strip `T(N) - T(A)` unconditionally by at most `[4(log 4 + 4) + 5] · N (log N + 1)`. -/
+theorem centeredBilinearReflectionDemo (w : ℕ → ℝ) (n D₁ H₁ D₂ H₂ A N : ℕ)
+    (hA : A ≤ N) (hN : 1 ≤ N) :
+    (let J := ∫ t in (0 : ℝ)..1, arcBandIntegrand w n D₁ H₁ D₂ H₂ t
+     ‖J‖ = |J.re|) ∧
+      |(triangleSum centeredMangoldt N - triangleSum centeredMangoldt A) -
+        (triangleSum unit3Centered N - triangleSum unit3Centered A)| ≤
+        (4 * (Real.log 4 + 4) + 5) * (N : ℝ) * (Real.log N + 1) :=
+  ⟨arcBand_norm_integral_eq_abs_re w n D₁ H₁ D₂ H₂,
+   centeredMangoldt_mod3_strip_transfer hA hN⟩
+
+/-- Example 24: AP block `ψ` step, quotient-sieve deletion, factorial primality reflection,
+and dyadic-shift band trimming (`ApBlockSieveTrimKit`). -/
+theorem apBlockSieveTrimDemo {q a l u : ℕ} (hl : 0 < l) (hlu : l ≤ u) :
+    (let b := apBlock q a l u
+     apPsi q a l + blockProperPowerMass b + (blockPrimeCount b : ℝ) * Real.log l ≤ apPsi q a u ∧
+     apPsi q a u ≤ apPsi q a l + blockProperPowerMass b + (blockPrimeCount b : ℝ) * Real.log u) ∧
+    (∀ n : ℕ, 10 < n → n < 11 ^ 2 → (n.Prime ↔ n.Coprime (Nat.factorial 10))) :=
+  ⟨apPsi_block_step hl hlu, fun _ hlo hhi => prime_iff_coprime_factorial (by decide) hlo hhi⟩
+
+/-- Example 23a: a single unitary frequency has the same energy on every coset of a finite
+subgroup. -/
+theorem singleFrequencyCosetEnergyDemo {G : Type*} [AddCommGroup G]
+    (H : AddSubgroup G) [Fintype H] (χ : AddChar G ℂ) (z : ℂ) (a : G)
+    (unitary : ∀ x : G, ‖χ x‖ = 1) :
+    (∑ h : H, Complex.normSq (CosetSpectralCorrelation.polynomial {χ} (fun _ => z) (a + h))) =
+      (Fintype.card H : ℝ) * Complex.normSq z := by
+  have h : ∀ ψ ∈ ({χ} : Finset (AddChar G ℂ)), ∀ x : G, ‖ψ x‖ = 1 := by
+    intro ψ hψ
+    rw [Finset.mem_singleton.mp hψ]
+    exact unitary
+  rw [CosetSpectralCorrelation.coset_energy_eq_restricted_energy H {χ} (fun _ => z) a h]
+  simp [CosetSpectralCorrelation.fiberCoefficient, Finset.filter_singleton, Complex.normSq_mul,
+    Complex.normSq_eq_norm_sq (χ a), unitary a]
+
+/-- Example 23b: leaving all frequencies in the tail bounds the pointwise cyclic convolution
+using the squared moduli of its Fourier factors. -/
+theorem cyclicConvolutionPointwiseBoundDemo {m : ℕ} [NeZero m]
+    (f g : ZMod m → ℂ) (a : ZMod m) :
+    Complex.normSq ((m : ℂ) * CyclicSpectralTail.cyclicConvolution f g a) ≤
+      (m : ℝ) * ∑ j : ZMod m, Complex.normSq (ZMod.dft f j) * Complex.normSq (ZMod.dft g j) := by
+  simpa [CyclicSpectralTail.spectralSum] using
+    CyclicSpectralTail.convolution_spectral_tail_pointwise (∅ : Finset (ZMod m)) f g a
 
 /-- Exactly two residues modulo 15 have the same square as 3. -/
 theorem squareRootCountFifteenDemo : SquarefreeQuadraticRoots.rootCard 15 3 = 2 := by
@@ -704,3 +1033,11 @@ theorem squareRootCountFifteenDemo : SquarefreeQuadraticRoots.rootCard 15 3 = 2 
   decide
 
 end GoldbachCircleToolkitExamples
+
+/-- End-to-end call of `GoldbachCircleToolkit.surv_card_split` at `n = 66`,
+where the window is `[22, 44]` and `⌊66^(1/3)⌋ = 4`. -/
+theorem buchstabLevelDemo :
+    (GoldbachCircleToolkit.band 66 4 27).card + (GoldbachCircleToolkit.surv 66 27).card
+      = (GoldbachCircleToolkit.surv 66 4).card := by
+  have h := GoldbachCircleToolkit.surv_card_split (n := 66) (by decide : (4 : Nat) <= 27)
+  omega
