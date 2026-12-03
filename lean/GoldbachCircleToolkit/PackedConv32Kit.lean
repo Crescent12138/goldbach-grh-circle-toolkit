@@ -2,11 +2,12 @@
 Copyright (c) 2026 Goldbach Circle Toolkit Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 
-Packed base-2^w radix arithmetic, O(1) parallel lane upper-bound checking
-(`word32AllLe`), parity-split 64-bit paired multiplication summation
-(`sumPaired32` / `sumFast32`), block-profile convolution envelopes (`BlockProfile`,
-`checkChunksTree32`, `boundConv_le`), and truncated ZMod signed-folding
-multi-channel convolution recovery (`signedLow`, `evalWordZ_mul`,
+Packed base-2^w radix arithmetic, constant-op kernel-accelerated parallel lane
+upper-bound checking (`word32AllLe`, a constant number of `Nat` operations,
+GMP-accelerated in the kernel), parity-split 64-bit paired multiplication
+summation (`sumPaired32` / `sumFast32`), block-profile convolution envelopes
+(`BlockProfile`, `checkChunksTree32`, `boundConv_le`), and truncated ZMod
+signed-folding multi-channel convolution recovery (`signedLow`, `evalWordZ_mul`,
 `mod_mul_recover`, `walshMod8_packed_recover`, `crtMod10_packed_recover`).
 
 Standalone pure-Mathlib module (Mathlib only, standard kernel foundations,
@@ -16,11 +17,17 @@ Attribution:
   Independently extracted, generalized, and proved from scratch in pure Mathlib
   (v4.36.0) by `@xiyveyveyve`. The 2^32 radix packing, `signedLow` truncated
   ZMod recovery, and 4-channel mod-8/mod-10 linear convolution reconstruction
-  techniques were distilled and generalized from upstream `goldbach-proofs`
-  `Task210bb614adf36e462009f5f5` (`ModFourPackedRank`, `ModFourByteSpread`,
-  `ModFourBlockConvolution`) and the companion mod-8/mod-10 4-channel Fourier
-  design, replacing deep recursive summation trees with an O(1) parity-split
-  64-bit BigInt multiply-sum operator (`sumPaired32` / `sumFast32`).
+  techniques were distilled and generalized from closed, merged upstream work in
+  `CGandGameEngineLearner/goldbach-proofs` `main`:
+  - `Task210bb614adf36e462009f5f5` (`@bfvx`, commit
+    https://github.com/CGandGameEngineLearner/goldbach-proofs/commit/5123536b1a812728746fb6f761c936762f5b1506,
+    namespaces `ModFourByteSpread`, `ModFourPackedRank`,
+    `ModFourBlockConvolution` inside `lean/Conjectures/Cuts/Task210bb614adf36e462009f5f5.lean`)
+  - `Task53fc5fe67fa7bf4961ca015c` (`@haor`, commit
+    https://github.com/CGandGameEngineLearner/goldbach-proofs/commit/33a96042ebdf20af3cadb90e20046b6cdd8c7920)
+  replacing deep recursive summation trees with a constant number of `Nat`
+  operations (GMP-accelerated in the kernel) parity-split 64-bit BigInt
+  multiply-sum operator (`sumPaired32` / `sumFast32`).
 -/
 import Mathlib
 
