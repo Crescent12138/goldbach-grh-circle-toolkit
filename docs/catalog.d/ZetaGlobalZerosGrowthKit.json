@@ -1,0 +1,35 @@
+{
+  "id": "ZetaGlobalZerosGrowthKit",
+  "kind": "lean",
+  "stage": "residue",
+  "summary": "临界带全非平凡零点对称性、全局正则乘积 P_all(s)、ξ(s) 与 P_all(s) 的无条件 3/2 阶增长界及 -ζ'/ζ 代数桥接",
+  "path": "lean/GoldbachCircleToolkit/ZetaGlobalZerosGrowthKit.lean",
+  "import": "GoldbachCircleToolkit.ZetaGlobalZerosGrowthKit",
+  "imports": [
+    "GoldbachCircleToolkit.ZetaCriticalLineHadamardKit"
+  ],
+  "symbols": [
+    "ZetaZeroDensityFoundation.stripZerosIn_finite",
+    "ZetaZeroDensityFoundation.nontrivialZetaZero_symm_conj",
+    "ZetaZeroDensityFoundation.nontrivialZetaZero_symm_one_sub",
+    "ZetaZeroDensityFoundation.nontrivialZetaZero_symm_one_sub_conj",
+    "ZetaZeroDensityFoundation.riemann_von_mangoldt_strip_local_unconditional",
+    "ZetaZeroDensityFoundation.summable_nontrivialZetaZeros_inv_norm_sq",
+    "ZetaZeroDensityFoundation.summable_hadamard_partial_fraction_allZeros",
+    "ZetaZeroDensityFoundation.multipliable_hadamardProduct_allZeros",
+    "ZetaZeroDensityFoundation.differentiable_hadamardProduct_allZeros",
+    "ZetaZeroDensityFoundation.hadamardProduct_allZeros_eq_zero_iff",
+    "ZetaZeroDensityFoundation.hadamardProduct_allZeros_logDeriv",
+    "ZetaZeroDensityFoundation.riemannXi_eq_zero_iff_hadamardProduct_allZeros_eq_zero",
+    "ZetaZeroDensityFoundation.norm_complex_Gamma_le_real_Gamma_re",
+    "ZetaZeroDensityFoundation.real_Gamma_le_exp_three_halves",
+    "ZetaZeroDensityFoundation.riemannXi_norm_le_order_three_halves",
+    "ZetaZeroDensityFoundation.hadamardProductAllZeros_norm_le_order_three_halves",
+    "ZetaZeroDensityFoundation.neg_riemannZeta_logDeriv_eq_of_re_pos",
+    "ZetaZeroDensityFoundation.neg_riemannZeta_logDeriv_partial_fraction_of_xi_hadamard"
+  ],
+  "references": [
+    "lean/Examples/ZetaFoundationMontgomeryDemo.lean",
+    "docs/attribution.d/ZetaFoundationMontgomeryKit.md"
+  ]
+}

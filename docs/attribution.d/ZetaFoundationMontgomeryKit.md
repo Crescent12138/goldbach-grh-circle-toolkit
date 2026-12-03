@@ -1,0 +1,33 @@
+# Attribution Shard: `ZetaFoundationMontgomeryKit`
+
+- **组件路径**：
+  - Zeta 零点密度、Hadamard 分解、Perron 与 Selberg/LZ 栈（8 模块）：
+    - [`lean/GoldbachCircleToolkit/ZetaZeroDensityKit.lean`](../../lean/GoldbachCircleToolkit/ZetaZeroDensityKit.lean)
+    - [`lean/GoldbachCircleToolkit/ZetaCriticalLineHadamardKit.lean`](../../lean/GoldbachCircleToolkit/ZetaCriticalLineHadamardKit.lean)
+    - [`lean/GoldbachCircleToolkit/ZetaGlobalZerosGrowthKit.lean`](../../lean/GoldbachCircleToolkit/ZetaGlobalZerosGrowthKit.lean)
+    - [`lean/GoldbachCircleToolkit/ZetaHadamardClosureKit.lean`](../../lean/GoldbachCircleToolkit/ZetaHadamardClosureKit.lean)
+    - [`lean/GoldbachCircleToolkit/ZetaSelbergMeanValueKit.lean`](../../lean/GoldbachCircleToolkit/ZetaSelbergMeanValueKit.lean)
+    - [`lean/GoldbachCircleToolkit/ZetaMultiplicityHadamardKit.lean`](../../lean/GoldbachCircleToolkit/ZetaMultiplicityHadamardKit.lean)
+    - [`lean/GoldbachCircleToolkit/ZetaHorizontalDyadicKit.lean`](../../lean/GoldbachCircleToolkit/ZetaHorizontalDyadicKit.lean)
+    - [`lean/GoldbachCircleToolkit/ZetaPerronLogCubeKit.lean`](../../lean/GoldbachCircleToolkit/ZetaPerronLogCubeKit.lean)
+  - Montgomery 对关联、Hardy–Littlewood 与 Goldston–Montgomery 栈（7 模块）：
+    - [`lean/GoldbachCircleToolkit/MontgomeryCoreKit.lean`](../../lean/GoldbachCircleToolkit/MontgomeryCoreKit.lean)
+    - [`lean/GoldbachCircleToolkit/MontgomeryExplicitFormulaKit.lean`](../../lean/GoldbachCircleToolkit/MontgomeryExplicitFormulaKit.lean)
+    - [`lean/GoldbachCircleToolkit/MontgomeryFormulaProofKit.lean`](../../lean/GoldbachCircleToolkit/MontgomeryFormulaProofKit.lean)
+    - [`lean/GoldbachCircleToolkit/MontgomeryContourKit.lean`](../../lean/GoldbachCircleToolkit/MontgomeryContourKit.lean)
+    - [`lean/GoldbachCircleToolkit/MontgomeryTheorem1973Kit.lean`](../../lean/GoldbachCircleToolkit/MontgomeryTheorem1973Kit.lean)
+    - [`lean/GoldbachCircleToolkit/HardyLittlewoodPairCorrelationKit.lean`](../../lean/GoldbachCircleToolkit/HardyLittlewoodPairCorrelationKit.lean)
+    - [`lean/GoldbachCircleToolkit/GoldstonMontgomery1987Kit.lean`](../../lean/GoldbachCircleToolkit/GoldstonMontgomery1987Kit.lean)
+  - 端到端示例：[`lean/Examples/ZetaFoundationMontgomeryDemo.lean`](../../lean/Examples/ZetaFoundationMontgomeryDemo.lean)
+- **性质与许可**：由 `@waw129420-tech` 独立形式化的纯 Mathlib 解析数论工具栈（零外部公理，严格 `[propext, Classical.choice, Quot.sound]`，零 `sorry` / `admit`），遵循 Apache-2.0 许可发布。
+- **经典文献出处**：
+  - J. Hadamard (1893), 整函数 Hadamard 乘积分解与 $-\zeta'(s)/\zeta(s)$ 部分分式展开；
+  - O. Perron (1908), 截断 Perron 显式积分公式与 Chebyshev $\psi(x)$ 截断界；
+  - A. Selberg (1943), *On the normal density of primes in small intervals, and the difference between consecutive primes*, Arch. Math. Naturvid. 47 (1943), 87–105；
+  - H. L. Montgomery (1973), *The pair correlation of zeros of the zeta function*, Proc. Symp. Pure Math. 24 (1973), 181–193；
+  - D. A. Goldston & H. L. Montgomery (1987), *Pair correlation of zeros and primes in short intervals*, Analytic Number Theory and Diophantine Problems, Birkhäuser (1987), 183–203；
+  - A. Languasco & A. Zaccagnini (2012), 二进短窗 $O(N (\log N)^3)$ 能量闭包。
+- **无条件与条件结论区分（CONTRIBUTING §9）**：
+  - **无条件结论**：Riemann–von Mangoldt 局部/全局零点密度界、带重数 Hadamard 乘积分解（`riemannXi_hadamard_factorization`）、$-\zeta'(s)/\zeta(s)$ Hadamard 展开与水平线界、截断 Perron 显式公式（`perron_chebyshevPsi_truncation_bound`）、Selberg 短窗 $L^2$ 界、Languasco–Zaccagnini 二进 $O(N (\log N)^3)$ 闭包，以及无条件 Montgomery 显式公式（`montgomery_explicit_formula_unconditional`）。
+  - **条件结论（显式以 `RiemannHypothesis` 或显式猜想为前提）**：`montgomery_explicit_formula_rh`、`montgomery_1973_rh_analytic_package`、`montgomery_pair_correlation_alpha_ge_one_from_hl`（RH + Hardy–Littlewood 平移关联输入）、`goldston_montgomery_1987_equivalence`（RH 下对关联与短区间素数方差等价）。
+- **与仓内已有模块的边界**：本栈完全围绕 `riemannZeta`、`riemannXi`、零点重数 Hadamard 分解、Perron 围道积分与 Montgomery 对关联理论构建，位于独立命名空间 `ZetaZeroDensityFoundation` 与 `MontgomeryPairCorrelation`，与主干现有的圆法/筛法/Dirichlet 特征模块无命名冲突或重复实现。
