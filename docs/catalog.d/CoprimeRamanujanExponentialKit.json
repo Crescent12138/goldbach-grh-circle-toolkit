@@ -2,7 +2,7 @@
   "id": "CoprimeRamanujanExponentialKit",
   "kind": "lean",
   "stage": "harmonic",
-  "summary": "Ramanujan 指数和 c_q(a) 的模 q 完全正交性、Möbius 反演闭式、互素条件 c_q(a)=μ(q)、关于模数 q 的积性、素数幂精确求值、一般 gcd(a,q)=d 的 Hölder 闭式公式及奇异级数局部 Euler 因子展开（沉淀自上游 29 次重复手证簇，Issue #175 候选包 C，L2 指数和与特征和工具）",
+  "summary": "Ramanujan 指数和 c_q(a) 的模 q 完全正交性、Möbius 反演闭式、互素条件 c_q(a)=μ(q)、关于模数 q 的积性、素数幂精确求值、一般 gcd(a,q)=d 的 Hölder 闭式公式及平方自由奇异级数单项平方乘积分解（沉淀自上游 29 次重复手证簇，Issue #175 候选包 C，L2 指数和与特征和工具）",
   "path": "lean/GoldbachCircleToolkit/CoprimeRamanujanExponentialKit.lean",
   "import": "GoldbachCircleToolkit.CoprimeRamanujanExponentialKit",
   "imports": [

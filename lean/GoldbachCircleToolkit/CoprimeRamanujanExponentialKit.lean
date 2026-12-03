@@ -6,8 +6,8 @@ L2 General Pure-Mathlib Exponential & Character Sum Toolkit:
 Ramanujan Exponential Sums `c_q(a) = ∑_{b mod q, (b,q)=1} e(ab/q)`,
 Möbius Inversion Formula `c_q(a) = ∑_{d ∣ gcd(a,q)} d · μ(q/d)`,
 Coprime Identity `c_q(a) = μ(q)`, Multiplicativity in `q`, Exact Prime-Power Evaluation,
-Hölder's Closed-Form Formula `c_q(a) = φ(q) / φ(q/d) · μ(q/d)`, and Local Singular-Series
-Euler Factor Expansion.
+Hölder's Closed-Form Formula `c_q(a) = φ(q) / φ(q/d) · μ(q/d)`, and Squarefree Singular-Series
+Single-Term Squared Product Decomposition.
 
 Distilled and generalized from the community high-frequency cluster (`29` independent
 occurrences across `CGandGameEngineLearner/goldbach-proofs`, Apache-2.0, including
