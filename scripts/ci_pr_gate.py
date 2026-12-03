@@ -223,17 +223,36 @@ def classify_change_lane(rel: str, status: str) -> tuple[str, str]:
 # ---------------------------------------------------------------------------
 
 def find_case_collisions(rel_paths: list[str] | set[str]) -> list[tuple[str, str]]:
-    """Return sorted pairs of distinct repo-relative paths that collide on case-insensitive filesystems."""
-    seen: dict[str, str] = {}
-    collisions: list[tuple[str, str]] = []
-    for rel in sorted(set(rel_paths)):
-        key = rel.lower()
-        prev = seen.get(key)
-        if prev is not None and prev != rel:
-            collisions.append((prev, rel))
-        else:
-            seen[key] = rel
-    return collisions
+    """Return sorted pairs of distinct repo-relative paths that collide on case-insensitive filesystems.
+
+    Checks every directory entry prefix (files and ancestor directories) so that:
+    - file-vs-file collisions (`a/Foo.json` vs `a/foo.json`),
+    - file-vs-directory collisions (`a/Foo` vs `a/foo/bar.md`), and
+    - directory-vs-directory casing collisions (`a/Foo/x.md` vs `a/foo/y.md`)
+    are all detected deterministically.
+    """
+    # Map folded prefix -> (exact_prefix, is_dir, representative_file_path)
+    seen: dict[str, tuple[str, bool, str]] = {}
+    collisions: set[tuple[str, str]] = set()
+    for raw in sorted(set(rel_paths)):
+        rel = raw.replace("\\", "/").strip("/")
+        if not rel:
+            continue
+        parts = rel.split("/")
+        for depth in range(1, len(parts) + 1):
+            prefix = "/".join(parts[:depth])
+            is_dir = depth < len(parts)
+            key = prefix.casefold()
+            prev = seen.get(key)
+            if prev is None:
+                seen[key] = (prefix, is_dir, rel)
+            else:
+                prev_prefix, prev_is_dir, prev_rel = prev
+                if prev_prefix != prefix or prev_is_dir != is_dir:
+                    pair = (prev_rel, rel) if prev_rel <= rel else (rel, prev_rel)
+                    if pair[0] != pair[1]:
+                        collisions.add(pair)
+    return sorted(collisions)
 
 
 def run_gate1_static_security(
@@ -304,7 +323,7 @@ def run_gate1_static_security(
     ]
     for first, second in find_case_collisions(tree_paths):
         problems.append(
-            f"[CASE_COLLISION] {first!r} and {second!r} differ only in case and overwrite each other on Windows/macOS"
+            f"[CASE_COLLISION] {first!r} and {second!r} collide on case-insensitive filesystems (Windows/macOS)"
         )
 
     return {

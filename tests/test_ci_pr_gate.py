@@ -357,9 +357,12 @@ class CiPrGateTest(unittest.TestCase):
             G.find_case_collisions([
                 "docs/catalog.d/alpha.json",
                 "docs/catalog.d/beta.json",
+                "docs/sub/a.md",
+                "docs/sub/b.md",
             ]),
             [],
         )
+        # File vs file
         self.assertEqual(
             G.find_case_collisions([
                 "docs/catalog.d/TRIANGULAR_MOBIUS_PROFILES.json",
@@ -372,6 +375,22 @@ class CiPrGateTest(unittest.TestCase):
                     "docs/catalog.d/triangular_mobius_profiles.json",
                 )
             ],
+        )
+        # File vs ancestor directory (different casing)
+        self.assertEqual(
+            G.find_case_collisions([
+                "docs/Foo",
+                "docs/foo/bar.md",
+            ]),
+            [("docs/Foo", "docs/foo/bar.md")],
+        )
+        # Ancestor directory vs ancestor directory (different casing)
+        self.assertEqual(
+            G.find_case_collisions([
+                "docs/Foo/a.md",
+                "docs/foo/b.md",
+            ]),
+            [("docs/Foo/a.md", "docs/foo/b.md")],
         )
 
 
