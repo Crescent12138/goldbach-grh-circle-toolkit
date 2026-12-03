@@ -20,7 +20,7 @@
 - [ ] 否（只改文档 / 脚本 / 测试）
 - [ ] 是 → 模块：``
   - [ ] 已运行 `python verify.py --project <goldbach-proofs>/lean`，结果（公理审计 / 编译 / 退出码）：
-  - [ ] 已按 CONTRIBUTING 第 4 节同步：`lean/Examples.lean`、`docs/tool_catalog.json`、`verify.py`（`AUDIT_DECLS`）、`ATTRIBUTION.md`（无需手工维护文档中的模块/声明/示例总计数）
+  - [ ] 已按 CONTRIBUTING 第 4 节同步：`lean/Examples.lean`、`docs/tool_catalog.json`、`ATTRIBUTION.md`（无需手工维护文档中的模块/声明/示例总计数）
 
 ## 模型与工具声明
 
