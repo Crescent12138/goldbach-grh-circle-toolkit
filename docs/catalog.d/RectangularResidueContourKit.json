@@ -1,0 +1,21 @@
+{
+  "id": "RectangularResidueContourKit",
+  "kind": "lean",
+  "stage": "residue",
+  "summary": "复平面矩形围道积分、割裂平面仿射对数原函数、内外极点二分性与有限单极点留数求和定理（沉淀自上游 35 次重复手证簇，L1 全 Lean 通用复分析工具）",
+  "path": "lean/GoldbachCircleToolkit/RectangularResidueContourKit.lean",
+  "import": "GoldbachCircleToolkit.RectangularResidueContourKit",
+  "imports": [
+    "Mathlib"
+  ],
+  "symbols": [
+    "GoldbachCircleToolkit.RectangularResidue.rectBoundaryIntegral_eq_sum_residues",
+    "GoldbachCircleToolkit.RectangularResidue.rectBoundaryIntegral_inv_sub",
+    "GoldbachCircleToolkit.RectangularResidue.rectBoundaryIntegral_inv_sub_outside_eq_zero",
+    "GoldbachCircleToolkit.RectangularResidue.integral_div_affine_slitPlane"
+  ],
+  "references": [
+    "lean/Examples/RectangularResidueContourDemo.lean",
+    "docs/attribution.d/RectangularResidueContourKit.md"
+  ]
+}

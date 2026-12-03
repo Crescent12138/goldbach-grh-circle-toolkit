@@ -29,12 +29,13 @@ import shlex
 import subprocess
 import sys
 import tempfile
+from bisect import bisect_right
 from pathlib import Path
 
 CHILD_RE = re.compile(r"--\s*child\s*(\d+)\s*zh:\s*(.+)")
 HYP_RE = re.compile(r"\((h[\u2080-\u2089]+)\s*:\s")
 SUB = str.maketrans("\u2080\u2081\u2082\u2083\u2084\u2085\u2086\u2087\u2088\u2089", "0123456789")
-ERROR_RE = re.compile(r":(\d+):\d+:\s*error")
+ERROR_RE = re.compile(r"^(?:(?P<file>.+?):(?P<line>\d+):\d+:[ \t]*)?error:", re.MULTILINE)
 TACTICS = "first | omega | linarith | norm_num | simp"
 
 
@@ -132,14 +133,26 @@ def _compile(statements: list[str], starts: list[int], lines: list[str],
     except OSError as exc:
         raise SystemExit("ERROR: cannot run %s (%s)" % (lean_cmd, exc))
 
-    failed = {int(m) for m in ERROR_RE.findall(proc.stdout + proc.stderr)}
-    results = []
-    for idx, stmt in enumerate(statements):
-        lo = starts[idx]
-        hi = starts[idx + 1] if idx + 1 < len(starts) else 10 ** 9
-        closed = not any(lo <= line < hi for line in failed)
-        results.append({"index": idx, "closed": closed, "statement": stmt})
-    return results
+    output = "\n".join(part.strip() for part in (proc.stdout, proc.stderr) if part.strip())
+    failed = set()
+    for error in ERROR_RE.finditer(output):
+        source = error["file"]
+        line = int(error["line"]) if source else 0
+        if not source or Path(source).name != probe_file.name or not starts[0] <= line <= len(lines):
+            break
+        failed.add(bisect_right(starts, line) - 1)
+    else:
+        # Lean exits nonzero for ordinary failed examples as well as process-level failures.
+        if proc.returncode == 0 or (proc.returncode > 0 and failed):
+            return [
+                {"index": idx, "closed": idx not in failed, "statement": stmt}
+                for idx, stmt in enumerate(statements)
+            ]
+
+    message = f"ERROR: Lean probe failed (exit {proc.returncode})"
+    if output:
+        message += f"\n{output}"
+    raise SystemExit(message)
 
 
 def probe(rows: list[dict], repo: Path, lean_cmd: str, keep: bool) -> list[dict]:
@@ -159,9 +172,9 @@ def probe(rows: list[dict], repo: Path, lean_cmd: str, keep: bool) -> list[dict]
     lines = ["import Mathlib", ""]
     starts: list[int] = []
     for idx, stmt in enumerate(statements):
-        starts.append(len(lines) + 2)
         lines.append("-- probe %d" % idx)
-        lines.append("example : %s := by" % stmt)
+        starts.append(len(lines) + 1)
+        lines.extend(f"example : {stmt} := by".split("\n"))
         lines.append("  " + TACTICS)
         lines.append("")
 
