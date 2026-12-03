@@ -153,7 +153,7 @@ Agent 程序入口见[工具目录](docs/tool_catalog.json)与[调用和交接�
 
 23. **[`lean/Examples.lean`](./lean/Examples.lean)** 与 **[`verify.py`](./verify.py)**（一键全量复验脚本）
     - 提供端到端可编译调用示例集，覆盖 `lean/GoldbachCircleToolkit/` 下全部纯 Mathlib 模块。
-    - `verify.py` 自动发现并编译全部纯 Mathlib 模块与 `Examples.lean` 至临时目录、校验严格 LF 行尾，并对 `AUDIT_DECLS` 中全部公开声明执行 `#print axioms` 严格白名单审计（仅允许 `[propext, Classical.choice, Quot.sound]`）。
+    - `verify.py` 自动发现并编译全部纯 Mathlib 模块与 `Examples.lean` 至临时目录、校验严格 LF 行尾，并对自动枚举的全部公开声明逐条执行 `#print axioms` 严格白名单审计（仅允许 `[propext, Classical.choice, Quot.sound]`）。
 
 > **关联已合并主干模块（上游平台已公开）**：我们独立完成的平方根模长 $L^2$ 能量底座 `per_denominator_energy_sqrt` 已随 `L-goldbach-frontier-sqrt-modulus-arc-band` 验收合并至上游主干 [`lean/Conjectures/Goldbach/FrontierSqrtModulusArcBand.lean`](https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/main/lean/Conjectures/Goldbach/FrontierSqrtModulusArcBand.lean)（构建于社区作者的 `Conjectures.Goldbach.FrontierGrhMediumZones` 与 `lsernau/grh-lean` 的 `Main` 之上）。
 
