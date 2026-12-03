@@ -9,6 +9,7 @@ mocked network layer, so they stay offline and fast.
 import sys
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO_ROOT / "scripts"))
@@ -87,6 +88,53 @@ class DeskRadarSingleRoundTest(unittest.TestCase):
         desk_radar._run(interval=0, rounds=1)
         self.assertEqual(desk_radar.last_max_at, 2100)
         self.assertTrue(any("GAP" in message for message in self.messages), self.messages)
+
+    def test_release_and_recheck_use_the_same_task_status(self) -> None:
+        open_task = {"proved": False, "resolved": False, "claims_closed": False,
+                     "active_claims": 0, "pending_verifications": 0, "points": 900}
+        cases = [
+            ("available", open_task, "FREE"),
+            ("pending", {**open_task, "pending_verifications": 1}, "PENDING"),
+            ("claimed", {**open_task, "active_claims": 1}, "CLAIMED"),
+            ("resolved", {**open_task, "resolved": True}, "CLOSED"),
+            ("refutation under review", {**open_task, "refutation": {"status": "pending"}}, "REFUTATION"),
+            ("closed", {**open_task, "claims_closed": True}, "CLOSED"),
+            ("proved", {**open_task, "proved": True}, "CLOSED"),
+            ("low points", {**open_task, "points": 799}, "BELOW_MIN"),
+            ("null count", {**open_task, "active_claims": None}, "UNKNOWN"),
+            ("invalid count", {**open_task, "pending_verifications": False}, "UNKNOWN"),
+            ("negative count", {**open_task, "pending_verifications": -1}, "UNKNOWN"),
+        ]
+        for key in open_task:
+            cases.append((f"missing {key}", {k: v for k, v in open_task.items() if k != key}, "UNKNOWN"))
+
+        for name, snapshot, expected in cases:
+            task = {**snapshot, "plain_statement": {"zh": "例题"}}
+            with self.subTest(name=name), patch.object(desk_radar, "task", return_value=task):
+                lid = "L-demo-radar-status"
+                desk_radar.seen.clear()
+                desk_radar.reported.clear()
+                self.messages.clear()
+                desk_radar.handle_events([{"kind": "released", "at": 1, "lemma_id": lid}])
+                self.assertIn(f"status={expected}", self.messages[0])
+                self.assertEqual(any(m.startswith("WINDOW|") for m in self.messages), expected == "FREE")
+
+                # The task may have been reported as free in an earlier round.
+                desk_radar.reported[lid] = {"id": lid, "pts": 900}
+                desk_radar.recheck()
+                self.assertIn(expected, self.messages[-1])
+                self.assertEqual("still FREE" in self.messages[-1], expected == "FREE")
+                self.assertEqual(bool(desk_radar.reported[lid].get("closed_seen")), expected == "CLOSED")
+
+    def test_recheck_recovers_after_an_unavailable_snapshot(self) -> None:
+        desk_radar.reported["L-example"] = {"id": "L-example", "pts": 900}
+        open_task = {"points": 900, "proved": False, "resolved": False, "claims_closed": False,
+                     "active_claims": 0, "pending_verifications": 0}
+        with patch.object(desk_radar, "task", side_effect=[None, open_task]):
+            desk_radar.recheck()
+            self.assertIn("status=UNKNOWN", self.messages[-1])
+            desk_radar.recheck()
+            self.assertIn("still FREE", self.messages[-1])
 
 
 if __name__ == "__main__":
