@@ -1,0 +1,19 @@
+{
+  "id": "BlockAverageKit",
+  "kind": "lean",
+  "stage": "harmonic",
+  "summary": "块内近正交向量和的二次型界、移位行界与块平均收敛",
+  "path": "lean/GoldbachCircleToolkit/BlockAverageKit.lean",
+  "symbols": [
+    "inner_block_sq_le",
+    "shifted_row_bound",
+    "tendsto_blockAverage_of_lag"
+  ],
+  "references": [
+    "docs/attribution.d/BlockAverageKit.md"
+  ],
+  "import": "GoldbachCircleToolkit.BlockAverageKit",
+  "imports": [
+    "Mathlib"
+  ]
+}
