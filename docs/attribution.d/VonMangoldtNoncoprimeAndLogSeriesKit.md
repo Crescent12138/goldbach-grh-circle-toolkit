@@ -1,4 +1,10 @@
-# Attribution Shard: `VonMangoldtNoncoprimeAndLogSeriesKit`
+# Attribution: `VonMangoldtNoncoprimeAndLogSeriesKit`
 
-- **组件路径**：[`lean/GoldbachCircleToolkit/VonMangoldtNoncoprimeAndLogSeriesKit.lean`](../../lean/GoldbachCircleToolkit/VonMangoldtNoncoprimeAndLogSeriesKit.lean)、[`lean/Examples/VonMangoldtNoncoprimeAndLogSeriesDemo.lean`](../../lean/Examples/VonMangoldtNoncoprimeAndLogSeriesDemo.lean)
-- **来源与许可**：对应 Issue `#175` 候选包 F，基于上游社区仓库 `CGandGameEngineLearner/goldbach-proofs`（Apache-2.0 许可）离线聚类发现的 32 文件高频重复手证基础算术与对数级数引理族（参考位置 `Conjectures/Cuts/Task99e80d58f6e0903252cdff36.lean`、`Conjectures/Cuts/Task01328955a27ca54fdae69a1e.lean`）独立重构与一般化，封装入独立命名空间 `GoldbachCircleToolkit.VonMangoldtLogSeries`，由 `@waw129420-tech` 增补非互素 von Mangoldt 和的精确素因子恒等式、`ω(q)·log N` 界、一般 `|x| < 1` 双曲对数级数与双侧几何尾项显式截断界及独立示例文件，遵循 Apache-2.0 许可发布。
+- **Module**: [`lean/GoldbachCircleToolkit/VonMangoldtNoncoprimeAndLogSeriesKit.lean`](../../lean/GoldbachCircleToolkit/VonMangoldtNoncoprimeAndLogSeriesKit.lean)
+- **Demo**: [`lean/Examples/VonMangoldtNoncoprimeAndLogSeriesDemo.lean`](../../lean/Examples/VonMangoldtNoncoprimeAndLogSeriesDemo.lean)
+- **Author / Contributor**: `@waw129420-tech`
+- **License**: Apache-2.0
+- **Upstream Provenance**: Distilled and generalized from the recurring `32`-file non-coprime von Mangoldt and hyperbolic logarithm-series lemma cluster in [`CGandGameEngineLearner/goldbach-proofs`](https://github.com/CGandGameEngineLearner/goldbach-proofs) (`Conjectures/**`, author `@CGandGameEngineLearner`, commit `f2566a035f7d8d52d5a12e28e66f966e8c425e52`, Apache-2.0; Issue #175 Candidate F). Rewritten in pure Mathlib (`v4.36.0`) with zero external axioms.
+- **Relationship to Existing `GoldbachCircleToolkit` Modules & Mathlib**:
+  - `vonMangoldt_noncoprime_sum_eq` gives the exact prime-factor identity `∑ = ∑_{p ∣ q} ⌊log_p N⌋ log p`, from which both the `(log₂ X) log q` bound and `vonMangoldt_noncoprime_sum_le_omega_mul_log` (equivalent on `Finset.Icc 1 N` to `CenteredBilinearReflectionKit.nonunit_mangoldt_sum_le` since `Λ 0 = 0`) follow directly; unlike `ChebyshevKernelSieveKit.sum_vonMangoldt_not_rough_le` (rough-number list sieves) and `DirichletMomentParityReductionKit.sum_even_vonMangoldt_le_log` (even integers only), this targets arbitrary modulus `q ≥ 1`.
+  - `hasSum_log_one_add_div_one_sub` and `hasSum_log_one_add_inv'` are derived directly from Mathlib's `Real.hasSum_log_sub_log_of_abs_lt_one` and `Real.hasSum_log_one_add_inv`, while `log_one_add_inv_ge_partial_sum` and `log_one_add_inv_sub_partial_sum_le` give certified `N`-term lower bounds and explicit geometric tail bounds (complementing the fixed-order two-sided bounds in `ChebyshevKernelSieveKit.log_one_add_inv_bounds`).

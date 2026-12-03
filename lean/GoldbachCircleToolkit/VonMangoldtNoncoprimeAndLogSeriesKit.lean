@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Goldbach Proofs Third-Party Resources Contributors. All rights reserved.
+Copyright (c) 2026 waw129420-tech. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 
 L2 General Pure-Mathlib Analytic Number Theory Toolkit:
@@ -10,8 +10,7 @@ Two-Sided Partial-Sum Tail Bounds.
 
 Distilled and generalized from the community high-frequency cluster (`32` independent
 occurrences across `CGandGameEngineLearner/goldbach-proofs`, Apache-2.0, including
-`Conjectures/Cuts/Task99e80d58f6e0903252cdff36.lean` and
-`Conjectures/Cuts/Task01328955a27ca54fdae69a1e.lean`), placed in
+`Conjectures/**` (commit `f2566a035f7d8d52d5a12e28e66f966e8c425e52`)), placed in
 `GoldbachCircleToolkit.VonMangoldtLogSeries` with zero external axioms.
 -/
 import Mathlib
@@ -194,8 +193,10 @@ theorem vonMangoldt_noncoprime_sum_le {X : ℝ} (hX : 1 ≤ X) (q : ℕ) (hq : 1
   have hlogq_nonneg : 0 ≤ Real.log (q : ℝ) := Real.log_nonneg (Nat.one_le_cast.mpr hq)
   exact le_trans h1 (mul_le_mul_of_nonneg_right hlog_le hlogq_nonneg)
 
-/-- **Prime-Factor Count Bound for Non-Coprime von Mangoldt Sums**:
-For every `N, q : ℕ` with `1 ≤ N` and `1 ≤ q`,
+/-- **Prime-Factor Count Bound for Non-Coprime von Mangoldt Sums** (corollary of
+`vonMangoldt_noncoprime_sum_eq`; equivalent on `Finset.Icc 1 N` to
+`CenteredBilinearReflectionKit.nonunit_mangoldt_sum_le` since `Λ 0 = 0`):
+for every `N, q : ℕ` with `1 ≤ N` and `1 ≤ q`,
 `∑ n ∈ (Finset.Icc 1 N).filter (fun n => ¬ Nat.Coprime n q), Λ(n) ≤ (q.primeFactors.card : ℝ) * Real.log N`. -/
 theorem vonMangoldt_noncoprime_sum_le_omega_mul_log {N q : ℕ} (hN : 1 ≤ N) (hq : 1 ≤ q) :
     (∑ n ∈ (Finset.Icc 1 N).filter (fun n => ¬ Nat.Coprime n q),
@@ -217,70 +218,37 @@ theorem vonMangoldt_noncoprime_sum_le_omega_mul_log {N q : ℕ} (hN : 1 ≤ N) (
 
 /-! ### Section 2: Hyperbolic Logarithm Series and Explicit Two-Sided Tail Bounds -/
 
-/-- **Hyperbolic Arctanh Logarithm Series**:
-For every `x : ℝ` with `|x| < 1`,
+/-- **Hyperbolic Arctanh Logarithm Series** (corollary of Mathlib's
+`Real.hasSum_log_sub_log_of_abs_lt_one`):
+for every `x : ℝ` with `|x| < 1`,
 `HasSum (fun k : ℕ => (2 : ℝ) / (2 * k + 1 : ℝ) * x ^ (2 * k + 1)) (Real.log ((1 + x) / (1 - x)))`. -/
 theorem hasSum_log_one_add_div_one_sub {x : ℝ} (hx : |x| < 1) :
     HasSum (fun k : ℕ => (2 : ℝ) / (2 * k + 1 : ℝ) * x ^ (2 * k + 1))
       (Real.log ((1 + x) / (1 - x))) := by
   have hx1 : 0 < 1 + x := by linarith [(abs_lt.mp hx).1]
   have hx2 : 0 < 1 - x := by linarith [(abs_lt.mp hx).2]
-  have h1 : HasSum (fun n : ℕ => x ^ (n + 1) / (n + 1 : ℝ)) (-Real.log (1 - x)) :=
-    Real.hasSum_pow_div_log_of_abs_lt_one hx
-  have hneg_abs : |-x| < 1 := by simpa [abs_neg] using hx
-  have h2 : HasSum (fun n : ℕ => (-x) ^ (n + 1) / (n + 1 : ℝ)) (-Real.log (1 + x)) := by
-    have h := Real.hasSum_pow_div_log_of_abs_lt_one hneg_abs
-    rwa [sub_neg_eq_add] at h
-  have hdiff : HasSum (fun n : ℕ => (x ^ (n + 1) - (-x) ^ (n + 1)) / (n + 1 : ℝ))
-      (Real.log ((1 + x) / (1 - x))) := by
-    have hsub := h1.sub h2
-    have hval : -Real.log (1 - x) - -Real.log (1 + x) = Real.log ((1 + x) / (1 - x)) := by
-      rw [Real.log_div (ne_of_gt hx1) (ne_of_gt hx2)]
-      ring
-    rw [hval] at hsub
-    refine hsub.congr_fun fun n => ?_
-    ring
-  have hzero_odd : ∀ n : ℕ, n ∉ Set.range (fun k : ℕ => 2 * k) →
-      (x ^ (n + 1) - (-x) ^ (n + 1)) / (n + 1 : ℝ) = 0 := by
-    intro n hn
-    have hodd : Odd n := by
-      rcases Nat.even_or_odd n with ⟨k, hk⟩ | hodd
-      · exact absurd ⟨k, by dsimp; omega⟩ hn
-      · exact hodd
-    rcases hodd with ⟨k, rfl⟩
-    have heven : Even (2 * k + 1 + 1) := ⟨k + 1, by ring⟩
-    rw [heven.neg_pow, sub_self, zero_div]
-  have hinj : Function.Injective (fun k : ℕ => 2 * k) := fun _ _ h => by dsimp at h; omega
-  have hcomp := (hinj.hasSum_iff hzero_odd).mpr hdiff
-  refine hcomp.congr_fun fun k => ?_
-  have hodd : Odd (2 * k + 1) := ⟨k, rfl⟩
-  dsimp only [Function.comp_def]
-  rw [hodd.neg_pow]
-  push_cast
+  have h := Real.hasSum_log_sub_log_of_abs_lt_one hx
+  rw [← Real.log_div (ne_of_gt hx1) (ne_of_gt hx2)] at h
+  refine h.congr_fun fun k => ?_
   ring
 
-/-- **Fast-Converging Logarithm Series for `log(1 + a⁻¹)`** (`a > 0`):
+/-- **Fast-Converging Logarithm Series for `log(1 + a⁻¹)`** (`a > 0`, derived from Mathlib's
+`Real.hasSum_log_one_add_inv`):
 `HasSum (fun k : ℕ => (2 : ℝ) / (2 * k + 1 : ℝ) * (2 * a + 1)⁻¹ ^ (2 * k + 1)) (Real.log (1 + a⁻¹))`. -/
-theorem hasSum_log {a : ℝ} (ha : 0 < a) :
+theorem hasSum_log_one_add_inv' {a : ℝ} (ha : 0 < a) :
     HasSum (fun k : ℕ => (2 : ℝ) / (2 * k + 1 : ℝ) * (2 * a + 1)⁻¹ ^ (2 * k + 1))
       (Real.log (1 + a⁻¹)) := by
-  have h2a1 : 0 < 2 * a + 1 := by linarith
-  have hx_pos : 0 < (2 * a + 1)⁻¹ := inv_pos.mpr h2a1
-  have hx_lt : |(2 * a + 1)⁻¹| < 1 := by
-    rw [abs_of_pos hx_pos]
-    exact inv_lt_one_of_one_lt₀ (by linarith)
-  have harg : (1 + (2 * a + 1)⁻¹) / (1 - (2 * a + 1)⁻¹) = 1 + a⁻¹ := by
-    field_simp [ne_of_gt ha, ne_of_gt h2a1]
-    ring
-  simpa only [harg] using hasSum_log_one_add_div_one_sub hx_lt
+  refine (Real.hasSum_log_one_add_inv ha).congr_fun fun k => ?_
+  rw [one_div]
+  ring
 
 /-- **Partial-Sum Lower Bound for `log(1 + a⁻¹)`**:
-For every `a > 0` and truncation `N : ℕ`, the `N`-th partial sum of `hasSum_log` is a certified
-lower bound for `Real.log (1 + a⁻¹)`. -/
+For every `a > 0` and truncation `N : ℕ`, the `N`-th partial sum of `hasSum_log_one_add_inv'` is a
+certified lower bound for `Real.log (1 + a⁻¹)`. -/
 theorem log_one_add_inv_ge_partial_sum {a : ℝ} (ha : 0 < a) (N : ℕ) :
     (∑ k ∈ Finset.range N, (2 : ℝ) / (2 * k + 1 : ℝ) * (2 * a + 1)⁻¹ ^ (2 * k + 1)) ≤
       Real.log (1 + a⁻¹) := by
-  have hsum := hasSum_log ha
+  have hsum := hasSum_log_one_add_inv' ha
   have hnonneg : ∀ k : ℕ, 0 ≤ (2 : ℝ) / (2 * k + 1 : ℝ) * (2 * a + 1)⁻¹ ^ (2 * k + 1) := by
     intro k
     have h2a1 : 0 < 2 * a + 1 := by linarith
@@ -302,7 +270,7 @@ theorem log_one_add_inv_sub_partial_sum_le {a : ℝ} (ha : 0 < a) (N : ℕ) :
   have hx_lt : x < 1 := inv_lt_one_of_one_lt₀ (by linarith)
   have hx2_lt : x ^ 2 < 1 := by nlinarith
   let f : ℕ → ℝ := fun k => (2 : ℝ) / (2 * k + 1 : ℝ) * x ^ (2 * k + 1)
-  have hsum : HasSum f (Real.log (1 + a⁻¹)) := hasSum_log ha
+  have hsum : HasSum f (Real.log (1 + a⁻¹)) := hasSum_log_one_add_inv' ha
   have hshift : HasSum (fun j : ℕ => f (j + N))
       (Real.log (1 + a⁻¹) - ∑ k ∈ Finset.range N, f k) :=
     (hasSum_nat_add_iff' N).mpr hsum

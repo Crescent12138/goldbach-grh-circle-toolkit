@@ -1,9 +1,9 @@
 /-
-Copyright (c) 2026 Goldbach Proofs Third-Party Resources Contributors. All rights reserved.
+Copyright (c) 2026 waw129420-tech. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 
 Worked drop-in examples for `GoldbachCircleToolkit.VonMangoldtNoncoprimeAndLogSeriesKit`:
-1. Certified lower bound `2 / 3 ≤ Real.log 2` from the 1-term partial sum of `hasSum_log` at `a = 1`;
+1. Certified lower bound `2 / 3 ≤ Real.log 2` from the 1-term partial sum of `hasSum_log_one_add_inv'` at `a = 1`;
 2. Non-coprime von Mangoldt upper bound at `N = 8, q = 2`.
 -/
 import GoldbachCircleToolkit.VonMangoldtNoncoprimeAndLogSeriesKit
