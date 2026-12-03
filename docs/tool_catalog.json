@@ -360,6 +360,34 @@
       ]
     },
     {
+      "id": "ResidueCapacityMatchingKit",
+      "kind": "lean",
+      "stage": "residue",
+      "summary": "分层剩余类容量安全扩展、互素仿射格点加性表示界、整除链锚点避让、平衡匹配与 Nat.nth 序统计跨界比值收敛。",
+      "path": "lean/GoldbachCircleToolkit/ResidueCapacityMatchingKit.lean",
+      "symbols": [
+        "heavy_children_card_le",
+        "residueCap_union_of_safe",
+        "exists_safe_additive_phase",
+        "affineGrid_residueCap",
+        "scaleQuotientSum_mul_le",
+        "exists_avoiding_anchor",
+        "coprime_linear_decomp",
+        "natSumReprs_coprime_affineGrids_card_le",
+        "multiscale_reprs_card_le",
+        "compl_infinite_of_setSumReprs_bounded",
+        "exists_balanced_subsets",
+        "floorQuotientFiber_card_le",
+        "nth_crossing_of_equiv",
+        "nth_dist_le_of_equiv_envelope",
+        "tendsto_ratio_one_of_dist_sq_le"
+      ],
+      "import": "GoldbachCircleToolkit.ResidueCapacityMatchingKit",
+      "imports": [
+        "Mathlib"
+      ]
+    },
+    {
       "id": "JunkValueKit",
       "kind": "lean",
       "stage": "verify",
