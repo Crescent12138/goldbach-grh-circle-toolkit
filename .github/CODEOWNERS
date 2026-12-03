@@ -1,17 +1,17 @@
-# Tiered repository governance & security code owners.
+# Tiered repository governance & security code owners (goldbach-proofs-resources).
 #
 # Content layer (math modules, docs, research handoffs, general tooling):
-# Any core maintainer or repository owner may approve and merge once CI passes.
-* @Crescent12138 @ClaydenPyridine @JasperHuwww @233zhang711 @YiMing-N8S
-/lean/ @Crescent12138 @ClaydenPyridine @JasperHuwww @233zhang711 @YiMing-N8S
-/docs/ @Crescent12138 @ClaydenPyridine @JasperHuwww @233zhang711 @YiMing-N8S
-/research_handoff/ @Crescent12138 @ClaydenPyridine @JasperHuwww @233zhang711 @YiMing-N8S
+# Any organization maintainer may approve and merge once CI passes.
+* @goldbach-proofs-resources/maintainers @Crescent12138 @YiMing-N8S @JasperHuwww @yanshiqwq @233zhang711 @insaner517 @1942853632 @ClaydenPyridine @zhu-chen
+/lean/ @goldbach-proofs-resources/maintainers @Crescent12138 @YiMing-N8S @JasperHuwww @yanshiqwq @233zhang711 @insaner517 @1942853632 @ClaydenPyridine @zhu-chen
+/docs/ @goldbach-proofs-resources/maintainers @Crescent12138 @YiMing-N8S @JasperHuwww @yanshiqwq @233zhang711 @insaner517 @1942853632 @ClaydenPyridine @zhu-chen
+/research_handoff/ @goldbach-proofs-resources/maintainers @Crescent12138 @YiMing-N8S @JasperHuwww @yanshiqwq @233zhang711 @insaner517 @1942853632 @ClaydenPyridine @zhu-chen
 
 # Governance, CI security guard, and verification gate layer:
-# Restricted to the repository owner (@Crescent12138) to prevent self-modifying guards.
-/.github/ @Crescent12138
-/verify.py @Crescent12138
-/scripts/check_tool_catalog.py @Crescent12138
-/scripts/check_links.py @Crescent12138
-/AGENTS.md @Crescent12138
-/SECURITY.md @Crescent12138
+# Requires non-author maintainer/owner review (require_last_push_approval) to prevent self-modifying guards.
+/.github/ @Crescent12138 @goldbach-proofs-resources/maintainers
+/verify.py @Crescent12138 @goldbach-proofs-resources/maintainers
+/scripts/check_tool_catalog.py @Crescent12138 @goldbach-proofs-resources/maintainers
+/scripts/check_links.py @Crescent12138 @goldbach-proofs-resources/maintainers
+/AGENTS.md @Crescent12138 @goldbach-proofs-resources/maintainers
+/SECURITY.md @Crescent12138 @goldbach-proofs-resources/maintainers
