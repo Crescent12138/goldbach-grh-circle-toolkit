@@ -22,16 +22,20 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 
 class Utf8StdioTest(unittest.TestCase):
     def test_route_barriers_survives_cp1252_console(self) -> None:
-        env = dict(os.environ, PYTHONIOENCODING="cp1252")
-        res = subprocess.run(
-            [sys.executable, str(REPO_ROOT / "scripts" / "route_barriers.py"), "--status", "candidate-new"],
-            cwd=REPO_ROOT,
-            env=env,
-            capture_output=True,
-        )
-        self.assertEqual(res.returncode, 0, res.stderr.decode("utf-8", "replace"))
-        rows = json.loads(res.stdout.decode("utf-8"))
-        self.assertTrue(any(not s.isascii() for s in json.dumps(rows, ensure_ascii=False)))
+        script = [sys.executable, str(REPO_ROOT / "scripts" / "route_barriers.py")]
+        module = [sys.executable, "-m", "scripts.route_barriers"]  # helper import must work here too
+        for entry in (script, module):
+            for encoding in ("cp1252", "utf-8"):
+                with self.subTest(entry=entry[1], encoding=encoding):
+                    res = subprocess.run(
+                        [*entry, "--status", "candidate-new"],
+                        cwd=REPO_ROOT,
+                        env=dict(os.environ, PYTHONIOENCODING=encoding),
+                        capture_output=True,
+                    )
+                    self.assertEqual(res.returncode, 0, res.stderr.decode("utf-8", "replace"))
+                    rows = json.loads(res.stdout.decode("utf-8"))
+                    self.assertTrue(any(not s.isascii() for s in json.dumps(rows, ensure_ascii=False)))
 
 
 if __name__ == "__main__":
