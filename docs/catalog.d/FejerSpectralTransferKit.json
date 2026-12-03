@@ -1,0 +1,22 @@
+{
+  "id": "FejerSpectralTransferKit",
+  "kind": "lean",
+  "stage": "explicit-bounds",
+  "summary": "Odd-weight Fejér sum bridge, filter stability under non-commuting perturbations, and two-sided Fejér spectral certification.",
+  "path": "lean/GoldbachCircleToolkit/FejerSpectralTransferKit.lean",
+  "symbols": [
+    "FejerSpectralTransfer.hFejer",
+    "FejerSpectralTransfer.filterOp_eq_filterChebSum",
+    "FejerSpectralTransfer.norm_filterOp_sub_le",
+    "FejerSpectralTransfer.norm_filter_prod_sub_le",
+    "FejerSpectralTransfer.fejer_two_sided_certification"
+  ],
+  "import": "GoldbachCircleToolkit.FejerSpectralTransferKit",
+  "imports": [
+    "GoldbachCircleToolkit.ChebyshevOperatorKit",
+    "GoldbachCircleToolkit.FejerSpectralEnvelopeKit"
+  ],
+  "references": [
+    "docs/attribution.d/FejerSpectralTransferKit.md"
+  ]
+}
