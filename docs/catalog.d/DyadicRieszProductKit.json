@@ -1,0 +1,28 @@
+{
+  "id": "DyadicRieszProductKit",
+  "kind": "lean",
+  "stage": "harmonic",
+  "summary": "有限二进 Riesz 乘积 ∏(1+c cos(2π2^j u))：非负 signed-binary Fourier 系数、零频系数为 1、对称性、单周期均值 1、余弦掩模事件的确定性 majorant（γ=(3/4)log3−log2），以及 ∫P_J(2t)|S(t)|² 的 lag/自相关精确恒等式",
+  "path": "lean/GoldbachCircleToolkit/DyadicRieszProductKit.lean",
+  "symbols": [
+    "expansion_coeff",
+    "coeff_nonneg",
+    "coeff_support",
+    "freq_abs",
+    "coeff_zero",
+    "coeff_neg",
+    "integral_P",
+    "majorant",
+    "mask_le",
+    "lag_sum",
+    "lag_sum_autocorr"
+  ],
+  "references": [
+    "docs/attribution.d/DyadicRieszProductKit.md",
+    "docs/attempts/2026-12-03-packet-deep-spike-energy.md"
+  ],
+  "import": "GoldbachCircleToolkit.DyadicRieszProductKit",
+  "imports": [
+    "Mathlib"
+  ]
+}
