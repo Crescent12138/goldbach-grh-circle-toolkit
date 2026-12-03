@@ -57,8 +57,12 @@ open Lean
       | some d => toJson [d.range.pos.line, d.range.pos.column, d.range.endPos.line, d.range.endPos.column]
       | none => Json.null
     let ax ← collectAxioms n
+    let kind := match ci with
+      | .thmInfo _ => "thm"
+      | .defnInfo _ => "def"
+      | _ => "other"
     out := out.push (Json.mkObj [("n", toJson n.toString), ("r", r), ("h", toJson ci.type.hash.toNat),
-      ("ax", toJson (ax.map (·.toString))), ("d", toJson deps),
+      ("ax", toJson (ax.map (·.toString))), ("d", toJson deps), ("k", toJson kind),
       ("t", toJson (ci.type.getUsedConstants.map (·.toString)))]).compress
   IO.FS.writeFile (System.FilePath.mk (__OUT__)) (String.intercalate (String.singleton (Char.ofNat 10)) out.toList)
 """

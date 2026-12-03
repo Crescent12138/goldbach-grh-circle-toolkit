@@ -66,8 +66,22 @@ def strip_comments(src: str) -> str:
     return "\n".join(ln for ln in lines if ln) + "\n"
 
 
+KEYWORDS = set("""at by calc do else end export fun have if in instance let match namespace open
+section show suffices then theorem lemma def where with from mutual universe variable structure
+class inductive abbrev example deriving private protected noncomputable partial unsafe set_option
+attribute import omit include""".split())
+COMMAND_LINE = re.compile(r"^\s*(open|namespace|section|end|export|attribute|universe|variable|import)\b")
+IDENT = re.compile(r"[A-Za-z_][\w']*")
+
+
 def token_re(name: str) -> re.Pattern:
-    return re.compile(rf"(?<![\w'.]){re.escape(name)}(?![\w'])")
+    # not inside a longer dotted name on either side: `Nat.Prime` must not match in `Nat.Prime.two_le`
+    return re.compile(rf"(?<![\w'.]){re.escape(name)}(?![\w'.])")
+
+
+def sub_outside_commands(pattern: re.Pattern, repl: str, text: str) -> str:
+    """Substitute on every line except `open`/`namespace`/`end`/... command lines."""
+    return "\n".join(ln if COMMAND_LINE.match(ln) else pattern.sub(repl, ln) for ln in text.split("\n"))
 
 
 def short_names(prefix: str, taken: set[str]):
@@ -80,10 +94,21 @@ def short_names(prefix: str, taken: set[str]):
 
 
 def rename_own(src: str, recs: list[dict], roots: list[str], keep_names: set[str] = frozenset()) -> str:
+    """Shorten the file's own theorem names.
+
+    Only theorems that own their block alone: Lean derives names from structures, inductives
+    and defs (`toFoo`, `Foo.mk`, `foo.eq_1`, inherited fields), which a text rename cannot
+    follow. A `Prop` structure's parent projection `toFoo` is a theorem whose range is the
+    whole structure block, hence the "alone".
+    """
     module = {r["n"] for r in recs}
-    own = [r["n"] for r in recs if r["r"]]
+    owner, _ = owner_map(recs)
+    sharing = Counter(tuple(r["r"]) for r in recs if r["r"])
+    own = [r["n"] for r in recs
+           if r["r"] and r.get("k", "thm") == "thm" and owner.get(r["n"]) == tuple(r["r"])
+           and sharing[tuple(r["r"])] == 1 and not any(m.startswith(r["n"] + ".") for m in module)]
     outside = {d.rsplit(".", 1)[-1] for r in recs for d in r["d"] if d not in module}
-    last = Counter(n.rsplit(".", 1)[-1] for n in own)
+    last = Counter(n.rsplit(".", 1)[-1] for n in module)
     # roots keep their names, and so does everything named in a root's type (else its hash changes)
     by_name = {r["n"]: r for r in recs}
     protected = {c for x in roots for c in x.split(".")} | set(keep_names)
@@ -92,9 +117,9 @@ def rename_own(src: str, recs: list[dict], roots: list[str], keep_names: set[str
     fresh = short_names("zq", taken)
     for n in own:
         s = n.rsplit(".", 1)[-1]
-        if len(s) < 5 or last[s] != 1 or s in outside or s in protected or not re.fullmatch(r"[A-Za-z_][\w']*", s):
+        if len(s) < 5 or last[s] != 1 or s in outside or s in protected or s in KEYWORDS or not IDENT.fullmatch(s):
             continue
-        src = re.sub(rf"(?<![\w']){re.escape(s)}(?![\w'])", next(fresh), src)
+        src = sub_outside_commands(re.compile(rf"(?<![\w']){re.escape(s)}(?![\w'])"), next(fresh), src)
     return src
 
 
@@ -109,13 +134,14 @@ def alias_outside(src: str, recs: list[dict]) -> str:
     groups: dict[str, list[str]] = defaultdict(list)
     for full in sorted(used, key=len, reverse=True):
         ns, _, last = full.rpartition(".")
-        if not ns or not re.fullmatch(r"[A-Za-z_][\w'.]*", full):
+        if not ns or last in KEYWORDS or not all(IDENT.fullmatch(c) and c not in KEYWORDS for c in full.split(".")):
             continue
-        hits = len(token_re(full).findall(body))
+        pat = token_re(full)
+        hits = sum(len(pat.findall(ln)) for ln in body.split("\n") if not COMMAND_LINE.match(ln))
         alias = f"yq{len(groups)}"  # length estimate only
         if hits and hits * (len(full) - len(alias)) > len(last) + len(alias) + 4:
             new = next(fresh)
-            body = token_re(full).sub(new, body)
+            body = sub_outside_commands(pat, new, body)
             groups[ns].append(f"{last}->{new}")
     opens = [f"open {ns} renaming {','.join(pairs)}" for ns, pairs in sorted(groups.items())]
     return "\n".join(header + opens + [body])
