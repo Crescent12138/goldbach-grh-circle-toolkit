@@ -3,7 +3,7 @@ Copyright (c) 2026 waw129420-tech. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 
 L2 General Pure-Mathlib Analytic Number Theory Toolkit:
-Dirichlet Character Cancellation, Right-Half-Plane & Critical-Strip Upper/Derivative Bounds
+Dirichlet Character Cancellation, Right-Half-Plane Explicit Upper/Lower/Derivative Bounds
 for `DirichletCharacter.LFunction`, Vertical-Line & Strip Lower Bounds (`nonprincipal_line_lower`,
 `nonprincipal_strip_lower`, `nonprincipal_strip_extension_lower`), and Real-Character Positivity
 on `σ ≥ 1` (`real_character_LFunction_pos_of_one_le`).
@@ -11,39 +11,23 @@ on `σ ≥ 1` (`real_character_LFunction_pos_of_one_le`).
 Distilled and generalized from the community high-frequency cluster (`32–33` independent
 occurrences across `CGandGameEngineLearner/goldbach-proofs`, Apache-2.0, including
 `Conjectures/**` (commit `f2566a035f7d8d52d5a12e28e66f966e8c425e52`)), placed in
-`GoldbachCircleToolkit.DirichletLStrip` with zero external axioms.
+`GoldbachCircleToolkit.DirichletLRightHalfPlane` with zero external axioms.
 -/
 import Mathlib
 
 open Complex Set Topology Metric
 open scoped BigOperators
 
-namespace GoldbachCircleToolkit.DirichletLStrip
+namespace GoldbachCircleToolkit.DirichletLRightHalfPlane
 
 /-! ### Section 1: Character Value & Partial-Sum Cancellation Bounds -/
 
-/-- Every value of a complex Dirichlet character has norm at most `1`. -/
+/-- Every value of a complex Dirichlet character has norm at most `1`
+(one-line specialization of Mathlib's `DirichletCharacter.norm_le_one` in
+`Mathlib/NumberTheory/DirichletCharacter/Bounds.lean`). -/
 theorem dirichletChar_norm_le_one {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q) (a : ZMod q) :
-    ‖χ a‖ ≤ 1 := by
-  by_cases hu : IsUnit a
-  · rcases hu with ⟨u, rfl⟩
-    have hpow : χ (u : ZMod q) ^ Fintype.card (ZMod q)ˣ = 1 := by
-      rw [← map_pow, ← Units.val_pow_eq_pow_val, pow_card_eq_one, Units.val_one, map_one]
-    have hnorm_pow : ‖χ (u : ZMod q)‖ ^ Fintype.card (ZMod q)ˣ = 1 := by
-      rw [← norm_pow, hpow, norm_one]
-    have hpos : 0 < Fintype.card (ZMod q)ˣ := Fintype.card_pos
-    have hnorm_eq : ‖χ (u : ZMod q)‖ = 1 := by
-      by_contra hne
-      rcases lt_or_gt_of_ne hne with hlt | hgt
-      · have : ‖χ (u : ZMod q)‖ ^ Fintype.card (ZMod q)ˣ < 1 ^ Fintype.card (ZMod q)ˣ :=
-          pow_lt_pow_left₀ hlt (norm_nonneg _) (ne_of_gt hpos)
-        rw [hnorm_pow, one_pow] at this; exact lt_irrefl _ this
-      · have : 1 ^ Fintype.card (ZMod q)ˣ < ‖χ (u : ZMod q)‖ ^ Fintype.card (ZMod q)ˣ :=
-          pow_lt_pow_left₀ hgt zero_le_one (ne_of_gt hpos)
-        rw [hnorm_pow, one_pow] at this; exact lt_irrefl _ this
-    exact le_of_eq hnorm_eq
-  · rw [MulChar.map_nonunit χ hu, norm_zero]
-    exact zero_le_one
+    ‖χ a‖ ≤ 1 :=
+  DirichletCharacter.norm_le_one χ a
 
 /-- Every full period of `q` consecutive integers sums to `0` under a non-principal
 Dirichlet character modulo `q`. -/
@@ -321,10 +305,10 @@ theorem LFunction_norm_ge_of_two_lt_re {q : ℕ} [NeZero q] (χ : DirichletChara
   simp only [sub_neg_eq_add, norm_one, norm_neg] at htri
   linarith
 
-/-! ### Section 3: Vertical-Line & Critical-Strip Lower Bounds and Real-Character Positivity -/
+/-! ### Section 3: Vertical-Line & Near-One Strip Lower Bounds and Real-Character Positivity -/
 
 /-- For any non-principal Dirichlet character `χ`, `DirichletCharacter.LFunction χ` is
-continuous on `ℂ`. -/
+continuous on `ℂ` (direct corollary of Mathlib's `DirichletCharacter.differentiable_LFunction`). -/
 theorem LFunction_continuous_of_ne_one {q : ℕ} [NeZero q]
     {χ : DirichletCharacter ℂ q} (hχ : χ ≠ 1) :
     Continuous (DirichletCharacter.LFunction χ) :=
@@ -532,4 +516,4 @@ theorem real_character_LFunction_pos_of_one_le {q : ℕ} [NeZero q]
     rcases intermediate_value_Icc' h3σ hcont_re.continuousOn hmem with ⟨u, hu, hu0⟩
     exact hre_ne u (by linarith [hu.1]) hu0
 
-end GoldbachCircleToolkit.DirichletLStrip
+end GoldbachCircleToolkit.DirichletLRightHalfPlane

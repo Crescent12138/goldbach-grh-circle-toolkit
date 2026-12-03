@@ -2,14 +2,14 @@
 Copyright (c) 2026 waw129420-tech. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 
-Worked drop-in examples for `GoldbachCircleToolkit.DirichletLStripConvexityKit`:
+Worked drop-in examples for `GoldbachCircleToolkit.DirichletLRightHalfPlaneKit`:
 1. Explicit upper and lower bounds for `DirichletCharacter.LFunction χ 3` for any character `χ`;
 2. Existence of a zero-free strip extension `1 - δ ≤ Re(s) ≤ 2`, `|Im(s)| ≤ 10` for any
    non-principal Dirichlet character `χ`.
 -/
-import GoldbachCircleToolkit.DirichletLStripConvexityKit
+import GoldbachCircleToolkit.DirichletLRightHalfPlaneKit
 
-open Complex GoldbachCircleToolkit.DirichletLStrip
+open Complex GoldbachCircleToolkit.DirichletLRightHalfPlane
 
 namespace GoldbachCircleToolkitExamples
 
