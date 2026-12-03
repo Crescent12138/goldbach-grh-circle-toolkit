@@ -1,0 +1,24 @@
+{
+  "id": "DirichletSeriesAbelTailKit",
+  "kind": "lean",
+  "stage": "explicit-bounds",
+  "summary": "复指数 Dirichlet 部分和的 Abel 分部求和闭式、无常数膨胀的部分和范数显式上界（σ<1 与 σ>1 积分比较）、幂次余项尾积分可积性判据与 Riesz 逆 Mellin 垂线核可积性（沉淀自上游 32–33 次重复手证簇，Issue #175 候选包 B，L1/L2 解析数论工具）",
+  "path": "lean/GoldbachCircleToolkit/DirichletSeriesAbelTailKit.lean",
+  "import": "GoldbachCircleToolkit.DirichletSeriesAbelTailKit",
+  "imports": [
+    "Mathlib"
+  ],
+  "references": [
+    "lean/Examples/DirichletSeriesAbelTailDemo.lean",
+    "docs/attribution.d/DirichletSeriesAbelTailKit.md"
+  ],
+  "symbols": [
+    "GoldbachCircleToolkit.DirichletAbelTail.weighted_sum_abel",
+    "GoldbachCircleToolkit.DirichletAbelTail.sum_cpow_norm_le_of_re_ge",
+    "GoldbachCircleToolkit.DirichletAbelTail.sum_rpow_neg_le_of_lt_one",
+    "GoldbachCircleToolkit.DirichletAbelTail.sum_cpow_norm_le",
+    "GoldbachCircleToolkit.DirichletAbelTail.sum_rpow_neg_le_of_gt_one",
+    "GoldbachCircleToolkit.DirichletAbelTail.discrepancyTail_integrable",
+    "GoldbachCircleToolkit.DirichletAbelTail.riesz_inverse_integrand_integrable"
+  ]
+}
