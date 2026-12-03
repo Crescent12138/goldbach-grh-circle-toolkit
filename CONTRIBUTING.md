@@ -10,7 +10,7 @@
 
 | 是 | 不是 |
 | :--- | :--- |
-| 纯 Mathlib 的 Lean 4 工具模块（`lean/GoldbachCircleToolkit/`）：Farey/Sobolev、Fejér 采样、Vinogradov、Kloosterman、Weyl–Hua、Selberg 筛、显式 Chebyshev/Mertens 等 | **题目仓库**。不在这里领题、刷分、交 `goldbach-proofs` 的单个任务解 |
+| 面向多课题的**通用纯 Mathlib Lean 4 工具模块**（`lean/GoldbachCircleToolkit/`）：不仅限于圆法/解析数论，也欢迎组合、关联几何、LP/图论对偶、p-adic/代数、显式筛法等任意可复用的纯 Mathlib 基础库 | **题目仓库**。不在这里领题、刷分、交 `goldbach-proofs` 的单个任务解 |
 | GRH / Linnik 相关的工具与桥接模块（依赖上游闭包的放在 `lean/TwistedPrimeSumGRH/`） | 未验收 / 开放任务的证明草稿。草稿属于 `docs/attempts/` 或对方仓库 |
 | 离线验证脚本（`verify.py`、`scripts/`）：编译、LF 检查、`#print axioms` 审计、交付片段导出 | 运行时服务、CI 之外的后台任务。仓里没有 daemon，脚本都是一次性命令 |
 | 工具目录（`docs/tool_catalog.json`）与面向 agent 的导航文档 | 第三方源码镜像。**不要**把别人的 `.lean` 整文件拷进来（见第 7 节） |
@@ -77,7 +77,7 @@ lake exe cache get
 | `python .github/scripts/main_guard.py` | 静态安全与完整性守卫（第 6 节完整规则） | **每次改动都要**，这是 CI 唯一执行的检查 |
 | `python scripts/check_tool_catalog.py` | `docs/tool_catalog.json` 与仓库是否一致：路径存在、`import` = 路径推导出的模块名、`imports` 与源码直接 import 逐项对齐且顺序一致、id 唯一、`argv` 里的 `.py` 与 `path` 相同 | 改了 catalog、加了模块、改了某个模块的 `import` 头 |
 | `python -m unittest discover -s tests` | `scripts/` 的黑盒测试（stdlib `unittest`） | **每次改动都要**，末尾应为 `OK` |
-| `python verify.py --project <goldbach-proofs>/lean` | 编译全部模块 + 严格 LF 检查 + 对公开声明跑 `#print axioms`（只允许 `propext` / `Classical.choice` / `Quot.sound`） | 改了 `lean/` 下的任何 `.lean`、或改了 `verify.py` 的 `mods` / `AUDIT_DECLS` |
+| `python verify.py --project <goldbach-proofs>/lean` | 编译全部模块 + 严格 LF 检查 + 对公开声明跑 `#print axioms`（只允许 `propext` / `Classical.choice` / `Quot.sound`） | 改了 `lean/` 下的任何 `.lean`、或改了 `verify.py` |
 | `python scripts/to_delivery_fragment.py --module <Name> --out <dir>` | 能否剥出可直接抄进上游单文件提交的无头片段（去掉文件头与局部 `import GoldbachCircleToolkit.*`） | 新增模块、或改动会影响 `local_check_proof` 扫描的内容（注释里的整词、`@[...]` 特性等） |
 
 关于 `verify.py` 的几个坑，都实测过：
@@ -112,7 +112,7 @@ python scripts/tool_catalog.py --id verify_full_mathlib
 
 ## 4. 新增一个 Lean kit（主要贡献类型）
 
-一个模块不是「加一个 `.lean` 文件」就完事——它要在下面这 7 个位置同时登记（`verify.py` 里就有 3 处），否则下一个 agent 在工具目录里搜不到它，或者复验/交付链路直接漏掉。
+一个模块不是「加一个 `.lean` 文件」就完事——它要在下面这 4 个位置同时登记，否则下一个 agent 在工具目录里搜不到它，或者复验/交付链路直接漏掉。
 
 ### 4.1 同步清单
 
@@ -121,17 +121,13 @@ python scripts/tool_catalog.py --id verify_full_mathlib
 | 1 | `lean/GoldbachCircleToolkit/<Name>.lean` | 模块本体（多数以 `Kit` 结尾）：纯 Mathlib，0 `sorry`，标准三公理 |
 | 2 | `lean/Examples.lean` | 至少一个 `theorem <name>Demo …`，端到端调用新模块的主定理 |
 | 3 | `docs/tool_catalog.json` | 一个 `kind: "lean"` 条目（字段见 4.3） |
-| 4 | `README.md` | 功能分组表、`### A.` 模块清单、以及散落的模块数 / 声明数 / 示例数 |
-| 5 | `verify.py`（3 处） | `mods` 列表加一行；`_AxiomAudit.lean` 的导入块加 `import GoldbachCircleToolkit.<Name>`；`AUDIT_DECLS` 加你要审计的公开声明全名 |
-| 6 | `scripts/to_delivery_fragment.py` | `TOOLKIT_MODULES` 加模块名 |
-| 7 | `ATTRIBUTION.md` | 第 1 节表格里写明性质（原创 / 精简重构 / 吸收来源）与著作权归属 |
+| 4 | `ATTRIBUTION.md` | 第 1 节表格里写明性质（原创 / 精简重构 / 吸收来源）与著作权归属 |
 
 补充：
 
-- **`_AxiomAudit.lean` 的导入块是硬编码的字符串列表**（`verify.py` 里逐行 `import GoldbachCircleToolkit.…` 加 `import Examples`）。漏掉这一处，审计阶段的 `#print axioms` 找不到你的声明，会报 `ERROR: Missing axiom report for …` 并以退出码 3 失败。
-- **计数是硬编码字面量。** README 和 `to_delivery_fragment.py` 里写着「20 个模块」这类字面量（`TOOLKIT_MODULES` 列表长度、`--all` 的帮助文本、README 的功能分组标题与复验说明都会用到）。新增一个模块就全部 +1，**必须手工同步**，没有自动同步机制。
-- 模块数 / 声明数的权威值分别是 `verify.py` 的 `mods` 列表长度和 `AUDIT_DECLS` 长度；README 必须与它们对齐，不要各写各的。
-- 若新模块在 `docs/tooling/COMMUNITY_TOOLS_CATALOG.md` / `docs/tooling/TOOLKIT_GUIDE.md` 里有对应叙事（吸收社区来源时通常有），同步补一行引用链。
+- **禁止在文档里写死模块总数 / 声明总数 / 示例总数**：不要在 `README.md`、`ATTRIBUTION.md`、`docs/tooling/TOOLKIT_GUIDE.md`、`docs/tooling/COMMUNITY_TOOLS_CATALOG.md` 里添加或手工递增「N 个模块」「M 条声明」「K 个示例」等硬编码字面量，也不必为此改动无关导航文档，以大幅降低并发 PR 冲突。真实总数以 `lean/GoldbachCircleToolkit/`、`verify.py` 与 `docs/tool_catalog.json` 为单一事实源（SSOT）。
+- `scripts/to_delivery_fragment.py` 与 `verify.py` 会自动扫描 `lean/GoldbachCircleToolkit/*.lean`，无需手工维护模块名单；`verify.py` 还会自动枚举并审计每个模块的全部公开声明，无需手工维护声明名单。
+- `README.md` 模块清单条目为可选补充；如需在 `README.md` 介绍新模块，请使用无硬编码总数的描述。
 
 ### 4.2 模块本体要求
 

@@ -10,7 +10,7 @@
 
 ## 本仓 M17–M19 社区工具纯 Mathlib 吸收总表（来源与解决问题一目了然）
 
-为方便社区直接零依赖复用，本仓已将 11 项高价值社区证明与工具提炼、一般化并独立重构进三个纯 Mathlib 模块（**0 社区依赖，全部通过 `verify.py` 275/275 三公理审计与 `to_delivery_fragment.py` 22/22 `local_check_proof` 守卫**）：
+为方便社区直接零依赖复用，本仓已将 11 项高价值社区证明与工具提炼、一般化并独立重构进纯 Mathlib 模块（**0 社区依赖，全量通过 `verify.py` 三公理审计与 `to_delivery_fragment.py` 上游 `local_check_proof` 守卫**）：
 
 | 本仓纯 Mathlib 模块 | 核心吸收工具 / 公开声明 | 上游来源（模块 / PR / 讨论 / 作者） | 核心解决什么问题 |
 | :--- | :--- | :--- | :--- |
@@ -144,22 +144,31 @@
 | **Cut 图审计 / 无用前提拒绝 / 顾问式等价 Lint / 证书契约** | `@LarrySue` (PR `#6657`) / `@takomitkm` (PR `#6662`/`#6665`) / `@lyl7780` (PR `#6626`) | de Bruijn 扫描拒斥无用前提 `reduce-waste`；只读 SQLite Cut 图审计；跨文本命题等价提示；窗口区间证书生成器与格式契约 | 🟡 Open PR |
 | **`lean-prune-tools`** | `@Visio-Vanitas` · [`Visio-Vanitas/lean-prune-tools`](https://github.com/Visio-Vanitas/lean-prune-tools) | 零依赖 Python + `Init`-only 正确性证明的 `.olean` 常量图死模块剪枝器（`olean-prune`），以及毫秒级 SQLite 模块导入图索引与依赖环检查器（`import-index`） | 📦 外部仓公开 |
 | **`goldbach-agent`** | `@wufangsihan-bit` · [`wufangsihan-bit/goldbach-agent`](https://github.com/wufangsihan-bit/goldbach-agent) | 面向无本地 Lean 算力设备的 8 站猎手、空真前提检测器（`vacdet.py`）、批量 tactic hammer 与基于 GitHub Actions 的远程 Lean 40 秒编译流水线 | 📦 外部仓公开 |
-| **本仓工程脚本套件（`scripts/` + `verify.py`）** | 本仓独立原创（[`scripts/`](../../scripts/)） | `build_grh_stub.py`（本地 GRH 轻量编译桩，从分钟级提速至 10–25 秒）、`compile_fast.py`、`assemble_module.py`、`verify_full_mathlib.py`、`check_guards.py`、`scan_open_gaps.py`、`to_delivery_fragment.py`（22/22 模块过上游 `local_check_proof`）、`verify.py`（275/275 三公理审计） | ✅ 本仓全通 |
+| **本仓工程脚本套件（`scripts/` + `verify.py`）** | 本仓独立原创（[`scripts/`](../../scripts/)） | `build_grh_stub.py`（本地 GRH 轻量编译桩，从分钟级提速至 10–25 秒）、`compile_fast.py`、`assemble_module.py`、`verify_full_mathlib.py`、`check_guards.py`、`scan_open_gaps.py`、`to_delivery_fragment.py`（全部纯 Mathlib 模块过上游 `local_check_proof`）、`verify.py`（全量三公理审计） | ✅ 本仓全通 |
 
 ---
 
 ## 与本仓模块的功能互补速查表
 
-| 你手头的子问题 | 优先直接用本仓纯 Mathlib 模块（0 外部依赖，22/22 过 `local_check_proof`） | 再视情况配合社区工具模块 |
+| 你手头的子问题 | 优先直接用本仓纯 Mathlib 模块（0 外部依赖，全量过 `local_check_proof`） | 再视情况配合社区工具模块 |
 | :--- | :--- | :--- |
+| 固定目标余数类的有序和表示数二阶矩 | `ResidueSecondMomentKit` （两个差值相反，首坐标余数互补） | 可用于任意两个有限整数集合 |
+| 混合进位制取模和表示数 | `MixedRadixRepresentationKit`（逐位权重、低位固定、无进位矩分解） | 支持任意交换半环系数 |
+| 分层剩余类容量、仿射格点加性表示与 `Nat.nth` 平衡匹配 | `ResidueCapacityMatchingKit`（安全扩展、双模避让、多尺度表示总装、补集无穷性与序统计跨界比值收敛） | 提炼推广自 `Ghuffy1/erdos-1145`，适用于加性补集与稀疏基构造 |
+| 有限二次映射的平方根或碰撞数 | `FiniteQuadraticFibersKit`（奇平方自由模数、素数幂和高斯和能量） | 不要求整个余数环为域 |
 | 弱哥猜 `1+1+1` 接入 GRH 或对接 $4\times 10^{18}$ | `scripts/build_grh_stub.py`（本地秒编） | `Migrated/Adapter/{GRH,SmallEvenInputBinaryGoldbach}.lean`、`calr3/ternary-goldbach`、`PR #7068` |
 | 主弧精确分解、Ramanujan 和与局部模型转移 | `FareySobolevKit`、`PrescribedResiduePacketsAC`、`CongruenceVarianceCircleKit` | 官方主干 26 模块（`MajorArcRamanujanExpansion`、`MajorArcModelTransfer`） |
 | 次弧 Vinogradov 倒数和 / Kloosterman 色散 / 振荡积分与平滑核 | `AnalyticTricksKit`、`VinogradovReciprocalKit`、`FejerSamplingKit`、`PlancherelMellinPrimeKit`、`KloostermanDispersionKit`、`OscillatoryIntegralSmoothingKit`（M19：VdC + 三角核 Mellin + Type-II 近邻质量） | `Type2*` 七模块簇（若攻 Type-II `(2,3)` 格）、`TwistedPrimeSumGRH`（若需 GRH 点态扭曲素数和） |
 | 轮模筛法、Selberg 筛权恒等式与指定剩余类 | `SelbergSieveWheelKit`（M17：Selberg 奇无平方恒等式 + 任意无平方轮模 CRT 界）、`ArithProgCircleKit`、`FiberGaussCircleKit`、`PrescribedResiduePacketsAC` | `SelbergTwinG1Lower`、`GsfLogPowerLower`、`PrimeHarmonicAsymptotic`、`LocalizedPrimeWeightExtraction` |
-| Linnik 幂和重数、$K$-移位桥、零对角 Parseval 与次弧带符号优控 | `SelbergSieveWheelKit`（M17：任意底数幂和重数 + 6 幂 `77,760` + 精确 $K$ 项二幂拆分与短区间/有限 Goldbach 桥）、`LinnikZeroDiagMajorantKit`、`FejerSamplingKit` | 主干具体 $K=11/12$ 实例模块 |
+| Linnik 幂和重数、$K$-移位桥、零对角 Parseval 与次弧带符号优控 | `SelbergSieveWheelKit`（M17：任意底数幂和重数 + 6 幂 `77,760` + 精确 $K$ 项二幂拆分与短区间/有限 Goldbach 桥）、`LinnikZeroDiagMajorantKit`、`LinnikMechanism2Mod3Kit`、`FejerSamplingKit` | 主干具体 $K=11/12$ 实例模块 |
 | 多项式 6/8 阶矩、障碍判定、重因子剥离与全次数 Weyl–Hua | `PolynomialMomentBarrierKit`、`QuadraticStructuralDecompKit`、`PolynomialEnergyKit`、`WeylDifferencingHuaKit` | `Hua/HughesWooleyCubicEighthMoment`、`MomentLadder`、`FourDistinctBlockSpectrum` |
-| 显式 $\psi/\theta/\text{Mertens}$ 极限收口、阶跃端点与缺失类 Fourier 峰值 | `ExplicitChebyshevMertensKit`（M18：$\psi-\theta$ + Schoenfeld $\theta$ + Mertens 零广义积分极限收口 + 严格/闭阶跃端点 + 加权缺失类 Fourier 峰值）、`PlancherelMellinPrimeKit` | `COH2357/goldbach-094-cert`（$[10^{12},10^{19}]$ 数值壁垒）、`CenteredBVSubHalf`、`CenteredTriangleReduction`、`ShortWindowImprovedDensity` |
+| 显式 $\psi/\theta/\text{Mertens}$ 极限收口、阶跃端点与缺失类 Fourier 峰值 | `ExplicitChebyshevMertensKit`（M18：$\psi-\theta$ + Schoenfeld $\theta$ + Mertens 零广义积分极限收口 + 严格/闭阶跃端点 + 加权缺失类 Fourier 峰值）、`ChebyshevKernelSieveKit`（M22：64-bit $\log$ 网格 + SWAR/256-格矩 + 打包多项式 + `CTree` 512-叶寻址 + 模 30 轮筛 + 房顶守卫）、`PlancherelMellinPrimeKit` | `COH2357/goldbach-094-cert`（$[10^{12},10^{19}]$ 数值壁垒）、`CenteredBVSubHalf`、`CenteredTriangleReduction`、`ShortWindowImprovedDensity` |
 | 多 Agent 攻坚、编译加速与提交前零失误质检 | `scripts/build_grh_stub.py`、`compile_fast.py`、`verify_full_mathlib.py`、`check_guards.py`、`to_delivery_fragment.py` | `goldbach-proof-teams`（PR `#7124`/`#7144`/`#7243`）、`WESSELL0` 回放预算评估、`lean-prune-tools` |
+| **Linnik 二幂移位** | **Linnik `K=11/12` 全段桥接族 + 本仓 `SelbergSieveWheelKit` / `LinnikZeroDiagMajorantKit` / `LinnikMechanism2Mod3Kit`** | `@RagdollSandrone`、`@cjxh21`、`@Ushuaia05`、`@mattsu2020`、`@baoxliu`（主干 `3f0615adc`）、本仓 [`SelbergSieveWheelKit.lean`](../../lean/GoldbachCircleToolkit/SelbergSieveWheelKit.lean) / [`LinnikZeroDiagMajorantKit.lean`](../../lean/GoldbachCircleToolkit/LinnikZeroDiagMajorantKit.lean) & `@msqiqi10` [`LinnikMechanism2Mod3Kit.lean`](../../lean/GoldbachCircleToolkit/LinnikMechanism2Mod3Kit.lean) | 精确 $K$ 项二幂拆分、短区间素数定理与有限 Goldbach → Linnik $K$-移位桥（已一般化至任意 $K$ 并重构入本仓 M17）；叠加偶/奇二幂单一项零对角 Parseval、带符号 `L² + Re(H)` 次弧优控桥、Mechanism 2 四次二幂对角计数（`2L²-L`）与带符号 Parseval 上界筛接入、立方单位根模 3 加权 4/6 阶矩恒等式与下界 | **0** | ✅ 主干 / ✅ 本仓全通 |
+| 轮模筛法、Selberg 筛权恒等式、大值对偶与 Rankin 光滑数 | `SelbergSieveWheelKit`（M17：Selberg 奇无平方恒等式 + 任意无平方轮模 CRT 界）、`LargeValuesRankinSieveKit`（M23：Halász–Montgomery 大值对偶 + Boas–Bellman + Rankin $\Psi(X,y)$ 与调和窗对数界）、`ArithProgCircleKit`、`FiberGaussCircleKit`、`PrescribedResiduePacketsAC` | `SelbergTwinG1Lower`、`GsfLogPowerLower`、`PrimeHarmonicAsymptotic`、`LocalizedPrimeWeightExtraction` |
+| 有限表示数中有多少个超过指定阈值 | `FiniteCoverageKit`（一阶和二阶矩下界、非零支集的取等条件） | 可对固定余数类或有限候选窗口使用 |
+| 固定余数类的带权高阶表示数矩或取模错位 | `ResidueCrossMomentKit`（差向量分组、非零位移改写） | 可对不同的有限素数窗口赋不同权 |
+| 陪集取样后哪些频率叠加，以及有限循环卷积的截断误差 | `FiniteCosetSpectralKit`（精确交叉矩、能量界、截断误差） | 不需要假设模数为素数 |
 
 ---
 

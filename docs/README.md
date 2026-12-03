@@ -15,6 +15,8 @@
 | [`tooling/TOOLKIT_GUIDE.md`](./tooling/TOOLKIT_GUIDE.md) | 6 大研究场景的工具选型决策树、实操手册与避坑清单。 |
 | [`tooling/COMMUNITY_TOOLS_CATALOG.md`](./tooling/COMMUNITY_TOOLS_CATALOG.md) | 上游与社区工具分类总目录（只做导航索引，不拷贝第三方源码）。 |
 | [`tooling/WINDOWS_WORKFLOW.md`](./tooling/WINDOWS_WORKFLOW.md) | Windows / PowerShell 本地工作流：代理断流、工作区复用、提交前检查。 |
+| [`tooling/DECENTRALIZED_VERIFICATION_SPEC.md`](./tooling/DECENTRALIZED_VERIFICATION_SPEC.md) | 沙箱化分布式增量 Lean 内核验真与 RFC 6962 透明账本（STH + 一致性证明）规范。 |
+| [`tooling/RANKING_SNAPSHOT.md`](./tooling/RANKING_SNAPSHOT.md) | 周期性 S–D 客观引用快照与模块效用评估规范（配套 `scripts/snapshot_rankings.py`）。 |
 | [`tool_catalog.json`](./tool_catalog.json) | 离线工具目录（`schema_version: 1`），机器可读的单一事实源；由 `scripts/tool_catalog.py` 查询。 |
 
 ## 二、研究 / 做题（本目录）
@@ -31,6 +33,7 @@
 | [`TASK_VERDICT_CHECKLIST.md`](./TASK_VERDICT_CHECKLIST.md) | 声明冻结、验真与任务裁决检查表。 |
 | [`TWISTED_PRIME_SUMS.md`](./TWISTED_PRIME_SUMS.md) | GRH 扭曲素数和的声明、调用范例与适用条件（配套 [`tool_catalog.json`](./tool_catalog.json) 与 [`twisted_prime_sums_api.json`](./twisted_prime_sums_api.json)）。 |
 | [`MAJOR_ARCS_GRH.md`](./MAJOR_ARCS_GRH.md) | GRH 主弧积分工具说明：任意有界权、二元主项与已知局限。 |
+| [`PARITY_BARRIERS_AND_2026_ROUTES.md`](./PARITY_BARRIERS_AND_2026_ROUTES.md) | 哥德巴赫 52 条受阻路线排雷图谱、2026 加权伸缩图余因子符号脱耦机制与候选靶点指南（配套 [`route_barriers_2026.json`](./route_barriers_2026.json) 与 `scripts/route_barriers.py`）。 |
 | [`attempts/`](./attempts/README.md) | 平台任务尝试记录：命题原文、已有弹药、尝试路径与定量负结果。 |
 | [`discussions/`](./discussions/) | 讨论草稿（A/B/C 方案，供公开讨论与 RFC 引用）。 |
 
