@@ -78,6 +78,7 @@ import GoldbachCircleToolkit.FiniteBlockAnchorKit
 import GoldbachCircleToolkit.ChebyshevKernelSieveKit
 import GoldbachCircleToolkit.LinnikMechanism2Mod3Kit
 import GoldbachCircleToolkit.DepthConservationKit
+import GoldbachCircleToolkit.ComplementaryDivisorSumKit
 import GoldbachCircleToolkit.PadicOrbitIndexKit
 import GoldbachCircleToolkit.ArithmeticDivisorConstantsKit
 import GoldbachCircleToolkit.DirichletMomentParityReductionKit
@@ -802,6 +803,13 @@ theorem linnikMechanism2Mod3Demo (L : ℕ) (x y : ℂ) :
         9 * ‖x‖ ^ 4 * ‖y‖ ^ 2 + 9 * ‖x‖ ^ 2 * ‖y‖ ^ 4) ≤
         mod3Moment 3 x y :=
   ⟨dyadicQuadDiag_card L, mod3Moment_two_ge x y, mod3Moment_three_ge x y⟩
+
+/-- Count factor pairs above a strict divisor cutoff by summing the number of
+eligible multiples of each cofactor. This also applies when `lo = 0`. -/
+theorem complementaryDivisorCountDemo (lo hi D : ℕ) :
+    (∑ n ∈ Finset.Ico lo hi, (n.divisorsAntidiagonal.filter (fun dk => D < dk.1)).card) =
+      ∑ k ∈ Finset.Ico 1 hi, ((Finset.Ico lo hi).filter (fun n => k ∣ n ∧ D * k < n)).card := by
+  simpa using GoldbachCircleToolkit.sum_Ico_divisorsAntidiagonal_tail lo hi D (fun _ _ => (1 : ℕ))
 
 /-- A squarefree product of three distinct primes has zero full logarithmic-depth
 signed divisor sum.  Equivalently, the mixed third difference of its prime logs
