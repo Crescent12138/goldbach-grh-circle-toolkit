@@ -12,6 +12,7 @@
 | [`REVIEW_KIT.md`](./REVIEW_KIT.md) | PR 审阅工具 `scripts/review_pr.py`：检查项、沙箱要求、回执与决定的含义。 |
 | [`COMMUNITY_TOOLS_CATALOG.md`](./COMMUNITY_TOOLS_CATALOG.md) | 上游与社区工具分类总目录（只做导航索引与互补选型对照，不拷贝第三方源码；归属见 [`ATTRIBUTION.md`](../../ATTRIBUTION.md)）。 |
 | [`WINDOWS_WORKFLOW.md`](./WINDOWS_WORKFLOW.md) | Windows + PowerShell 本地工作流：代理 / HTTP2 断流、工作区复用、提交前两道本地检查。 |
+| [`DECENTRALIZED_VERIFICATION_SPEC.md`](./DECENTRALIZED_VERIFICATION_SPEC.md) | 沙箱化分布式增量 Lean 内核验真与透明账本协议（强制离线沙箱、`loadExts := false`、`allowed_signers` 与 STH 一致性证明）。 |
 
 ## 2. 工具目录（单一事实源）
 
