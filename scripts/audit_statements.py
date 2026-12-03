@@ -974,12 +974,6 @@ def cmd_repo(args):
     root = Path(args.root)
     gaps_path = root / "research" / "gaps.json"
     conjectures = root / "lean" / "Conjectures"
-    if not (gaps_path.is_file() or conjectures.is_dir()):
-        raise SystemExit(
-            "ERROR: repo mode expects an upstream goldbach-proofs checkout "
-            f"(found neither research/gaps.json nor lean/Conjectures/ under {root}).\n"
-            f"For goldbach-grh-circle-toolkit, use: audit_statements.py toolkit {str(root)!r}"
-        )
     open_ids, plain_to_ids, plain_of = None, defaultdict(list), {}
     if args.tasks:
         data = json.loads(Path(args.tasks).read_text(encoding="utf-8"))
@@ -1003,6 +997,13 @@ def cmd_repo(args):
                 continue
             if isinstance(d, dict) and d.get("id") and isinstance(d.get("statement"), str):
                 details[d["id"]] = d["statement"]
+
+    if not (gaps_path.is_file() or conjectures.is_dir() or details):
+        raise SystemExit(
+            "ERROR: repo mode expects an upstream goldbach-proofs checkout or saved --details records "
+            f"(found neither research/gaps.json nor lean/Conjectures/ under {root}).\n"
+            f"For goldbach-grh-circle-toolkit, run: python scripts/audit_statements.py toolkit {str(root)!r}"
+        )
 
     records = []
     for tid, stmt in sorted(details.items()):

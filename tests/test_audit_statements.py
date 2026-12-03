@@ -285,6 +285,23 @@ class VacuousRangeTests(unittest.TestCase):
 
 
 class RepoMappingTests(unittest.TestCase):
+    def test_details_only_audit_requires_a_saved_record(self):
+        import json
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            det = root / "details"
+            det.mkdir()
+            args = ["repo", str(root), "--details", str(det)]
+            with self.assertRaisesRegex(SystemExit, "repo mode expects an upstream.*"):
+                A.main(args)
+            (det / "T1.json").write_text(json.dumps({"id": "T1", "statement": "True"}), encoding="utf-8")
+            output = io.StringIO()
+            with contextlib.redirect_stdout(output):
+                self.assertEqual(A.main(args), 0)
+            self.assertIn("Statements scanned: 1", output.getvalue())
+
     def test_shared_wording_is_not_matched_to_a_task(self):
         import json
         import tempfile
