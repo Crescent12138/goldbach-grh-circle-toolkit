@@ -2,6 +2,12 @@
 Copyright (c) 2026 Goldbach Proofs Third-Party Resources Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 
+Portions adapted from OpenAI's openai/math, lean/OAI/NumberTheory/PrimeGaps (modules
+`DirichletGrowth` and `MellinSmoothing`, revision f5702854040e97fa7675c21ba37a9608f5f92dd3),
+Apache License 2.0. This file is a modified version: selected declarations, reorganized,
+renamed and generalized, not a copy of the upstream files. The list of changes is in
+docs/attribution.d/RegularizedLSeriesMellinKit.md.
+
 L1/L2 pure-Mathlib toolkit: regularized continuation of Dirichlet series past `Re s = 1`,
 Mellin tail integrals and the Riesz-mean inverse Mellin formula.
 
