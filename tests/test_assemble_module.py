@@ -166,6 +166,19 @@ class CliTest(unittest.TestCase):
             self.assertIn("import Foo", text)
             self.assertTrue(text.rstrip().endswith("theorem done : True := trivial"))
 
+    def test_cli_rejects_an_unpaired_statement_hash_option(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            base = root / "Base.lean"
+            base.write_text("theorem demo : True := trivial\n", encoding="utf-8")
+            out = root / "Final.lean"
+            for flag, value in (("--check-stmt-file", str(base)), ("--expected-sha256", "0" * 64)):
+                with self.subTest(flag=flag):
+                    proc = self.run_cli("--base", str(base), "--out", str(out), flag, value, cwd=root)
+                    self.assertEqual(proc.returncode, 2, proc.stderr)
+                    self.assertIn("--check-stmt-file and --expected-sha256 must be used together", proc.stderr)
+                    self.assertFalse(out.exists())
+
     def test_cli_verifies_statement_sha256(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -183,6 +196,9 @@ class CliTest(unittest.TestCase):
             )
             self.assertEqual(ok.returncode, 0, ok.stderr)
             self.assertIn("Statement SHA-256 verified", ok.stdout)
+            self.assertIn("reference file only", ok.stdout)
+            self.assertIn("checklemma", ok.stdout)
+            self.assertNotIn("theorem target", out.read_text(encoding="utf-8"))
             bad = self.run_cli(
                 "--base", str(root / "Base.lean"),
                 "--check-stmt-file", str(stmt),
