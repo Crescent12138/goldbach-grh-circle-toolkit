@@ -352,6 +352,104 @@ class CiPrGateTest(unittest.TestCase):
             ])
             self.assertEqual(rc, 1)
 
+    def test_find_case_collisions_positive_and_negative(self) -> None:
+        self.assertEqual(
+            G.find_case_collisions([
+                "docs/catalog.d/alpha.json",
+                "docs/catalog.d/beta.json",
+                "docs/sub/a.md",
+                "docs/sub/b.md",
+            ]),
+            [],
+        )
+        # File vs file
+        self.assertEqual(
+            G.find_case_collisions([
+                "docs/catalog.d/TRIANGULAR_MOBIUS_PROFILES.json",
+                "docs/catalog.d/triangular_mobius_profiles.json",
+                "README.md",
+            ]),
+            [
+                (
+                    "docs/catalog.d/TRIANGULAR_MOBIUS_PROFILES.json",
+                    "docs/catalog.d/triangular_mobius_profiles.json",
+                )
+            ],
+        )
+        # File vs ancestor directory (different casing)
+        self.assertEqual(
+            G.find_case_collisions([
+                "docs/Foo",
+                "docs/foo/bar.md",
+            ]),
+            [("docs/Foo", "docs/foo/bar.md")],
+        )
+        # Ancestor directory vs ancestor directory (different casing)
+        self.assertEqual(
+            G.find_case_collisions([
+                "docs/Foo/a.md",
+                "docs/foo/b.md",
+            ]),
+            [("docs/Foo/a.md", "docs/foo/b.md")],
+        )
+
+    def test_gate1_reports_file_vs_parent_dir_case_collision_from_git_tree(self) -> None:
+        import os
+        import subprocess
+
+        git_exe = shutil.which("git")
+        if not git_exe:
+            self.skipTest("git not available")
+
+        env = dict(
+            os.environ,
+            GIT_CONFIG_COUNT="0",
+            GIT_AUTHOR_NAME="t",
+            GIT_AUTHOR_EMAIL="t@e",
+            GIT_COMMITTER_NAME="t",
+            GIT_COMMITTER_EMAIL="t@e",
+        )
+        with tempfile.TemporaryDirectory() as td:
+            base = Path(td) / "base"
+            pr = Path(td) / "pr"
+            _make_minimal_repo(base)
+            shutil.copytree(base, pr)
+
+            # Initialize a Git repo in `pr` and commit a Git tree that contains both
+            # file `docs/Foo` and `docs/foo/bar.md` (same folded directory entry) via
+            # pure Git index plumbing so this test works on Windows/macOS and Linux alike.
+            subprocess.run([git_exe, "init", "-b", "main", str(pr)], check=True, env=env, capture_output=True)
+            subprocess.run([git_exe, "-C", str(pr), "config", "core.autocrlf", "false"], check=True, env=env)
+            subprocess.run([git_exe, "-C", str(pr), "add", "."], check=True, env=env)
+            blob = subprocess.check_output(
+                [git_exe, "-C", str(pr), "hash-object", "-w", "--stdin"],
+                input=b"# note\n",
+                env=env,
+            ).decode("utf-8").strip()
+            subprocess.run(
+                [git_exe, "-C", str(pr), "update-index", "--add", "--cacheinfo", f"100644,{blob},docs/Foo"],
+                check=True,
+                env=env,
+            )
+            subprocess.run(
+                [git_exe, "-C", str(pr), "update-index", "--add", "--cacheinfo", f"100644,{blob},docs/foo/bar.md"],
+                check=True,
+                env=env,
+            )
+            tree = subprocess.check_output([git_exe, "-C", str(pr), "write-tree"], env=env).decode("utf-8").strip()
+            commit = subprocess.check_output(
+                [git_exe, "-C", str(pr), "commit-tree", tree, "-m", "file-vs-parent-dir collision"],
+                env=env,
+            ).decode("utf-8").strip()
+            subprocess.run([git_exe, "-C", str(pr), "update-ref", "HEAD", commit], check=True, env=env)
+
+            g1 = G.run_gate1_static_security(base, pr, [])
+            self.assertEqual(g1["status"], "FAIL")
+            joined = "\n".join(g1["problems"])
+            self.assertIn("[CASE_COLLISION]", joined)
+            self.assertIn("docs/Foo", joined)
+            self.assertIn("docs/foo/bar.md", joined)
+
 
 if __name__ == "__main__":
     unittest.main()

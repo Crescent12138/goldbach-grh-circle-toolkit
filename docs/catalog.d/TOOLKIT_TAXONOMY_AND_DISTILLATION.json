@@ -1,0 +1,11 @@
+{
+  "id": "TOOLKIT_TAXONOMY_AND_DISTILLATION",
+  "kind": "document",
+  "stage": "discover",
+  "summary": "全仓形式化模块 L0-L3 四层选型导览总表与内部探索障碍二次蒸馏卡片库",
+  "path": "docs/TOOLKIT_TAXONOMY_AND_DISTILLATION.md",
+  "references": [
+    "docs/knowledge_distillation_index.json",
+    "scripts/distill_knowledge.py"
+  ]
+}
