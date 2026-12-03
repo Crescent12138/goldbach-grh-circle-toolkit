@@ -27,15 +27,21 @@ Agent 程序入口见[工具目录](docs/tool_catalog.json)与[调用和交接�
 
 | 功能分组 | 本仓模块 | 核心解决什么问题 |
 | :--- | :--- | :--- |
-| **圆法核、采样、振荡积分与平滑核引擎** | `FareySobolevKit`、`AnalyticTricksKit`、`VinogradovReciprocalKit`、`FejerSamplingKit`、`PlancherelMellinPrimeKit`、`OscillatoryIntegralSmoothingKit`、`WindowCorrectionKit` | Farey 剖分、Gallagher–Sobolev 短窗、Kronecker 证伪、指数倾斜 Dirichlet 核、Vinogradov 倒数和、任意测度大筛法、Plancherel/Mellin 与 1 行素数幂修剪；以及**独立解耦的纯 Mathlib van der Corput 一/二阶导数振荡积分检验、三角 Bartlett 平滑核复 Mellin 精确闭式与二次竖直衰减界，以及 Type-II 近对角/近邻除数质量双线性界，并补充**任意子窗口上 von Mangoldt 权与素数权之差的 $4\sqrt{n}(\log n)^2$ 修正** |
-| **指定剩余类、纤维、Kloosterman 与跨模色散圆法** | `ArithProgCircleKit`、`FiberGaussCircleKit`、`PrescribedResiduePacketsAC`、`CongruenceVarianceCircleKit`、`KloostermanDispersionKit`、`WeilDispersionKit` | 同余类一致 Vaughan Type-I、无互素假设纤维 Plancherel 与 $q$-缩放 GRH $N^{1/3}$ 配平、全模互素奇异级数一致下界、主特征纤维 DFT = Ramanujan 和精确恒等式、Hölder–Ramanujan 公式与模 $q$ 次弧 $\sup\times L^1$ 能量/三区间 $(Q, W)$ 配平；显式 Pólya–Vinogradov、Kloosterman 1926 四阶矩与 $2^{1/4}p^{3/4}$ / 无平方因子界、不完全模逆补全界与双线性色散；以及**全域次弧平移提升、指数多项式 $L^4\to L^\infty$ 逐点界、模 $q^2$ 特征陪集精确恒等式、带实频扭曲的仿射不完全 Kloosterman 和补全界、非中心化跨模色散 Cauchy–Schwarz、高 gcd 模对过滤（$\le R^2/G_0$），以及色散误差模型中 $N^{2/7}$、$N^{1/3}$ 与 $N^{2/5}$ 三种范围的实参数配平** |
+| **圆法核、采样、振荡积分、反射与平滑核引擎** | `FareySobolevKit`、`AnalyticTricksKit`、`VinogradovReciprocalKit`、`FejerSamplingKit`、`PlancherelMellinPrimeKit`、`OscillatoryIntegralSmoothingKit`、`WindowCorrectionKit`、`CenteredBilinearReflectionKit` | Farey 剖分、Gallagher–Sobolev 短窗、Kronecker 证伪、指数倾斜 Dirichlet 核、Vinogradov 倒数和、任意测度大筛法、Plancherel/Mellin 与 1 行素数幂修剪；独立解耦的纯 Mathlib van der Corput 一/二阶导数振荡积分检验、三角 Bartlett 平滑核复 Mellin 精确闭式与二次竖直衰减界、Type-II 近对角/近邻除数质量双线性界；任意子窗口 von Mangoldt 与素数权 $4\sqrt{n}(\log n)^2$ 修正；以及**复共轭反射弧带实积分恒等式（$\|J\|=|\operatorname{Re}J|$）、双线性三角和短条带与前缀误差转移，以及无 RH 模 3 中心化条带归约** |
+| **指定剩余类、纤维、Kloosterman 与跨模色散圆法** | `ArithProgCircleKit`、`FiberGaussCircleKit`、`PrescribedResiduePacketsAC`、`CongruenceVarianceCircleKit`、`KloostermanDispersionKit`、`WeilDispersionKit`、`DirichletMomentParityReductionKit` | 同余类一致 Vaughan Type-I、无互素假设纤维 Plancherel 与 $q$-缩放 GRH $N^{1/3}$ 配平、全模互素奇异级数一致下界、主特征纤维 DFT = Ramanujan 和精确恒等式、Hölder–Ramanujan 公式与模 $q$ 次弧 $\sup\times L^1$ 能量/三区间 $(Q, W)$ 配平；显式 Pólya–Vinogradov、Kloosterman 1926 四阶矩与 $2^{1/4}p^{3/4}$ / 无平方因子界、不完全模逆补全界与双线性色散；全域次弧平移提升、指数多项式 $L^4\to L^\infty$ 逐点界、模 $q^2$ 特征陪集、带实频扭曲的仿射不完全 Kloosterman 和补全界、非中心化跨模色散与 $N^{2/7}/N^{1/3}/N^{2/5}$ 配平；以及**奇模 $q'\to 2q'$ Chebyshev AP 免费转移、奇偶 Dirichlet 特征正交与对称窗反对称权消没、素数 Dirichlet 多项式 $2k$ 阶矩 $\le k!(\sum |a_p|^2)^k$、迭代盒核指数衰减及 Ramanujan/GCD 二次尾和与区间计数界** |
 | **固定余数类的表示数二阶矩** | `ResidueSecondMomentKit` | 将同一余数类的平方表示数总量写成相反差值和互补余数的计数乘积。 |
 | **混合进位制的有限表示计数** | `MixedRadixRepresentationKit` | 低位取模、逐位带权表示数及任意阶矩分解。 |
 | **分层剩余类容量、仿射格点表示界与序统计匹配** | `ResidueCapacityMatchingKit` | 分层剩余类安全扩展与重子计数、双模同时相位避让、互素仿射格点表示界与多尺度总装、整除链锚点避让、平衡子集匹配及 `Nat.nth` 序统计跨界与比值收敛（提炼推广自 `Ghuffy1/erdos-1145`）。 |
-| **Selberg 筛权、无平方轮模、Linnik 幂和桥与加性组合** | `SelbergSieveWheelKit`、`LinnikZeroDiagMajorantKit`、`GreedyHittingSet` | 通用无平方乘性卷积与 Selberg 奇无平方筛权精确恒等式、任意无平方轮模容许剩余类 CRT 精确积与 $\varphi(W)^2$ 上界、任意底数有序幂和纤维重数统一界（二进制 6 幂 `77,760`）、精确 $K$ 项二幂拆分与短区间/有限 Goldbach → Linnik $K$-移位桥；偶/奇二幂单一项零对角 Parseval、带符号 `L² + Re(H)` 次弧优控桥、零概率确定性贪心命中集 |
-| **显式 Chebyshev / Mertens 极限收口、阶跃端点与缺失类 Fourier 峰值** | `ExplicitChebyshevMertensKit` | 无条件显式 $\psi(x)-\theta(x)$ 素数幂桥与 Schoenfeld/RH $\theta$-转移、Mertens 精确 Abel 求和 + 相对误差包络 + 零广义积分 $b\to\infty$ 极限收口至 Meissel–Mertens 常数 $M_0$（内置 `c·t/log t` 与 RH 幂次 `c·t^α` 闭式界）、严格/闭阶跃和连续区间有限端点判据，以及任意加权缺失剩余类迫使非零有理 Fourier 峰值 $\ge (\sum w)/(d-1)$ |
-| **高阶矩障碍、通用多项式能量与全次数 Weyl–Hua 引擎** | `PolynomialMomentBarrierKit`、`QuadraticStructuralDecompKit`、`PolynomialEnergyKit`、`WeylDifferencingHuaKit` | 全 $r\ge 2$ 二次黑盒矩 $1/2$ 障碍、贪心重整除纤维剥离、全次数 $\deg P\ge 2$ 差分核与 $E_2/E_3$ 界、纯 Mathlib Eisenstein 整数 $\mathbb{Z}[\omega]$ 范数除数界 $\le 6\tau(M)$、定量移位等差 $E_3$ 与 $q_{\mathrm{res}}$ 精确对冲，以及**全次数 $k\ge 2$ Weyl 差分法、显式 Weyl 次弧指数和界与全次数 Hua 引理** |
-| **冻结陈述垃圾值约定与守卫速查** | `JunkValueKit` | Mathlib 垃圾值约定逐条成定理（发散 `∑'`=0、不可乘 `∏'`=1、不可积 `∫`=0、`deriv`/`logDeriv`、`x/0`、ℕ 截断减法、`sSup`、`toReal`、`riemannZeta 1`、Γ 极点），Li–Liu 谱范数前提无平方可积守卫击穿机制（`unguarded_l2_holds_at_every_scale`）与 `eLpNorm` 守卫形式（`spike_eLpNorm_two`） |
+| **Selberg 筛权、无平方轮模、Linnik 幂和桥、大值对偶与 Rankin 光滑数** | `SelbergSieveWheelKit`、`LinnikZeroDiagMajorantKit`、`LinnikMechanism2Mod3Kit`、`GreedyHittingSet`、`LargeValuesRankinSieveKit` | 通用无平方乘性卷积与 Selberg 奇无平方筛权精确恒等式、任意无平方轮模容许剩余类 CRT 精确积与 $\varphi(W)^2$ 上界、任意底数有序幂和纤维重数统一界（二进制 6 幂 `77,760`）、精确 $K$ 项二幂拆分与短区间/有限 Goldbach → Linnik $K$-移位桥；偶/奇二幂单一项零对角 Parseval、带符号 `L² + Re(H)` 次弧优控桥、Mechanism 2 四次二幂对角精确计数（`2L²-L`）与带符号 Parseval 上界筛接入、立方单位根模 3 奇偶分组加权 4/6 阶矩恒等式与下界、零概率确定性贪心命中集；以及 **Halász–Montgomery / Montgomery–Vaughan 大值对偶与 Boas–Bellman Bessel 不等式、$k$/$2k$ 阶矩与 Chebyshev 尾界、二进壳精确拆分/鸽笼、Rankin $y$-光滑数 $\Psi(X,y)$ 与上尾倒数和 Euler 乘积/指数界、以及调和/素数倒数窗双侧对数界** |
+| **显式 Chebyshev / Mertens、内核轮筛、AP 分块筛与移位截断** | `ExplicitChebyshevMertensKit`、`ChebyshevKernelSieveKit`、`ApBlockSieveTrimKit` | 无条件显式 $\psi(x)-\theta(x)$ 素数幂桥与 Schoenfeld/RH $\theta$-转移、Mertens 精确 Abel 求和 + 相对误差包络 + 零广义积分 $b\to\infty$ 极限收口至 Meissel–Mertens 常数 $M_0$（内置 `c·t/log t` 与 RH 幂次 `c·t^α` 闭式界）、严格/闭阶跃和连续区间有限端点判据、任意加权缺失剩余类迫使非零有理 Fourier 峰值 $\ge (\sum w)/(d-1)$；**64-bit $\log$ 网格、SWAR/256-格矩、$(\mathrm{cnt},\mathrm{wt})$ 打包多项式、`CTree` 512-叶页寻址与模 30 轮筛内核证书引擎**；以及**等差剩余类分块 $\psi$ 增量夹逼、任意可加幺半群精确商值筛删元、真素数幂基数双射与通用阶乘互素素性判据，及二幂移位上带删减与平移素数对单射** |
+| **高阶矩障碍、通用多项式能量、除数/高斯两平方、Hadamard 纤维、经典常数真收敛与关联/无三点共线几何** | `PolynomialMomentBarrierKit`、`QuadraticStructuralDecompKit`、`PolynomialEnergyKit`、`WeylDifferencingHuaKit`、`ArithmeticDivisorConstantsKit`、`IncidenceCollinearityKit` | 全 $r\ge 2$ 二次黑盒矩 $1/2$ 障碍、贪心重整除纤维剥离、全次数 $\deg P\ge 2$ 差分核与 $E_2/E_3$ 界、纯 Mathlib Eisenstein 整数 $\mathbb{Z}[\omega]$ 范数除数界 $\le 6\tau(M)$、定量移位等差 $E_3$ 与 $q_{\mathrm{res}}$ 精确对冲、全次数 $k\ge 2$ Weyl 差分法与 Hua 引理；**显式 $\tau(n)\le C(\delta)n^\delta$、高斯整数精确两平方和界 $r_2(n)\le 4\tau(n)$、Hadamard 四元组对称幂纤维界 $R_4(S,Q,T)\le 12(\tau|K|+\tau|R|+1)$、孪生素数常数 $C_2$ 真可乘性与 $1/2 < C_2 < 7/10$ 及 Meissel–Mertens 素数级数真可和性**；以及**无三点共线 `2n` 上界与 Erdős 模抛物线/Hall 模双曲线下界、Kővári–Sós–Turán `K_{2,t}` / `C_4` 关联界、Sidon 差集界与最小加性能量 $2|A|^2-|A|$** |
+| **冻结陈述垃圾值、LP 弱对偶与装箱几何网络流** | `JunkValueKit`、`LinearProgramPackingDualityKit` | Mathlib 垃圾值约定与守卫速查（发散 `∑'`=0、不可积 `∫`=0、`riemannZeta 1` 等）；以及**有限维 LP 弱对偶与互补松弛、Farkas 不可行证书、有向图散度守恒与严格几何分离排除环流、旋转单位正方形投影宽 $[1,\sqrt{2}]$、轴对齐装箱目标 `2+2W` 及网络最大流最小割弱对偶** |
+| **非阿基米德 $p$-adic 驯分歧扩张、Hensel 提升、循环 DFT 与格指数** | `PadicOrbitIndexKit` | 任意素数 $p$ 与次数 $d\ge 1$ 的完备超度量驯分歧扩张 $\mathbb{Q}_p(\sqrt[d]{p})$ 显式构造（含权重极大范数、完备性、剩余域 $\mathbb{F}_p$ 逼近）、一般 Hensel $1$-单位开方与 $d\mid(p-1)$ 本原单位根提升、任意整环循环 DFT 轨道模式提取、对角 $\mathbb{Z}_p$-格相对指数 $p^{\sum e_i}$ 与夹逼定理，以及超度量 $p$-adic 对数级数收敛性（直接服务 `joshi-abc` 等多台非阿基米德任务） |
+| **有限表示数的覆盖下界** | `FiniteCoverageKit` | 用一阶、二阶矩下界超过指定阈值的整数个数，并刻画非零支集下界的等号条件。 |
+| **窗口分部求和与素数计数桥** | `PartialSummationKit` | 任意两两互素集合的移位倒数和与素数倒数和之差的分部求和恒等式（Li 2026 Lemma 6.1 的有限形式），为窗口计数比较提供可复用桥 |
+| **余数类表示数的交叉矩** | `ResidueCrossMomentKit` | 用整数差向量与余数分组得到任意阶带权交叉矩，并精确分离取模产生的错位项。 |
+| **有限陪集的频率叠加** | `FiniteCosetSpectralKit` | 对限制到同一子群后的频率分组，给出精确交叉矩、能量界、等号条件和循环卷积截断误差。 |
+| **有限域和余数环的平方映射** | `FiniteQuadraticFibersKit` | 平方根纤维、素数幂碰撞计数、二次高斯和的精确能量。 |
 
 ---
 
@@ -130,7 +136,7 @@ Agent 程序入口见[工具目录](docs/tool_catalog.json)与[调用和交接�
 18. **[`lean/GoldbachCircleToolkit/ExplicitChebyshevMertensKit.lean`](./lean/GoldbachCircleToolkit/ExplicitChebyshevMertensKit.lean)**（1,191 行，纯 Mathlib 精简重构与扩展，静态守卫洁净，来源致谢见 `ATTRIBUTION.md`）
     - **无条件 $\psi-\theta$ 素数幂桥与 Schoenfeld/RH $\theta$-转移**（吸收自 `ExplicitPsiSubTheta` / `RhThetaBound`）：`chebPsiSum_eq_chebyshev`、`chebThetaSum_eq_chebyshev`、**`chebyshev_psi_sub_theta_bounds`**（$0 \le \psi-\theta \le (\log 4)\sqrt{x}+2 x^{1/3}\log x$）、`theta_err_le_of_psi_err` 与 **`schoenfeld_theta_transfer`**（零外部 RH 导入）。
     - **Mertens 精确 Abel 求和、相对误差包络与零广义积分 $b\to\infty$ 极限收口**（吸收扩展自 `MertensAbelBridge` `@yanshiqwq` 与 `MertensRHLimit` `@COH2357` `#7128`/`#7174`）：`primeRecipSumIoc_abel_eq`、**`mertens_relative_error_envelope`**、通用极限收口 **`mertens_absolute_limit_closure_of_tendsto`**（仅用有限区间积分与 `Filter.Tendsto` 收口至 Meissel–Mertens 常数 $M_0$），并内置两档即用闭式界：**`mertens_absolute_from_div_log_envelope`**（$|\theta(t)-t|\le c t/\log t \implies \le c(1/\log x_0 + 3/(2\log^2 x_0))$）与 **`mertens_absolute_from_rpow_envelope`**（RH 幂次包络 $|\theta(t)-t|\le c t^\alpha$，$\alpha < 1$）。
-    - **严格/闭阶跃和连续区间有限端点归约**（吸收推广自 `StepSumEndpoints` `@yousizaitianqiong` PR `#7110`）：**`strictSupportSum_bounds_iff_endpoints`**（`(a, b]` 精确充要条件，完备处理 $a\in Q$ 边界）与 **`closedSupportSum_bounds_Icc_of_endpoints`**（`[a, b]` 闭阶跃和充分判据）。
+    - **严格/闭阶跃和连续区间有限端点归约**（吸收推广自 `@yousizaitianqiong` 在上游 PR [`#7110`](https://github.com/CGandGameEngineLearner/goldbach-proofs/pull/7110) 中给出的 [`StrictSumEndpointCriterion`](https://github.com/yousizaitianqiong/goldbach-proofs/blob/3a273ecfc83f5f827733cfedddd5be590232fb5e/lean/Conjectures/Goldbach/StrictSumEndpointCriterion.lean#L118)）：**`strictSupportSum_bounds_iff_endpoints`**（`(a, b]` 精确充要条件，完备处理 $a\in Q$ 边界）与 **`closedSupportSum_bounds_Icc_of_endpoints`**（`[a, b]` 闭阶跃和充分判据）。
     - **缺失剩余类迫使非零有理 Fourier 峰值**（吸收并推广至非负加权自 `MissingResidueFourier` `@ZanyDReam` PR `#7039`）：`missing_residue_class_fourier_l1_lower`、**`missing_residue_class_weighted_fourier_peak`**（任意 $w\ge 0$ 与缺失类 $r\bmod d$ 迫使 $\exists h\in[1,d-1],\; \|\sum w(n)e(hn/d)\| \ge (\sum w)/(d-1)$）与 **`missing_zero_class_fourier_peak_nat`**。
 
 19. **[`lean/GoldbachCircleToolkit/OscillatoryIntegralSmoothingKit.lean`](./lean/GoldbachCircleToolkit/OscillatoryIntegralSmoothingKit.lean)**（1,142 行，纯 Mathlib 精简重构与解耦，静态守卫洁净，来源致谢见 `ATTRIBUTION.md`）
@@ -144,14 +150,18 @@ Agent 程序入口见[工具目录](docs/tool_catalog.json)与[调用和交接�
     - **实频扭曲仿射不完全 Kloosterman 和补全界**：`twistedInvSum`、`twisted_incomplete_inv_sum_eq_dft`、`phase_Ico_norm_le_inv_two_dist`、**`shifted_grid_geom_sum_le`**（任意实频扭曲 $\gamma \in \mathbb{R}$ 与任意可逆步长 `step` 上 $L^1$ 格点和 $\le 2L + q(1+\log q)$）、**`twisted_incomplete_inv_sum_bound`**（对任意完备 Kloosterman 界 $K$ 给出 $(K/q)(2L + q(1+\log q))$），以及直连 `KloostermanDispersionKit` 的零代数几何素数比特化 **`twisted_incomplete_inv_sum_bound_prime`**（$\le 2^{1/4}(2L/p^{1/4} + p^{3/4}(1+\log p))$）。
     - **非中心化跨模色散、高 gcd 过滤与参数配平**：**`uncentered_crossModulus_cauchy_schwarz`**、**`high_gcd_pairs_card_le`**（$\#\{(q_1,q_2)\in[1,R]^2 : \gcd(q_1,q_2) > G_0\} \le R^2/G_0$）、**`kloosterman1926_two_sevenths_margin`**（在 $M_1\le\sqrt N$ 且 $R_0\le N^{2/7}/L^{4/7}$ 时，$M_1R_0^{7/4}/N\le1/L$）与 **`weil_one_third_and_two_fifths_margin`**（在所列范围内分别控制 $M_1R_0^{3/2}/N$ 和 $R_0^{5/2}/N$）。要推出指定剩余类的 Goldbach 例外集定理，还需将素数和的误差估计归约到这些单项式。
 
-21. **[`lean/GoldbachCircleToolkit/WindowCorrectionKit.lean`](./lean/GoldbachCircleToolkit/WindowCorrectionKit.lean)**（224 行，独立原创，纯 Mathlib，静态守卫洁净）
+21. **[`lean/GoldbachCircleToolkit/WindowCorrectionKit.lean`](./lean/GoldbachCircleToolkit/WindowCorrectionKit.lean)**（283 行，原作者 Crescent12138，@wjc1207 增补，纯 Mathlib 依赖闭包，静态守卫洁净）
     - **任意子窗口 von Mangoldt − 素数权修正**：**`window_correction_le`**（$4\le n$、任意 $W\subseteq\{0,\dots,n\}$ 上 $\sum_{m\in W}\Lambda(m)\Lambda(n-m)-\sum_{m\in W}w(m)w(n-m)\le 4\sqrt{n}(\log n)^2$，其中 $w(k)=\log k$ 当 $k$ 为素数、否则 $0$）与窗口冻结版 **`window_correction_ico_le`**（$[n/2,\,n/2+n/8)$ 上常数 $8$）。
+    - **共享中间界与显式桥形式**：**`window_correction_sub_le_two_log_mul_psi_sub_theta`** 将同一差值直接估计为 $2\log n\,(\psi(n)-\theta(n))$；**`window_correction_le_sharp`** 复用同仓 `chebyshev_psi_sub_theta_bounds`，进一步给出 $2\log n\,((\log4)\sqrt n+2n^{1/3}\log n)$。原有 `window_correction_le` 与 `window_correction_ico_le` 的签名保持不变。
     - **方法**：把真素数幂污染权 $f(k)=[\operatorname{IsPrimePow}(k)\wedge\neg\operatorname{Prime}(k)]\,\Lambda(k)$ 逐项拆分（$\Lambda-w=f$），两个窗口和都被全域和 $\sum_{k\le n}f(k)=\psi(n)-\theta(n)\le 2\sqrt{n}\log n$ 优控，故总差 $\le 4\sqrt{n}(\log n)^2$；无任何 Goldbach 输入。比平台 `ProperPowerCorrection` 的 $C\sqrt{n}(\log n)^3$ 少一个 $\log$，并把 `PlancherelMellinPrimeKit.mangoldtConv_le_primePairCount` 的全域修剪局部化到任意子窗口。
 
 22. **[`lean/GoldbachCircleToolkit/JunkValueKit.lean`](./lean/GoldbachCircleToolkit/JunkValueKit.lean)**（186 行，社区贡献 `@JasperHuwww`，纯 Mathlib，静态守卫洁净）
     - **Mathlib 垃圾值约定与守卫形式**：逐条形式化发散 `∑'`=0（`tsum_harmonic`）、不可乘 `∏'`=1（`tprod_of_not_multipliable`）、不可积 `∫`=0（`integral_of_not_integrable`）、`deriv`/`logDeriv`、`x/0`、`log`/`sqrt`、ℕ 截断减法、`sSup`、`toReal`、`riemannZeta 1` 与 Γ 极点；复现 Li–Liu 谱范数前提击穿机制（`spike`、`unguarded_l2_holds_at_every_scale`）并给出 `eLpNorm` 守卫（`spike_eLpNorm_two`）及 4 条“非零值 ⟹ 良定义”引理。
 
-23. **[`lean/Examples.lean`](./lean/Examples.lean)** 与 **[`verify.py`](./verify.py)**（一键全量复验脚本）
+23. **[`lean/GoldbachCircleToolkit/FiniteBlockAnchorKit.lean`](./lean/GoldbachCircleToolkit/FiniteBlockAnchorKit.lean)**（独立贡献，静态守卫洁净）
+    - **F03 有限块锚点证书**：`f03RepairOffsets` 与 **`f03_anchor_prime`** —— 用 18 条 Mathlib Lucas witness（按锚点闭包分层复用，覆盖每个 `p−1` 的全部 ≥1024 素因子）证明四个修复锚 `4·10^18 − {39221, 14649, 8759, 651}` 均为素数。这是把有限哥德巴赫覆盖从 F02 的 `[4·10^18+262146, 4·10^18+524290)` 推进到 `[4·10^18+524290, 4·10^18+786434)` 所缺的大加数半边（小加数由 1032204 宽位图筛给出）。
+
+24. **[`lean/Examples.lean`](./lean/Examples.lean)** 与 **[`verify.py`](./verify.py)**（一键全量复验脚本）
     - 提供端到端可编译调用示例集，覆盖 `lean/GoldbachCircleToolkit/` 下全部纯 Mathlib 模块。
     - `verify.py` 自动发现并编译全部纯 Mathlib 模块与 `Examples.lean` 至临时目录、校验严格 LF 行尾，并对自动枚举的全部公开声明逐条执行 `#print axioms` 严格白名单审计（仅允许 `[propext, Classical.choice, Quot.sound]`）。
 
@@ -175,6 +185,98 @@ Agent 程序入口见[工具目录](docs/tool_catalog.json)与[调用和交接�
 - **互素仿射格点、整除链锚点与多尺度表示界**：`affineGrid_residueCap`、`affineGrid_param_injective`、`affineGrid_disjoint_of_avoid`、`scaleQuotientSum_mul_le`、`exists_avoiding_anchor`、`coprime_linear_decomp`、`natSumReprs_coprime_affineGrids_card_le`、`eligible_scales_card_le`、`multiscale_reprs_card_le`、`compl_infinite_of_setSumReprs_bounded` 与 `setSumReprs_union_finset_card_le`。
 - **平衡局部-全局匹配与 `Nat.nth` 序统计收敛**：`exists_balanced_subsets`、`floorQuotientFiber_card_le`、`pairDisjointFinsets_rel`、`pairDisjointNatFamilies_rel`、`nth_crossing_of_equiv`、`nth_dist_le_of_equiv_envelope`、`nth_dist_sq_le_of_equiv_sq` 与 `tendsto_ratio_one_of_dist_sq_le`（启发与归属见 [`ATTRIBUTION.md`](./ATTRIBUTION.md)）。
 
+#### **[`lean/GoldbachCircleToolkit/ChebyshevKernelSieveKit.lean`](./lean/GoldbachCircleToolkit/ChebyshevKernelSieveKit.lean)**（2,513 行，独立原创，纯 Mathlib，静态守卫洁净，附专题文档 [`docs/CHEBYSHEV_KERNEL_SIEVE_KIT.md`](./docs/CHEBYSHEV_KERNEL_SIEVE_KIT.md)）
+    - **64-bit 高精度 $\log$ 网格与二次房顶守卫**：`tableCorrect`、`rawBounds_sound`、`rawBounds_gap_le`、`tagOK_sound`、`tightOK_and_gap`、`checkTagRange_sound`、`log_le_tangent`、`log_ge_secant` 与 **`roomCheckExact_sound`**（任意整数比例阈值 $\text{num}/\text{den}$ 的免浮点平方检查）。
+    - **模 30 轮筛与 SWAR / 256-格矩位打包**：`val30_inj`、`val30_coprime_30`、`seed30_testBit`、`pat30Fast_testBit`、`groupAllows_testBit`、`isPrimeFast_of_prime`、`allPrimesCoveredRec_sound`；`swarInv_zero`、`fld_add_no_carry`、`fldDiv_eq_fld`、`swarStep_fast_inv`、`momInv256_zero`、`momStep256_inv`、`digit64Div_eq_digit64`、`repKMul_eq_repK`（专为 `decide +kernel` 下的 GMP 乘法快路径设计）。
+    - **$O(1)$ $(\mathrm{cnt},\mathrm{wt})$ 打包多项式、`CTree` 512-叶寻址与 $\psi(x)$ 纤维下界**：`polySum_cnt_wt_exact`、`digit64_mul_repOnes64`、`abel_sum_identity`、`Piece.eval_merge`、`seek_mkPageTree`、`digit64_seek_page512`、`momStripUpper256_sound`、`cellLogHi_sound`、`sum_vonMangoldt_not_rough_le` 与 **`fiberSum_lower_of_tag`**。
+
+#### **[`lean/GoldbachCircleToolkit/LinnikMechanism2Mod3Kit.lean`](./lean/GoldbachCircleToolkit/LinnikMechanism2Mod3Kit.lean)**（585 行，社区贡献 `@msqiqi10`，纯 Mathlib，静态守卫洁净）
+
+- **二幂相加唯一性与 Mechanism 2 对角精确计数**：`two_pow_add_eq_iff`、`two_pow_shift_add_eq_iff`、**`dyadicQuadDiag_card`**（精确证明 $\#\{(a,b,c,d)\in[0,L)^4 : 2^a+2^b = 2^c+2^d\} = 2L^2 - L$）与 `dyadicQuadDiag_card_le`。
+- **整数移位 Parseval 与 Mechanism 2 四次二幂筛法桥**：`diffCount_zero`、**`integral_normSq_expPoly_mul_phase_int`**、**`integral_normSq_expPoly_mul_normSq_dyadicSq`**（将 $\int_0^1 \|S(\alpha)\|^2 \|G(\alpha)^2\|^2 d\alpha$ 精确拆为对角项 $(2L^2-L)\sum c_n^2$ 与非零差值项），以及 **`integral_normSq_expPoly_mul_normSq_dyadicSq_upper_sieve`**（直连偶移位上界筛函数 `B`）。
+- **立方单位根模 3 奇偶分组加权 4/6 阶矩恒等式与下界**：`omega3_cube`、`omega3_sum_zero`、**`sum_mod3_normSq_eq`**（$\sum_{r<3}\|z_0 + \omega^r z_1\|^2 = 3(\|z_0\|^2+\|z_1\|^2)$）、**`mod3Moment_two_eq`** / **`mod3Moment_three_eq`**（$k=2,3$ 模 3 平均精确抵消交叉奇次项）与下界 **`mod3Moment_two_ge`** / **`mod3Moment_three_ge`**（对应 `#7134` Packet 2 与 `k6_full_modulus_margin.md` 奇偶三点分组）。
+
+#### **[`lean/GoldbachCircleToolkit/DepthConservationKit.lean`](./lean/GoldbachCircleToolkit/DepthConservationKit.lean)**（222 行，@wjc1207，纯 Mathlib，静态守卫洁净）
+
+- **有限交错差分**：`altConst`、`altLinear`、`altBilinear` 及其插入递推、线性二指标零定理与混合三指标零定理。
+- **全对数深度 Möbius 和**：`depthSum`；`squarefree_depthSum_eq_zero_of_three_le_card` 证明平方自由且不同素因子至少三个时 $\sum_{d\mid n}\mu(d)\log(n/d)\log d=0$。这仅是整除深度上的有限恒等式，不对任何固定截断、素数分布或支持率作断言。
+
+#### **[`lean/GoldbachCircleToolkit/PadicOrbitIndexKit.lean`](./lean/GoldbachCircleToolkit/PadicOrbitIndexKit.lean)**（1,341 行，独立原创，纯 Mathlib，静态守卫洁净）
+
+- **超度量与 $p$-adic 嵌入工具**：`ultrametric_norm_sub_le_max`、`ultrametric_norm_add_eq_left`、`ultrametric_norm_finset_sum_le`、`ultrametric_norm_finset_sum_lt`、`ultrametric_norm_tsum_le`、`padicInt_emb_norm_eq`、`padicInt_isUnit_of_norm_sub_lt_one`。
+- **一般 Hensel 提升**：**`padicInt_exists_pow_root_of_one_sub_small`**（任意素数 $p$、$p \nmid m$ 与 $\|u-1\|<1$ 提取单位 $m$ 次根）与 **`padicInt_exists_primitiveRoot`**（任意素数 $p$ 与 $d \mid (p-1)$ 经由 $(\mathbb{Z}/p\mathbb{Z})^\times$ 循环生成元提升至 $\mathbb{Z}_p$ 中本原 $d$ 次单位根）。
+- **循环 DFT 与对角 $\mathbb{Z}_p$-格指数**：`primitiveRoot_geom_sum_eq`、**`primitiveRoot_orbit_dft_proj`**（任意整环/交换代数上轨道模式分离）、**`padicInt_diagSub_index`** / **`padicInt_diag_lattice_relIndex`**（任意单射 $\Phi : \mathbb{Z}_p^n \to+ G$ 下对角子格相对指数精确等于 $p^{\sum e_i}$）与 **`padicInt_lattice_relIndex_sandwich`**。
+- **$p$-adic 对数收敛与一般驯分歧扩张 $\mathbb{Q}_p(\sqrt[d]{p})$**：`ultrametric_log_term_norm_le`、`ultrametric_log_summable`，以及 **`exists_tame_ramified_padic_ext`**（对任意素数 $p$ 与次数 $d \ge 1$ 显式构造完备超度量域 $E = \mathbb{Q}_p[X]/(X^d - p)$，含 `finrank = d`、一致化子 $\pi_0^d = p$、$\|\pi_0\| = p^{-1/d}$ 与剩余域 $\mathbb{F}_p$ 逼近）。
+
+#### **[`lean/GoldbachCircleToolkit/ArithmeticDivisorConstantsKit.lean`](./lean/GoldbachCircleToolkit/ArithmeticDivisorConstantsKit.lean)**（1,073 行，社区贡献 `@msqiqi10`，纯 Mathlib，静态守卫洁净）
+
+- **显式除数亚多项式界**（呼应讨论 `#7418`）：`prime_pow_divisor_div_rpow_le_one`、`prime_pow_divisor_div_rpow_le_const`、**`divisor_card_le_rpow`**（$\forall \delta > 0,\;\exists C > 0,\;\tau(n)\le C n^\delta$）与 **`divisor_card_pow_le_rpow`**（任意幂次 $\tau(n)^m \le C n^\delta$）。
+- **高斯整数精确两平方和计数**（呼应讨论 `#7418`）：`gaussianInt_norm_one_card`、**`gaussianInt_normSet_card_le_four_mul_divisors`**（$\#\{z\in\mathbb{Z}[i] : N(z)=n\}\le 4\tau(n)$）、**`sum_two_squares_pairs_card_le`**（任意 $R\ge 1$ 精确 $\le 4\tau(|R|)$）与无条件全整数版 **`sum_two_squares_pairs_card_le_all`**（$\le 4\tau(|R|)+1$）。
+- **Hadamard 四元组对称幂纤维界**（呼应讨论 `#7418`）：`hadamard_quad_identities`、`hadamard_quad_inj`、`hadamard_triple_card_le_of_ne_zero`（$K\neq 0 \implies \le 8\tau(|K|)$）与完整纤维界 **`hadamard_quad_fibre_card_le`**（$\#\{x\in F : \sum x_i=S, \sum x_i^2=Q, \sum x_i^3=T\}\le 12(\tau(|8T-6SQ+S^3|)+\tau(|4Q-S^2|)+1)$）。
+- **孪生素数常数 $C_2$ 真收敛与 Meissel–Mertens 素数级数真可和性**（呼应讨论 `#7428` / `#7384`）：**`twinPrimeFactor_multipliable`**、**`twinPrimeFactor_primes_multipliable`**（`Nat.Primes` 子类型直连冻结陈述）、**`twinPrimeConstant_pos`**（$C_2 > 0$）、**`twinPrimeConstant_bounds`**（显式 $1/2 < C_2 < 7/10$），以及 **`mertensPrimeSeries_summable`**（证实 $\sum_p (\log(1-1/p)+1/p)$ 绝非 Mathlib 发散垃圾值 `0`）。
+
+#### **[`lean/GoldbachCircleToolkit/DirichletMomentParityReductionKit.lean`](./lean/GoldbachCircleToolkit/DirichletMomentParityReductionKit.lean)**（927 行，社区贡献 `@msqiqi10`，纯 Mathlib，静态守卫洁净）
+
+- **奇模 $q' \to 2q'$ Chebyshev AP 通用转移**（呼应讨论 `#7430`）：`sum_even_vonMangoldt_le_log`、`psiAP_odd_sub_two_mul_bounds` 与 **`psiAP_two_mul_error_of_odd`**（对全部奇模 $q'$ 与 $(a, 2q')=1$ 给出 $|\psi(x; q', a) - x/\varphi(q')| \le E \implies |\psi(x; 2q', a) - x/\varphi(2q')| \le E + \log x$，一次覆盖 $q=6\leftarrow 3, 10\leftarrow 5, 14\leftarrow 7, \dots$）。
+- **奇偶 Dirichlet 特征正交与对称窗反对称权消没**（呼应讨论 `#7436`）：`dirichletChar_eval_neg_one_cases`、**`dirichletChar_odd_orthogonality`**、`evenChar_fourier_eq_zero_of_antisymm`、`oddChar_fourier_reconstruct_of_antisymm` 与 **`oddChar_symmetric_window_vanish`**（对称窗权 $b(r)=f(r)(g(r)-g(N-r))$ 偶特征系数恒零，且在窗外 $n<L$ 处奇特征和精确为零）。
+- **素数 Dirichlet 多项式 $2k$ 阶矩上界**（呼应讨论 `#7436`）：`dirichletChar_orthogonality_coprime`、`dirichletPoly_even_moment_eq_diag`、`prime_tuple_prod_fiber_card_le_factorial` 与 **`prime_dirichletPoly_even_moment_le`**（对任意模 $N \ge 1$、$M^k < N$ 及素数集 $P \subseteq [1, M]$ 严格证 $\frac{1}{\varphi(N)}\sum_{\chi \bmod N}\|\sum_{p\in P} a_p \chi(p)\|^{2k} \le k!(\sum_{p\in P}\|a_p\|^2)^k$）。
+- **迭代盒核指数衰减、Ramanujan/GCD 二次尾和与区间计数**（呼应讨论 `#7436` / `#7427`）：`boxKernel_norm_le`、**`iteratedBoxKernel_exp_decay`**（$h|\operatorname{Im} w| \ge 4 \implies \|((\exp(hw)-1)/(hw))^m\| \le 2^{-m}$）、**`gcd_div_sq_tail_sum_le`**（$\sum_{P < r \le R} \gcd(r,\ell)/r^2 \le 2\tau(\ell)/P$）与 **`gcd_gt_interval_card_le`**（$\#\{n \in [a, a+M) : \gcd(n,\ell) > Y\} \le \tau(\ell)(1 + M/(Y+1))$）。
+
+#### **[`lean/GoldbachCircleToolkit/LargeValuesRankinSieveKit.lean`](./lean/GoldbachCircleToolkit/LargeValuesRankinSieveKit.lean)**（1,060 行，社区贡献 `@msqiqi10`，纯 Mathlib，静态守卫洁净）
+
+- **Halász–Montgomery / Montgomery–Vaughan 大值对偶与 Boas–Bellman 不等式**：`halasz_montgomery_duality_sq`、`halasz_montgomery_large_values`、`halasz_montgomery_offdiag_split`、经典大值计数界 **`halasz_montgomery_card_le`**（$|R| \le A D / (V^2 - A\delta)$）与 Schur 检验 / Boas–Bellman Bessel 不等式 **`boas_bellman_bessel_sq`**。
+- **离散矩到尾排除、Chebyshev 方差尾界与二进壳鸽笼**：`card_large_le_div_moment`、`card_large_complex_sum_le_div_even_moment`、`chebyshev_variance_tail_le`、`card_eq_sum_dyadic_shells`、`exists_dyadic_shell_card_ge`、`sum_le_sum_dyadic_shells`。
+- **Rankin $y$-光滑数技巧（零无穷乘积依赖）与调和/素数倒数窗对数界**：`isSmooth_{one,mul,of_dvd}`、`smooth_rpow_inv_sum_le_euler_prod`、**`rankin_smooth_count_le`**（$\Psi(X,y) \le X^\sigma \prod_{p\le y}(1-p^{-\sigma})^{-1}$）、**`rankin_smooth_tail_reciprocal_le`**（上尾 $A^{\sigma-1}$ 节省）、`smooth_euler_prod_le_exp_sum`、**`rankin_smooth_count_le_exp`**、`harmonic_Ioc_le_log_ratio`、`log_ratio_le_harmonic_Ico`、`harmonic_Icc_le_one_add_log`、`prime_reciprocal_Ioc_le_log_ratio`。
+
+#### **[`lean/GoldbachCircleToolkit/LinearProgramPackingDualityKit.lean`](./lean/GoldbachCircleToolkit/LinearProgramPackingDualityKit.lean)**（519 行，社区贡献 `@msqiqi10`，纯 Mathlib，静态守卫洁净；呼应讨论 `#7434`）
+
+- **有限维 LP 弱对偶、互补松弛与博弈极小极大**：`lp_weak_duality_le`、`lp_weak_duality_eq_iff_complementary_slackness`、`lp_eq_primal_weak_duality`、`lp_farkas_infeasibility`、`zero_sum_game_weak_minimax`。
+- **有向图散度守恒、离散 Green 恒等式与严格分离排环流**：`graphDiv_sum_eq_zero`、`sum_potential_mul_graphDiv`、`no_nonzero_circulation_of_strict_potential`、`graphDiv2D_sum_eq_zero`、`sum_dot_potential_graphDiv2D`、**`no_nonzero_2d_circulation_of_strict_separation`**（严格几何分离排除非零非负环流）与 **`axis_aligned_packing_objective_eq`**（轴对齐装箱对偶目标 `= 2 + 2W`）。
+- **旋转单位正方形投影宽度几何与最大流最小割弱对偶**：`projWidth_symm`、`projWidth_sq_eq`、**`one_le_projWidth`**、**`projWidth_le_sqrt_two`**、`projWidth_self_eq_one`、`projWidth_perp_eq_one`、**`flow_value_le_cut_capacity`**。
+
+#### **[`lean/GoldbachCircleToolkit/IncidenceCollinearityKit.lean`](./lean/GoldbachCircleToolkit/IncidenceCollinearityKit.lean)**（797 行，社区贡献 `@msqiqi10`，纯 Mathlib，静态守卫洁净）
+
+- **无三点共线 `2n` 上界与模圆锥曲线下界**：`collinear2D_{symm_12,symm_23,translate,swap}`、`noThreeCollinear_grid_card_le_two_mul`（$|S| \le 2n$）、一般模抛物线 `modParabola_noThreeCollinear`、Erdős 素数下界 **`erdos_noThreeInLine_prime_lower`**（$|S| = p$）与 Hall 模双曲线 **`modHyperbola_noThreeCollinear`**（$|S| = p - 1$）。
+- **Kővári–Sós–Turán 关联界与 Sidon 加性能量**：`bipartite_double_count_ordered_pairs`、**`kovari_sos_turan_k2t_quadratic`**、**`kovari_sos_turan_c4_free_bound`**（$|E| \le |R| + |L|\sqrt{|R|}$）、**`sidon_Icc_card_bound`**（$|A|(|A|-1) \le 2(N-1)$）、**`additive_energy_ge_fourth_div_sumset`** 与精确最小能量 **`sidon_additive_energy_eq`**（$E(A) = 2|A|^2 - |A|$）。
+
+#### [FiniteCoverageKit](./lean/GoldbachCircleToolkit/FiniteCoverageKit.lean)
+
+- `threshold_coverage_bound` 与 `positive_coverage_bound` 用有限一阶、二阶矩给出覆盖数下界，无需除法。
+- `double_support_slack_eq_pairwise_squares` 将下界余量写成支集上两两差的平方和，`support_bound_eq_iff_constant` 给出等号成立的充要条件。
+
+#### **[`lean/GoldbachCircleToolkit/PartialSummationKit.lean`](./lean/GoldbachCircleToolkit/PartialSummationKit.lean)**（独立原创，纯 Mathlib，静态守卫洁净）
+
+- **窗口分部求和恒等式**：`windowCount`、`primeCount`、**`partial_summation_identity`**；对任意 `A ⊆ [1,n)` 与 `n ≥ 2`，把 `∑_{a∈A} 1/(n-a) − ∑_{p<n} 1/p` 写成边界项加各窗口超额 `(windowCount − primeCount)` 的加权和，权重 `1/(m(m+1))`。
+- **方法**：对每个 `a` 用 `1/(n-a) = 1/(n-1) + ∑_{m=n-a}^{n-2} 1/(m(m+1))` 望远镜求和，再交换求和次序；纯 `Finset` 代数，不依赖素数分布或任何窗口打包假设。
+
+#### [ResidueCrossMomentKit](./lean/GoldbachCircleToolkit/ResidueCrossMomentKit.lean)
+
+- `HigherResidueMoments.cross_moment` 将多组表示数的乘积按差向量和锚点余数分组，允许任意阶和交换半环权。
+- `ResidueAliasing.folded_cross_moment_eq_diagonal_add_alias` 分离整数同点项与模数的非零倍数位移；`folded_cross_moment_eq_diagonal_of_short_support` 给出取模无错位的充分条件。
+
+#### **[`lean/GoldbachCircleToolkit/CenteredBilinearReflectionKit.lean`](./lean/GoldbachCircleToolkit/CenteredBilinearReflectionKit.lean)**（535 行，社区贡献 `@ntzhouhao-code`，纯 Mathlib，静态守卫洁净：无 `"` / `«»` / `%`）
+
+- **共轭反射对称弧带实积分**：`rationalArcSet_reflect_iff`、`arcReflectPhase_reflect`、`realWeightedFourierSum_reflect`、通用定理 **`real_integral_of_conj_reflect`**（任意满足 $f(1-t)=\overline{f(t)}$ 的复函数均满足 $\|\int_0^1 f\|=|\operatorname{Re}\int_0^1 f|$）及任意实权对称弧带特化 **`arcBand_norm_integral_eq_abs_re`**。
+- **双线性三角和短条带、前缀误差转移与无 RH 模 3 归约**：`triangleSum_succ`、`antiDiag_sum_abs_le_energy`、`triangleSum_strip_abs_le`、`centeredMangoldt_energy_le`、**`centeredMangoldt_short_strip_le`**（$N-A\le\log N$ 时无条件 $O(N\log^2 N)$）、`bilinearTriangle_symm`、**`triangleSum_transfer_of_prefix_bound`**、一般模 `q ≥ 1` 非互素 von Mangoldt 质量界 **`nonunit_mangoldt_sum_le`**（$\le \omega(q)\log n$），以及无 RH 模 3 中心化全宽条带转移 **`centeredMangoldt_mod3_strip_transfer`**（误差 $\le [4(\log 4+4)+5]N(\log N+1)$）。
+
+#### **[`lean/GoldbachCircleToolkit/ApBlockSieveTrimKit.lean`](./lean/GoldbachCircleToolkit/ApBlockSieveTrimKit.lean)**（455 行，社区贡献 `@ntzhouhao-code`，纯 Mathlib，静态守卫洁净：无 `"` / `«»` / `%`）
+
+- **等差数列分块 $\psi$ 增量与精确加权商值筛**：**`apPsi_block_step`**（以单块素数个数与真素数幂权重夹逼 $\psi(u;q,a)-\psi(l;q,a)$）、`quotient_sieve_cofactor_iff`、**`quotient_sieve_weighted_step`**（任意 `AddCommMonoid` 权下按素数 $p$ 删合数精确等于扣除商值集 `sieveCofactors` 上的和）。
+- **真素数幂基数双射与通用阶乘互素素性判据**：**`proper_prime_power_census`**（将大区间真素数幂精确双射到各指数短底数区间）、`intervalPrimeCount_add`、**`prime_iff_coprime_factorial`**（任意门槛 $B\ge 1$ 与 $B<n<(B+1)^2$ 上 $n.\text{Prime}\iff \gcd(n, B!)=1$）与 `intervalPrimeCount_eq_coprime_factorial`。
+- **二幂移位上带删减与平移素数对单射**：**`dyadic_band_trim_rpow_budget`**（任意 $K\le 2^c$ 项二幂删去最高 $l/D+c+1$ 阶即得 $N^{(D-1)/(4D)}$ 严格亚四分之一幂节省）、`exists_good_pos_of_bad_mass_lt`、`twice_sum_increasing_eq_offDiag` 与 **`shifted_prime_hits_card_le_pairs`**。
+
+#### [FiniteCosetSpectralKit](./lean/GoldbachCircleToolkit/FiniteCosetSpectralKit.lean)
+
+- `coset_cross_moment` 精确计算有限陪集上的频率混合，`coset_energy_le_multiplicity` 用同一限制对应的最大频率数控制能量。
+- `grouping_deficit` 和 `grouping_eq_iff_const_and_saturated` 刻画分组能量界的余量和等号条件。
+- `convolution_spectral_split` 与 `convolution_spectral_tail_pointwise` 分离并逐点控制有限循环卷积的截断误差。
+
+#### [FiniteQuadraticFibersKit](./lean/GoldbachCircleToolkit/FiniteQuadraticFibersKit.lean)
+
+- `square_fiber_sum_by_signs` 按逐坐标变号分解带权平方纤维，`square_pushforward_energy_le` 给出合并后能量的上界。
+- `root_card_odd_squarefree_nat_filter` 按不同素因子计算平方根数。素数幂的零值与非零情形分别由 `root_card_square_eq_zero` 和 `root_card_square_of_exact_valuation` 处理。
+- `collision_card_odd_prime_pow` 精确计算奇素数幂下平方相同的有序对数，`gauss_energy_radical_finite` 给出有限环上二次高斯和的模平方。
+
 ### B. 工程开发脚本与内部工具书（`scripts/` & `docs/`）
 
 | 文件 | 归属标注 | 核心功能 |
@@ -193,7 +295,7 @@ Agent 程序入口见[工具目录](docs/tool_catalog.json)与[调用和交接�
 | [`scripts/compile_fast.py`](./scripts/compile_fast.py) | 独立原创 | 复用缓存 `LEAN_PATH` 与本地分层 `.olean` 的秒级增量类型检查器。 |
 | [`scripts/verify_full_mathlib.py`](./scripts/verify_full_mathlib.py) | 独立原创 | 提交前模拟 CI 全量 `import Mathlib`、校验严苛 LF 行尾、解析 `#print axioms` 并按白名单拦截非法公理。 |
 | [`scripts/check_guards.py`](./scripts/check_guards.py) | 薄封装脚本独立原创；内部调用上游 `goldbach.py` 与 `outside-guard.mjs` | 一键串行运行 `local_check_proof`、`outside-guard.mjs imports` 与 `outside-guard.mjs closure`（检查 `comm_deps ≤ 16`）。 |
-| [`scripts/audit_statements.py`](./scripts/audit_statements.py) & [`docs/JUNK_VALUES.md`](./docs/JUNK_VALUES.md) & [`lean/GoldbachCircleToolkit/JunkValueKit.lean`](./lean/GoldbachCircleToolkit/JunkValueKit.lean) | 独立原创（`@JasperHuwww`；事件来源见 ATTRIBUTION） | 冻结陈述垃圾值审计：Mathlib 把发散 `∑'`、不可积 `∫`、`riemannZeta 1` 等赋为有限占位值，陈述可因此被“证明”或“证伪”而与数学无关（Li–Liu 谱范数前提反证 96a5ffa5c、Ratios 三题空真结案 #7125）。脚本按 J1–J13/V1–V2/P1 规则审计陈述与证明（V1/V2：量化变量取值范围为空导致的空真）（`repo` 模式覆盖 7,438 条陈述，[2026-12-02 报告](./docs/audits/2026-12-02-junk-value-audit.md)），Lean 速查模块逐条给出约定、击穿机制与守卫形式。 |
+| [`scripts/audit_statements.py`](./scripts/audit_statements.py) & [`docs/JUNK_VALUES.md`](./docs/JUNK_VALUES.md) & [`lean/GoldbachCircleToolkit/JunkValueKit.lean`](./lean/GoldbachCircleToolkit/JunkValueKit.lean) | 独立原创（`@JasperHuwww`；事件来源见 ATTRIBUTION） | 冻结陈述垃圾值审计：Mathlib 把发散 `∑'`、不可积 `∫`、`riemannZeta 1` 等赋为有限占位值，陈述可因此被“证明”或“证伪”而与数学无关（Li–Liu 谱范数前提反证 96a5ffa5c、Ratios 三题空真结案 #7125）。脚本按 J1–J13/V1–V2/P1 规则审计陈述与证明（V1/V2：量化变量取值范围为空导致的空真）。本仓自检用 `python scripts/audit_statements.py toolkit . --fail-on high`。`repo` 模式用于上游 goldbach-proofs，见[上游审计报告（2026-12-02）](./docs/audits/2026-12-02-junk-value-audit.md)，Lean 速查模块逐条给出约定、击穿机制与守卫形式。 |
 | [`scripts/lemma_index.py`](./scripts/lemma_index.py) & [`docs/LEMMA_INDEX.md`](./docs/LEMMA_INDEX.md) | 独立原创（`@JasperHuwww`） | 可导入引理索引：为 goldbach-proofs 主线上 `Conjectures.*` 与 `Main`/`New.*` 的全部公开定理（32893cc96 时 6830 个模块、120525 条）建索引，按常量、文本或名称检索，标注种类（定理/证伪/拆题前提/空真）、RH/GRH 假设、有限区间、导入需回放的源码量与是否进入 GRH 通道、被引用数，并列出同一陈述的全部副本与最常被私有重证的引理。 |
 | [`scripts/assemble_module.py`](./scripts/assemble_module.py) | 独立原创 | 将本地分层开发的多个 `.lean` 模块剥离中间 `import` 合并为严格 LF 单文件，并可选核对目标命题 SHA-256。 |
 | [`scripts/scan_open_gaps.py`](./scripts/scan_open_gaps.py) | 独立原创（读取上游 `gaps.json` 格式） | 扫描本地尚未落地的非 cut 命题，并计算任意社区模块的传递 `Conjectures.*` 依赖闭包大小。 |

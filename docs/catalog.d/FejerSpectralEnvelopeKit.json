@@ -1,0 +1,23 @@
+{
+  "id": "FejerSpectralEnvelopeKit",
+  "kind": "lean",
+  "stage": "explicit-bounds",
+  "summary": "Unnormalized Fejér kernel, Chebyshev-Fejér filter polynomial, scalar envelope, and cross-space Loewner operator envelope with exact Q = J† ∘L J.",
+  "path": "lean/GoldbachCircleToolkit/FejerSpectralEnvelopeKit.lean",
+  "symbols": [
+    "FejerSpectralEnvelope.kernel",
+    "FejerSpectralEnvelope.p",
+    "FejerSpectralEnvelope.scalar_envelope",
+    "FejerSpectralEnvelope.filterOp",
+    "FejerSpectralEnvelope.positiveOp",
+    "FejerSpectralEnvelope.compress",
+    "FejerSpectralEnvelope.operator_envelope"
+  ],
+  "import": "GoldbachCircleToolkit.FejerSpectralEnvelopeKit",
+  "imports": [
+    "Mathlib"
+  ],
+  "references": [
+    "docs/attribution.d/FejerSpectralEnvelopeKit.md"
+  ]
+}

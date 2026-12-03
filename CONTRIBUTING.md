@@ -286,7 +286,7 @@ Harness: deepseek harness 0.2.2-rc5
 4. **跑完第 3 节要求的命令**，把命令、退出码和关键输出贴进 PR 描述（用 `.github/pull_request_template.md` 的清单）。
 5. **不要直接 push `main`、不要 force-push、不要删 `main`。** 全走 PR。
 6. **CI 期望**：`main-guard` 这条检查必须绿。注意 **CI 不编译 Lean**——`verify.py` 要你在本地跑并把命令、退出码与结果贴上来（单模块峰值内存 6–7 GB，见第 2 节）。
-7. **Review**：`.github/CODEOWNERS` 规定全仓改动需要 `@Crescent12138` 批准；有新 push 会作废旧批准（stale approval dismissed）。
+7. **Review**：`.github/CODEOWNERS` 规定改动须由非提交者本人的组织维护者（`@goldbach-proofs-resources/maintainers`）审查批准；有新 push 会作废旧批准（stale approval dismissed）。
 8. 合入方式由维护者决定；被要求 squash 就 squash，不要自己强推。
 
 写 PR 描述的三条底线：贴真实命令与退出码、声明模型/harness、写清归属来源。

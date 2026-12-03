@@ -56,9 +56,10 @@ python3 scripts/audit_statements.py repo /path/to/goldbach-proofs --tasks tasks.
 ```
 
 - `text` scans one statement.
-- `file` scans every theorem statement in a file.
+- `file` scans theorem and lemma statements in the supplied files.
+- `toolkit` scans this repository's `lean/GoldbachCircleToolkit/*.lean`, `lean/TwistedPrimeSumGRH/*.lean`, and `lean/Examples.lean`. Run `python3 scripts/audit_statements.py toolkit . --fail-on high` from this repository's root; the command prints the number of statements scanned.
 - `proofs` finds junk-value lemmas in proofs. Uses inside a `by_contra` or `by_cases` are marked benign; uses in refutations are marked for review. It also flags lemmas that close a statement by refuting its own premise (rule P1).
-- `repo` audits `research/gaps.json`, every cut premise (`Cut*.lean` binders), and every accepted Task/Refute statement and proof. `--tasks` takes the output of `goldbach.py tasks`; `--catalogue` takes the output of `goldbach.py catalogue-status`.
+- `repo` audits an upstream `goldbach-proofs` checkout, including `research/gaps.json`, every cut premise (`Cut*.lean` binders), and every accepted Task/Refute statement and proof. With saved `--details` records it can also audit those records without a checkout. It exits with an error if both checkout markers (`research/gaps.json` and `lean/Conjectures/`) are absent and there are no saved records to scan. `--tasks` takes the output of `goldbach.py tasks`, and `--catalogue` takes the output of `goldbach.py catalogue-status`.
 - Without `--details`, a cut premise is matched to an open task only when its `-- child k en:` wording is unique. Wordings such as "Large range: for every x1 above 1, ..." are reused by up to 15 cuts, so a shared wording is reported separately and never attributed to a task.
 - `fetch` saves the public `/api/task?lemma=ID` record of every listed task, one request per second; run one fetch at a time, since it stops at the first HTTP 429 (rate limit) and a rerun resumes. With `--details`, `repo` scans those exact frozen statements, so every open task is covered. This is the only command that uses the network.
 - `--fail-on high` makes the exit status 1 when a HIGH finding exists, so the auditor can gate statement publication.
@@ -70,7 +71,7 @@ python3 scripts/audit_statements.py repo /path/to/goldbach-proofs --tasks tasks.
 | J3 / J3B | HIGH / MEDIUM | an integral of a ∀-quantified function with no `Continuous`/`Integrable`/`MemLp`/`ContDiff` guard; HIGH when it is a norm bound used as a hypothesis |
 | J4 / J4L | MEDIUM | `deriv`, `fderiv`, `logDeriv` |
 | J5 | LOW / MEDIUM | ζ, `LFunction`, Γ at an argument that may be a pole; MEDIUM for ζ at a parameter sum with no `≠ 1` guard |
-| J6 / J7 | MEDIUM / LOW | cast of a natural-number subtraction or division |
+| J6 / J7 | MEDIUM / LOW | cast of a natural-number subtraction or division. J6 skips a simple `b - a` in the conclusion when the signature declares `a b : ℕ` and directly assumes `a ≤ b` (or `b ≥ a`). It does not infer indirect bounds. |
 | J8, J9 | LOW | division by a term that may vanish; `log`, `sqrt`, real power of a possibly nonpositive argument |
 | J10, J11, J12, J13 | MEDIUM / LOW | `sSup`/`⨆`, `limUnder`/`limsup`, `toReal`/`toNat`, `Classical.choose` |
 | V1 | HIGH | `∃ x1, ∀ x2, x1 ≤ x2 → x2 ≤ C → …` with C fixed before x1 is chosen: x1 = C + 1 empties the range |
@@ -87,7 +88,7 @@ These are not junk values, but the effect is the same: a quantified variable has
 
 Both shapes come from cuts that split "for all large x" into a small range and a large range. The cut is valid, but the small-range premise says nothing. On desk main 9f6ccbb52, 106 accepted Task proofs close a V1 statement (for example `Task1c9940a9a71e7613ac9c5632` takes x1 = 1000) and 42 close a V2 statement. No open task has either shape.
 
-Credit: yanshiqwq proposed the rule in the review of Crescent12138/goldbach-grh-circle-toolkit#110, including the evaluation order that avoids reading exponents as bounds. MarchBeta2087's `tools/check_nonvacuity.py` (CGandGameEngineLearner/goldbach-proofs#7275) checks V2-type bounds over whole modules. V1 covers the existential form, which that check does not.
+Credit: yanshiqwq proposed the rule in the review of goldbach-proofs-resources/goldbach-grh-circle-toolkit#110, including the evaluation order that avoids reading exponents as bounds. MarchBeta2087's `tools/check_nonvacuity.py` (CGandGameEngineLearner/goldbach-proofs#7275) checks V2-type bounds over whole modules. V1 covers the existential form, which that check does not.
 
 ## The Lean cheat sheet
 
