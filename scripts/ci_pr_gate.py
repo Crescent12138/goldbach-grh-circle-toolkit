@@ -1383,6 +1383,20 @@ def _gh_json_with_retry(cmd: list[str], retries: int = 3) -> Any:
     raise RuntimeError(f"gh command failed: {last_err}")
 
 
+def _git_ephemeral_env() -> dict[str, str]:
+    env = os.environ.copy()
+    env.update(
+        {
+            "GIT_CONFIG_COUNT": "0",
+            "GIT_AUTHOR_NAME": "ci-pr-gate",
+            "GIT_AUTHOR_EMAIL": "ci-pr-gate@noreply.local",
+            "GIT_COMMITTER_NAME": "ci-pr-gate",
+            "GIT_COMMITTER_EMAIL": "ci-pr-gate@noreply.local",
+        }
+    )
+    return env
+
+
 def _Synthesize_pr_checkout_commit(repo_root: Path, base_sha: str, head_sha: str) -> tuple[str, str, bool]:
     """Synthesize `(effective_base_sha_for_diff, checkout_sha_for_pr, merge_clean)`.
 
@@ -1394,12 +1408,14 @@ def _Synthesize_pr_checkout_commit(repo_root: Path, base_sha: str, head_sha: str
       `effective_base_sha_for_diff` so stale branches are still classified into their true
       lane rather than appearing to delete newer `main` files.
     """
+    git_env = _git_ephemeral_env()
     mt = subprocess.run(
         ["git", "-C", str(repo_root), "-c", "core.quotepath=false", "merge-tree", "--write-tree", base_sha, head_sha],
         capture_output=True,
         text=True,
         encoding="utf-8",
         errors="replace",
+        env=git_env,
     )
     if mt.returncode == 0:
         tree_oid = mt.stdout.strip().splitlines()[0].strip()
@@ -1408,6 +1424,7 @@ def _Synthesize_pr_checkout_commit(repo_root: Path, base_sha: str, head_sha: str
             capture_output=True,
             text=True,
             check=True,
+            env=git_env,
         )
         return base_sha, ct.stdout.strip(), True
 
@@ -1415,6 +1432,7 @@ def _Synthesize_pr_checkout_commit(repo_root: Path, base_sha: str, head_sha: str
         ["git", "-C", str(repo_root), "merge-base", base_sha, head_sha],
         capture_output=True,
         text=True,
+        env=git_env,
     )
     eff_base = mb.stdout.strip() if mb.returncode == 0 and mb.stdout.strip() else base_sha
     return eff_base, head_sha, False
@@ -1619,6 +1637,7 @@ def scan_open_pr_queue(
             ["git", "-C", str(repo_root), "merge-tree", "--write-tree", acc_tree_commit, sha],
             capture_output=True,
             text=True,
+            env=_git_ephemeral_env(),
         )
         if mt.returncode == 0:
             tree_oid = mt.stdout.strip().splitlines()[0].strip()
@@ -1626,6 +1645,7 @@ def scan_open_pr_queue(
                 ["git", "-C", str(repo_root), "commit-tree", tree_oid, "-p", acc_tree_commit, "-p", sha, "-m", f"sim-{num}"],
                 capture_output=True,
                 text=True,
+                env=_git_ephemeral_env(),
             )
             if ct.returncode == 0:
                 acc_tree_commit = ct.stdout.strip()
