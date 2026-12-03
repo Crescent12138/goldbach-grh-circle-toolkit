@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Goldbach Proofs Third-Party Resources Contributors. All rights reserved.
+Copyright (c) 2026 waw129420-tech. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 
 L1 General Pure-Mathlib Harmonic Analysis Toolkit:
@@ -10,10 +10,11 @@ Sub-Interval `L²` Upper Bounds.
 
 Distilled and generalized from the #1 community high-frequency cluster (`37` independent
 occurrences across `CGandGameEngineLearner/goldbach-proofs`, Apache-2.0, including
-`Conjectures/Goldbach/AlmostAllExceptionDensity.lean`), placed in
+`Conjectures/**` (commit `f2566a035f7d8d52d5a12e28e66f966e8c425e52`)), placed in
 `GoldbachCircleToolkit.ContinuousParseval` with zero external axioms.
 -/
 import Mathlib
+import GoldbachCircleToolkit.FareySobolevKit
 
 open Complex Set MeasureTheory intervalIntegral
 open scoped BigOperators Interval
@@ -25,6 +26,15 @@ namespace GoldbachCircleToolkit.ContinuousParseval
 /-- The standard analytic number theory additive character `e(x) = exp(2πix)`. -/
 noncomputable def eChar (x : ℝ) : ℂ :=
   Complex.exp (2 * (Real.pi : ℂ) * Complex.I * (x : ℂ))
+
+/-- **Bridge to `GoldbachCircleToolkit.phase` (`FareySobolevKit`)**:
+`eChar` is definitionally the same additive character as `GoldbachCircleToolkit.phase`. -/
+theorem eChar_eq_phase : eChar = GoldbachCircleToolkit.phase := by
+  funext x
+  unfold eChar GoldbachCircleToolkit.phase
+  congr 1
+  push_cast
+  ring
 
 lemma eChar_zero : eChar 0 = 1 := by
   simp [eChar]
@@ -147,10 +157,6 @@ lemma continuous_trigPoly (I : Finset ℤ) (w : ℤ → ℂ) : Continuous (trigP
     simp_rw [Finset.sum_insert ha]
     exact (continuous_const.mul (continuous_eChar.comp (continuous_const.mul continuous_id))).add ih
 
-/-- **Continuous Plancherel Identity on `[a, a + 1]`**:
-For any finite integer frequency sets `I, J : Finset ℤ`, complex weights `w, v : ℤ → ℂ`,
-and shift `a : ℝ`,
-`∫ t in a..(a + 1), trigPoly I w t * conj(trigPoly J v t) = ∑ k ∈ I ∩ J, w k * conj(v k)`. -/
 private lemma intervalIntegrable_sum_int {a b : ℝ} (s : Finset ℤ) (f : ℤ → ℝ → ℂ)
     (hf : ∀ k ∈ s, IntervalIntegrable (f k) volume a b) :
     IntervalIntegrable (fun t : ℝ => ∑ k ∈ s, f k t) volume a b := by
@@ -173,6 +179,10 @@ private lemma intervalIntegral_sum_int {a b : ℝ} (s : Finset ℤ) (f : ℤ →
       (intervalIntegrable_sum_int s f fun k hk => hf k (Finset.mem_insert_of_mem hk)),
       ih (fun k hk => hf k (Finset.mem_insert_of_mem hk))]
 
+/-- **Continuous Plancherel Identity on `[a, a + 1]`**:
+For any finite integer frequency sets `I, J : Finset ℤ`, complex weights `w, v : ℤ → ℂ`,
+and shift `a : ℝ`,
+`∫ t in a..(a + 1), trigPoly I w t * conj(trigPoly J v t) = ∑ k ∈ I ∩ J, w k * conj(v k)`. -/
 theorem continuous_plancherel_int_shift (a : ℝ) (I J : Finset ℤ) (w v : ℤ → ℂ) :
     (∫ t : ℝ in a..(a + 1), trigPoly I w t * starRingEnd ℂ (trigPoly J v t)) =
       ∑ k ∈ I ∩ J, w k * starRingEnd ℂ (v k) := by
@@ -357,5 +367,21 @@ theorem continuous_parseval_subinterval_le (a c d : ℝ) (hac : a ≤ c)
       (hcont.intervalIntegrable a d) (hcont.intervalIntegrable d (a + 1))
   have htot := continuous_parseval_int_shift a I w
   linarith
+
+
+/-- **Corollary recovering `GoldbachCircleToolkit.trigPoly_parseval` (`FareySobolevKit`)**:
+Specializing `continuous_parseval_nat` to `I = Finset.range N` at `a = 0` recovers
+`FareySobolevKit.trigPoly_parseval`. -/
+theorem trigPoly_parseval_of_continuous (N : ℕ) (a : ℕ → ℂ) :
+    (∫ t : ℝ in (0 : ℝ)..1, ‖GoldbachCircleToolkit.poly N a t‖ ^ 2) =
+      ∑ k ∈ Finset.range N, ‖a k‖ ^ 2 := by
+  have hpoly : ∀ t : ℝ, GoldbachCircleToolkit.poly N a t =
+      ∑ k ∈ Finset.range N, a k * eChar ((k : ℝ) * t) := by
+    intro t
+    unfold GoldbachCircleToolkit.poly
+    refine Finset.sum_congr rfl fun k _ => ?_
+    rw [← eChar_eq_phase]
+  simp_rw [hpoly]
+  simpa using continuous_parseval_nat (Finset.range N) a
 
 end GoldbachCircleToolkit.ContinuousParseval
