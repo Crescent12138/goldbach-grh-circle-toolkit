@@ -27,7 +27,7 @@
     "ZetaZeroDensityFoundation.neg_riemannZeta_logDeriv_hadamard_unconditional"
   ],
   "references": [
-    "lean/Examples/ZetaFoundationMontgomeryDemo.lean",
-    "docs/attribution.d/ZetaFoundationMontgomeryKit.md"
+    "lean/Examples/ZetaHadamardFoundationDemo.lean",
+    "docs/attribution.d/ZetaMultiplicityHadamardKit.md"
   ]
 }

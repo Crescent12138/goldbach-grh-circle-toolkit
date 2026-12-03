@@ -2,7 +2,7 @@
   "id": "ZetaZeroDensityKit",
   "kind": "lean",
   "stage": "explicit-bounds",
-  "summary": "Riemann ζ 函数 Re(s)=2 下界、Jensen 圆盘几何、一阶 Euler–Maclaurin 公式、整函数 ξ(s) 及无条件局部 O(log T) 与全局 O(T log T) 零点密度界",
+  "summary": "Riemann ζ 函数 Re(s)=2 下界、Jensen 圆盘几何、一阶 Euler–Maclaurin 公式、整函数 riemannXi(s)=s(s-1)Λ(s)=2ξ(s) 及临界线零点无条件局部 O(log T) 与全局 O(T log T) 计数界",
   "path": "lean/GoldbachCircleToolkit/ZetaZeroDensityKit.lean",
   "import": "GoldbachCircleToolkit.ZetaZeroDensityKit",
   "imports": [
@@ -34,11 +34,11 @@
     "ZetaZeroDensityFoundation.riemannZeta_eq_euler_maclaurin_of_re_pos",
     "ZetaZeroDensityFoundation.riemannZeta_norm_le_of_re_pos",
     "ZetaZeroDensityFoundation.riemannZeta_norm_le_on_jensen_sphere",
-    "ZetaZeroDensityFoundation.riemann_von_mangoldt_local_unconditional",
-    "ZetaZeroDensityFoundation.riemann_von_mangoldt_global_unconditional"
+    "ZetaZeroDensityFoundation.criticalLineZeros_card_le_log",
+    "ZetaZeroDensityFoundation.criticalLineZeros_global_card_le"
   ],
   "references": [
-    "lean/Examples/ZetaFoundationMontgomeryDemo.lean",
-    "docs/attribution.d/ZetaFoundationMontgomeryKit.md"
+    "lean/Examples/ZetaHadamardFoundationDemo.lean",
+    "docs/attribution.d/ZetaZeroDensityKit.md"
   ]
 }

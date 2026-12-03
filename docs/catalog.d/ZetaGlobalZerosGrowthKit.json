@@ -29,7 +29,7 @@
     "ZetaZeroDensityFoundation.neg_riemannZeta_logDeriv_partial_fraction_of_xi_hadamard"
   ],
   "references": [
-    "lean/Examples/ZetaFoundationMontgomeryDemo.lean",
-    "docs/attribution.d/ZetaFoundationMontgomeryKit.md"
+    "lean/Examples/ZetaHadamardFoundationDemo.lean",
+    "docs/attribution.d/ZetaGlobalZerosGrowthKit.md"
   ]
 }

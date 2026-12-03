@@ -21,7 +21,7 @@
     "ZetaZeroDensityFoundation.differentiableOn_hadamardPartialFractionSum"
   ],
   "references": [
-    "lean/Examples/ZetaFoundationMontgomeryDemo.lean",
-    "docs/attribution.d/ZetaFoundationMontgomeryKit.md"
+    "lean/Examples/ZetaHadamardFoundationDemo.lean",
+    "docs/attribution.d/ZetaCriticalLineHadamardKit.md"
   ]
 }

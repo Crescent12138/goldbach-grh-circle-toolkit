@@ -16,7 +16,7 @@
     "ZetaZeroDensityFoundation.hadamard_quotient_eq_exp_linear"
   ],
   "references": [
-    "lean/Examples/ZetaFoundationMontgomeryDemo.lean",
-    "docs/attribution.d/ZetaFoundationMontgomeryKit.md"
+    "lean/Examples/ZetaHadamardFoundationDemo.lean",
+    "docs/attribution.d/ZetaHadamardClosureKit.md"
   ]
 }

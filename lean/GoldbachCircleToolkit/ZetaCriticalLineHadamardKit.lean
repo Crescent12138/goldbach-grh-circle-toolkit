@@ -69,7 +69,7 @@ lemma summable_rvM_inv_sq_majorant :
       (2 * Real.sqrt 132 / Real.log (31 / 30)) * (((k + 4 : ℕ) : ℝ) ^ (3 / 2 : ℝ))⁻¹ by ring]
 
 /-- **Unconditional Convergence of `∑ ‖1/2 + i γ‖⁻²` over ALL Critical-Line Zeros `γ ≥ 4`**:
-    Direct consequence of our zero-hypothesis `riemann_von_mangoldt_local_unconditional`. -/
+    Direct consequence of our zero-hypothesis `criticalLineZeros_card_le_log`. -/
 theorem summable_criticalLineZeros_inv_norm_sq :
     Summable (fun ρ : CriticalLineZeroAboveFour =>
       (‖(1 / 2 : ℂ) + Complex.I * (ρ.1 : ℂ)‖ ^ 2)⁻¹) := by
@@ -142,7 +142,7 @@ theorem summable_criticalLineZeros_inv_norm_sq :
               Finset.sum_nonneg (fun _ _ => inv_nonneg.mpr (sq_nonneg _))
             linarith
           exact hbi (Finset.Ico 4 N)
-  -- Bound each unit interval using riemann_von_mangoldt_local_unconditional
+  -- Bound each unit interval using criticalLineZeros_card_le_log
   have hle_units :
       (∑ k ∈ Finset.Ico 4 N, ∑ γ ∈ criticalLineZerosFinset (k : ℝ) ((k : ℝ) + 1), (γ ^ 2)⁻¹) ≤
       ∑ k ∈ Finset.Ico 4 N, Real.log (132 * (k : ℝ)) / ((k : ℝ) ^ 2 * Real.log (31 / 30)) := by
@@ -162,7 +162,7 @@ theorem summable_criticalLineZeros_inv_norm_sq :
       _ = ((criticalLineZerosFinset (k : ℝ) ((k : ℝ) + 1)).card : ℝ) * ((k : ℝ) ^ 2)⁻¹ := by
           simp [Finset.sum_const, nsmul_eq_mul]
       _ ≤ (Real.log (132 * (k : ℝ)) / Real.log (31 / 30)) * ((k : ℝ) ^ 2)⁻¹ :=
-          mul_le_mul_of_nonneg_right (riemann_von_mangoldt_local_unconditional hk4_r)
+          mul_le_mul_of_nonneg_right (criticalLineZeros_card_le_log hk4_r)
             (inv_nonneg.mpr (le_of_lt hk2_pos))
       _ = Real.log (132 * (k : ℝ)) / ((k : ℝ) ^ 2 * Real.log (31 / 30)) := by ring
   -- Bound finite sum over Ico 4 N by the infinite series B

@@ -407,8 +407,9 @@ theorem riemann_von_mangoldt_global_card_le {N : ℕ} (hN : 5 ≤ N) {C A : ℝ}
 
 /-! ### Part 4: Entire Completed Zeta Function `riemannXi` (Hadamard-Product Foundation) -/
 
-/-- The entire Riemann xi function `ξ(s) = s * (s - 1) * Λ(s) = s * (s - 1) * Λ₀(s) + 1`
-    (up to the standard factor `1 / 2`). -/
+/-- The entire completed zeta function `riemannXi s = s * (s - 1) * Λ₀(s) + 1 = s * (s - 1) * Λ(s)`.
+    Note on normalization: this equals `2 * ξ(s)` in Riemann's classical normalization
+    `ξ(s) = (1 / 2) * s * (s - 1) * Λ(s)`. -/
 noncomputable def riemannXi (s : ℂ) : ℂ :=
   s * (s - 1) * completedRiemannZeta₀ s + 1
 
@@ -984,7 +985,7 @@ theorem riemannZeta_norm_le_on_jensen_sphere {T : ℝ} (hT : 4 ≤ T)
     For every `T ≥ 4`, the number of distinct critical-line zeros of `riemannZeta` in `[T, T + 1]`
     satisfies
       `#(criticalLineZerosFinset T (T + 1)) ≤ Real.log (132 * T) / Real.log (31 / 30)`. -/
-theorem riemann_von_mangoldt_local_unconditional {T : ℝ} (hT : 4 ≤ T) :
+theorem criticalLineZeros_card_le_log {T : ℝ} (hT : 4 ≤ T) :
     ((criticalLineZerosFinset T (T + 1)).card : ℝ) ≤
       Real.log (132 * T) / Real.log (31 / 30) := by
   let c : ℂ := (2 : ℂ) + Complex.I * (T : ℂ)
@@ -1100,7 +1101,7 @@ theorem riemann_von_mangoldt_local_unconditional {T : ℝ} (hT : 4 ≤ T) :
     For every integer `N ≥ 5`, the number of distinct critical-line zeros of `riemannZeta`
     in `[4, N]` satisfies
       `#(criticalLineZerosFinset 4 N) ≤ ((N - 4) * Real.log (132 * N)) / Real.log (31 / 30)`. -/
-theorem riemann_von_mangoldt_global_unconditional {N : ℕ} (hN : 5 ≤ N) :
+theorem criticalLineZeros_global_card_le {N : ℕ} (hN : 5 ≤ N) :
     ((criticalLineZerosFinset 4 N).card : ℝ) ≤
       ((N - 4 : ℕ) : ℝ) * Real.log (132 * (N : ℝ)) / Real.log (31 / 30) := by
   have hcover : criticalLineZerosFinset 4 N ⊆
@@ -1136,7 +1137,7 @@ theorem riemann_von_mangoldt_global_unconditional {N : ℕ} (hN : 5 ≤ N) :
         refine Finset.sum_le_sum fun k hk => ?_
         have hk4 : 4 ≤ k := (Finset.mem_Ico.mp hk).1
         have hkN : k < N := (Finset.mem_Ico.mp hk).2
-        have hloc := riemann_von_mangoldt_local_unconditional (by exact_mod_cast hk4 : (4 : ℝ) ≤ (k : ℝ))
+        have hloc := criticalLineZeros_card_le_log (by exact_mod_cast hk4 : (4 : ℝ) ≤ (k : ℝ))
         have hlog_mono : Real.log (132 * (k : ℝ)) ≤ Real.log (132 * (N : ℝ)) :=
           Real.log_le_log (by positivity) (by gcongr)
         exact le_trans hloc (div_le_div_of_nonneg_right hlog_mono (le_of_lt hlog31))
