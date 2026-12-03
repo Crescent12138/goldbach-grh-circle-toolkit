@@ -11,8 +11,13 @@
 
 ## Model and tooling provenance
 
-生成模型: Gemini (original development and integration; exact historical model version not recorded); OpenAI GPT-6.2 (namespace and sharding revision).
+生成模型: Google Gemini Hydrogen（氢）（原始形式化开发与集成；网页端未公开具体构建版本号）；OpenAI GPT-6.2（静态审计、分片及独立子命名空间修订；网页端未公开具体构建版本号）
+Harness: Gemini Web（Work 模式；网页端未公开客户端构建版本号）；ChatGPT + GitHub Connector（网页端/连接器未公开具体客户端构建版本号）
+Validation toolchain: Lean 4.36.0 (commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9), Mathlib fc4f59e577feb1a4956671bc04ac18aaaf8cd842.
 
-Harness: Gemini Linux x86_64 sandbox (exact historical client version not recorded); ChatGPT with GitHub connector (client/connector version not exposed). Original validation toolchain: Lean 4.36.0, Mathlib fc4f59e577feb1a4956671bc04ac18aaaf8cd842.
-
-Review scope: original full-repository verification is recorded for local integration commit 2f328a57d986bc4daab17ad32702d8bab32dadf6. The maintainer review of the original PR inspected the diff and checked name collisions; it could not run the Lean gate. This revision mechanically relocates declarations and integration files and adds examples; its Lean kernel validation remains pending. Independent human line-by-line mathematical proof review has not been confirmed.
+Review scope:
+1. Gemini Web (Work 模式) completed the original Lean 4 formalization and full-repository kernel compilation and axiom audit on local integration commit 2f328a57d986bc4daab17ad32702d8bab32dadf6.
+2. OpenAI GPT-6.2 (ChatGPT + GitHub Connector) performed static auditing, 5x4 drop-in sharding, copyright-header insertion, and independent sub-namespace migration on PR #188 commit 6f47eacef4b46043334a98baba214ccda9c411c1.
+3. The community maintainer review (pullrequestreview-6167699940) inspected the full PR #188 diff and checked 123 declaration names for zero collisions against main and open PRs, but could not run the Lean kernel due to git fetch failures and upstream pr-auto-gate infrastructure failure.
+4. In this LLSR-REL-02-R1 pass, the revised sharded & sub-namespaced code has been re-verified against the pinned Lean 4.36.0 + Mathlib fc4f59e577feb1a4956671bc04ac18aaaf8cd842 kernel (including all old/new modules, 5 shard demos, full axiom audit, coexistence check, and repo static/catalog/link/unit checks).
+5. Independent human line-by-line proof review has not yet been performed (AI/automated audits are not claimed as human mathematical proof review).
