@@ -1,0 +1,11 @@
+{
+  "id": "PR_AUTO_GATE",
+  "kind": "document",
+  "stage": "verify",
+  "summary": "零推理确定性 PR 自动门禁、JEV 经典查重辅助与弱模型一键确认操作规程（SOP）",
+  "path": "docs/tooling/PR_AUTO_GATE.md",
+  "references": [
+    "scripts/ci_pr_gate.py",
+    "docs/attribution.d/CI_PR_GATE.md"
+  ]
+}

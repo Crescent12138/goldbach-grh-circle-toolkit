@@ -22,6 +22,7 @@ value, e.g. `∃ x1, ∀ x2, x1 ≤ x2 → x2 ≤ 1000 → …` (take x1 = 1001)
 Usage:
   audit_statements.py text 'STATEMENT'          scan one statement
   audit_statements.py file PATH.lean [...]      scan theorem statements in files
+  audit_statements.py toolkit [ROOT]           scan the toolkit's Lean modules and examples
   audit_statements.py proofs PATH.lean [...]    find junk-value lemmas in proofs
   audit_statements.py repo ROOT [--tasks T.json] [--catalogue C.json] [--details DIR] [--json OUT] [--md OUT]
       audit research/gaps.json and every Cut/Task/Refute file of a goldbach-proofs checkout
@@ -234,6 +235,46 @@ def in_hypothesis(stmt, start, end):
     return bool(m2)
 
 
+# Recognize only simple, top-level declaration hypotheses. Quantified premises
+# and comparisons in the conclusion are deliberately outside this heuristic.
+_SIMPLE_NAME = r"[A-Za-z_][\w']*"
+_DECL_PREFIX = re.compile(r"(?:(?:private\s+)?(?:theorem|lemma)\s+[^\s:(\[{]+\s*)?")
+_NAMED_BINDER = re.compile(rf"({_SIMPLE_NAME}(?:\s+{_SIMPLE_NAME})*)\s*:\s*(.+)")
+_DIRECT_ORDER = re.compile(rf"({_SIMPLE_NAME})\s*(≤|≥)\s*({_SIMPLE_NAME})")
+_NAT_DIFFERENCE = re.compile(rf"({_SIMPLE_NAME})\s+-\s+({_SIMPLE_NAME})(?:\s*:\s*ℕ)?")
+_LOCAL_BINDING = re.compile(r'\b(?:fun|let|have|match|by|if|do)\b|->|[∀∃λ∑∏∫⨆⨅→|"«]')
+
+
+def _nat_sub_guards(stmt):
+    """Return the conclusion offset and directly guarded (minuend, subtrahend) pairs."""
+    start = _DECL_PREFIX.match(stmt).end()
+    guards = set()
+    naturals = set()
+    bound_names = set()
+    while start < len(stmt) and stmt[start] in "({[⦃":
+        end = _close_of(stmt, start)
+        binder = _NAMED_BINDER.fullmatch(stmt[start + 1:end].strip())
+        if binder is None:
+            return len(stmt), set()
+        names, typ = binder.groups()
+        names = set(names.split())
+        if names & bound_names:
+            return len(stmt), set()  # binder shadowing is outside this heuristic
+        bound_names.update(names)
+        if m := _DIRECT_ORDER.fullmatch(typ):
+            left, op, right = m.groups()
+            if {left, right} <= naturals:
+                guards.add((right, left) if op == "≤" else (left, right))
+        if typ in ("ℕ", "Nat"):
+            naturals.update(names)
+        start = end + 1
+        while start < len(stmt) and stmt[start].isspace():
+            start += 1
+    if guards and stmt[start:start + 1] == ":" and not _LOCAL_BINDING.search(stmt, start + 1):
+        return start, guards
+    return len(stmt), set()
+
+
 def scan_statement(stmt):
     """Return a list of findings (rule, severity, excerpt) for one statement."""
     s = strip_comments(stmt)
@@ -294,13 +335,21 @@ def scan_statement(stmt):
         sev = MEDIUM if (m.group(1) == "riemannZeta" and variable and "+" in arg and not guard_one) else LOW
         add("J5", sev, m.start())
 
+    conclusion_start, nat_guards = _nat_sub_guards(flat)
+
+    def guarded_difference(operand, pos):
+        return (pos > conclusion_start and
+                (difference := _NAT_DIFFERENCE.fullmatch(_unwrap(operand))) is not None and
+                difference.groups() in nat_guards)
+
     for m in re.finditer(r"↑\s*\(", flat):
         j = balanced_from(flat, m.end() - 1)
         inner = flat[m.end():j]
         if re.search(r":\s*[ℝℂℤℚ]", inner):
             continue  # an explicit ℝ/ℂ/ℤ/ℚ term inside: the subtraction is not in ℕ
         if re.search(r"\s-\s", "".join(c if d == 0 else " " for d, c in _depth_map(inner))):
-            add("J6", MEDIUM, m.start())
+            if not guarded_difference(inner, m.start()):
+                add("J6", MEDIUM, m.start())
         elif re.search(r"\s/\s", "".join(c if d == 0 else " " for d, c in _depth_map(inner))):
             add("J7", LOW, m.start())
     for m in re.finditer(r":\s*ℕ\s*\)\s*:\s*[ℝℂℤ]", flat):
@@ -315,6 +364,7 @@ def scan_statement(stmt):
             k -= 1
         if k < 0 or flat[k] != "(" or " - " not in flat[k + 1:end]:
             continue
+        operand = flat[k + 1:end]
         if wrapped:
             j = k - 1
             while j >= 0 and flat[j].isspace():
@@ -322,7 +372,8 @@ def scan_statement(stmt):
             if j < 0 or flat[j] != "(":
                 continue
             k = j
-        add("J6", MEDIUM, k)
+        if not guarded_difference(operand, k):
+            add("J6", MEDIUM, k)
 
     for m in re.finditer(r"(?:/|⁻¹)", flat):
         if m.group(0) == "/":
@@ -802,16 +853,42 @@ def cmd_text(args):
     return fs
 
 
-def cmd_file(args):
-    allf = []
-    for p in args.paths:
+def scan_files(paths):
+    findings = []
+    scanned = 0
+    for p in paths:
         src = Path(p).read_text(encoding="utf-8", errors="replace")
         for name, stmt in statements_in_file(src):
-            fs = scan_statement(stmt)
-            for f in fs:
-                print(f"{p}:{name}: [{f['severity']}] {f['rule']} … {f['excerpt']}")
-            allf += fs
-    return allf
+            scanned += 1
+            for finding in scan_statement(stmt):
+                print(f"{p}:{name}: [{finding['severity']}] {finding['rule']} … {finding['excerpt']}")
+                findings.append(finding)
+    return findings, scanned
+
+
+def cmd_file(args):
+    findings, _ = scan_files(args.paths)
+    return findings
+
+
+def cmd_toolkit(args):
+    root = Path(args.root)
+    lean = root / "lean"
+    examples = lean / "Examples.lean"
+    paths = []
+    for name in ("GoldbachCircleToolkit", "TwistedPrimeSumGRH"):
+        modules = sorted(p for p in (lean / name).glob("*.lean") if p.is_file())
+        if not modules:
+            raise SystemExit(f"ERROR: toolkit mode needs Lean modules in {lean / name}")
+        paths.extend(modules)
+    if not examples.is_file():
+        raise SystemExit(f"ERROR: toolkit mode needs {examples}")
+    paths.append(examples)
+    findings, scanned = scan_files(paths)
+    if not scanned:
+        raise SystemExit(f"ERROR: toolkit mode found no theorem or lemma statements under {lean}")
+    print(f"Statements scanned: {scanned} ({len(paths)} files).")
+    return findings
 
 
 def cmd_proofs(args):
@@ -895,6 +972,8 @@ def cmd_fetch(args):
 
 def cmd_repo(args):
     root = Path(args.root)
+    gaps_path = root / "research" / "gaps.json"
+    conjectures = root / "lean" / "Conjectures"
     open_ids, plain_to_ids, plain_of = None, defaultdict(list), {}
     if args.tasks:
         data = json.loads(Path(args.tasks).read_text(encoding="utf-8"))
@@ -919,11 +998,17 @@ def cmd_repo(args):
             if isinstance(d, dict) and d.get("id") and isinstance(d.get("statement"), str):
                 details[d["id"]] = d["statement"]
 
+    if not (gaps_path.is_file() or conjectures.is_dir() or details):
+        raise SystemExit(
+            "ERROR: repo mode expects an upstream goldbach-proofs checkout or saved --details records "
+            f"(found neither research/gaps.json nor lean/Conjectures/ under {root}).\n"
+            f"For goldbach-grh-circle-toolkit, run: python scripts/audit_statements.py toolkit {str(root)!r}"
+        )
+
     records = []
     for tid, stmt in sorted(details.items()):
         records.append({"kind": "open-task", "id": tid, "source": "api/task", "plain": plain_of.get(tid),
                         "open": True, "proved": proved.get(tid), "findings": scan_statement(stmt)})
-    gaps_path = root / "research" / "gaps.json"
     if gaps_path.is_file():
         for g in json.loads(gaps_path.read_text(encoding="utf-8")).get("gaps", []):
             fs = scan_statement(g.get("statement", ""))
@@ -934,7 +1019,7 @@ def cmd_repo(args):
             records.append({"kind": "named", "id": g["id"], "source": "research/gaps.json",
                             "open": is_open,
                             "proved": proved.get(g["id"]), "findings": fs})
-    cuts_dir = root / "lean" / "Conjectures" / "Cuts"
+    cuts_dir = conjectures / "Cuts"
     proof_hits = []
     children = []
     for p in sorted(cuts_dir.glob("*.lean")):
@@ -971,7 +1056,7 @@ def cmd_repo(args):
             for h in scan_proof(src, refutation=p.name.startswith("Refute")):
                 h["source"] = rel
                 proof_hits.append(h)
-    for p in sorted((root / "lean" / "Conjectures").rglob("*.lean")):
+    for p in sorted(conjectures.rglob("*.lean")):
         if p.parent == cuts_dir:
             continue
         src = p.read_text(encoding="utf-8", errors="replace")
@@ -1058,6 +1143,7 @@ def main(argv=None):
     sub = ap.add_subparsers(dest="cmd", required=True)
     t = sub.add_parser("text", parents=[gate]); t.add_argument("statement")
     f = sub.add_parser("file", parents=[gate]); f.add_argument("paths", nargs="+")
+    k = sub.add_parser("toolkit", parents=[gate]); k.add_argument("root", nargs="?", default=".")
     p = sub.add_parser("proofs"); p.add_argument("paths", nargs="+")
     r = sub.add_parser("repo", parents=[gate]); r.add_argument("root")
     r.add_argument("--tasks"); r.add_argument("--catalogue"); r.add_argument("--json"); r.add_argument("--md")
@@ -1065,7 +1151,8 @@ def main(argv=None):
     g = sub.add_parser("fetch"); g.add_argument("--tasks", required=True); g.add_argument("--out", required=True)
     g.add_argument("--site", default=DEFAULT_SITE); g.add_argument("--delay", type=float, default=1.0)
     args = ap.parse_args(argv)
-    res = {"text": cmd_text, "file": cmd_file, "proofs": cmd_proofs, "repo": cmd_repo,
+    res = {"text": cmd_text, "file": cmd_file, "toolkit": cmd_toolkit,
+           "proofs": cmd_proofs, "repo": cmd_repo,
            "fetch": cmd_fetch}[args.cmd](args)
     if args.fail_on and args.cmd != "proofs":
         bad = {HIGH} if args.fail_on == "high" else {HIGH, MEDIUM}

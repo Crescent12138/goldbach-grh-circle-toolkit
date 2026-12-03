@@ -1,0 +1,17 @@
+{
+  "id": "ci_pr_gate",
+  "kind": "cli",
+  "stage": "verify",
+  "summary": "零推理确定性 PR 自动门禁与 JEV 非 LLM 查重/反注水队列扫描器（含纯内核 collectAxioms 与 leanchecker 重放）",
+  "path": "scripts/ci_pr_gate.py",
+  "argv": [
+    "python",
+    "scripts/ci_pr_gate.py",
+    "evaluate",
+    "--help"
+  ],
+  "references": [
+    "docs/tooling/PR_AUTO_GATE.md",
+    "docs/attribution.d/CI_PR_GATE.md"
+  ]
+}

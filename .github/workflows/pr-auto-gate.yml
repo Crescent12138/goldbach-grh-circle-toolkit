@@ -1,0 +1,147 @@
+name: Deterministic PR Auto-Gate
+
+on:
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pr-auto-gate:
+    name: pr-auto-gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout candidate merge tree (SHA-pinned, credential-free)
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          path: pr-tree
+          fetch-depth: 2
+          persist-credentials: false
+
+      - name: Resolve exact base parent commit for post-merge delta
+        id: resolve_refs
+        run: |
+          if git -C pr-tree rev-parse --verify HEAD^2 >/dev/null 2>&1; then
+            BASE_REF=$(git -C pr-tree rev-parse HEAD^1)
+            HEAD_REF=$(git -C pr-tree rev-parse HEAD^2)
+          else
+            BASE_REF="${{ github.event.pull_request.base.sha || 'main' }}"
+            HEAD_REF=$(git -C pr-tree rev-parse HEAD)
+          fi
+          echo "base_ref=$BASE_REF" >> "$GITHUB_OUTPUT"
+          echo "head_ref=$HEAD_REF" >> "$GITHUB_OUTPUT"
+
+      - name: Checkout trusted base branch (SHA-pinned, credential-free)
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ steps.resolve_refs.outputs.base_ref }}
+          path: trusted-base
+          persist-credentials: false
+
+      - name: Detect whether candidate PR modifies verified Lean sources
+        id: detect_lean
+        run: |
+          python3 - <<'PY'
+          import os, sys
+          from pathlib import Path
+          gate_py = Path("trusted-base/scripts/ci_pr_gate.py")
+          if not gate_py.is_file():
+              raise SystemExit("FATAL: trusted-base/scripts/ci_pr_gate.py missing on base branch")
+          sys.path.insert(0, str(gate_py.parent.resolve()))
+          import ci_pr_gate as G
+          changes = G.diff_trees(Path("trusted-base"), Path("pr-tree"))
+          g2 = G.run_gate2_lane_triage(changes)
+          touches = "true" if g2["touches_lean"] else "false"
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as fh:
+              fh.write(f"touches_lean={touches}\n")
+              fh.write(f"lane={g2['overall_lane']}\n")
+          print(f"Detected lane={g2['overall_lane']} touches_lean={touches} changed_files={len(changes)}")
+          PY
+
+      - name: Stage locked Lean 4.36.0 + Mathlib workspace
+        if: steps.detect_lean.outputs.touches_lean == 'true'
+        run: |
+          SRC_ENV="trusted-base/.github/ci-lean-env"
+          if [ ! -d "$SRC_ENV" ]; then
+            echo "FATAL: $SRC_ENV missing on trusted-base" >&2
+            exit 1
+          fi
+          mkdir -p "$RUNNER_TEMP/lean-mathlib-env"
+          cp "$SRC_ENV/lean-toolchain" "$SRC_ENV/lakefile.toml" "$SRC_ENV/lake-manifest.json" "$RUNNER_TEMP/lean-mathlib-env/"
+
+      - name: Restore cached elan toolchain and Mathlib .olean artifacts
+        if: steps.detect_lean.outputs.touches_lean == 'true'
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: |
+            ~/.elan
+            ${{ runner.temp }}/lean-mathlib-env/.lake
+          key: lean-mathlib-v4.36.0-${{ runner.os }}-${{ hashFiles('trusted-base/.github/ci-lean-env/lean-toolchain', 'trusted-base/.github/ci-lean-env/lakefile.toml', 'trusted-base/.github/ci-lean-env/lake-manifest.json') }}
+
+      - name: Install elan & hydrate pinned Mathlib .olean cache
+        if: steps.detect_lean.outputs.touches_lean == 'true'
+        run: |
+          if [ ! -x "$HOME/.elan/bin/lake" ]; then
+            curl -sSf https://raw.githubusercontent.com/leanprover/elan/36ddaff586712bd1b667caf5ee2a55137eb5a89a/elan-init.sh | sh -s -- -y --default-toolchain none
+          fi
+          export PATH="$HOME/.elan/bin:$PATH"
+          cd "$RUNNER_TEMP/lean-mathlib-env"
+          lake exe cache get
+
+      - name: Run deterministic 6-gate verification & emit zero-reasoning verdict
+        id: run_gate
+        env:
+          PR_NUM: ${{ github.event.pull_request.number || '' }}
+          BASE_SHA: ${{ steps.resolve_refs.outputs.base_ref }}
+          HEAD_SHA: ${{ steps.resolve_refs.outputs.head_ref }}
+          TOUCHES_LEAN: ${{ steps.detect_lean.outputs.touches_lean }}
+        run: |
+          GATE_PY="trusted-base/scripts/ci_pr_gate.py"
+          if [ ! -f "$GATE_PY" ]; then
+            echo "FATAL: $GATE_PY missing on trusted-base" >&2
+            exit 1
+          fi
+          EXTRA_ARGS=()
+          if [ -n "$PR_NUM" ]; then
+            EXTRA_ARGS+=(--pr-number "$PR_NUM")
+          fi
+          if [ -n "$BASE_SHA" ]; then
+            EXTRA_ARGS+=(--base-sha "$BASE_SHA")
+          fi
+          if [ -n "$HEAD_SHA" ]; then
+            EXTRA_ARGS+=(--pr-sha "$HEAD_SHA")
+          fi
+          if [ "$TOUCHES_LEAN" = "true" ]; then
+            export PATH="$HOME/.elan/bin:$PATH"
+            EXTRA_ARGS+=(--lean-project "$RUNNER_TEMP/lean-mathlib-env" --elan-home "$HOME/.elan")
+          fi
+          mkdir -p "$RUNNER_TEMP/gate-out"
+          set +e
+          python3 "$GATE_PY" evaluate \
+            --base-root trusted-base \
+            --pr-root pr-tree \
+            --json-out "$RUNNER_TEMP/gate-out/pr-gate-verdict.json" \
+            --md-out "$RUNNER_TEMP/gate-out/pr-gate-verdict.md" \
+            --fail-on-blocked \
+            "${EXTRA_ARGS[@]}"
+          GATE_RC=$?
+          set -e
+          cat "$RUNNER_TEMP/gate-out/pr-gate-verdict.md" >> "$GITHUB_STEP_SUMMARY"
+          exit "$GATE_RC"
+
+      - name: Upload machine-readable deterministic gate receipt
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: pr-gate-verdict
+          path: ${{ runner.temp }}/gate-out/*
+          if-no-files-found: ignore
+          retention-days: 14

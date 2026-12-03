@@ -6,7 +6,7 @@
 
 ## 一、核心资产总览（全部已同步至 GitHub）
 
-### 1. 本工具仓库：`Crescent12138/goldbach-grh-circle-toolkit`
+### 1. 本工具仓库：`goldbach-proofs-resources/goldbach-grh-circle-toolkit`
 - **纯 Mathlib Lean 4.36.0 数学模块（6 个核心模块 + 6 个调用示例，3,175 行，0 `sorry` / 0 警告 / 严格 LF，仅标准公理 `[propext, Classical.choice, Quot.sound]`）**：
   1. `lean/GoldbachCircleToolkit/FareySobolevKit.lean`（1,428 行）：无平方因子 Euler 乘积、完整 Farey 剖分、Gallagher–Sobolev 短窗口包络。
   2. `lean/GoldbachCircleToolkit/GreedyHittingSet.lean`（96 行）：纯 `Finset` 确定性贪心命中集。
@@ -47,7 +47,7 @@
 
 ```bash
 # 1. 克隆本工具仓库（含全部纯 Mathlib Lean 模块、脚本、工具书与研究交接包）
-git clone https://github.com/Crescent12138/goldbach-grh-circle-toolkit.git
+git clone https://github.com/goldbach-proofs-resources/goldbach-grh-circle-toolkit.git
 cd goldbach-grh-circle-toolkit
 
 # 2. 克隆或指向公司机上已完成 `lake build` 的 goldbach-proofs 仓库 ($GOLDBACH_REPO)

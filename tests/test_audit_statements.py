@@ -168,7 +168,67 @@ class CommandLineTests(unittest.TestCase):
             self.assertEqual(A.main(["text", "∀ (n : ℕ), 5 < n → n < 9 → P n", "--fail-on", "high"]), 0)
 
 
+class ToolkitCommandTests(unittest.TestCase):
+    def test_toolkit_scope_and_severity_gate(self):
+        from tempfile import TemporaryDirectory
+
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            names = {
+                "lean/GoldbachCircleToolkit/Kit.lean": "core",
+                "lean/TwistedPrimeSumGRH/Conditional.lean": "conditional",
+                "lean/Examples.lean": "demo",
+                "lean/Examples/Other.lean": "outOfScope",
+                "research_handoff/Scratch.lean": "scratch",
+            }
+            for path, name in names.items():
+                path = root / path
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text(f"theorem {name} (a b : ℕ) : (↑(a - b) : ℝ) ≥ 0 := by positivity\n",
+                                encoding="utf-8")
+            stdout = io.StringIO()
+            with contextlib.redirect_stdout(stdout):
+                self.assertEqual(A.main(["toolkit", str(root), "--fail-on", "high"]), 0)
+            self.assertEqual(stdout.getvalue().count("[MEDIUM] J6"), 3)
+            self.assertIn("Statements scanned: 3 (3 files).", stdout.getvalue())
+            for name in ("core", "conditional", "demo"):
+                self.assertIn(f":{name}: [MEDIUM] J6", stdout.getvalue())
+            with contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(A.main(["--fail-on", "medium", "toolkit", str(root)]), 1)
+            with self.assertRaisesRegex(SystemExit, "repo mode expects an upstream.*") as error:
+                A.main(["repo", str(root)])
+            self.assertIn("audit_statements.py toolkit", str(error.exception))
+
+    def test_toolkit_rejects_an_unrecognized_checkout(self):
+        from tempfile import TemporaryDirectory
+
+        with TemporaryDirectory() as tmp:
+            with self.assertRaisesRegex(SystemExit, "toolkit mode needs Lean modules"):
+                A.main(["toolkit", tmp])
+
+
 class NatSubtractionTests(unittest.TestCase):
+    def test_direct_guard_in_the_declaration_signature(self):
+        for cast in ("((b - a : ℕ) : ℝ)", "(((b - a) : ℕ) : ℝ)", "(↑(b - a) : ℝ)"):
+            for guard in ("a ≤ b", "b ≥ a"):
+                with self.subTest(cast=cast, guard=guard):
+                    self.assertNotIn("J6", rules(f"(a b : ℕ) (hab : {guard}) : {cast} ≤ 1"))
+        self.assertNotIn("J6", rules(
+            "theorem log_ge_secant (a b : ℕ) (ha : 1 ≤ a) (hab : a ≤ b) : "
+            "Real.log a + ((b - a : ℕ) : ℝ) / (b : ℝ) ≤ Real.log b"))
+
+    def test_other_comparisons_do_not_guard_the_cast(self):
+        for stmt in (
+            "(a b : ℕ) (hab : b ≤ a) : (↑(b - a) : ℝ) ≤ 1",
+            "(a b : ℕ) (hab : a ≤ b + 1) : (↑(b - a) : ℝ) ≤ 1",
+            "(a b c : ℕ) (h₁ : a ≤ c) (h₂ : c ≤ b) : (↑(b - a) : ℝ) ≤ 1",
+            "(a b : ℕ) (h : a ≤ b ∨ True) : (↑(b - a) : ℝ) ≤ 1",
+            "(a b : ℕ) : a ≤ b ∧ (↑(b - a) : ℝ) ≤ 1",
+            "(a b : ℕ) (hab : a ≤ b) : ∀ (b : ℕ), (↑(b - a) : ℝ) ≤ 1",
+            "(a b : ℕ) (h : (↑(b - a) : ℝ) ≤ 1) (hab : a ≤ b) : True",
+        ):
+            with self.subTest(stmt=stmt):
+                self.assertIn("J6", rules(stmt))
     def test_real_subtraction_under_a_cast_is_not_flagged(self):
         self.assertIn("J6", rules("∀ (x5 x6 : ℕ), (↑(x5 - x6) : ℝ) ≤ 1"))
         self.assertNotIn("J6", rules("∀ (f : ℕ → ℝ) (n : ℕ), ↑((1 : ℝ) - f n) ≤ (2 : ℂ)"))
@@ -225,6 +285,23 @@ class VacuousRangeTests(unittest.TestCase):
 
 
 class RepoMappingTests(unittest.TestCase):
+    def test_details_only_audit_requires_a_saved_record(self):
+        import json
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            det = root / "details"
+            det.mkdir()
+            args = ["repo", str(root), "--details", str(det)]
+            with self.assertRaisesRegex(SystemExit, "repo mode expects an upstream.*"):
+                A.main(args)
+            (det / "T1.json").write_text(json.dumps({"id": "T1", "statement": "True"}), encoding="utf-8")
+            output = io.StringIO()
+            with contextlib.redirect_stdout(output):
+                self.assertEqual(A.main(args), 0)
+            self.assertIn("Statements scanned: 1", output.getvalue())
+
     def test_shared_wording_is_not_matched_to_a_task(self):
         import json
         import tempfile
