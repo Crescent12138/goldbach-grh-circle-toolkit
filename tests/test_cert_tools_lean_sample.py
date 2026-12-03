@@ -17,8 +17,10 @@
 from __future__ import annotations
 
 import os
+import shutil
 import subprocess
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -29,7 +31,13 @@ import cert_tools  # noqa: E402
 
 UPSTREAM = os.environ.get("CERT_TOOLS_UPSTREAM_MODULE", "")
 PROJECT = os.environ.get("CERT_TOOLS_LEAN_PROJECT", "")
-HAVE_LEAN = bool(UPSTREAM) and bool(PROJECT) and Path(UPSTREAM).is_file() and Path(PROJECT).is_dir()
+HAVE_LEAN = (
+    bool(UPSTREAM)
+    and bool(PROJECT)
+    and Path(UPSTREAM).is_file()
+    and Path(PROJECT).is_dir()
+    and shutil.which("lake") is not None
+)
 
 TOP = 402_000
 LO = 400_000
@@ -60,7 +68,11 @@ def _sample_source() -> str:
 class GeneratedLeanCompilesTest(unittest.TestCase):
     def test_generated_fragment_compiles_with_standard_axioms(self) -> None:
         project = Path(PROJECT)
-        target = project / "_cert_tools_generated_sample.lean"
+        # A unique name inside the project: never clobbers an existing file, and the
+        # `finally` block can only ever delete the file created here.
+        fd, name = tempfile.mkstemp(prefix="_cert_tools_sample_", suffix=".lean", dir=str(project))
+        os.close(fd)
+        target = Path(name)
         try:
             target.write_text(_sample_source(), encoding="utf-8", newline="\n")
             proc = subprocess.run(
