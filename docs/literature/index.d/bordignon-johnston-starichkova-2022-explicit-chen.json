@@ -1,0 +1,150 @@
+{
+  "schema_version": 1,
+  "id": "bordignon-johnston-starichkova-2022-explicit-chen",
+  "track": "frontier",
+  "resource_type": "journal_paper",
+  "title": "An explicit version of Chen's theorem and the linear sieve",
+  "title_alt": [
+    "陈氏定理与线性筛的完整显式版本"
+  ],
+  "authors": [
+    "Matteo Bordignon",
+    "Daniel R. Johnston",
+    "Valeriia Starichkova"
+  ],
+  "year": 2025,
+  "language": "en",
+  "venue": "International Journal of Number Theory 21 (2025), no. 10, 2497-2572 (arXiv:2207.09452v6)",
+  "identifiers": {
+    "doi": "10.1142/s1793042125501192",
+    "arxiv_base": "2207.09452",
+    "zbl": "1590.11142",
+    "mr": null,
+    "openalex": null,
+    "s2": null,
+    "eudml": null,
+    "numdam": null,
+    "zenodo_concept_doi": null,
+    "aixiv_id": null,
+    "hal_id": null,
+    "isbn": null,
+    "github_repo": null
+  },
+  "taxonomy": {
+    "domains": [
+      "goldbach-binary",
+      "sieve-theory",
+      "prime-distribution-explicit"
+    ],
+    "methods": [
+      "linear-sieve",
+      "weighted-sieve",
+      "chen-switching"
+    ],
+    "hypotheses": [
+      "unconditional"
+    ],
+    "constants_effective": true,
+    "related_barriers": [
+      "B01-rough-pigeonhole",
+      "B04-eh-parity-shrink"
+    ],
+    "related_toolkit_modules": [
+      "BuchstabLevelKit",
+      "SelbergSieveWheelKit",
+      "ExplicitChebyshevMertensKit"
+    ]
+  },
+  "one_line_takeaway": "首篇完整、经同行评审的无条件显式陈氏定理：证得所有偶数 N > exp(exp(32.7)) 均可表为素数与无平方因子 P_2 之和（并附带通用的改进显式线性筛定理与全偶数 N >= 4 的 e^29.3 素因子上界）。",
+  "key_results": [
+    "Theorem 1 (First complete unconditional explicit Chen's theorem): for every even integer N > exp(exp(32.7)) (log10 N > 6.9058e13), pi_2(N) > 2e-4 * U_N * N / (log N)^2 with U_N = 2 e^(-gamma) prod_{p>2}(1 - 1/(p-1)^2) prod_{p>2, p|N}((p-1)/(p-2)).",
+    "Corollary 2 (Square-free semi-prime refinement): every even integer N > exp(exp(32.7)) is the sum of a prime and a square-free integer with at most two distinct prime factors.",
+    "Theorem 3 (Explicit Rényi-type bound for all even integers): every even integer N >= 4 can be written as the sum of a prime and a product of at most exp(29.3) (~5.307e12) primes.",
+    "Theorem 4 (General explicit linear sieve): for 0 < eps <= 1/74, proves explicit upper/lower bounds S(A, P, z) < (F(s) + eps C_1(eps) e^2 h(s)) X_A + R (D >= z) and > (f(s) - eps C_2(eps) e^2 h(s)) X_A - R (D >= z^2) with tabulated constants C_1, C_2 (e.g., 631/630 at eps=1/74, 336/337 at eps=1/90), substantially improving Nathanson (1996)."
+  ],
+  "digest_path": "docs/literature/digests/bordignon-johnston-starichkova-2022-explicit-chen.md",
+  "audit": {
+    "status": "VERIFIED_SOUND",
+    "provenance_tier": "PEER_REVIEWED_RECENT",
+    "unrefereed": false,
+    "audited_at": "2026-12-04",
+    "auditor": "wave4-batch-a-audit (Antigravity + DOI 10.1142/s1793042125501192 / Zbl 1590.11142 / arXiv:2207.09452v6 LaTeX source + verify_batch_4a.py)",
+    "summary": "同行评审正式发表于 Int. J. Number Theory 21 (2025), 2497-2572，彻底修复了 Yamada (2015) 未发表预印本中的缺口并首次完备证明无条件显式陈氏定理（N > exp(exp(32.7))）及可独立复用的通用显式线性筛；Python 独立校验了双指数尺度、F(s)/f(s) 延迟微分方程及 U_N 归一化系数。",
+    "caveats": [
+      "版本阈值演进提醒：arXiv:2207.09452 历经 v1 (2022-07) 至 v6 (2025-06) 六版修订；中间草稿在 Bordignon-Starichkova (2024, Ramanujan J., GRH 下给出 exp(exp(14))) 中曾被引述为 exp(exp(32.6))，正式定稿（v6 / IJNT 2025）精确阈值为 exp(exp(32.7))，引用时应以 32.7 为准。",
+      "与有限验证的巨大鸿沟：exp(exp(32.7)) ≈ 10^(6.906e13) 远超当前哥猜有限验证上界 4e18（Oliveira e Silva 2014），仅具理论显式有效意义，无法像三素数哥猜那样直接闭环到全部偶数。",
+      "奇偶性边界与归一化：本定理仍受限于线性筛奇偶屏障（B01/B04），无法压至 1+1；且其下界系数 2e-4 U_N ≈ 2.246e-4 Theta(N) 远小于非有效渐近纪录（Wu 2004/2008 的 0.836/0.899 Theta(N)）。"
+    ],
+    "checklist": {
+      "quantifiers_uniformity": "PASS",
+      "log_and_boundary_terms": "PASS",
+      "sign_and_parity": "PASS",
+      "effectiveness_clarity": "PASS",
+      "circularity_hidden_assumptions": "PASS",
+      "scaling_edge_cases": "PASS",
+      "citation_and_errata": "PASS",
+      "empirical_or_formal_check": "PASS"
+    }
+  },
+  "acquisition": {
+    "access": "open_access",
+    "text_provenance": "latex_src",
+    "preferred_source": "latex_src",
+    "sources": [
+      {
+        "kind": "latex_src",
+        "url": "https://arxiv.org/e-print/2207.09452",
+        "notes": "arXiv 原生 LaTeX 源码（v6, 2025-06-25, 与 IJNT 2025 正式版一致）。"
+      },
+      {
+        "kind": "oa_pdf",
+        "url": "https://arxiv.org/pdf/2207.09452.pdf",
+        "notes": "arXiv 官方开放 PDF。"
+      },
+      {
+        "kind": "publisher_doi",
+        "url": "https://doi.org/10.1142/s1793042125501192",
+        "notes": "International Journal of Number Theory 21 (2025), no. 10, 2497-2572 官方 DOI。"
+      },
+      {
+        "kind": "publisher_doi",
+        "url": "https://zbmath.org/1590.11142",
+        "notes": "zbMATH 书目索引（Zbl 1590.11142）。"
+      }
+    ],
+    "copyright_note": "arXiv 开放获取论文（正式发表于 Int. J. Number Theory 21 (2025), 2497-2572）；本仓坚持严格非营利公益学术定位，仅收录原创中文摘要、核查记录与官方指针，不镜像原 PDF 或源码。"
+  },
+  "lifecycle": {
+    "latest_version": "IJNT.2025-arXiv:2207.09452v6",
+    "versions": [
+      {
+        "version": "arXiv:2207.09452v1",
+        "date": "2022-07-15",
+        "note": "Initial arXiv preprint"
+      },
+      {
+        "version": "arXiv:2207.09452v3",
+        "date": "2023-02-13",
+        "note": "Intermediate revision (draft cited with 32.6 in 2024 GRH companion)"
+      },
+      {
+        "version": "arXiv:2207.09452v6",
+        "date": "2025-06-25",
+        "note": "Final accepted manuscript with exact threshold exp(exp(32.7))"
+      },
+      {
+        "version": "IJNT.2025",
+        "date": "2025",
+        "note": "Published in Int. J. Number Theory 21 (2025), no. 10, 2497-2572"
+      }
+    ],
+    "superseded_by": [],
+    "last_checked_at": "2026-12-04",
+    "watch_for_updates": false,
+    "update_cadence": "static"
+  },
+  "crawl_state": {
+    "refs_expanded": false,
+    "cited_by_watermark": "2026-12-04"
+  }
+}

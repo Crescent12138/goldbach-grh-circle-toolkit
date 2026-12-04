@@ -189,6 +189,37 @@ class CheckLiteratureTest(unittest.TestCase):
             self.assertIn("[unknown-toolkit-module]", joined)
             self.assertIn("[trojan-unicode]", joined)
 
+    def test_validates_per_wave_watermark_shards(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            _setup_minimal_repo(root)
+            _write_json(
+                root / "docs/literature/state/watermarks.d/arxiv.json",
+                {"schema_version": 1, "source": "arxiv", "last_synced_utc": "2026-12-04T00:00:00Z"},
+            )
+            _write_json(
+                root / "docs/literature/state/watermarks.d/2026-12-04-wave3.json",
+                {
+                    "schema_version": 1,
+                    "batch_id": "2026-12-04-wave3",
+                    "sources": {"arxiv": "2026-12-04T08:50:00Z", "github": "2026-12-04T08:50:00Z"},
+                },
+            )
+            self.assertEqual(check_literature.check_literature(root), [])
+
+            # Malformed per-wave shard: missing timezone and empty batch_id
+            _write_json(
+                root / "docs/literature/state/watermarks.d/2026-12-04-bad.json",
+                {
+                    "schema_version": 1,
+                    "batch_id": "",
+                    "sources": {"arxiv": "2026-12-04T08:50:00"},
+                },
+            )
+            probs = "\n".join(check_literature.check_literature(root))
+            self.assertIn("[invalid-watermark-shard]", probs)
+            self.assertIn("[invalid-watermark-timestamp]", probs)
+
 
 if __name__ == "__main__":
     unittest.main()

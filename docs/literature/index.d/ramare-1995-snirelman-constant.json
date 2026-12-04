@@ -1,0 +1,130 @@
+{
+  "schema_version": 1,
+  "id": "ramare-1995-snirelman-constant",
+  "track": "classic",
+  "resource_type": "journal_paper",
+  "title": "On Šnirel'man's constant",
+  "title_alt": [
+    "On Schnirelmann's constant",
+    "关于施尼勒尔曼常数（所有正偶数至多表为 6 个素数之和）"
+  ],
+  "authors": [
+    "Olivier Ramaré"
+  ],
+  "year": 1995,
+  "language": "en",
+  "venue": "Annali della Scuola Normale Superiore di Pisa, Classe di Scienze, Serie IV, 22 (1995), no. 4, 645-706",
+  "identifiers": {
+    "doi": null,
+    "arxiv_base": null,
+    "zbl": "0851.11057",
+    "mr": "1375315",
+    "openalex": null,
+    "s2": null,
+    "eudml": "84218",
+    "numdam": "ASNSP_1995_4_22_4_645_0",
+    "zenodo_concept_doi": null,
+    "aixiv_id": null,
+    "hal_id": null,
+    "isbn": null,
+    "github_repo": null
+  },
+  "taxonomy": {
+    "domains": [
+      "goldbach-binary",
+      "goldbach-ternary",
+      "sieve-theory",
+      "prime-distribution-explicit",
+      "additive-combinatorics-moments"
+    ],
+    "methods": [
+      "selberg-sieve",
+      "large-sieve",
+      "hardy-littlewood-circle"
+    ],
+    "hypotheses": [
+      "unconditional"
+    ],
+    "constants_effective": true,
+    "related_barriers": [
+      "B01-rough-pigeonhole"
+    ],
+    "related_toolkit_modules": [
+      "FiniteSelbergKernelKit",
+      "SelbergSieveWheelKit",
+      "ExplicitChebyshevMertensKit",
+      "FejerSamplingKit"
+    ]
+  },
+  "one_line_takeaway": "完全显式无条件里程碑：证明每个正偶数 n >= 2 至多是 6 个素数之和（从而 Šnirel'man 常数 <= 7），同时给出 Helfgott 与 calr3 广泛复用的 Lemma 3.4（注意我们独立复算证实 p.659 式 (3.9) 乘积界 <= 8 为假，但 Lemma 3.4 本身可修复成立）。",
+  "key_results": [
+    "Theorem 1 (unconditional, fully explicit): Every positive even integer n >= 2 is a sum of at most 6 primes (note n = 2 itself is 1 prime <= 6, whereas binary sums require n >= 4); hence every integer n >= 2 is a sum of at most 7 primes (Snirel'man constant <= 7, slashing Riesel-Vaughan's 1983 bound 19).",
+    "Theorem 2: For every x >= exp(67), Card{N in (x, 2x] : N = p_1 + p_2} >= x / 5 (obtained from Selberg sieve upper bounds, large sieve, and Proposition 1's R >= 0.478 x^2 / log x vs optimal 1/2), promoted to Theorem 1 via Deshouillers's Ostmann sumset generalization and Granville-van de Lune-te Riele (1989) numerical verification.",
+    "Lemma 3.4 (reused in Helfgott [H, (12.12)] and formalized in calr3/ternary-goldbach): explicit asymptotic sum_{r <= R, (r,d)=1} mu^2(r)/phi(r) = (phi(d)/d)(log R + c_E + ...) + O*(7.284 ... R^{-1/3}) with c_E = gamma + sum_p log(p)/(p(p-1)) = 1.3325822757... (though intermediate step (3.9) on p. 659 fails and must be bypassed)."
+  ],
+  "digest_path": "docs/literature/digests/ramare-1995-snirelman-constant.md",
+  "audit": {
+    "status": "VERIFIED_WITH_CAVEATS",
+    "provenance_tier": "PEER_REVIEWED_CLASSIC",
+    "unrefereed": false,
+    "audited_at": "2026-12-04",
+    "auditor": "wave4-batch-b-audit (Antigravity + zbMATH Zbl 0851.11057 + Numdam ASNSP_1995_4_22_4_645_0 + calr3 HYPOTHESES.md Finding 5 + Python verification of boundaries & eq. (3.9) Euler product)",
+    "summary": "无条件显式加性数论的里程碑杰作（将 Šnirel'man 常数从 19 锐降至 7）；核查发现并独立用 Python 证实 p. 659 式 (3.9) 的欧拉积上界 <= 8 在素数 p = 14,629 处即已打破（无穷乘积约 8.0845），但 Lemma 3.4 结论本身经替代分解仍成立（calr3 形式化证得 7.04 <= 7.284）；另须区分「至多 6 素数（含 n=2）」与「两素数和（n>=4）」边界。",
+    "caveats": [
+      "已证实中间步骤勘误（p. 659 式 (3.9)，对应 calr3 HYPOTHESES.md Finding 5）：原文证明 Lemma 3.4 时宣称 prod_p (1 + (p^{1/3}+p^{2/3})/(p(p-1))) <= 8；我们用 Python 独立复算证实该乘积在 p = 14,629 处即首次突破 8（P(14,629) = 8.00000625，P(2*10^6) = 8.07226628，无穷积约 8.0845）。Lemma 3.4 本身（常数 7.284）仍真，形式化须采用替代分解（calr3 Prelim/Ramare*.lean 证得更强常数 7.04 <= 7.284）。",
+      "小整数与外部引用边界：Theorem 1 覆盖全体正偶数 n >= 2（因为 2 本身是 1 <= 6 个素数之和；而二元哥猜「恰两素数之和」须 n >= 4），进而覆盖全体整数 n >= 2（至多 7 素数）。小偶数段依赖 Granville-van de Lune-te Riele (1989) 数值验证，由 Theorem 2 推至 Theorem 1 依赖 Deshouillers 未发表的 Ostmann 和集推广。",
+      "后续改进历史定位：主常数 6/7 后续已被 Tao (2014，全体奇数 > 1 至多 5 素数，故全体 n >= 2 至多 6 素数) 与 Helfgott (2013/2015，全体奇数 > 5 为 3 素数之和，故全体 n >= 2 至多 4 素数) 全面超越，但本文的显式 Selberg 筛、大筛法与 Lemma 3.4 仍高度活跃。"
+    ],
+    "checklist": {
+      "quantifiers_uniformity": "PASS",
+      "log_and_boundary_terms": "PASS",
+      "sign_and_parity": "PASS",
+      "effectiveness_clarity": "PASS",
+      "circularity_hidden_assumptions": "CAVEAT",
+      "scaling_edge_cases": "PASS",
+      "citation_and_errata": "CAVEAT",
+      "empirical_or_formal_check": "PASS"
+    }
+  },
+  "acquisition": {
+    "access": "open_access",
+    "text_provenance": "metadata_and_secondary_verified",
+    "preferred_source": "oa_pdf",
+    "sources": [
+      {
+        "kind": "oa_pdf",
+        "url": "https://www.numdam.org/item/ASNSP_1995_4_22_4_645_0/",
+        "notes": "Numdam 开放获取完整数字化论文（ASNSP_1995_4_22_4_645_0，含官方 PDF 下载与 BibTeX/MR1375315 元数据）。"
+      },
+      {
+        "kind": "eudml_pdf",
+        "url": "https://eudml.org/doc/84218",
+        "notes": "EuDML 镜像记录（EuDML 84218）。"
+      },
+      {
+        "kind": "publisher_doi",
+        "url": "https://zbmath.org/0851.11057",
+        "notes": "zbMATH 权威书目与详评（Zbl 0851.11057）。"
+      }
+    ],
+    "copyright_note": "Numdam / Scuola Normale Superiore di Pisa 开放获取文献；本仓坚持严格非营利公益学术定位，仅收录独立撰写的摘要、勘误核查与官方链接，不镜像原 PDF。"
+  },
+  "lifecycle": {
+    "latest_version": "1995-published",
+    "versions": [
+      {
+        "version": "1995-published",
+        "date": "1995",
+        "note": "Ann. Sc. Norm. Super. Pisa Cl. Sci. (4) 22 (1995), no. 4, 645-706"
+      }
+    ],
+    "superseded_by": [],
+    "last_checked_at": "2026-12-04",
+    "watch_for_updates": false,
+    "update_cadence": "static"
+  },
+  "crawl_state": {
+    "refs_expanded": false,
+    "cited_by_watermark": "2026-12-04"
+  }
+}
