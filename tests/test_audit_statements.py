@@ -148,10 +148,38 @@ class CutPremiseTests(unittest.TestCase):
                     (1, "Small range.", "∀ x : ℝ, x ≤ 5 → P x"),
                     (2, "Large range.", "∀ x : ℝ, 5 ≤ x → P x")])
 
-    def test_children_follow_binder_order_not_digits(self):
-        src = (self.CHILDREN + "theorem Conjectures.Cuts.CutB (h₀ : A) (h₂ : B) (h₄ : C) : D := by\n  sorry\n")
-        self.assertEqual([(k, n, p) for k, n, p, _ in self.premises(src)],
-                         [(1, "h₀", "Small range."), (2, "h₂", "Large range."), (3, "h₄", None)])
+    def pairing(self, binders, children=None):
+        src = ((self.CHILDREN if children is None else children) +
+               f"theorem Conjectures.Cuts.CutB {binders} : D := by\n  sorry\n")
+        return [(n, p) for _, n, p, _ in self.premises(src)]
+
+    def test_data_binders_are_not_premises(self):
+        # Review of #236: `(n : ℕ)` used to take child 1's wording, and `h₂` got none.
+        self.assertEqual(self.pairing("(n : ℕ) (h₁ : 0 < n) (h₂ : n < 10)"),
+                         [("h₁", "Small range."), ("h₂", "Large range.")])
+        self.assertEqual(self.pairing("(N : ℕ) (x : ℝ) (S : Finset ℕ) (f : ℕ → ℝ) (P : Prop) "
+                                      "(hLow : 0 < N) (hHigh : N < 10)"),
+                         [("hLow", "Small range."), ("hHigh", "Large range.")])
+
+    def test_unreliable_pairing_leaves_the_wording_empty(self):
+        # An unrecognized data binder: three premises for two child comments.
+        self.assertEqual(self.pairing("(x : EuclideanSpace ℝ (Fin 2)) (hA : P x) (hB : Q x)"),
+                         [("x", None), ("hA", None), ("hB", None)])
+        self.assertEqual(self.pairing("(hNonPrin : A) (hPrin : B) (hLoss : C)"),
+                         [("hNonPrin", None), ("hPrin", None), ("hLoss", None)])
+        self.assertEqual(self.pairing("(h₀ : A) (h₂ : B) (h₄ : C)"), [("h₀", None), ("h₂", None), ("h₄", None)])
+
+    def test_pairing_by_digit_or_by_position(self):
+        three = self.CHILDREN + "-- child 3 en: Top range.\n"
+        # Digits that match the child numbers win, even out of order or with extra premises.
+        self.assertEqual(self.pairing("(h₂ : B) (h₁ : A)"), [("h₂", "Large range."), ("h₁", "Small range.")])
+        self.assertEqual(self.pairing("(h₁ : A) (h₂ : B) (h₃ : C) (h₄ : D)"),
+                         [("h₁", "Small range."), ("h₂", "Large range."), ("h₃", None), ("h₄", None)])
+        # Otherwise position, when the counts agree.
+        self.assertEqual(self.pairing("(h₀ : A) (h₂ : B) (h₄ : C)", three),
+                         [("h₀", "Small range."), ("h₂", "Large range."), ("h₄", "Top range.")])
+        self.assertEqual(self.pairing("(hLower : A) (hUpper : B)"),
+                         [("hLower", "Small range."), ("hUpper", "Large range.")])
 
     def test_binders_in_the_proof_are_not_premises(self):
         src = (self.CHILDREN + "theorem Conjectures.Cuts.CutC (hLeft : A) (hRight : B) : C := by\n"
@@ -193,7 +221,7 @@ class CutPremiseTests(unittest.TestCase):
             cuts = Path(tmp) / "lean" / "Conjectures" / "Cuts"
             cuts.mkdir(parents=True)
             (cuts / "CutA.lean").write_text(
-                self.CHILDREN + "theorem Conjectures.Cuts.CutA\n"
+                self.CHILDREN + "theorem Conjectures.Cuts.CutA (n : ℕ)\n"
                 "    (hsmall : ∃ x1, ∀ x2, x1 ≤ x2 → x2 ≤ (1000 : ℕ) → P x2)\n"
                 "    (hlarge : ∀ (x : ℝ), (10 : ℝ) ^ (15 : ℕ) ≤ x → x ≤ (10 : ℝ) ^ (10 : ℕ) → P x) :\n"
                 "    Q := by\n  sorry\n", encoding="utf-8")

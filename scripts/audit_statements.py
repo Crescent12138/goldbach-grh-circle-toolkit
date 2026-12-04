@@ -804,25 +804,53 @@ _ARROW_BINDER = re.compile(r"\s*([^\s:()\[\]{}⦃⦄]+)\s*:(?!=)")
 _SUBSCRIPT = str.maketrans("0123456789", "₀₁₂₃₄₅₆₇₈₉")
 
 
+# Binder types that are data, not premises: `(n : ℕ)`, `(x : ℝ)`, `(S : Finset ℕ)`, `(f : ℕ → ℝ)`.
+_DATA_ATOM = (r"(?:ℕ|ℤ|ℚ|ℝ|ℂ|ℝ≥0∞?|NNReal|ENNReal|EReal|Prop|Type\*?|(?:Fin|ZMod)\s+[^\s()]+"
+              r"|(?:Set|Finset|Multiset|List|Polynomial)\s+[^\s()]+)")
+_DATA_TYPE = re.compile(rf"\(?\s*{_DATA_ATOM}\s*\)?(?:\s*[→×]\s*\(?\s*{_DATA_ATOM}\s*\)?)*")
+_DIGIT_NAME = re.compile(r"h([0-9₀-₉]+)")
+_FROM_SUBSCRIPT = str.maketrans("₀₁₂₃₄₅₆₇₈₉", "0123456789")
+
+
+def _child_numbers(names, children):
+    """Child number for each premise, or None where the pairing is not reliable.
+    Names `h1`/`h₁`, ... that cover every child number pair by digit; otherwise premises
+    pair by position, but only when there are exactly as many premises as child comments."""
+    if not children:
+        return [None] * len(names)
+    digits = [_DIGIT_NAME.fullmatch(nm or "") for nm in names]
+    if all(digits):
+        nums = [int(d.group(1).translate(_FROM_SUBSCRIPT)) for d in digits]
+        if len(set(nums)) == len(nums) and set(children) <= set(nums):
+            return nums
+    if len(names) == len(children):
+        return sorted(children)
+    return [None] * len(names)
+
+
 def cut_premises(src):
     """For a Cut file: [(k, binder name, English plain statement or None, binder statement)]
-    for every explicit `(name : statement)` binder of the cut theorem's signature, whatever
-    the name (`h₁`, `h1`, `hUpper`, `hsmooth`, ...). The k-th binder is child k, matched to
-    the `-- child k en:` comment. Implicit and instance binders are skipped.
+    for every premise of the cut theorem's signature, whatever its name (`h₁`, `h1`, `hUpper`,
+    `hsmooth`, ...), in order (k = 1, 2, ...). Implicit and instance binders, and explicit
+    binders of a data type (`(n : ℕ)`, `(x : ℝ)`, `(S : Finset ℕ)`), are not premises.
 
     Some cuts state their premises after the colon instead: `theorem X : (P₁) → (P₂) → goal`
     or `theorem X : (h₁ : P₁) → … → goal`. Leading parenthesized groups followed by `→` are
     read as premises too, but only up to the number of `-- child k en:` comments, so an
     implication inside the goal is never taken for a premise. The proof is never read.
-    An unnamed premise has name None."""
-    plain = {}
+    An unnamed premise has name None.
+
+    The plain statement comes from the `-- child k en:` comment that the premise is paired
+    with (see `_child_numbers`). Where the pairing is not reliable it is None, so the premise
+    is still scanned but never attributed to a task."""
+    children = {}
     for m in re.finditer(r"(?m)^--\s*child\s+(\d+)\s+en:\s*(.*)$", src):
-        plain[int(m.group(1))] = m.group(2).strip()
+        children[int(m.group(1))] = m.group(2).strip()
     s = strip_comments(src)
     m = _CUT_THEOREM.search(s)
     if m is None:
         return []
-    out, i = [], m.end()
+    found, i = [], m.end()
     while True:
         while i < len(s) and s[i].isspace():
             i += 1
@@ -832,13 +860,12 @@ def cut_premises(src):
         b = _CUT_BINDER.match(s, i + 1) if s[i] == "(" else None
         if b is not None and b.end() <= j:
             stmt = s[b.end():j].strip()
-            for name in b.group(1).split():
-                k = len(out) + 1
-                out.append((k, name, plain.get(k), stmt))
+            if not _DATA_TYPE.fullmatch(stmt):
+                found.extend((name, stmt) for name in b.group(1).split())
         i = j + 1
-    if i < len(s) and s[i] == ":" and len(out) < len(plain):
+    if i < len(s) and s[i] == ":" and len(found) < len(children):
         i += 1
-        while len(out) < len(plain):
+        while len(found) < len(children):
             while i < len(s) and s[i].isspace():
                 i += 1
             if i >= len(s) or s[i] != "(":
@@ -851,10 +878,12 @@ def cut_premises(src):
                 break
             b = _ARROW_BINDER.match(s, i + 1)
             name, stmt = (b.group(1), s[b.end():j]) if b is not None and b.end() <= j else (None, s[i + 1:j])
-            n = len(out) + 1
-            out.append((n, name, plain.get(n), stmt.strip()))
+            if not (name and _DATA_TYPE.fullmatch(stmt.strip())):
+                found.append((name, stmt.strip()))
             i = k + 1
-    return out
+    nums = _child_numbers([name for name, _ in found], children)
+    return [(k, name, children.get(num) if num is not None else None, stmt)
+            for k, ((name, stmt), num) in enumerate(zip(found, nums), 1)]
 
 
 def cut_children(src):
