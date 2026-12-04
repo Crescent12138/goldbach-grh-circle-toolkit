@@ -17,7 +17,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
-from decimal import Decimal
+from decimal import Decimal, localcontext
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
@@ -26,6 +26,18 @@ SCRIPT = REPO_ROOT / "scripts" / "desk_capacity.py"
 sys.path.insert(0, str(REPO_ROOT / "scripts"))
 
 import desk_capacity  # noqa: E402
+
+
+# Hand-computed differences that exceed the default 28 significant digits.
+EXACT_SPANS = (
+    ("0", "10000000000000000000000000001", "10000000000000000000000000001"),
+    ("0", "1.234567890123456789012345678901", "1.234567890123456789012345678901"),
+    ("1e-30", "1e30", "999999999999999999999999999999.999999999999999999999999999999"),
+    ("-9999999999999999999999999999.9", "0.2", "10000000000000000000000000000.1"),
+    ("10000000000000000000000000000.00000000000000000000000000001",
+     "10000000000000000000000000001", "0.99999999999999999999999999999"),
+    ("0e-10001", "1.234567890123456789012345678901", "1.234567890123456789012345678901"),
+)
 
 
 def run_cli(*args: str) -> subprocess.CompletedProcess:
@@ -144,6 +156,13 @@ class MeasureTest(unittest.TestCase):
             desk_capacity.measure(lf, Decimal("0"), Decimal("100"), None)["bytes"],
         )
 
+    def test_preserves_exact_spans_beyond_context_precision(self) -> None:
+        cert = self.write("Cert.lean", "theorem foo : True := trivial\n")
+        for lo, hi, expected in EXACT_SPANS:
+            with self.subTest(lo=lo, hi=hi):
+                result = desk_capacity.measure(cert, Decimal(lo), Decimal(hi), None)
+                self.assertEqual(Decimal(result["span"]), Decimal(expected))
+
     def test_explicit_record_count_overrides_detection(self) -> None:
         cert = self.write("Cert.lean", "theorem sU1 : Holds 1 2 3\n")
         result = desk_capacity.measure(cert, Decimal("0"), Decimal("64"), 8)
@@ -201,6 +220,21 @@ class MeasureTest(unittest.TestCase):
 class BudgetTest(unittest.TestCase):
     """The budget formula is pinned to the leanest measured certificate."""
 
+    def test_preserves_exact_target_spans_beyond_context_precision(self) -> None:
+        for lo, hi, expected in EXACT_SPANS:
+            with self.subTest(lo=lo, hi=hi):
+                result = desk_capacity.budget(Decimal("1"), Decimal(lo), Decimal(hi))
+                self.assertEqual(Decimal(result["target_span"]), Decimal(expected))
+
+    def test_exact_target_span_does_not_change_caller_precision(self) -> None:
+        with localcontext() as context:
+            context.prec = 9
+            result = desk_capacity.budget(
+                Decimal("1"), Decimal("0"), Decimal("1.234567890123456789012345678901"),
+            )
+            self.assertEqual(result["target_span"], "1.234567890123456789012345678901")
+            self.assertEqual(context.prec, 9)
+
     def test_matches_known_certificate_density(self) -> None:
         # Taskeceaf3483: 343,709 B covering [5e11, 7.5e11].
         density = Decimal(343_709) / Decimal("2.5e11")
@@ -253,6 +287,70 @@ class BudgetTest(unittest.TestCase):
 
 class CliTest(unittest.TestCase):
     """Black-box checks of both subcommands, including the JSON output."""
+
+    def test_budget_json_preserves_large_integer_target_span(self) -> None:
+        proc = run_cli("budget", "--density", "1", "--target", "0",
+                       "10000000000000000000000000001", "--json")
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        payload = strict_json(proc.stdout)
+        self.assertEqual(payload["target_span"], "10000000000000000000000000001")
+
+    def test_excessive_span_precision_is_a_clean_error(self) -> None:
+        # A short exponent spelling must not request unbounded working precision.
+        with tempfile.TemporaryDirectory() as tmp:
+            cert = Path(tmp) / "Cert.lean"
+            cert.write_text("theorem foo : True := trivial\n", encoding="utf-8")
+            commands = (
+                ("budget", "--density", "1", "--target"),
+                ("measure", "--cert", str(cert), "--span"),
+            )
+            for command in commands:
+                with self.subTest(mode=command[0]):
+                    proc = run_cli(*command, "1e-20000", "1", "--json")
+                    self.assertNotEqual(proc.returncode, 0)
+                    self.assertEqual(proc.stdout.strip(), "")
+                    self.assertIn("decimal range", proc.stderr)
+                    self.assertNotIn("Traceback", proc.stderr)
+
+    def test_budget_accepts_a_target_span_at_the_10000_digit_limit(self) -> None:
+        proc = run_cli(
+            "budget", "--density", "1", "--target", "1e-10000", "1", "--json",
+        )
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        payload = strict_json(proc.stdout)
+        self.assertEqual(payload["target_span"], "0." + "9" * 10_000)
+
+    def test_budget_rejects_a_target_span_over_the_10000_digit_limit_cleanly(self) -> None:
+        proc = run_cli(
+            "budget", "--density", "1", "--target", "1e-10001", "1", "--json",
+        )
+        self.assertNotEqual(proc.returncode, 0)
+        self.assertEqual(proc.stdout.strip(), "")
+        self.assertIn("decimal range", proc.stderr)
+        self.assertNotIn("Traceback", proc.stderr)
+
+    def test_measure_accepts_a_span_at_the_10000_digit_limit(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            cert = Path(tmp) / "Cert.lean"
+            cert.write_text("theorem foo : True := trivial\n", encoding="utf-8")
+            proc = run_cli(
+                "measure", "--cert", str(cert), "--span", "1e-10000", "1", "--json",
+            )
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        payload = strict_json(proc.stdout)
+        self.assertEqual(payload["measure"]["span"], "0." + "9" * 10_000)
+
+    def test_measure_rejects_a_span_over_the_10000_digit_limit_cleanly(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            cert = Path(tmp) / "Cert.lean"
+            cert.write_text("theorem foo : True := trivial\n", encoding="utf-8")
+            proc = run_cli(
+                "measure", "--cert", str(cert), "--span", "1e-10001", "1", "--json",
+            )
+        self.assertNotEqual(proc.returncode, 0)
+        self.assertEqual(proc.stdout.strip(), "")
+        self.assertIn("decimal range", proc.stderr)
+        self.assertNotIn("Traceback", proc.stderr)
 
     def test_budget_json(self) -> None:
         proc = run_cli("budget", "--density", "1.3748e-6", "--target", "1e12", "1e13", "--json")

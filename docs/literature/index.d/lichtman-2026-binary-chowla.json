@@ -1,0 +1,119 @@
+{
+  "schema_version": 1,
+  "id": "lichtman-2026-binary-chowla",
+  "track": "frontier",
+  "resource_type": "preprint",
+  "title": "Improved bounds for the binary Chowla conjecture",
+  "title_alt": [],
+  "authors": [
+    "Jared Duker Lichtman"
+  ],
+  "year": 2026,
+  "language": "en",
+  "venue": "arXiv:2611.28392 (v1, 2026-11-20)",
+  "identifiers": {
+    "doi": null,
+    "arxiv_base": "2611.28392",
+    "zbl": null,
+    "mr": null,
+    "openalex": null,
+    "s2": null,
+    "eudml": null,
+    "numdam": null,
+    "zenodo_concept_doi": null,
+    "aixiv_id": null,
+    "hal_id": null,
+    "isbn": null,
+    "github_repo": null
+  },
+  "taxonomy": {
+    "domains": [
+      "parity-barrier",
+      "sieve-theory",
+      "exponential-sums-dispersion"
+    ],
+    "methods": [
+      "weighted-dilation-graph",
+      "bilinear-type-ii",
+      "hardy-littlewood-circle"
+    ],
+    "hypotheses": [
+      "unconditional"
+    ],
+    "constants_effective": false,
+    "related_barriers": [
+      "B06-marked-unmarked-cancellation",
+      "B07-third-variable-double-type2",
+      "C01-cofactor-prime-shifted-and-goldbach",
+      "P04-fixed-N-moebius-and-reflected-chowla"
+    ],
+    "related_toolkit_modules": [
+      "RamareParityIdentityKit"
+    ]
+  },
+  "one_line_takeaway": "在加权伸缩图扩张框架下将无条件二点 Chowla 相关性界推进至 O_eps(x / (log x)^(1-eps))；属未经同行评审的 2026 前沿预印本，不可直接外推为强哥猜。",
+  "key_results": [
+    "For every fixed 0 < eps < 1, |sum_{n <= x} mu(n) mu(n + 1)| <<_eps x / (log x)^(1 - eps).",
+    "Weighted graph expansion + Ramare/bilinear Type II major/minor arc dispersion framework (fixed shift h = 1)."
+  ],
+  "digest_path": "docs/literature/digests/lichtman-2026-binary-chowla.md",
+  "audit": {
+    "status": "VERIFIED_WITH_CAVEATS",
+    "provenance_tier": "ARXIV_PREPRINT",
+    "unrefereed": true,
+    "audited_at": "2026-12-04",
+    "auditor": "phase1-pilot-audit (Antigravity + arXiv:2611.28392v1 + docs/PARITY_BARRIERS_AND_2026_ROUTES.md cross-check)",
+    "summary": "预印本核心目标为固定位移 h=1 的二点 Chowla 上界 x/(log x)^(1-eps)；未经同行评审，且大位移 h=N（哥猜反射型）与精确素数因子数推论均未在此文证毕，严禁 Agent 越界引用。",
+    "caveats": [
+      "2026-11-20 刚发布的 v1 预印本（36 页），未经同行评审；内部关键 Type-II 二阶矩估计（Propositions 8.2/9.1 等）在作为上游定理依赖前须单独逐行复核。",
+      "本仓 RamareParityIdentityKit 仅形式化了外围初等 Ramare 拆分与过滤 Cauchy-Schwarz，并未形式化本文核心解析 Type-II 色散估计。",
+      "本文针对固定移位 h = 1；转向哥猜所需的大移位 h = N 与 k = 0 退化情形分别受阻于 P04 大移位转移缺口与 B06 标记/未标记抵消屏障。"
+    ],
+    "checklist": {
+      "quantifiers_uniformity": "CAVEAT",
+      "log_and_boundary_terms": "PASS",
+      "sign_and_parity": "PASS",
+      "effectiveness_clarity": "CAVEAT",
+      "circularity_hidden_assumptions": "PASS",
+      "scaling_edge_cases": "PASS",
+      "citation_and_errata": "CAVEAT",
+      "empirical_or_formal_check": "PASS"
+    }
+  },
+  "acquisition": {
+    "access": "open_access",
+    "text_provenance": "latex_src",
+    "preferred_source": "latex_src",
+    "sources": [
+      {
+        "kind": "latex_src",
+        "url": "https://arxiv.org/e-print/2611.28392",
+        "notes": "arXiv 原生 LaTeX 源码（2611.28392v1, 36 页）。"
+      },
+      {
+        "kind": "oa_pdf",
+        "url": "https://arxiv.org/pdf/2611.28392.pdf",
+        "notes": "arXiv 官方 PDF。"
+      }
+    ],
+    "copyright_note": "arXiv 开放获取预印本；本仓仅存 MIT/Apache-2.0 兼容的索引与核查摘要。"
+  },
+  "lifecycle": {
+    "latest_version": "arXiv:2611.28392v1",
+    "versions": [
+      {
+        "version": "arXiv:2611.28392v1",
+        "date": "2026-11-20",
+        "note": "Initial 36-page preprint"
+      }
+    ],
+    "superseded_by": [],
+    "last_checked_at": "2026-12-04",
+    "watch_for_updates": true,
+    "update_cadence": "weekly"
+  },
+  "crawl_state": {
+    "refs_expanded": false,
+    "cited_by_watermark": "2026-12-04"
+  }
+}

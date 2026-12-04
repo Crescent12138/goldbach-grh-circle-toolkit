@@ -300,6 +300,140 @@ class VacuousRangeTests(unittest.TestCase):
         self.assertEqual(A.strip_comments("c := '\"' -- q\nr"), "c := '\"' \nr")
 
 
+class AnalyticCompactSupportTests(unittest.TestCase):
+    """V3: `ContDiff ℝ ⊤ w` means analytic in current Mathlib (`n : WithTop ℕ∞`), and an
+    analytic weight with compact support is 0 (goldbach-frontier ledger, F-LEAN-001)."""
+
+    WEIGHT = "∀ (w : ℝ → ℝ), ContDiff ℝ {order} w → {support} → 0 ≤ ∑ n ∈ Finset.range N, w (n / N)"
+
+    def weight(self, order="⊤", support="HasCompactSupport w"):
+        return self.WEIGHT.format(order=order, support=support)
+
+    def test_analytic_weight_with_compact_support_is_high(self):
+        for order in ("⊤", "ω", "(⊤ : WithTop ℕ∞)", "(⊤ : ℕ∞ω)"):
+            with self.subTest(order=order):
+                fs = [f for f in A.scan_statement(self.weight(order)) if f["rule"] == "V3"]
+                self.assertEqual(len(fs), 1)
+                self.assertEqual(fs[0]["severity"], A.HIGH)
+                self.assertIn("ContDiff ℝ", fs[0]["excerpt"])
+
+    def test_smooth_weight_is_not_flagged(self):
+        for order in ("∞", "(⊤ : ℕ∞)", "↑(⊤ : ℕ∞)", "((⊤ : ℕ∞) : WithTop ℕ∞)", "3", "n"):
+            with self.subTest(order=order):
+                self.assertNotIn("V3", rules(self.weight(order)))
+
+    def test_support_forms(self):
+        for support in ("tsupport w ⊆ Set.Icc 0 1", "Function.support w ⊆ Set.Ioo (0 : ℝ) 1",
+                        "Function.support w ⊆ Metric.closedBall 0 R", "IsCompact (tsupport w)",
+                        "(∀ x ∉ Set.Icc (-1 : ℝ) 1, w x = 0)",
+                        "(∀ x : ℝ, x ∉ Set.Icc (-1 : ℝ) 1 → w x = 0)"):
+            with self.subTest(support=support):
+                self.assertIn("V3", rules(self.weight(support=support)))
+        for support in ("Function.support w ⊆ Set.Ici 0", "(∀ x < 0, w x = 0)", "Continuous w"):
+            with self.subTest(support=support):
+                self.assertNotIn("V3", rules(self.weight(support=support)))
+
+    def test_analytic_and_supported_must_be_the_same_function(self):
+        self.assertNotIn("V3", rules("∀ (v w : ℝ → ℝ), ContDiff ℝ ⊤ v → HasCompactSupport w → P v w"))
+        self.assertNotIn("V3", rules("∀ (w w' : ℝ → ℝ), ContDiff ℝ ⊤ w → HasCompactSupport w' → P w w'"))
+        self.assertNotIn("V3", rules("∀ (w : ℝ → ℝ), ContDiff ℝ ⊤ w → 0 ≤ ∫ x in (0 : ℝ)..1, w x ^ 2"))
+
+    def test_existential_form_and_theorem_binders(self):
+        # A false existence claim: the only analytic compactly supported weight is 0.
+        self.assertIn("V3", rules("∃ w : ℝ → ℝ, ContDiff ℝ ⊤ w ∧ Function.support w ⊆ Set.Ioo 0 1 ∧ "
+                                  "∀ t ∈ Set.Icc (1 / 4 : ℝ) (3 / 4), w t = 1"))
+        self.assertIn("V3", rules("(φ : ℝ → ℂ) (hφ : ContDiff ℝ ω φ) (hs : HasCompactSupport φ) : P φ"))
+
+    def test_conditions_must_hold_together(self):
+        # Review of #235: under `¬` or in a disjunct, the support condition is not assumed.
+        self.assertNotIn("V3", rules("∃ f : ℝ → ℝ, ContDiff ℝ ⊤ f ∧ ¬ HasCompactSupport f"))
+        self.assertNotIn("V3", rules("∃ f : ℝ → ℝ, (ContDiff ℝ ⊤ f ∨ HasCompactSupport f) ∧ f 0 = 1"))
+        for stmt in (
+                "∃ w : ℝ → ℝ, ¬ ContDiff ℝ ⊤ w ∧ HasCompactSupport w",
+                "∀ (w : ℝ → ℝ), ¬ (ContDiff ℝ ⊤ w ∧ HasCompactSupport w)",
+                "∀ (w : ℝ → ℝ), ContDiff ℝ ⊤ w ↔ HasCompactSupport w",
+                "∀ (w : ℝ → ℝ), ContDiff ℝ ⊤ w → (HasCompactSupport w ∨ w 0 = 0) → P w",
+                "∀ (w : ℝ → ℝ), ContDiff ℝ ⊤ w → HasCompactSupport w → False",
+                # one condition is the conclusion drawn from the other
+                "∀ (w : ℝ → ℝ), ContDiff ℝ ⊤ w → HasCompactSupport w",
+                "∀ (w : ℝ → ℝ), HasCompactSupport w → ContDiff ℝ ⊤ w",
+                ": (∀ (w : ℝ → ℝ), ContDiff ℝ ⊤ w → HasCompactSupport w)",
+                "∀ (w : ℝ → ℝ), (ContDiff ℝ ⊤ w ∧ HasCompactSupport w) → False",
+                "∀ (w : ℝ → ℝ) (hw : ContDiff ℝ ⊤ w), HasCompactSupport w",
+                "(w : ℝ → ℝ) (hw : ContDiff ℝ ⊤ w) : HasCompactSupport w",
+                "∀ (w : ℝ → ℝ), ContDiff ℝ ⊤ w → (P w → HasCompactSupport w) → Q w"):
+            with self.subTest(stmt=stmt):
+                self.assertNotIn("V3", rules(stmt))
+        for stmt in (
+                "∀ (w : ℝ → ℝ), ContDiff ℝ ⊤ w ∧ HasCompactSupport w → P w",
+                "∀ (w : ℝ → ℝ), ContDiff ℝ ⊤ w → ∀ x : ℝ, HasCompactSupport w → P w x",
+                "∀ (w : ℝ → ℝ), ContDiff ℝ ⊤ w → (HasCompactSupport w ∧ 0 ≤ w 0) → P w",
+                "∃ (w : ℝ → ℝ) (hw : ContDiff ℝ ⊤ w), HasCompactSupport w",
+                "let S := fun (w : ℝ → ℝ) (X : ℝ) => w X; ∀ w : ℝ → ℝ, ContDiff ℝ ⊤ w → "
+                "Function.support w ⊆ Set.Icc 0 1 → ∀ ε : ℝ, 0 < ε → S w ε = 0",
+                # the whole statement in brackets after the colon, as frozen Task statements are
+                ": (have S : (ℝ → ℝ) → ℝ → ℝ := fun (w : ℝ → ℝ) (X : ℝ) => w X; ∀ (w : ℝ → ℝ), "
+                "ContDiff ℝ ⊤ w → Function.support w ⊆ Set.Icc 0 1 → ∀ ε : ℝ, 0 < ε → S w ε = 0)",
+                "∀ (w : ℝ → ℝ), P w → (ContDiff ℝ ⊤ w ∧ HasCompactSupport w)"):
+            with self.subTest(stmt=stmt):
+                self.assertIn("V3", rules(stmt, A.HIGH))
+
+    def test_high_only_on_real_or_complex_domains(self):
+        # Review of #235: on the one-point type `Fin 0 → ℝ` the constant 1 is analytic and
+        # compactly supported, so the finding is only a prompt to check.
+        fin0 = "∃ f : (Fin 0 → ℝ) → ℝ, ContDiff ℝ ⊤ f ∧ HasCompactSupport f ∧ f 0 = 1"
+        self.assertEqual([(f["rule"], f["severity"]) for f in A.scan_statement(fin0) if f["rule"] == "V3"],
+                         [("V3", A.MEDIUM)])
+        for stmt, sev in (("∀ (w : E → ℝ), ContDiff ℝ ⊤ w → HasCompactSupport w → P w", A.MEDIUM),
+                          ("ContDiff ℝ ⊤ w → HasCompactSupport w → P w", A.MEDIUM),
+                          ("∀ (w : ℂ → ℝ), ContDiff ℝ ⊤ w → HasCompactSupport w → P w", A.HIGH),
+                          ("∀ (v w : ℝ → ℝ), ContDiff ℝ ⊤ w → HasCompactSupport w → P v", A.HIGH)):
+            with self.subTest(stmt=stmt):
+                self.assertEqual([f["severity"] for f in A.scan_statement(stmt) if f["rule"] == "V3"], [sev])
+
+    def test_entire_functions(self):
+        self.assertIn("V3", rules("∀ (f : ℂ → ℂ), Differentiable ℂ f → HasCompactSupport f → P f"))
+        self.assertIn("V3", rules("∀ (f : ℂ → ℂ), ContDiff ℂ ∞ f → HasCompactSupport f → P f"))
+        self.assertIn("V3", rules("∀ (f : ℝ → ℝ), AnalyticOnNhd ℝ f Set.univ → HasCompactSupport f → P f"))
+        self.assertNotIn("V3", rules("∀ (f : ℂ → ℂ), Differentiable ℝ f → HasCompactSupport f → P f"))
+        self.assertNotIn("V3", rules("∀ (f : ℂ → ℂ), ContDiff ℂ 0 f → HasCompactSupport f → P f"))
+        self.assertNotIn("V3", rules("∀ (f : ℂ → ℂ) (U : Set ℂ), DifferentiableOn ℂ f U → "
+                                     "HasCompactSupport f → P f"))
+
+    def test_comment_is_ignored(self):
+        self.assertNotIn("V3", rules(self.weight("∞") + " -- not ContDiff ℝ ⊤ w"))
+
+    def test_toolkit_smooth_bump_statements_stay_clean(self):
+        # HyperbolicLaplacianKit pairs `ContDiff ℝ ∞ f` with `HasCompactSupport f`, the correct form.
+        for rel in ("lean/GoldbachCircleToolkit/HyperbolicLaplacianKit.lean",
+                    "lean/GoldbachCircleToolkit/PlancherelMellinPrimeKit.lean"):
+            src = (ROOT / rel).read_text(encoding="utf-8")
+            stmts = A.statements_in_file(src)
+            self.assertTrue(stmts, rel)
+            flagged = [name for name, stmt in stmts if "V3" in rules(stmt)]
+            self.assertEqual(flagged, [], rel)
+        green = ("{f g : ℂ → ℂ} (hf : ContDiff ℝ ∞ f) (hg : ContDiff ℝ ∞ g) "
+                 "(hc : HasCompactSupport f) (v : ℂ) : P f g v")
+        self.assertNotIn("V3", rules(green))
+        self.assertIn("V3", rules(green.replace("ContDiff ℝ ∞ f", "ContDiff ℝ ⊤ f")))
+
+    def test_support_scan_is_linear_on_long_input(self):
+        import time
+        stmt = "ContDiff ℝ ⊤ w → " + "∀ x ∉ Set.Icc " * 20000 + "a b, w x = 1"
+        t0 = time.perf_counter()
+        self.assertEqual(A.scan_analytic_support(stmt), [])
+        self.assertLess(time.perf_counter() - t0, 1.0)
+
+    def test_pair_check_is_bounded_on_many_occurrences(self):
+        # 3000 × 3000 pairs, none of them joint: the check stops after 16 of each.
+        import time
+        stmt = ("∀ (w : ℝ → ℝ), " + "ContDiff ℝ ⊤ w → " * 3000 +
+                "¬ HasCompactSupport w ∧ " * 3000 + "True")
+        t0 = time.perf_counter()
+        self.assertEqual(A.scan_analytic_support(stmt), [])
+        self.assertLess(time.perf_counter() - t0, 1.0)
+
+
 class RepoMappingTests(unittest.TestCase):
     def test_details_only_audit_requires_a_saved_record(self):
         import json

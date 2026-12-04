@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "source": "zenodo",
+  "track": "frontier",
+  "endpoint": "https://zenodo.org/api/records",
+  "query_topics": ["goldbach", "parity barrier", "chowla", "analytic number theory lean4", "chebyshev psi explicit"],
+  "last_synced_utc": "2026-12-04T00:00:00Z",
+  "overlap_window_days": 2,
+  "update_cadence": "weekly",
+  "notes": "High unrefereed noise ratio; mandatory HIGH_RISK_PREPRINT_OR_AI audit tier. Always canonicalize on conceptdoi."
+}

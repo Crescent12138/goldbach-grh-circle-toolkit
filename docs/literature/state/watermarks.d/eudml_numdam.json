@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "source": "eudml_numdam",
+  "track": "classic",
+  "endpoint": "http://www.numdam.org/oai",
+  "last_synced_utc": "2026-12-04T00:00:00Z",
+  "overlap_window_days": 30,
+  "update_cadence": "monthly",
+  "notes": "Heritage European digital mathematics libraries (EuDML, Numdam, Polish DML / Acta Arithmetica, GDZ, DML-CZ)."
+}
