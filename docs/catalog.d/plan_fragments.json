@@ -1,0 +1,12 @@
+{
+  "id": "plan_fragments",
+  "kind": "cli",
+  "stage": "prove",
+  "summary": "解析 toolkit 模块依赖闭包并按拓扑顺序生成单文件内联交付计划",
+  "path": "scripts/plan_fragments.py",
+  "argv": [
+    "python",
+    "scripts/plan_fragments.py",
+    "--help"
+  ]
+}
