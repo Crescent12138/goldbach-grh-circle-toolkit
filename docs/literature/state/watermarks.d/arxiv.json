@@ -4,7 +4,7 @@
   "track": "frontier",
   "endpoint": "https://export.arxiv.org/api/query",
   "categories": ["math.NT", "math.CO", "math.LO", "cs.LO", "cs.AI"],
-  "last_synced_utc": "2026-12-04T00:00:00Z",
+  "last_synced_utc": "2026-12-04T08:15:00Z",
   "overlap_window_days": 2,
   "update_cadence": "weekly",
   "notes": "Strip vN version suffix into identifiers.arxiv_base when deduplicating; track v1->v2 inside lifecycle.versions."

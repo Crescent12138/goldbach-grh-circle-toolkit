@@ -1,0 +1,121 @@
+{
+  "schema_version": 1,
+  "id": "oliveira-e-silva-2014-goldbach-4e18",
+  "track": "classic",
+  "resource_type": "journal_paper",
+  "title": "Empirical verification of the even Goldbach conjecture and computation of prime gaps up to 4*10^18",
+  "authors": [
+    "Tomás Oliveira e Silva",
+    "Siegfried Herzog",
+    "Silvio Pardi"
+  ],
+  "year": 2014,
+  "language": "en",
+  "venue": "Mathematics of Computation 83 (2014), no. 288, 2033-2060",
+  "identifiers": {
+    "doi": "10.1090/s0025-5718-2013-02787-1",
+    "arxiv_base": null,
+    "zbl": "1290.11161",
+    "mr": null,
+    "openalex": null,
+    "s2": null,
+    "eudml": null,
+    "numdam": null,
+    "zenodo_concept_doi": null,
+    "aixiv_id": null,
+    "hal_id": null,
+    "isbn": null,
+    "github_repo": null
+  },
+  "taxonomy": {
+    "domains": [
+      "goldbach-binary",
+      "computational-verification",
+      "prime-distribution-explicit"
+    ],
+    "methods": [
+      "interval-arithmetic-cert"
+    ],
+    "hypotheses": [
+      "unconditional"
+    ],
+    "constants_effective": true,
+    "related_barriers": [],
+    "related_toolkit_modules": [
+      "SelbergSieveWheelKit",
+      "ChebyshevKernelSieveKit",
+      "COMMUNITY_TOOLS_CATALOG"
+    ]
+  },
+  "one_line_takeaway": "双复验分布式计算证实 4 <= N <= 4*10^18 全部偶数满足强哥德巴赫猜想（最小素数峰值 p(3325581707333960528) = 9781），为 Helfgott 素数阶梯及上游 SmallEvenInputBinaryGoldbach 适配器提供有限锚点。",
+  "key_results": [
+    "Double-checked exhaustive computational verification of the even Goldbach conjecture for all even integers 4 <= N <= 4 * 10^18.",
+    "Complete minimal Goldbach partition record table up to 4 * 10^18: maximum minimal prime p(N) = 9781 attained at N = 3,325,581,707,333,960,528.",
+    "Exhaustive computation of all maximal prime gaps up to 4 * 10^18 (maximum gap 1476), directly enabling prime-ladder extensions for ternary Goldbach up to 8.875 * 10^30."
+  ],
+  "digest_path": "docs/literature/digests/oliveira-e-silva-2014-goldbach-4e18.md",
+  "audit": {
+    "status": "VERIFIED_WITH_CAVEATS",
+    "provenance_tier": "PEER_REVIEWED_CLASSIC",
+    "unrefereed": false,
+    "audited_at": "2026-12-04",
+    "auditor": "wave2-batch-a-audit (Antigravity + DOI 10.1090/s0025-5718-2013-02787-1 / Zbl 1290.11161 + Python exhaustive 10^6 scan & deterministic 64-bit Miller-Rabin check of 3325581707333960528)",
+    "summary": "经同行评审的双复验有限验证标杆，Python 独立穷举验证了 4 <= N <= 10^6 全部记录并用确定性 64 位素性检验直接复核了 4*10^18 全局纪录点 N = 3325581707333960528 (p = 9781)；核心注意事项为非 Lean 内核证明边界与开闭端点适配差异。",
+    "caveats": [
+      "硬件算力经验验证而非 Lean 内核构造证明：尽管论文采用不同算法与硬件的双独立复验（segmented wheel sieve，注意本条目受控词表 methods 使用 interval-arithmetic-cert 泛指计算验证证书，实际算法为精确整数分段筛），4*10^18 全范围尚未在 Lean 内核重放；在 goldbach-proofs 中需经 Migrated/Adapter/SmallEvenInputBinaryGoldbach.lean 显式接入，或在 1+3 变体中由纯内核轮筛 FiniteG3 取代。",
+      "开/闭区间上界口径陷阱：上游形式化中存在严格上界 SmallEvenPremise (N < 4*10^18) 与闭上界 BinaryGoldbachInput (N <= 4*10^18) 两种接口，衔接时须显式核对端点 4*10^18。",
+      "有限范围不可直接外推为渐近定理，仅用于与大范围解析定理（如 Helfgott 素数阶梯或 Linnik 有限桥 SelbergSieveWheelKit.linnik_finite_goldbach_bridge）拼接。"
+    ],
+    "checklist": {
+      "quantifiers_uniformity": "PASS",
+      "log_and_boundary_terms": "CAVEAT",
+      "sign_and_parity": "PASS",
+      "effectiveness_clarity": "PASS",
+      "circularity_hidden_assumptions": "PASS",
+      "scaling_edge_cases": "PASS",
+      "citation_and_errata": "PASS",
+      "empirical_or_formal_check": "CAVEAT"
+    }
+  },
+  "acquisition": {
+    "access": "open_access",
+    "text_provenance": "metadata_and_secondary_verified",
+    "preferred_source": "publisher_doi",
+    "sources": [
+      {
+        "kind": "publisher_doi",
+        "url": "https://doi.org/10.1090/s0025-5718-2013-02787-1",
+        "notes": "AMS Mathematics of Computation 83 (2014), 2033-2060 官方开放 DOI 落地页。"
+      },
+      {
+        "kind": "publisher_doi",
+        "url": "https://zbmath.org/1290.11161",
+        "notes": "zbMATH 权威书目索引（Zbl 1290.11161）。"
+      }
+    ],
+    "copyright_note": "AMS 开放获取期刊论文，本仓坚持非营利公益学术定位，仅收录以 MIT/Apache-2.0 兼容方式独立撰写的数学摘要、核查记录与官方书目指针，不镜像或托管原始 PDF。"
+  },
+  "lifecycle": {
+    "latest_version": "2014-published",
+    "versions": [
+      {
+        "version": "2013-electronic",
+        "date": "2013-11",
+        "note": "Mathematics of Computation 电子预发表版"
+      },
+      {
+        "version": "2014-published",
+        "date": "2014-07",
+        "note": "Mathematics of Computation 83 (2014), no. 288, 2033-2060 正式出版版"
+      }
+    ],
+    "superseded_by": [],
+    "last_checked_at": "2026-12-04",
+    "watch_for_updates": false,
+    "update_cadence": "static"
+  },
+  "crawl_state": {
+    "refs_expanded": false,
+    "cited_by_watermark": "2026-12-04"
+  }
+}

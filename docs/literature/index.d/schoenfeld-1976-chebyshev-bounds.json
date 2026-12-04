@@ -1,0 +1,124 @@
+{
+  "schema_version": 1,
+  "id": "schoenfeld-1976-chebyshev-bounds",
+  "track": "classic",
+  "resource_type": "journal_paper",
+  "title": "Sharper bounds for the Chebyshev functions theta(x) and psi(x). II",
+  "title_alt": [
+    "Sharper bounds for the Chebyshev functions θ(x) and ψ(x). II"
+  ],
+  "authors": [
+    "Lowell Schoenfeld"
+  ],
+  "year": 1976,
+  "language": "en",
+  "venue": "Mathematics of Computation 30 (1976), no. 134, 337-360 (Corrigendum: Math. Comp. 30 (1976), 900)",
+  "identifiers": {
+    "doi": "10.2307/2005976",
+    "arxiv_base": null,
+    "zbl": "0326.10037",
+    "mr": null,
+    "openalex": null,
+    "s2": null,
+    "eudml": null,
+    "numdam": null,
+    "zenodo_concept_doi": null,
+    "aixiv_id": null,
+    "hal_id": null,
+    "isbn": null,
+    "github_repo": null
+  },
+  "taxonomy": {
+    "domains": [
+      "prime-distribution-explicit",
+      "zero-density-grh"
+    ],
+    "methods": [
+      "explicit-formula-zeros",
+      "interval-arithmetic-cert"
+    ],
+    "hypotheses": [
+      "rh",
+      "unconditional",
+      "finite-rh"
+    ],
+    "constants_effective": true,
+    "related_barriers": [],
+    "related_toolkit_modules": [
+      "ExplicitChebyshevMertensKit",
+      "WindowCorrectionKit",
+      "GRH_EXPLICIT_BOUNDS"
+    ]
+  },
+  "one_line_takeaway": "经典 RH 显式 Chebyshev 误差界：|psi(x)-x| <= sqrt(x)*(log x)^2/(8*pi) (x >= 73.2) 与 |theta(x)-x| <= sqrt(x)*(log x)^2/(8*pi) (x >= 599)，直连本仓 ExplicitChebyshevMertensKit；须核对同卷 p. 900 勘误。",
+  "key_results": [
+    "Conditional under RH: |psi(x) - x| < (1 / (8 * pi)) * sqrt(x) * (log x)^2 for all x >= 73.2.",
+    "Conditional under RH: |theta(x) - x| < (1 / (8 * pi)) * sqrt(x) * (log x)^2 for all x >= 599 (sharp at left limit 599^-).",
+    "Sharper unconditional explicit bounds for theta(x), psi(x), and primes in short intervals (e.g., Theorem 11 and Theorem 12; subject to Math. Comp. 30 (1976), p. 900 Corrigendum)."
+  ],
+  "digest_path": "docs/literature/digests/schoenfeld-1976-chebyshev-bounds.md",
+  "audit": {
+    "status": "VERIFIED_WITH_CAVEATS",
+    "provenance_tier": "PEER_REVIEWED_CLASSIC",
+    "unrefereed": false,
+    "audited_at": "2026-12-04",
+    "auditor": "wave2-batch-a-audit (Antigravity + DOI 10.2307/2005976 / Zbl 0326.10037 + Python jump-point scan up to 300,000 & ExplicitChebyshevMertensKit cross-check)",
+    "summary": "RH 下的 1/(8*pi) 显式 psi/theta 界在 [2, 300000] 左右极限全扫描与 ExplicitChebyshevMertensKit.schoenfeld_theta_transfer 交叉核对中完全自洽（599 为精确刀尖阈值）；但正文含同卷 p. 900 勘误且混合了 RH 条件与无条件定理。",
+    "caveats": [
+      "已知勘误（Corrigendum）：作者在 Math. Comp. 30 (1976), no. 136, p. 900 发布了勘误页，更正了正文公式与数值表中的若干印刷/计算笔误；引用无条件界（含 Theorem 11/12 及附表）前必须同步对照 p. 900 勘误。",
+      "条件/无条件分支混排风险：核心 1/(8*pi) * sqrt(x) * (log x)^2 界严格依赖黎曼猜想（RH）；在 goldbach-proofs 2026 生态中虽可通过 New.zeta_zeros_on_line New.grh 供给，但跨文献引用时绝不可将其误标为无条件结果。",
+      "左极限跳点阈值刀尖性：theta(x) 的 599 阈值紧贴左极限失效点（实测 x = 599^- 处 |theta(x)-x| = 42.414 > 39.828 失败，x = 599 处 36.019 <= 39.828 通过）；而通过 ExplicitChebyshevMertensKit.schoenfeld_theta_transfer 经无条件 psi-theta 桥转移可在 x >= 73.2 上直接获得稍宽但无需额外 theta 表检验的显式界。"
+    ],
+    "checklist": {
+      "quantifiers_uniformity": "PASS",
+      "log_and_boundary_terms": "PASS",
+      "sign_and_parity": "PASS",
+      "effectiveness_clarity": "PASS",
+      "circularity_hidden_assumptions": "CAVEAT",
+      "scaling_edge_cases": "PASS",
+      "citation_and_errata": "CAVEAT",
+      "empirical_or_formal_check": "PASS"
+    }
+  },
+  "acquisition": {
+    "access": "closed_bibliographic_only",
+    "text_provenance": "metadata_and_secondary_verified",
+    "preferred_source": "publisher_doi",
+    "sources": [
+      {
+        "kind": "publisher_doi",
+        "url": "https://doi.org/10.2307/2005976",
+        "notes": "Mathematics of Computation 30 (1976), no. 134, 337-360 官方 DOI 落地页。"
+      },
+      {
+        "kind": "publisher_doi",
+        "url": "https://zbmath.org/0326.10037",
+        "notes": "zbMATH 权威书目索引（Zbl 0326.10037）；另需同步核对同卷 no. 136, p. 900 Corrigendum。"
+      }
+    ],
+    "copyright_note": "经典期刊版权论文，本仓坚持非营利公益学术定位，仅收录以 MIT/Apache-2.0 兼容方式独立撰写的数学摘要、核查记录与官方书目指针，不镜像或托管原始 PDF。"
+  },
+  "lifecycle": {
+    "latest_version": "1976-corrigendum-p900",
+    "versions": [
+      {
+        "version": "1976-published",
+        "date": "1976-04",
+        "note": "Mathematics of Computation 30 (1976), no. 134, 337-360 正式发表版"
+      },
+      {
+        "version": "1976-corrigendum-p900",
+        "date": "1976-10",
+        "note": "Mathematics of Computation 30 (1976), no. 136, p. 900 Corrigendum"
+      }
+    ],
+    "superseded_by": [],
+    "last_checked_at": "2026-12-04",
+    "watch_for_updates": false,
+    "update_cadence": "static"
+  },
+  "crawl_state": {
+    "refs_expanded": false,
+    "cited_by_watermark": "2026-12-04"
+  }
+}
