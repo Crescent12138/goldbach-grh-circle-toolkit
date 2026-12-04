@@ -794,6 +794,19 @@ class CiPrGateTest(unittest.TestCase):
                 encoding="utf-8",
                 newline="\n",
             )
+            (base / "docs" / "catalog.d" / "RootSeedKit.json").write_text(
+                json.dumps({
+                    "id": "RootSeedKit",
+                    "kind": "lean",
+                    "stage": "prove",
+                    "summary": "Synthetic root-namespace seed kit",
+                    "path": "lean/GoldbachCircleToolkit/RootSeedKit.lean",
+                    "import": "GoldbachCircleToolkit.RootSeedKit",
+                    "imports": ["Mathlib"],
+                }, indent=2) + "\n",
+                encoding="utf-8",
+                newline="\n",
+            )
 
             # 1) New module defining the same root-namespace `def sharedHelper` must FAIL G4
             shutil.copytree(base, pr_bad)
@@ -809,8 +822,10 @@ class CiPrGateTest(unittest.TestCase):
             g4_bad = G.run_gate4_math_quality_and_dedup(base, pr_bad, G.diff_trees(base, pr_bad))
             self.assertEqual(g4_bad["status"], "FAIL")
             joined_bad = "\n".join(g4_bad["problems"])
-            self.assertIn("[DUPLICATE_DECL_NAME]", joined_bad)
+            self.assertIn("[CROSS_MODULE_NAME_COLLISION]", joined_bad)
             self.assertIn("GoldbachCircleToolkit.sharedHelper", joined_bad)
+            # Single unified check from pr_root — never double-report the same collision
+            self.assertEqual(joined_bad.count("GoldbachCircleToolkit.sharedHelper"), 1)
 
             # 2) Wrapping the helper in a dedicated module sub-namespace + drop-in catalog/demo passes cleanly
             shutil.copytree(base, pr_good)
@@ -865,8 +880,49 @@ class CiPrGateTest(unittest.TestCase):
             g4_intra = G.run_gate4_math_quality_and_dedup(base, pr_intra, G.diff_trees(base, pr_intra))
             self.assertEqual(g4_intra["status"], "FAIL")
             self.assertTrue(
-                any("[DUPLICATE_DECL_NAME]" in p and "GoldbachCircleToolkit.sameRootSymbol" in p for p in g4_intra["problems"])
+                any(
+                    "[CROSS_MODULE_NAME_COLLISION]" in p and "GoldbachCircleToolkit.sameRootSymbol" in p
+                    for p in g4_intra["problems"]
+                )
             )
+
+            # 4) Deleting an old module and migrating its public declaration (same fqname) to a new module passes G4
+            pr_moved = Path(td) / "pr_moved"
+            shutil.copytree(base, pr_moved)
+            (pr_moved / "lean" / "GoldbachCircleToolkit" / "RootSeedKit.lean").unlink()
+            (pr_moved / "docs" / "catalog.d" / "RootSeedKit.json").unlink()
+            (pr_moved / "lean" / "GoldbachCircleToolkit" / "MovedRootSeedKit.lean").write_text(
+                "import Mathlib\n\n"
+                "namespace GoldbachCircleToolkit\n\n"
+                "def sharedHelper (n : ℕ) : ℕ := n + 1\n\n"
+                "theorem sharedHelper_pos (n : ℕ) : 0 < sharedHelper n := by\n"
+                "  unfold sharedHelper; omega\n\n"
+                "end GoldbachCircleToolkit\n",
+                encoding="utf-8",
+                newline="\n",
+            )
+            (pr_moved / "lean" / "Examples" / "MovedRootSeedKitDemo.lean").write_text(
+                "import GoldbachCircleToolkit.MovedRootSeedKit\n\n"
+                "theorem moved_demo : 0 < GoldbachCircleToolkit.sharedHelper 0 := by\n"
+                "  exact GoldbachCircleToolkit.sharedHelper_pos 0\n",
+                encoding="utf-8",
+                newline="\n",
+            )
+            (pr_moved / "docs" / "catalog.d" / "MovedRootSeedKit.json").write_text(
+                json.dumps({
+                    "id": "MovedRootSeedKit",
+                    "kind": "lean",
+                    "stage": "prove",
+                    "summary": "Migrated module preserving original symbol name",
+                    "path": "lean/GoldbachCircleToolkit/MovedRootSeedKit.lean",
+                    "import": "GoldbachCircleToolkit.MovedRootSeedKit",
+                    "imports": ["Mathlib"],
+                }, indent=2) + "\n",
+                encoding="utf-8",
+                newline="\n",
+            )
+            g4_moved = G.run_gate4_math_quality_and_dedup(base, pr_moved, G.diff_trees(base, pr_moved))
+            self.assertEqual(g4_moved["status"], "PASS", g4_moved["problems"])
 
 
 if __name__ == "__main__":

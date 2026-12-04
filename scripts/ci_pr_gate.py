@@ -922,11 +922,14 @@ def run_gate4_math_quality_and_dedup(
             "substance_metrics": substance_metrics,
         }
 
-    # 1. Index existing public theorems in `base_root` (excluding modules modified in this PR
+    # 1. Index existing public theorems in `base_root` (excluding modules modified/deleted in this PR
     #    when comparing cross-module duplicates, while retaining base declarations of other modules).
-    changed_rel_set = {c["path"] for c in changed_kits}
+    changed_rel_set = {
+        c["path"] for c in changes
+        if c["path"].startswith(("lean/GoldbachCircleToolkit/", "lean/TwistedPrimeSumGRH/"))
+        and c["path"].endswith(".lean")
+    }
     base_corpus: list[dict[str, Any]] = []
-    base_fqname_index: dict[str, tuple[str, int]] = {}
     df_counter: Counter[str] = Counter()
 
     for sub in ("lean/GoldbachCircleToolkit", "lean/TwistedPrimeSumGRH"):
@@ -939,10 +942,7 @@ def run_gate4_math_quality_and_dedup(
                 continue
             mod_name = ".".join(lf.relative_to(base_root / "lean").with_suffix("").parts)
             raw = lf.read_text(encoding="utf-8", errors="replace")
-            decls, _, defs = L.scan_module_defs(mod_name, raw)
-            for sym in (*decls, *defs):
-                if not sym["private"]:
-                    base_fqname_index.setdefault(sym["name"], (rel, sym["line"]))
+            decls, _ = L.scan_module(mod_name, raw)
             for d in decls:
                 if d["private"]:
                     continue
@@ -992,27 +992,8 @@ def run_gate4_math_quality_and_dedup(
         mod_name = ".".join(fpath.relative_to(pr_root / "lean").with_suffix("").parts)
         raw = fpath.read_text(encoding="utf-8", errors="replace")
 
-        decls, local_defs, defs = L.scan_module_defs(mod_name, raw)
+        decls, local_defs = L.scan_module(mod_name, raw)
         pub_decls = [d for d in decls if not d["private"]]
-        pub_defs = [d for d in defs if not d["private"]]
-
-        # Cross-module public symbol name collision check (catches root-namespace clashes
-        # like two kits defining `GoldbachCircleToolkit.omega3`, which break joint imports).
-        seen_mod_fqnames: set[str] = set()
-        for sym in (*pub_decls, *pub_defs):
-            fq = sym["name"]
-            if fq in seen_mod_fqnames:
-                continue
-            seen_mod_fqnames.add(fq)
-            if fq in base_fqname_index:
-                other_rel, other_line = base_fqname_index[fq]
-                problems.append(
-                    f"[DUPLICATE_DECL_NAME] {rel}:{sym['line']} `{fq}` is already declared in "
-                    f"{other_rel}:{other_line}; reuse the existing symbol or wrap new declarations "
-                    f"in a module sub-namespace (e.g. `namespace {mod_name}`)"
-                )
-        for sym in (*pub_decls, *pub_defs):
-            base_fqname_index.setdefault(sym["name"], (rel, sym["line"]))
 
         if not pub_decls:
             problems.append(f"[EMPTY_MODULE] {rel}: declares zero public theorems/lemmas")
