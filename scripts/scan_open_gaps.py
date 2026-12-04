@@ -1,10 +1,15 @@
 #!/usr/bin/env python3
-"""Local gap & community-import closure scanner for goldbach-proofs checkouts.
+"""Local catalogue-file & community-import closure scanner for goldbach-proofs checkouts.
 
 Reads the gaps metadata (gaps.json at the checkout root, or research/gaps.json
-on the current upstream layout) and lean/Conjectures/ in a local checkout to
-list unresolved named (non-cut) gaps and inspect transitive community-module
-import counts.
+on the current upstream layout) and the local checkout tree to list
+catalogue-registered source files that are missing, and resolves
+--check-module import closures under lean/.
+
+This is a file-presence check, not a task-status check: a file can be present
+while the desk still accepts the task, and a missing file can belong to a task
+that is already proved or refuted. Decide whether a task is still open with the
+desk (catalogue-status / tasks), not with this script.
 
 Independently authored; reads upstream metadata format from
 CGandGameEngineLearner/goldbach-proofs.
@@ -19,9 +24,31 @@ from pathlib import Path
 
 IMPORT_RE = re.compile(r"^\s*import\s+([A-Za-z0-9_.]+)", re.MULTILINE)
 
+# A real cut task id looks like L-goldbach-cut-<24 lowercase hex>. Matching the
+# id shape (instead of the "-cut-" substring) keeps ordinary task names that
+# merely contain "-cut-" visible, e.g. L-goldbach-zero-blocks-cut-tail.
+# fullmatch (not match + "$") so a trailing newline is not accepted.
+CUT_ID_RE = re.compile(r"L-[a-z0-9-]+-cut-[0-9a-f]{24}")
+
 # Probed in order so both the historical checkout-root layout and the current
 # upstream research/gaps.json layout work without extra flags.
 DEFAULT_GAPS_CANDIDATES = ("gaps.json", "research/gaps.json")
+
+
+class ModuleSourceMissing(Exception):
+    """The requested module's own source file is absent.
+
+    ``paths`` currently holds only the requested module's own source file; it
+    stays a list so the caller can report one error line per path. Callers
+    report the paths and exit non-zero instead of printing an empty closure.
+    Missing *imported* sources are only warned about (see
+    ``community_closure``): a partial checkout or a commented-out import must
+    not block the root resolution.
+    """
+
+    def __init__(self, paths: list[Path]) -> None:
+        self.paths = paths
+        super().__init__(", ".join(str(p) for p in paths))
 
 
 def module_to_path(lean_dir: Path, mod: str) -> Path:
@@ -31,21 +58,31 @@ def module_to_path(lean_dir: Path, mod: str) -> Path:
 def community_closure(lean_dir: Path, root_mod: str, cache: dict[str, set[str]]) -> set[str]:
     if root_mod in cache:
         return cache[root_mod]
-    p = module_to_path(lean_dir, root_mod)
-    if not p.exists():
-        cache[root_mod] = set()
-        return set()
+    root_path = module_to_path(lean_dir, root_mod)
+    if not root_path.exists():
+        raise ModuleSourceMissing([root_path])
     seen: set[str] = set()
     stack = [root_mod]
+    missing: list[Path] = []
     while stack:
         cur = stack.pop()
         cp = module_to_path(lean_dir, cur)
         if not cp.exists():
+            if cp not in missing:
+                missing.append(cp)
             continue
         for imp in IMPORT_RE.findall(cp.read_text(encoding="utf-8", errors="ignore")):
             if imp.startswith("Conjectures.") and imp not in seen:
                 seen.add(imp)
                 stack.append(imp)
+    if missing:
+        print(
+            f"warning: {len(missing)} imported module source(s) not found; "
+            "closure may be incomplete",
+            file=sys.stderr,
+        )
+        for path in sorted(missing, key=str):
+            print(f"  missing: {path}", file=sys.stderr)
     cache[root_mod] = seen
     return seen
 
@@ -100,10 +137,23 @@ def load_gaps(path: Path) -> list[dict]:
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="List unresolved non-cut gaps and inspect community closure sizes")
+    ap = argparse.ArgumentParser(
+        description=(
+            "List catalogue-registered source files missing from a local checkout "
+            "and inspect community closure sizes (not a task-status check)"
+        )
+    )
     ap.add_argument("--repo", required=True, type=Path, help="Path to local goldbach-proofs checkout")
-    ap.add_argument("--include-cuts", action="store_true", help="Include L-goldbach-cut-* tasks")
-    ap.add_argument("--check-module", default=None, help="Print transitive Conjectures.* import closure for one module")
+    ap.add_argument(
+        "--include-cuts",
+        action="store_true",
+        help="Include cut-shaped task ids (L-<desk>-cut-<24 hex>)",
+    )
+    ap.add_argument(
+        "--check-module",
+        default=None,
+        help="Print transitive Conjectures.* import closure for one module (error if the requested module source is missing; missing imports only warn)",
+    )
     ap.add_argument(
         "--gaps",
         type=Path,
@@ -117,7 +167,12 @@ def main() -> int:
     lean_dir = repo / "lean"
 
     if args.check_module:
-        cl = sorted(community_closure(lean_dir, args.check_module, {}))
+        try:
+            cl = sorted(community_closure(lean_dir, args.check_module, {}))
+        except ModuleSourceMissing as exc:
+            for path in exc.paths:
+                print(f"error: module source not found: {path}", file=sys.stderr)
+            return 2
         print(f"{args.check_module}: {len(cl)} Conjectures.* transitive imports")
         for m in cl:
             print(" ", m)
@@ -142,15 +197,22 @@ def main() -> int:
         return 2
 
     missing = []
+    skipped_cuts = 0
     for g in gaps:
         gid = g.get("id", "")
-        if not args.include_cuts and "-cut-" in gid:
+        # Skip cut-shaped entries before the file check, matching the original
+        # "cut tasks are not listed by default" contract. "skipped" (not "hidden")
+        # because a skipped entry whose file exists would not be listed anyway.
+        if not args.include_cuts and isinstance(gid, str) and CUT_ID_RE.fullmatch(gid):
+            skipped_cuts += 1
             continue
         rel = g.get("file", "")
         if rel and not (repo / rel).exists():
             missing.append(g)
 
     print(f"Total in {gaps_path.name}: {len(gaps)}, missing on local checkout: {len(missing)}")
+    if skipped_cuts:
+        print(f"({skipped_cuts} cut-shaped gap(s) skipped; pass --include-cuts to include them)")
     for g in missing:
         gid = g.get("id", "")
         imps = ",".join(g.get("imports", []))

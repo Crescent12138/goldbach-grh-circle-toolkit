@@ -191,7 +191,8 @@ class ToolkitCommandTests(unittest.TestCase):
                 "lean/GoldbachCircleToolkit/Kit.lean": "core",
                 "lean/TwistedPrimeSumGRH/Conditional.lean": "conditional",
                 "lean/Examples.lean": "demo",
-                "lean/Examples/Other.lean": "outOfScope",
+                "lean/Examples/DropInDemo.lean": "dropInDemo",
+                "lean/Examples/Sub/Nested.lean": "nestedOutOfScope",
                 "research_handoff/Scratch.lean": "scratch",
             }
             for path, name in names.items():
@@ -202,10 +203,12 @@ class ToolkitCommandTests(unittest.TestCase):
             stdout = io.StringIO()
             with contextlib.redirect_stdout(stdout):
                 self.assertEqual(A.main(["toolkit", str(root), "--fail-on", "high"]), 0)
-            self.assertEqual(stdout.getvalue().count("[MEDIUM] J6"), 3)
-            self.assertIn("Statements scanned: 3 (3 files).", stdout.getvalue())
-            for name in ("core", "conditional", "demo"):
+            self.assertEqual(stdout.getvalue().count("[MEDIUM] J6"), 4)
+            self.assertIn("Statements scanned: 4 (4 files).", stdout.getvalue())
+            for name in ("core", "conditional", "demo", "dropInDemo"):
                 self.assertIn(f":{name}: [MEDIUM] J6", stdout.getvalue())
+            self.assertNotIn(":nestedOutOfScope:", stdout.getvalue())
+            self.assertNotIn(":scratch:", stdout.getvalue())
             with contextlib.redirect_stdout(io.StringIO()):
                 self.assertEqual(A.main(["--fail-on", "medium", "toolkit", str(root)]), 1)
             with self.assertRaisesRegex(SystemExit, "repo mode expects an upstream.*") as error:

@@ -409,14 +409,81 @@ def run_gate2_lane_triage(changes: list[dict[str, str]]) -> dict[str, Any]:
 # Gate 3: Governance, Catalog, Links, Topological Order & Unit Tests
 # ---------------------------------------------------------------------------
 
+# Legacy monolithic index files that cause concurrent merge conflicts when appended by feature PRs.
+LEGACY_HOTSPOT_REPLACEMENTS: dict[str, str] = {
+    "docs/tool_catalog.json": "docs/catalog.d/<CatalogId>.json",
+    "ATTRIBUTION.md": "docs/attribution.d/<CatalogId>.md",
+    "docs/attempts/README.md": "docs/attempts/index.d/YYYY-MM-DD-<slug>.md",
+    "README.md": "docs/catalog.d/<CatalogId>.json & docs/attribution.d/<CatalogId>.md",
+    "docs/tooling/COMMUNITY_TOOLS_CATALOG.md": "docs/catalog.d/<CatalogId>.json",
+    "docs/tooling/TOOLKIT_GUIDE.md": "docs/catalog.d/<CatalogId>.json",
+}
+
+
+def check_shared_hotspot_coupling(changes: list[dict[str, str]]) -> tuple[list[str], list[str]]:
+    """Detect feature/attempt PRs that append to legacy shared monoliths instead of drop-in shards.
+
+    - Adding a new `lean/GoldbachCircleToolkit/*.lean` while modifying shared `lean/Examples.lean`
+      is a hard failure (`[HOTSPOT_MONOLITH]`): put demos in `lean/Examples/<Module>Demo.lean`.
+    - Adding a new module, script, or attempt note while modifying other frozen shared monoliths
+      emits a `[HOTSPOT_WARNING]` directing contributors to the drop-in shard directory.
+    """
+    problems: list[str] = []
+    warnings: list[str] = []
+
+    added_kits = [
+        c["path"] for c in changes
+        if c["status"] == "A"
+        and c["path"].startswith("lean/GoldbachCircleToolkit/")
+        and c["path"].endswith(".lean")
+    ]
+    added_scripts = [
+        c["path"] for c in changes
+        if c["status"] == "A"
+        and c["path"].startswith("scripts/")
+        and c["path"].endswith(".py")
+    ]
+    added_attempts = [
+        c["path"] for c in changes
+        if c["status"] == "A"
+        and c["path"].startswith("docs/attempts/")
+        and c["path"] != "docs/attempts/README.md"
+        and not c["path"].startswith("docs/attempts/index.d/")
+    ]
+    modified_paths = {c["path"] for c in changes if c["status"] == "M"}
+
+    if added_kits and "lean/Examples.lean" in modified_paths:
+        problems.append(
+            "[HOTSPOT_MONOLITH] lean/Examples.lean: PR adds new module(s) "
+            f"({', '.join(added_kits)}) and modifies shared lean/Examples.lean; "
+            "place worked examples in drop-in lean/Examples/<Module>Demo.lean instead"
+        )
+
+    if added_kits or added_scripts or added_attempts:
+        for monolith, shard_hint in sorted(LEGACY_HOTSPOT_REPLACEMENTS.items()):
+            if monolith in modified_paths:
+                warnings.append(
+                    f"[HOTSPOT_WARNING] {monolith}: PR adds new artifact(s) and modifies shared "
+                    f"legacy index {monolith}; prefer zero-conflict drop-in shard {shard_hint}"
+                )
+
+    return problems, warnings
+
+
 def run_gate3_governance_and_tests(
     base_root: Path,
     pr_root: Path,
     sandbox_mode: str = "auto",
     skip_tests: bool = False,
+    changes: list[dict[str, str]] | None = None,
 ) -> dict[str, Any]:
     problems: list[str] = []
     warnings: list[str] = []
+
+    if changes:
+        h_probs, h_warns = check_shared_hotspot_coupling(changes)
+        problems.extend(h_probs)
+        warnings.extend(h_warns)
 
     # 3a. Trusted check_tool_catalog
     cat_script = base_root / "scripts" / "check_tool_catalog.py"
@@ -855,9 +922,13 @@ def run_gate4_math_quality_and_dedup(
             "substance_metrics": substance_metrics,
         }
 
-    # 1. Index existing public theorems in `base_root` (excluding modules modified in this PR
+    # 1. Index existing public theorems in `base_root` (excluding modules modified/deleted in this PR
     #    when comparing cross-module duplicates, while retaining base declarations of other modules).
-    changed_rel_set = {c["path"] for c in changed_kits}
+    changed_rel_set = {
+        c["path"] for c in changes
+        if c["path"].startswith(("lean/GoldbachCircleToolkit/", "lean/TwistedPrimeSumGRH/"))
+        and c["path"].endswith(".lean")
+    }
     base_corpus: list[dict[str, Any]] = []
     df_counter: Counter[str] = Counter()
 
@@ -1459,6 +1530,7 @@ def evaluate_pr_trees(
         pr_root,
         sandbox_mode=sandbox_mode,
         skip_tests=(skip_tests or g1_failed),
+        changes=changes,
     )
     if g1_failed:
         g3.setdefault("warnings", []).append("Candidate unittest execution skipped due to G1_STATIC_SECURITY failure")
