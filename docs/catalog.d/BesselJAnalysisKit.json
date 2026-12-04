@@ -1,0 +1,16 @@
+{
+  "id": "BesselJAnalysisKit",
+  "kind": "lean",
+  "stage": "harmonic",
+  "summary": "Bessel J 级数微分恒等式、微分方程与阶数递推",
+  "path": "lean/GoldbachCircleToolkit/BesselJAnalysisKit.lean",
+  "symbols": [
+    "besselJ_int_ode",
+    "besselJ_int_deriv_recurrence"
+  ],
+  "import": "GoldbachCircleToolkit.BesselJAnalysisKit",
+  "imports": [
+    "Mathlib.Analysis.SpecialFunctions.Bessel",
+    "Mathlib.Analysis.Calculus.FDeriv.Analytic"
+  ]
+}

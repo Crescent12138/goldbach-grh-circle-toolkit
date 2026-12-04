@@ -1,0 +1,243 @@
+import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
+import GoldbachCircleToolkit.DIMellinSeparationKit
+import GoldbachCircleToolkit.DIMellinSchwartzKit
+
+/-!
+# A smooth dyadic cutoff for the DI Mellin weight
+
+The logarithmic bump is one on the interval corresponding to `1 ≤ x ≤ 2`.
+Multiplying it by the oscillatory phase gives a smooth, compactly supported
+logarithmic Mellin profile, hence an integrable Mellin transform on each
+vertical line.
+-/
+
+public section
+
+open Set Real
+open scoped ContDiff
+
+namespace GoldbachCircleToolkit
+namespace DIMellinSeparation
+
+private lemma log_two_pos : 0 < Real.log 2 := Real.log_pos (by norm_num)
+
+/-- Center and radii for a bump which is one on `[-log 2, 0]`. -/
+noncomputable def dyadicLogBump : ContDiffBump (-(Real.log 2) / 2) :=
+  { rIn := Real.log 2 / 2
+    rOut := Real.log 2
+    rIn_pos := by positivity
+    rIn_lt_rOut := by linarith [log_two_pos] }
+
+/-- The bump is smooth in the logarithmic variable. -/
+theorem contDiff_dyadicLogBump :
+    ContDiff ℝ ∞ (dyadicLogBump : ℝ → ℝ) :=
+  dyadicLogBump.contDiff
+
+/-- The dyadic logarithmic interval lies in the inner closed ball. -/
+theorem dyadicLogInterval_mem_closedBall {u : ℝ}
+    (hu : u ∈ Icc (-(Real.log 2)) 0) :
+    u ∈ Metric.closedBall (-(Real.log 2) / 2) dyadicLogBump.rIn := by
+  rw [Metric.mem_closedBall, Real.dist_eq]
+  change |u - (-(Real.log 2) / 2)| ≤ Real.log 2 / 2
+  rw [abs_le]
+  constructor <;> linarith [hu.1, hu.2]
+
+/-- The cutoff is exactly one throughout the dyadic logarithmic interval. -/
+theorem dyadicLogBump_eq_one_of_mem {u : ℝ}
+    (hu : u ∈ Icc (-(Real.log 2)) 0) : dyadicLogBump u = 1 := by
+  exact dyadicLogBump.one_of_mem_closedBall (dyadicLogInterval_mem_closedBall hu)
+
+/-- The logarithmic support is the outer closed ball of radius `log 2`. -/
+theorem dyadicLogBump_tsupport_subset :
+    tsupport (dyadicLogBump : ℝ → ℝ) ⊆
+      Metric.closedBall (-(Real.log 2) / 2) (Real.log 2) := by
+  rw [dyadicLogBump.tsupport_eq]
+  simp [dyadicLogBump]
+
+/-- The logarithmic bump is compactly supported. -/
+theorem dyadicLogBump_hasCompactSupport :
+    HasCompactSupport (dyadicLogBump : ℝ → ℝ) :=
+  dyadicLogBump.hasCompactSupport
+
+/-- A real-variable cutoff, extended by zero outside the positive half-line. -/
+noncomputable def dyadicCutoff (x : ℝ) : ℝ :=
+  if 0 < x then dyadicLogBump (-Real.log x) else 0
+
+/-- The real cutoff is one on the full dyadic interval `[1,2]`. -/
+theorem dyadicCutoff_eq_one {x : ℝ} (hx₁ : 1 ≤ x) (hx₂ : x ≤ 2) :
+    dyadicCutoff x = 1 := by
+  have hx : 0 < x := lt_of_lt_of_le (by norm_num) hx₁
+  have hlogLower : 0 ≤ Real.log x := by
+    have h := Real.log_le_log (by norm_num : (0 : ℝ) < 1) hx₁
+    simpa using h
+  have hlogUpper : Real.log x ≤ Real.log 2 :=
+    Real.log_le_log hx hx₂
+  simp [dyadicCutoff, hx]
+  apply dyadicLogBump_eq_one_of_mem
+  constructor <;> linarith
+
+/-- The oscillatory weight used before applying Mellin inversion. -/
+noncomputable def dyadicOscillatoryWeight (θ x : ℝ) : ℂ :=
+  if 0 < x then
+    (dyadicLogBump (-Real.log x) : ℂ) *
+      Complex.exp (((2 * Real.pi * θ * x : ℝ) : ℂ) * Complex.I)
+  else 0
+
+/-- The logarithmic Mellin profile of the dyadic oscillatory weight. -/
+noncomputable def dyadicOscillatoryLogProfile (σ θ u : ℝ) : ℂ :=
+  Real.exp (-σ * u) •
+    ((dyadicLogBump u : ℂ) *
+      Complex.exp (((2 * Real.pi * θ * Real.exp (-u) : ℝ) : ℂ) * Complex.I))
+
+/-- Logarithmic substitution identifies the Mellin profile exactly. -/
+theorem logMellinProfile_dyadicOscillatoryWeight (σ θ : ℝ) :
+    logMellinProfile (dyadicOscillatoryWeight θ) σ =
+      dyadicOscillatoryLogProfile σ θ := by
+  funext u
+  simp [logMellinProfile, dyadicOscillatoryWeight, dyadicOscillatoryLogProfile,
+    Real.exp_pos, Real.log_exp]
+
+/-- The oscillatory logarithmic profile is smooth. -/
+theorem contDiff_dyadicOscillatoryLogProfile (σ θ : ℝ) :
+    ContDiff ℝ ∞ (dyadicOscillatoryLogProfile σ θ) := by
+  have hb : ContDiff ℝ ∞ (fun u : ℝ => (dyadicLogBump u : ℂ)) := by
+    exact Complex.ofRealCLM.contDiff.comp contDiff_dyadicLogBump
+  have hreal : ContDiff ℝ ∞ (fun u : ℝ => 2 * Real.pi * θ * Real.exp (-u)) := by
+    fun_prop
+  have hrealC : ContDiff ℝ ∞ (fun u : ℝ =>
+      ((2 * Real.pi * θ * Real.exp (-u) : ℝ) : ℂ)) := by
+    exact Complex.ofRealCLM.contDiff.comp hreal
+  have himag : ContDiff ℝ ∞ (fun _ : ℝ => Complex.I) := contDiff_const
+  have hphase : ContDiff ℝ ∞ (fun u : ℝ =>
+      Complex.exp (((2 * Real.pi * θ * Real.exp (-u) : ℝ) : ℂ) * Complex.I)) := by
+    have hmul := hrealC.mul himag
+    exact Complex.contDiff_exp.comp hmul
+  have hscale : ContDiff ℝ ∞ (fun u : ℝ => Real.exp (-σ * u)) := by
+    fun_prop
+  unfold dyadicOscillatoryLogProfile
+  exact hscale.smul (hb.mul hphase)
+
+/-- Casting the real bump to `ℂ` preserves compact support. -/
+private theorem dyadicLogBump_complex_hasCompactSupport :
+    HasCompactSupport (fun u : ℝ => (dyadicLogBump u : ℂ)) := by
+  change HasCompactSupport
+    (Complex.ofRealCLM ∘ (dyadicLogBump : ℝ → ℝ))
+  exact dyadicLogBump_hasCompactSupport.comp_left rfl
+
+/-- The oscillatory logarithmic profile is compactly supported. -/
+theorem hasCompactSupport_dyadicOscillatoryLogProfile (σ θ : ℝ) :
+    HasCompactSupport (dyadicOscillatoryLogProfile σ θ) := by
+  unfold dyadicOscillatoryLogProfile
+  exact HasCompactSupport.smul_left (R := ℝ)
+    dyadicLogBump_complex_hasCompactSupport.mul_right
+
+/-- The concrete dyadic oscillatory weight has an integrable Mellin transform
+on every vertical line. -/
+theorem verticalIntegrable_mellin_dyadicOscillatoryWeight (σ θ : ℝ) :
+    Complex.VerticalIntegrable (mellin (dyadicOscillatoryWeight θ)) σ := by
+  apply verticalIntegrable_mellin_of_smooth_compact_logProfile
+  · rw [logMellinProfile_dyadicOscillatoryWeight]
+    exact contDiff_dyadicOscillatoryLogProfile σ θ
+  · rw [logMellinProfile_dyadicOscillatoryWeight]
+    exact hasCompactSupport_dyadicOscillatoryLogProfile σ θ
+
+/-- Explicit polynomial decay for the Mellin transform of the concrete
+dyadic oscillatory weight. The constant is expressed by the L1 norms of the
+logarithmic profile and its `n`-th derivative, so this statement does not
+claim uniformity in `θ`. -/
+theorem mellin_norm_decay_dyadicOscillatoryWeight
+    (σ θ t : ℝ) (n : ℕ) :
+    (1 + |t / (2 * Real.pi)| ^ n) *
+        ‖mellin (dyadicOscillatoryWeight θ)
+          ((σ : ℂ) + (t : ℂ) * Complex.I)‖ ≤
+      (∫ u : ℝ, ‖dyadicOscillatoryLogProfile σ θ u‖) +
+        ((2 * Real.pi) ^ n)⁻¹ *
+          ∫ u : ℝ, ‖iteratedDeriv n (dyadicOscillatoryLogProfile σ θ) u‖ := by
+  simpa only [logMellinProfile_dyadicOscillatoryWeight] using
+    (mellin_norm_decay_of_smooth_compact_logProfile
+      (f := dyadicOscillatoryWeight θ) σ t n
+      (by
+        rw [logMellinProfile_dyadicOscillatoryWeight]
+        exact contDiff_dyadicOscillatoryLogProfile σ θ)
+      (by
+        rw [logMellinProfile_dyadicOscillatoryWeight]
+        exact hasCompactSupport_dyadicOscillatoryLogProfile σ θ))
+
+/-- The concrete dyadic oscillatory weight satisfies the convergence
+hypothesis required by Mellin inversion at every real abscissa. -/
+theorem mellinConvergent_dyadicOscillatoryWeight (σ θ : ℝ) :
+    MellinConvergent (dyadicOscillatoryWeight θ) (σ : ℂ) := by
+  apply mellinConvergent_of_smooth_compact_logProfile
+  · rw [logMellinProfile_dyadicOscillatoryWeight]
+    exact contDiff_dyadicOscillatoryLogProfile σ θ
+  · rw [logMellinProfile_dyadicOscillatoryWeight]
+    exact hasCompactSupport_dyadicOscillatoryLogProfile σ θ
+
+/-- The oscillatory Mellin weight is continuous at every positive argument. -/
+theorem continuousAt_dyadicOscillatoryWeight (θ x : ℝ) (hx : 0 < x) :
+    ContinuousAt (dyadicOscillatoryWeight θ) x := by
+  let g : ℝ → ℂ := fun y ↦
+    (dyadicLogBump (-Real.log y) : ℂ) *
+      Complex.exp (((2 * Real.pi * θ * y : ℝ) : ℂ) * Complex.I)
+  have hlog : ContinuousAt (fun y : ℝ => -Real.log y) x :=
+    (continuousAt_log hx.ne').neg
+  have hbumpR : ContinuousAt (fun y : ℝ => dyadicLogBump (-Real.log y)) x :=
+    dyadicLogBump.continuous.continuousAt.comp hlog
+  have hbump : ContinuousAt (fun y : ℝ => (dyadicLogBump (-Real.log y) : ℂ)) x :=
+    Complex.continuous_ofReal.continuousAt.comp hbumpR
+  have hreal : ContinuousAt (fun y : ℝ => 2 * Real.pi * θ * y) x := by
+    fun_prop
+  have harg : ContinuousAt (fun y : ℝ =>
+      (((2 * Real.pi * θ * y : ℝ) : ℂ) * Complex.I)) x :=
+    (Complex.continuous_ofReal.continuousAt.comp hreal).mul continuousAt_const
+  have hphase : ContinuousAt (fun y : ℝ =>
+      Complex.exp (((2 * Real.pi * θ * y : ℝ) : ℂ) * Complex.I)) x :=
+    Complex.continuous_exp.continuousAt.comp harg
+  have hg : ContinuousAt g x := by
+    exact hbump.mul hphase
+  apply hg.congr_of_eventuallyEq
+  filter_upwards [Ioi_mem_nhds hx] with y hy
+  have hypos : 0 < y := by simpa using hy
+  simp [dyadicOscillatoryWeight, g, hypos]
+
+/-- Mellin inversion for the concrete DI oscillatory weight, with its Mellin
+integrand already separated into the two arithmetic variables. -/
+theorem mellinInversion_geometricMean_dyadicOscillatoryWeight
+    (σ θ x y N : ℝ) (hx : 0 < x) (hy : 0 < y) (hN : 0 < N) :
+    dyadicOscillatoryWeight θ (geometricMeanScale x y N) =
+      (1 / (2 * Real.pi) : ℝ) •
+        ∫ t : ℝ,
+          separatedMellinIntegrand (mellin (dyadicOscillatoryWeight θ))
+            x y N σ t := by
+  apply mellinInversion_geometricMean_separates hx hy hN
+  · exact mellinConvergent_dyadicOscillatoryWeight σ θ
+  · exact verticalIntegrable_mellin_dyadicOscillatoryWeight σ θ
+  · apply continuousAt_dyadicOscillatoryWeight
+    exact div_pos (Real.sqrt_pos.2 (mul_pos hx hy)) hN
+
+/-- A finite bilinear form with the concrete DI dyadic oscillatory weight can
+be rewritten as the separated Mellin integral term by term. -/
+theorem finite_bilinear_dyadicOscillatoryWeight_separation
+    (s : Finset ℕ) (b : ℕ → ℂ) (K : ℕ → ℕ → ℂ) (θ σ N : ℝ)
+    (hN : 0 < N) (hpos : ∀ m ∈ s, 0 < m) :
+    (∑ m ∈ s, ∑ n ∈ s,
+      b m * star (b n) * K m n *
+        dyadicOscillatoryWeight θ (geometricMeanScale (m : ℝ) (n : ℝ) N)) =
+      ∑ m ∈ s, ∑ n ∈ s,
+        b m * star (b n) * K m n *
+          ((1 / (2 * Real.pi) : ℝ) •
+            ∫ t : ℝ,
+              separatedMellinIntegrand (mellin (dyadicOscillatoryWeight θ))
+                (m : ℝ) (n : ℝ) N σ t) := by
+  apply finite_bilinear_mellin_separation s b K (dyadicOscillatoryWeight θ)
+    σ N hN hpos
+    (mellinConvergent_dyadicOscillatoryWeight σ θ)
+    (verticalIntegrable_mellin_dyadicOscillatoryWeight σ θ)
+  intro m hm n hn
+  apply continuousAt_dyadicOscillatoryWeight
+  exact div_pos
+    (Real.sqrt_pos.2
+      (mul_pos (Nat.cast_pos.mpr (hpos m hm)) (Nat.cast_pos.mpr (hpos n hn)))) hN
+
+end DIMellinSeparation
+end GoldbachCircleToolkit

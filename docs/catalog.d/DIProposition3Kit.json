@@ -1,0 +1,20 @@
+{
+  "id": "DIProposition3Kit",
+  "kind": "lean",
+  "stage": "harmonic",
+  "summary": "DI Proposition 3 有限二次型范数界基础；cusp Kloosterman 核估计仍待形式化",
+  "path": "lean/GoldbachCircleToolkit/DIProposition3Kit.lean",
+  "symbols": [
+    "quadraticForm",
+    "norm_quadraticForm_le_l1_sq",
+    "norm_quadraticForm_le_card_mul_energy",
+    "diOscillatoryPhase",
+    "norm_bilinearKloostermanForm_le_card_mul_energy",
+    "norm_proposition3B_le_weil_gcd_energy"
+  ],
+  "import": "GoldbachCircleToolkit.DIProposition3Kit",
+  "imports": [
+    "GoldbachCircleToolkit.DIHybridLargeSieveKit",
+    "Mathlib"
+  ]
+}

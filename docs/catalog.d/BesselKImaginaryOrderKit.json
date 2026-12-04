@@ -1,0 +1,15 @@
+{
+  "id": "BesselKImaginaryOrderKit",
+  "kind": "lean",
+  "stage": "harmonic",
+  "summary": "纯虚阶修正 Bessel K 的积分求导与微分方程",
+  "path": "lean/GoldbachCircleToolkit/BesselKImaginaryOrderKit.lean",
+  "symbols": [
+    "imaginaryOrder_differential_equation"
+  ],
+  "import": "GoldbachCircleToolkit.BesselKImaginaryOrderKit",
+  "imports": [
+    "GoldbachCircleToolkit.BesselKOdeKit",
+    "Mathlib.Analysis.Calculus.ParametricIntegral"
+  ]
+}

@@ -1,0 +1,181 @@
+# Bessel analysis, Kuznetsov, and the DI hybrid large sieve
+
+This note describes the current formalisation boundary in the toolkit. The
+new Lean modules are proof developments over Mathlib and the existing
+`KloostermanDispersionKit`; they do not postulate analytic inputs.
+
+## Bessel functions
+
+`BesselJAnalysisKit` develops derivative identities, the Bessel differential
+equation, and order recurrences from Mathlib's regularized hypergeometric
+definition of `Complex.besselJ`. `BesselJRealnessKit` proves reality for
+integer order and real argument.
+
+`ModifiedBesselKKit` defines a real integral model
+
+```text
+K_ν(x) = ∫ t in (0, ∞), exp (-x cosh t) cosh (νt)
+```
+
+and proves convergence for positive `x`, positivity, order symmetry, and
+Gaussian bounds. `BesselKDerivativesKit` justifies two differentiations under
+the integral. `BesselKOdeKit` proves the modified Bessel equation and an order
+recurrence, including the improper integration-by-parts boundary terms.
+`BesselKImaginaryOrderKit` treats the real integral
+`∫₀∞ exp(-x cosh t) cos(τt) dt` and proves its differential equation.
+
+These modules provide foundational special-function analysis. They do not
+yet prove the transform estimates or spectral identity used by Kuznetsov.
+
+## Kuznetsov boundary
+
+`KloostermanDispersionKit` already supplies finite Kloosterman sums and their
+algebraic estimates. The present addition does not claim a Kuznetsov trace
+formula. A formal trace formula still needs a precise normalization, spectral
+measure and test-function space, convergence of both sides, and a proof of the
+spectral/geometric identity. In particular, the real integral model above is
+not by itself a proof of the complex transform kernel or its required decay.
+
+`KuznetsovBesselTransformsKit` defines the three transforms in
+Deshouillers--Iwaniec (1.21)--(1.23), both on a compact window `[a,b]` and as
+positive-axis integrals. For a continuous weight whose support is contained in
+`[a,b]` with `a > 0`, it proves whole-real-line integrability of the `J_ν`,
+`(J_{2ir}-J_{-2ir})/(2i)`, and `K_{2ir}` kernels; hence their positive-axis
+integrals are genuine integrals for these tests. It also proves local
+integrability on every positive compact window. The removable value at `r=0`,
+transform decay in the spectral parameter, and either Kuznetsov identity
+remain unproved.
+
+## Deshouillers--Iwaniec hybrid large sieve
+
+`DIHybridLargeSieveKit` formalizes the finite expression in equation (5.1) of
+Deshouillers and Iwaniec, *Kloosterman sums and Fourier coefficients of cusp
+forms*, *Inventiones Mathematicae* 70 (1982), 219--288
+([DOI](https://doi.org/10.1007/BF01390728)). It proves the finite
+additive-character Parseval identity, the exact Fourier transform of a
+positive Gaussian, a scale-matched Gaussian majorant for nonnegative energy
+on `[-T,T]`, dyadic logarithmic spacing, integrability and nonnegativity, and
+an exact Gaussian-weighted double-sum identity for every finite Dirichlet
+polynomial. The identity evaluates each cross term at the difference of its
+two frequencies. An elementary integrated bound that does not use
+cancellation in `t` is also available. The separated-frequency Gaussian row
+sum and its Schur-type quadratic-form bound are proved with explicit
+constants. Frequencies in a fixed residue class modulo `c` are separated by
+at least `c/(2N)` on the dyadic interval. Applying the Gaussian bound to each
+class, summing the coefficient energies by finite partition, and using
+additive-character Parseval proves the uniform `cT + N` estimate with the
+explicit constant `6e√π + 8eπ`.
+
+The uniform estimate
+
+```text
+∫[-T,T] Σ_{d mod c} |Σ_{N<n≤2N} bₙ n^(it) e(nd/c)|² dt
+  ≤ C (cT + N) Σ_{N<n≤2N} |bₙ|²
+```
+
+is recorded as `fareyHybridLargeSieveStatement` and proved by
+`fareyHybridLargeSieveStatement_proved`. The formal statement uses the exact
+finite dyadic index set and all residue classes represented by `ZMod c`. It
+follows by a Gaussian smoothing argument with an explicit constant; it is not
+a formalization of the paper's whole Proposition 3.
+Equation (5.1) is on printed page 255 of the cited paper and is an input to
+the proof of Proposition 3.
+
+Proposition 3 is on printed page 229. It remains unformalized. With
+
+```text
+Bₐ(θ,c,N) = Σ_{N<m,n≤2N} bₘ conjugate(bₙ) Sₐₐ(m,n;c)
+             e(2 θ √(mn) / c),
+```
+
+it asserts the first two estimates with absolute implied constants and the
+third for every positive `ε`,
+
+```text
+|Bₐ(θ,c,N)| ≪ τ(c)² c^(1/2) N ‖b_N‖₂²,
+|Bₐ(θ,c,N)| ≪ (c + N + √(θ c N)) ‖b_N‖₂²,
+|Bₐ(θ,c,N)| ≪ε θ^(-1/2) c^(1/2+ε) N^(1/2+ε) ‖b_N‖₂²,
+```
+
+where the last estimate assumes `θ < 2` and `c < N`. None of the three
+inequalities is yet formalized with the paper's original hypotheses and its
+actual cusp Kloosterman sum. `DICuspKloostermanKit` records the finite residue
+sum and phase factor of Lemma 2.5, with the cusp parameters and admissible
+residue classes represented explicitly. Equation (2.16) has a second residue
+involving modular inverses; the current `AlphaSelector` supplies that residue
+and its compatibility as data. The module does not yet formalize the inverse
+expression or derive CRT compatibility from admissibility. It proves the
+general compatible natural CRT construction and derives the representative
+bound from those data. The trivial cardinality
+estimate is not Lemma 2.6. For the first Proposition 3 estimate, the positive
+gcd-kernel summation step is now proved in `DIHybridLargeSieveKit`: a divisor
+decomposition, a row-sum bound on the real dyadic interval, and a symmetric
+Schur estimate reduce a pointwise Weil-type kernel bound to the stated
+`τ(c)^2 c^(1/2) N` energy shape. Lemma 2.6 itself and the identification of
+the recorded cusp residue sum with its paper-specific arithmetic hypotheses
+remain unproved. The conditional reduction is `DIProposition3.norm_proposition3B_le_weil_gcd_energy`.
+The second estimate still needs the connection to equation (5.1), and the third
+needs the oscillatory/Poisson summation argument. No opaque assumption is used
+in place of those missing results.
+
+`DIProposition3Kit` defines the finite DI-shaped bilinear form with the phase
+`e(2θ√(mn)/c)` and proves its elementary energy bound under an explicit
+pointwise kernel bound. It does not discharge the arithmetic kernel estimate
+from Lemma 2.6 and is not itself a proof of Proposition 3.
+
+### Cusp residue formula status
+
+The scan of printed p. 242 was checked at high resolution. Equation (2.16)
+includes inverse bars in both terms of its second residue:
+`α₁ ≡ γ ū + u overline(γ + uδ₁) (mod γw/(γ,u))`. The current Lean module
+does not encode the moduli and representatives for those inverses, so it makes
+no claim that the paper's CRT compatibility fails. `AlphaSelector` remains an
+explicit interface for this missing arithmetic step. Formalizing the exact
+inverse expression and proving its compatibility from (2.15) are still
+obligations before the cusp-specific application of Lemma 2.6.
+
+The symbol `≪` in (1.25) is essential: it denotes an estimate up to an
+absolute implied constant, not a coefficient-one inequality. The paper states
+`N` as a positive real number, so the literal dyadic index set can contain
+slightly more than `N` integers when `N` is nonintegral; this causes no issue
+for the stated implied-constant estimate. A coefficient-one transcription
+would be false in that range.
+
+`DIMellinSeparationKit` formalizes the Mellin inversion step for a general
+weight satisfying the exact convergence, vertical-integrability, and
+continuity hypotheses of Mathlib's Mellin inversion theorem. It proves
+algebraically that the Mellin power at `√(mn)/N` factors into separate powers
+of `m` and `n`, and applies this termwise to every finite bilinear form. This
+is a reduction step toward (1.26); the paper-specific smooth cutoff and
+oscillatory weight still need their Mellin convergence and uniform decay
+estimates, followed by the arithmetic expansion that permits applying (5.1).
+
+`DIMellinSchwartzKit` identifies a vertical Mellin transform with the Fourier
+transform of its logarithmic profile. It proves vertical integrability when
+that profile is Schwartz, and in particular when it is smooth and compactly
+supported. It also proves the explicit bound
+`(1 + |t/(2π)|^n) ‖M(σ+it)‖ ≤ ‖g‖₁ + (2π)^(-n) ‖g⁽ⁿ⁾‖₁`
+for every derivative order `n`, where `g` is the logarithmic profile. This
+gives polynomial decay with constants that depend on the profile and hence,
+for the oscillatory cutoff below, on `θ`. `DIDyadicCutoffKit` constructs a `ContDiffBump` equal to one on
+the logarithmic image of `[1,2]`, defines the corresponding real cutoff and
+the DI oscillatory weight `η(x)e(θx)`, and proves that its logarithmic profile
+is smooth and compactly supported. Consequently its Mellin transform is
+integrable on every vertical line and Mellin-convergent at every real
+abscissa. Its continuity and these two analytic facts now discharge
+Mathlib's hypotheses for Mellin inversion, and the concrete theorem writes the
+resulting integral with the two arithmetic variables separated. A finite
+bilinear theorem applies that identity termwise to the complete finite form.
+The paper requires more specific estimates uniform in `θ`, including the
+second-decay regime after its parameter cutoff. Those estimates and the
+subsequent arithmetic use of (5.1) remain open obligations; the derivative
+norm bound here does not by itself prove (1.26).
+
+## Verification
+
+Every module is included in `verify.py`'s ordered build and selected new
+public declarations are included in its standard-axiom audit. The repository
+gate also checks module registration, LF line endings, links, README counts,
+and Python unit tests. A passing Lean build certifies the statements as
+written; it does not convert the explicitly unproved propositions above into
+proved theorems.

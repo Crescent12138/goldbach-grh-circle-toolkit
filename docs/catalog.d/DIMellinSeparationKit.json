@@ -1,0 +1,17 @@
+{
+  "id": "DIMellinSeparationKit",
+  "kind": "lean",
+  "stage": "harmonic",
+  "summary": "DI 几何平均权重的 Mellin 反演与有限双线性和分离变量",
+  "path": "lean/GoldbachCircleToolkit/DIMellinSeparationKit.lean",
+  "symbols": [
+    "cpow_sqrt_mul_div_separates",
+    "mellinInv_geometricMean_eq_separated",
+    "mellinInversion_geometricMean_separates",
+    "finite_bilinear_mellin_separation"
+  ],
+  "import": "GoldbachCircleToolkit.DIMellinSeparationKit",
+  "imports": [
+    "Mathlib.Analysis.MellinInversion"
+  ]
+}

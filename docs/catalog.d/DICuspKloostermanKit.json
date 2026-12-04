@@ -1,0 +1,24 @@
+{
+  "id": "DICuspKloostermanKit",
+  "kind": "lean",
+  "stage": "harmonic",
+  "summary": "DI Lemma 2.5 cusp 有限和模型、一般兼容 CRT 构造与条件性初等界；(2.16) 第二个逆元余数尚未形式化，Lemma 2.6 仍待证明",
+  "path": "lean/GoldbachCircleToolkit/DICuspKloostermanKit.lean",
+  "symbols": [
+    "CuspParameters",
+    "exists_nat_crt_below_of_dvd",
+    "AlphaSelector",
+    "AlphaSelector.alpha_spec",
+    "cuspKloostermanSum",
+    "cuspKloostermanSum_norm_le_modulusC",
+    "norm_bilinearForm_le_modulus_card_mul_energy",
+    "cuspProposition3B",
+    "cuspProposition3B_eq_double_sum",
+    "norm_cuspProposition3B_le_modulus_card_energy"
+  ],
+  "import": "GoldbachCircleToolkit.DICuspKloostermanKit",
+  "imports": [
+    "GoldbachCircleToolkit.DIProposition3Kit",
+    "Mathlib"
+  ]
+}

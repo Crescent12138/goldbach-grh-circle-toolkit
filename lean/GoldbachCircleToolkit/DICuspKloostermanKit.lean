@@ -1,0 +1,473 @@
+import GoldbachCircleToolkit.DIProposition3Kit
+import Mathlib
+
+set_option maxHeartbeats 1000000
+
+/-!
+# The finite cusp Kloosterman kernel from Deshouillers--Iwaniec
+
+This file records the cusp parameters and admissible residue classes in
+Lemma 2.5 (equations (2.14)--(2.16) of Deshouillers--Iwaniec). The first
+inverse is canonical in `ZMod`; the selector structure supplies the
+paper-specific second residue and its compatibility with the first. It does
+not prove the arithmetic that constructs those data from (2.15)--(2.16), whose
+second residue contains modular inverses requiring explicit modulus and
+representative bookkeeping. Once a selector is supplied, the resulting finite
+complex sum and its elementary cardinality bound are proved.
+
+The sharper Lemma 2.6 estimate and the three estimates of Proposition 3 are
+not asserted here.  They require the arithmetic proof that the paper gives
+after this parametrisation.
+-/
+
+public section
+
+open scoped BigOperators
+
+namespace GoldbachCircleToolkit
+namespace DICuspKloosterman
+
+/-! ## Cusp parameters and the admissible delta classes -/
+
+structure CuspParameters where
+  q : ℕ
+  w : ℕ
+  u : ℤ
+  γ : ℕ
+  hq : 0 < q
+  hw : 0 < w
+  hwq : w ∣ q
+  hu : u ≠ 0
+  huw : IsCoprime u (w : ℤ)
+  hγ : 0 < γ
+
+namespace CuspParameters
+
+def qOverW (P : CuspParameters) : ℕ := P.q / P.w
+
+def gcdWQ (P : CuspParameters) : ℕ := Nat.gcd P.w P.qOverW
+
+def modulusOne (P : CuspParameters) : ℕ := P.γ * P.qOverW
+
+def modulusTwo (P : CuspParameters) : ℕ :=
+  P.γ * P.w / Nat.gcd P.γ P.u.natAbs
+
+def modulusC (P : CuspParameters) : ℕ :=
+  P.γ * P.q / P.gcdWQ
+
+theorem qOverW_pos (P : CuspParameters) : 0 < P.qOverW := by
+  obtain ⟨k, hq⟩ := P.hwq
+  have hk : 0 < k := by
+    by_contra hk
+    have : k = 0 := Nat.eq_zero_of_not_pos hk
+    have hzero : P.q = 0 := by
+      rw [hq, this]
+      simp
+    have hp : 0 < 0 := by simpa [hzero] using P.hq
+    exact Nat.lt_irrefl 0 hp
+  rw [qOverW, hq, Nat.mul_div_right _ P.hw]
+  exact hk
+
+theorem gcdWQ_pos (P : CuspParameters) : 0 < P.gcdWQ := by
+  exact Nat.gcd_pos_of_pos_left _ P.hw
+
+/-- The first congruence modulus in (2.16) divides the Kloosterman modulus. -/
+theorem modulusOne_dvd_modulusC (P : CuspParameters) :
+    P.modulusOne ∣ P.modulusC := by
+  have hq : P.q = P.w * P.qOverW := by
+    dsimp [qOverW]
+    exact (Nat.mul_div_cancel' P.hwq).symm
+  have hgW : P.gcdWQ ∣ P.w := Nat.gcd_dvd_left _ _
+  have hgWpos : 0 < P.gcdWQ := P.gcdWQ_pos
+  have hw : P.w = P.gcdWQ * (P.w / P.gcdWQ) :=
+    (Nat.mul_div_cancel' hgW).symm
+  have hnum : P.γ * P.q =
+      (P.γ * P.qOverW * (P.w / P.gcdWQ)) * P.gcdWQ := by
+    calc
+      P.γ * P.q = P.γ * (P.w * P.qOverW) := by rw [hq]
+      _ = P.γ * ((P.gcdWQ * (P.w / P.gcdWQ)) * P.qOverW) :=
+        congrArg (fun z => P.γ * (z * P.qOverW)) hw
+      _ = (P.γ * P.qOverW * (P.w / P.gcdWQ)) * P.gcdWQ := by ring
+  change P.γ * P.qOverW ∣ P.γ * P.q / P.gcdWQ
+  rw [hnum]
+  have hdiv :
+      (P.γ * P.qOverW * (P.w / P.gcdWQ) * P.gcdWQ) / P.gcdWQ =
+        P.γ * P.qOverW * (P.w / P.gcdWQ) := by
+    rw [show P.γ * P.qOverW * (P.w / P.gcdWQ) * P.gcdWQ =
+      P.gcdWQ * (P.γ * P.qOverW * (P.w / P.gcdWQ)) by ring]
+    exact Nat.mul_div_right _ hgWpos
+  rw [hdiv]
+  exact ⟨P.w / P.gcdWQ, by ring⟩
+
+/-- The second congruence modulus in (2.16) divides the Kloosterman modulus. -/
+theorem modulusTwo_dvd_modulusC (P : CuspParameters) :
+    P.modulusTwo ∣ P.modulusC := by
+  let g := P.gcdWQ
+  let d := Nat.gcd P.γ P.u.natAbs
+  have hq : P.q = P.w * P.qOverW := by
+    dsimp [qOverW]
+    exact (Nat.mul_div_cancel' P.hwq).symm
+  have hgK : g ∣ P.qOverW := by
+    exact Nat.gcd_dvd_right _ _
+  have hgpos : 0 < g := by
+    dsimp [g]
+    exact P.gcdWQ_pos
+  have hdγ : d ∣ P.γ := Nat.gcd_dvd_left _ _
+  have hdpos : 0 < d := Nat.gcd_pos_of_pos_left _ P.hγ
+  have hγ : P.γ = d * (P.γ / d) := (Nat.mul_div_cancel' hdγ).symm
+  have hk : P.qOverW = g * (P.qOverW / g) :=
+    (Nat.mul_div_cancel' hgK).symm
+  have hmodTwo : P.modulusTwo = (P.γ / d) * P.w := by
+    change P.γ * P.w / d = (P.γ / d) * P.w
+    calc
+      P.γ * P.w / d = (d * (P.γ / d) * P.w) / d := by
+        exact congrArg (fun z : ℕ => z * P.w / d) hγ
+      _ = (d * ((P.γ / d) * P.w)) / d := by
+        congr 1
+        ring
+      _ = (P.γ / d) * P.w := Nat.mul_div_right _ hdpos
+  have hnum : P.γ * P.q =
+      (P.modulusTwo * (d * (P.qOverW / g))) * g := by
+    calc
+      P.γ * P.q = P.γ * (P.w * P.qOverW) := by rw [hq]
+      _ = P.γ * (P.w * (g * (P.qOverW / g))) :=
+        congrArg (fun z => P.γ * (P.w * z)) hk
+      _ = (P.modulusTwo * (d * (P.qOverW / g))) * g := by
+        rw [hγ, hmodTwo]
+        ring
+  change P.modulusTwo ∣ P.γ * P.q / g
+  rw [hnum]
+  have hdiv :
+      (P.modulusTwo * (d * (P.qOverW / g)) * g) / g =
+        P.modulusTwo * (d * (P.qOverW / g)) := by
+    rw [show P.modulusTwo * (d * (P.qOverW / g)) * g =
+      g * (P.modulusTwo * (d * (P.qOverW / g))) by ring]
+    exact Nat.mul_div_right _ hgpos
+  rw [hdiv]
+  exact ⟨d * (P.qOverW / g), rfl⟩
+
+theorem modulusOne_pos (P : CuspParameters) : 0 < P.modulusOne := by
+  exact Nat.mul_pos P.hγ P.qOverW_pos
+
+theorem modulusTwo_pos (P : CuspParameters) : 0 < P.modulusTwo := by
+  have hnum : 0 < P.γ * P.w := Nat.mul_pos P.hγ P.hw
+  have hdiv : Nat.gcd P.γ P.u.natAbs ∣ P.γ * P.w := by
+    exact dvd_mul_of_dvd_left (Nat.gcd_dvd_left _ _) _
+  exact Nat.div_pos (Nat.le_of_dvd hnum hdiv)
+    (Nat.gcd_pos_of_pos_left _ P.hγ)
+
+theorem modulusC_pos (P : CuspParameters) : 0 < P.modulusC := by
+  have hnum : 0 < P.γ * P.q := Nat.mul_pos P.hγ P.hq
+  have hdiv : P.gcdWQ ∣ P.γ * P.q := by
+    have hq' : P.q = P.w * P.qOverW := by
+      dsimp [qOverW]
+      exact (Nat.mul_div_cancel' P.hwq).symm
+    have hgq : P.gcdWQ ∣ P.q := by
+      rw [hq']
+      dsimp [gcdWQ]
+      exact dvd_mul_of_dvd_right (Nat.gcd_dvd_right _ _) _
+    simpa [Nat.mul_comm] using dvd_mul_of_dvd_left hgq P.γ
+  exact Nat.div_pos (Nat.le_of_dvd hnum hdiv)
+    (Nat.gcd_pos_of_pos_left _ P.hw)
+
+def deltaAdmissible (P : CuspParameters) (δ : ℕ) : Prop :=
+  Nat.Coprime δ P.modulusOne ∧
+    IsCoprime (P.γ + P.u * δ) (P.w : ℤ) ∧
+    Int.ModEq (P.gcdWQ : ℤ)
+      ((δ : ℤ) * (P.γ + P.u * δ)) P.u
+
+noncomputable def deltaSet (P : CuspParameters) : Finset ℕ := by
+  classical
+  exact (Finset.range P.modulusC).filter P.deltaAdmissible
+
+theorem deltaSet_subset_range (P : CuspParameters) :
+    P.deltaSet ⊆ Finset.range P.modulusC := by
+  classical
+  exact Finset.filter_subset _ _
+
+theorem deltaSet_card_le (P : CuspParameters) :
+    P.deltaSet.card ≤ P.modulusC := by
+  classical
+  exact (Finset.card_le_card (P.deltaSet_subset_range)).trans_eq (Finset.card_range _)
+
+/-- The first inverse in (2.16), computed canonically in `ZMod`. -/
+noncomputable def deltaInverse (P : CuspParameters) (δ : ℕ) :
+    ZMod P.modulusOne := (δ : ZMod P.modulusOne)⁻¹
+
+theorem deltaInverse_spec (P : CuspParameters) (δ : ℕ)
+    (hδ : P.deltaAdmissible δ) :
+    (δ : ZMod P.modulusOne) * P.deltaInverse δ = 1 := by
+  exact ZMod.coe_mul_inv_eq_one δ hδ.1
+
+end CuspParameters
+
+/-! ## A checked finite CRT step for equation (2.16) -/
+
+theorem exists_nat_crt_below_of_dvd {m₁ m₂ c a b : ℕ}
+    (hm₁ : 0 < m₁) (hm₂ : 0 < m₂) (hc : 0 < c)
+    (h₁ : m₁ ∣ c) (h₂ : m₂ ∣ c)
+    (hcompat : Nat.ModEq (Nat.gcd m₁ m₂) a b) :
+    ∃ x < c, Nat.ModEq m₁ x a ∧ Nat.ModEq m₂ x b := by
+  let x := Nat.chineseRemainder' hcompat
+  have hx : (x : ℕ) < Nat.lcm m₁ m₂ :=
+    Nat.chineseRemainder'_lt_lcm hcompat (Nat.ne_of_gt hm₁) (Nat.ne_of_gt hm₂)
+  have hlcm : Nat.lcm m₁ m₂ ∣ c := Nat.lcm_dvd h₁ h₂
+  have hlcm_le : Nat.lcm m₁ m₂ ≤ c := Nat.le_of_dvd hc hlcm
+  exact ⟨x, lt_of_lt_of_le hx hlcm_le, x.property.1, x.property.2⟩
+
+/-- The shared CRT modulus in equation (2.16) after removing
+`gcd (γ, |u|)`.  The coprimality hypothesis is supplied by `(u,w)=1` in
+Lemma 2.5, since `gcd (γ,|u|)` divides `u`. -/
+theorem gcd_cusp_crt_moduli_eq {g γ' k w : ℕ}
+    (hgw : Nat.Coprime g w) :
+    Nat.gcd (g * γ' * k) (γ' * w) = γ' * Nat.gcd k w := by
+  rw [show g * γ' * k = γ' * (g * k) by ring,
+    Nat.gcd_mul_left, Nat.Coprime.gcd_mul_left_cancel k hgw]
+
+/-! The following identity is the algebraic core of the compatibility check
+for the second residue in (2.16).  After removing `g = (γ,u)`, write
+`γ' = γ/g`, `u' = u/g`, and `v' = γ' + u'δ`.  The displayed combination is
+`γ' u'⁻¹ + u' v'⁻¹`.  If `δv' ≡ u' (mod d)`, then its product with `δ` is
+`1` modulo `γ'd`, which is the common modulus needed by CRT in the paper.
+This lemma isolates that exact implication without assuming a selector. -/
+
+theorem normalized_cusp_inverse_compatibility {g d : ℕ} (δ u v : ℤ)
+    (hg : 0 < g) (hd : 0 < d)
+    (hv : v = (g : ℤ) + u * δ)
+    (hrel : Int.ModEq (d : ℤ) (δ * v) u)
+    (hu : IsUnit (u : ZMod (g * d)))
+    (hvu : IsUnit (v : ZMod (g * d))) :
+    (δ : ZMod (g * d)) *
+        ((g : ZMod (g * d)) * (u : ZMod (g * d))⁻¹ +
+          (u : ZMod (g * d)) * (v : ZMod (g * d))⁻¹) = 1 := by
+  let R := ZMod (g * d)
+  have huc : (u : ZMod (g * d)) * (u : ZMod (g * d))⁻¹ = 1 :=
+    ZMod.intCast_mul_inv_eq_one
+      (isCoprime_comm.mp ((ZMod.isUnit_intCast_iff_isCoprime u (g * d)).mp hu))
+  have hvc : (v : ZMod (g * d)) * (v : ZMod (g * d))⁻¹ = 1 :=
+    ZMod.intCast_mul_inv_eq_one
+      (isCoprime_comm.mp ((ZMod.isUnit_intCast_iff_isCoprime v (g * d)).mp hvu))
+  have hdiv : (d : ℤ) ∣ δ * v - u := by
+    exact hrel.symm.dvd
+  obtain ⟨k, hk⟩ := hdiv
+  have hscaled : (g * d : ℤ) ∣ (g : ℤ) * (δ * v - u) := by
+    refine ⟨k, ?_⟩
+    rw [hk]
+    push_cast
+    ring
+  have hcastInt : (((g : ℤ) * (δ * v - u) : ℤ) : R) = 0 := by
+    rw [ZMod.intCast_zmod_eq_zero_iff_dvd]
+    exact hscaled
+  have hcast : (g : R) * ((δ * v - u : ℤ) : R) = 0 := by
+    simpa only [Int.cast_mul, Int.cast_natCast] using hcastInt
+  have hvR : (v : R) = (g : R) + (u : R) * (δ : R) := by
+    rw [hv]
+    push_cast
+    ring
+  have hvcExpand : (g : R) * (v : R)⁻¹ +
+      (u : R) * (δ : R) * (v : R)⁻¹ = 1 := by
+    calc
+      (g : R) * (v : R)⁻¹ + (u : R) * (δ : R) * (v : R)⁻¹ =
+          ((g : R) + (u : R) * (δ : R)) * (v : R)⁻¹ := by ring
+      _ = 1 := by rw [← hvR, hvc]
+  have hsecond :
+      (δ : R) * (u : R) * (v : R)⁻¹ - 1 =
+        -((g : R) * (v : R)⁻¹) := by
+    calc
+      (δ : R) * (u : R) * (v : R)⁻¹ - 1 =
+          (δ : R) * (u : R) * (v : R)⁻¹ -
+            ((g : R) * (v : R)⁻¹ +
+              (u : R) * (δ : R) * (v : R)⁻¹) := by rw [hvcExpand]
+      _ = -((g : R) * (v : R)⁻¹) := by ring
+  have hleft :
+      (δ : R) * ((g : R) * (u : R)⁻¹ +
+        (u : R) * (v : R)⁻¹) - 1 =
+      (g : R) * (δ : R) * (u : R)⁻¹ - (g : R) * (v : R)⁻¹ := by
+    rw [mul_add]
+    calc
+      (δ : R) * ((g : R) * (u : R)⁻¹) +
+          (δ : R) * ((u : R) * (v : R)⁻¹) - 1 =
+        (δ : R) * (g : R) * (u : R)⁻¹ +
+          ((δ : R) * (u : R) * (v : R)⁻¹ - 1) := by ring
+      _ = (g : R) * (δ : R) * (u : R)⁻¹ -
+          (g : R) * (v : R)⁻¹ := by rw [hsecond]; ring
+  have hcastExpr : ((δ * v - u : ℤ) : R) =
+      (δ : R) * (v : R) - (u : R) := by push_cast; ring
+  have hright :
+      ((g : R) * ((δ * v - u : ℤ) : R)) *
+        ((u : R)⁻¹ * (v : R)⁻¹) =
+      (g : R) * (δ : R) * (u : R)⁻¹ - (g : R) * (v : R)⁻¹ := by
+    rw [hcastExpr]
+    calc
+      (g : R) * ((δ : R) * (v : R) - (u : R)) *
+          ((u : R)⁻¹ * (v : R)⁻¹) =
+        (g : R) * (δ : R) * (u : R)⁻¹ * ((v : R) * (v : R)⁻¹) -
+          (g : R) * (v : R)⁻¹ * ((u : R) * (u : R)⁻¹) := by ring
+      _ = (g : R) * (δ : R) * (u : R)⁻¹ -
+          (g : R) * (v : R)⁻¹ := by rw [hvc, huc]; ring
+  have halgebra :
+      (δ : R) * ((g : R) * (u : R)⁻¹ +
+        (u : R) * (v : R)⁻¹) - 1 =
+      ((g : R) * ((δ * v - u : ℤ) : R)) *
+        ((u : R)⁻¹ * (v : R)⁻¹) := hleft.trans hright.symm
+  have hzero :
+      ((g : R) * ((δ * v - u : ℤ) : R)) *
+        ((u : R)⁻¹ * (v : R)⁻¹) = 0 := by
+    rw [hcast]
+    simp
+  have hresult := halgebra.trans hzero
+  exact sub_eq_zero.mp hresult
+
+/-! The second residue class from (2.16) and its compatibility with the first
+one are supplied explicitly. The theorem above then constructs the actual
+representative modulo `modulusC`. The paper-specific inverse expression and
+the proof of compatibility from (2.15) remain separate obligations. -/
+
+structure AlphaSelector (P : CuspParameters) where
+  crtResidueTwo : ℕ → ZMod P.modulusTwo
+  crtCompatibility : ∀ δ, P.deltaAdmissible δ →
+    Nat.ModEq (Nat.gcd P.modulusOne P.modulusTwo)
+      (P.deltaInverse δ).val (crtResidueTwo δ).val
+
+noncomputable def AlphaSelector.alpha (P : CuspParameters)
+    (A : AlphaSelector P) (δ : ℕ) : ℕ := by
+  classical
+  exact if hδ : P.deltaAdmissible δ then
+    (Nat.chineseRemainder' (A.crtCompatibility δ hδ) : ℕ)
+  else 0
+
+theorem AlphaSelector.alpha_spec (P : CuspParameters)
+    (A : AlphaSelector P) (δ : ℕ) (hδ : P.deltaAdmissible δ) :
+    ((A.alpha P δ : ZMod P.modulusOne) = P.deltaInverse δ ∧
+      (A.alpha P δ : ZMod P.modulusTwo) = A.crtResidueTwo δ) := by
+  have hcrt := (Nat.chineseRemainder' (A.crtCompatibility δ hδ)).property
+  letI : NeZero P.modulusOne := ⟨Nat.ne_of_gt P.modulusOne_pos⟩
+  letI : NeZero P.modulusTwo := ⟨Nat.ne_of_gt P.modulusTwo_pos⟩
+  constructor
+  · calc
+      (A.alpha P δ : ZMod P.modulusOne) =
+          (Nat.chineseRemainder' (A.crtCompatibility δ hδ) : ZMod P.modulusOne) := by
+            simp [AlphaSelector.alpha, hδ]
+      _ = ((P.deltaInverse δ).val : ZMod P.modulusOne) :=
+        (ZMod.natCast_eq_natCast_iff _ _ _).2 hcrt.1
+      _ = P.deltaInverse δ := ZMod.natCast_zmod_val _
+  · calc
+      (A.alpha P δ : ZMod P.modulusTwo) =
+          (Nat.chineseRemainder' (A.crtCompatibility δ hδ) : ZMod P.modulusTwo) := by
+            simp [AlphaSelector.alpha, hδ]
+      _ = ((A.crtResidueTwo δ).val : ZMod P.modulusTwo) :=
+        (ZMod.natCast_eq_natCast_iff _ _ _).2 hcrt.2
+      _ = A.crtResidueTwo δ := ZMod.natCast_zmod_val _
+
+theorem AlphaSelector.alpha_lt_modulusC (P : CuspParameters)
+    (A : AlphaSelector P) (δ : ℕ) (hδ : P.deltaAdmissible δ) :
+    A.alpha P δ < P.modulusC := by
+  have hcrt :
+      (Nat.chineseRemainder' (A.crtCompatibility δ hδ) : ℕ) <
+        Nat.lcm P.modulusOne P.modulusTwo :=
+    Nat.chineseRemainder'_lt_lcm (A.crtCompatibility δ hδ)
+      (Nat.ne_of_gt P.modulusOne_pos) (Nat.ne_of_gt P.modulusTwo_pos)
+  have hlcm : Nat.lcm P.modulusOne P.modulusTwo ∣ P.modulusC :=
+    Nat.lcm_dvd P.modulusOne_dvd_modulusC P.modulusTwo_dvd_modulusC
+  have hlcm_le : Nat.lcm P.modulusOne P.modulusTwo ≤ P.modulusC :=
+    Nat.le_of_dvd P.modulusC_pos hlcm
+  simpa [AlphaSelector.alpha, hδ] using lt_of_lt_of_le hcrt hlcm_le
+
+/-! ## The finite sum in (2.14) -/
+
+/-- The scalar phase in (2.14), with denominator `u*q` as printed in DI. -/
+noncomputable def prefactor (P : CuspParameters) (m n : ℕ) : ℂ :=
+  phase (((m : ℝ) - (n : ℝ)) * (P.gcdWQ : ℝ) /
+    ((P.u * (P.q : ℤ) : ℤ) : ℝ))
+
+noncomputable def summand (P : CuspParameters) (A : AlphaSelector P)
+    (m n δ : ℕ) : ℂ :=
+  phase (((m : ℝ) * (A.alpha P δ : ℝ) + (n : ℝ) * (δ : ℝ)) /
+    (P.modulusC : ℝ))
+
+noncomputable def cuspKloostermanSum (P : CuspParameters)
+    (A : AlphaSelector P) (m n : ℕ) : ℂ :=
+  prefactor P m n * ∑ δ ∈ P.deltaSet, summand P A m n δ
+
+theorem summand_norm (P : CuspParameters) (A : AlphaSelector P)
+    (m n δ : ℕ) : ‖summand P A m n δ‖ = 1 := by
+  exact norm_phase _
+
+theorem prefactor_norm (P : CuspParameters) (m n : ℕ) : ‖prefactor P m n‖ = 1 := by
+  exact norm_phase _
+
+theorem cuspKloostermanSum_norm_le_card (P : CuspParameters)
+    (A : AlphaSelector P) (m n : ℕ) :
+    ‖cuspKloostermanSum P A m n‖ ≤ (P.deltaSet.card : ℝ) := by
+  unfold cuspKloostermanSum
+  classical
+  calc
+    ‖prefactor P m n * ∑ δ ∈ P.deltaSet, summand P A m n δ‖ =
+        ‖∑ δ ∈ P.deltaSet, summand P A m n δ‖ := by
+          rw [norm_mul, prefactor_norm, one_mul]
+    _ ≤ ∑ δ ∈ P.deltaSet, ‖summand P A m n δ‖ := norm_sum_le _ _
+    _ = (P.deltaSet.card : ℝ) := by
+      simp [summand_norm]
+
+theorem cuspKloostermanSum_norm_le_modulusC (P : CuspParameters)
+    (A : AlphaSelector P) (m n : ℕ) :
+    ‖cuspKloostermanSum P A m n‖ ≤ (P.modulusC : ℝ) := by
+  exact (cuspKloostermanSum_norm_le_card P A m n).trans
+    (by exact_mod_cast P.deltaSet_card_le)
+
+/-! ## A concrete DI finite quadratic form using the cusp kernel -/
+
+noncomputable def bilinearForm (P : CuspParameters) (A : AlphaSelector P)
+    (s : Finset ℕ) (b : ℕ → ℂ) (θ : ℝ) : ℂ :=
+  DIProposition3.quadraticForm s b
+    (fun m n => cuspKloostermanSum P A m n)
+    (fun m n => DIProposition3.diOscillatoryPhase θ (P.modulusC : ℝ) m n)
+
+theorem norm_bilinearForm_le_modulusC_card_mul_energy
+    (P : CuspParameters) (A : AlphaSelector P) (s : Finset ℕ)
+    (b : ℕ → ℂ) (θ : ℝ) :
+    ‖bilinearForm P A s b θ‖ ≤
+      (P.modulusC : ℝ) * (s.card : ℝ) * (∑ m ∈ s, ‖b m‖ ^ 2) := by
+  unfold bilinearForm
+  apply DIProposition3.norm_quadraticForm_le_card_mul_energy
+  · positivity
+  · intro m hm n hn
+    exact cuspKloostermanSum_norm_le_modulusC P A m n
+  · intro m hm n hn
+    exact DIProposition3.diOscillatoryPhase_norm θ (P.modulusC : ℝ) m n
+
+/-! ## The actual dyadic form in DI Proposition 3 -/
+
+/-- The cusp-specific sum `Bₐ(θ,c,N)` from Proposition 3, with its kernel
+instantiated by the finite residue formula of Lemma 2.5. -/
+noncomputable def cuspProposition3B (P : CuspParameters)
+    (A : AlphaSelector P) (N θ : ℝ) (b : ℕ → ℂ) : ℂ :=
+  DIProposition3.proposition3B N θ (P.modulusC : ℝ) b
+    (cuspKloostermanSum P A)
+
+theorem cuspProposition3B_eq_double_sum (P : CuspParameters)
+    (A : AlphaSelector P) (N θ : ℝ) (b : ℕ → ℂ) :
+    cuspProposition3B P A N θ b =
+      ∑ m ∈ DIHybridLargeSieve.dyadicIndices N,
+        ∑ n ∈ DIHybridLargeSieve.dyadicIndices N,
+          b m * star (b n) * cuspKloostermanSum P A m n *
+            DIProposition3.diOscillatoryPhase θ (P.modulusC : ℝ) m n := by
+  exact DIProposition3.proposition3B_eq_double_sum N θ (P.modulusC : ℝ) b
+    (cuspKloostermanSum P A)
+
+/-- The elementary modulus-cardinality bound for the actual cusp form.  This
+is not one of the three Proposition 3 estimates: its kernel input is the
+trivial bound from the number of admissible residue classes. -/
+theorem norm_cuspProposition3B_le_modulus_card_energy
+    (P : CuspParameters) (A : AlphaSelector P) (N θ : ℝ) (b : ℕ → ℂ) :
+    ‖cuspProposition3B P A N θ b‖ ≤
+      (P.modulusC : ℝ) *
+        (DIHybridLargeSieve.dyadicIndices N).card *
+        DIProposition3.proposition3CoefficientEnergy N b := by
+  apply DIProposition3.norm_proposition3B_le_card_mul_energy
+  · positivity
+  · intro m hm n hn
+    exact cuspKloostermanSum_norm_le_modulusC P A m n
+
+end DICuspKloosterman
+end GoldbachCircleToolkit

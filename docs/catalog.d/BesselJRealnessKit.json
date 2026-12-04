@@ -1,0 +1,14 @@
+{
+  "id": "BesselJRealnessKit",
+  "kind": "lean",
+  "stage": "harmonic",
+  "summary": "实参数、整数阶 Bessel J 的实值性",
+  "path": "lean/GoldbachCircleToolkit/BesselJRealnessKit.lean",
+  "symbols": [
+    "conj_besselJ_int_order"
+  ],
+  "import": "GoldbachCircleToolkit.BesselJRealnessKit",
+  "imports": [
+    "Mathlib.Analysis.SpecialFunctions.Bessel"
+  ]
+}
