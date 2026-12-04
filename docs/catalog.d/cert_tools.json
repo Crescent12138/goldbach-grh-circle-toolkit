@@ -1,0 +1,23 @@
+{
+  "id": "cert_tools",
+  "kind": "cli",
+  "stage": "explicit-bounds",
+  "summary": "上游素数平方和证书的打包格式编解码、真值核对、分段规划与 Lean 生成",
+  "path": "scripts/cert_tools.py",
+  "argv": [
+    "python",
+    "scripts/cert_tools.py",
+    "plan",
+    "--lo",
+    "100002",
+    "--hi",
+    "316228",
+    "--top",
+    "1000000"
+  ],
+  "requires": "Python 3.10+；仅标准库；verify-reference 需要本地上游 checkout",
+  "output": "stdout 上的分段列表与核对结果，退出码 0/1",
+  "references": [
+    "docs/attribution.d/CERT_TOOLS.md"
+  ]
+}

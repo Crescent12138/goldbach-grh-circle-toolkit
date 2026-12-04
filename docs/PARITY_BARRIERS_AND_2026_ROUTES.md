@@ -13,6 +13,11 @@
   python scripts/route_barriers.py --category analytic-zeros
   python scripts/route_barriers.py --status candidate-new
   ```
+- **同时检索外部失败路线台账**（[`docs/route_barriers.d/`](./route_barriers.d/README.md)，目前收录 goldbach-frontier 台账 394 条；未经审稿，只作指引，命中后请读原条目）：
+  ```bash
+  python scripts/route_barriers.py --query "Kloosterman" --brief
+  python scripts/route_barriers.py --source goldbach-frontier --category lean --status FALSE --brief
+  ```
 - **在偶数 $4 \le N \le 5000$ 上数值复核全部初等精确恒等式**（复杂度 $\mathcal{O}(N \cdot d(N)^2)$，超限需显式传 `--allow-large`）：
   ```bash
   python scripts/route_barriers.py --verify-identities 400

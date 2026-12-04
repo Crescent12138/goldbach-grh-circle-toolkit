@@ -140,7 +140,8 @@ The helpers `integrable_of_integral_ne_zero`, `summable_of_tsum_ne_zero`, `multi
 - write a smooth compactly supported weight as `ContDiff ℝ ∞ w`, not `ContDiff ℝ ⊤ w`, which means analytic and forces w = 0 (V3);
 - exclude poles explicitly (`a + b ≠ 1`), or state the analytic continuation as a separate definition;
 - cast natural numbers to ℝ before subtracting or dividing;
-- add `BddAbove`/`Set.Nonempty` before `sSup`.
+- add `BddAbove`/`Set.Nonempty` before `sSup`;
+- check the edge cases no scan sees (`ContDiff ℝ ⊤` means analytic, so write `ContDiff ℝ ∞` for smooth; modulus 0; empty index types; exact endpoints; quantifier scope) with the checklist in [FAILED_ROUTE_LESSONS.md](./FAILED_ROUTE_LESSONS.md).
 
 **Solvers:**
 - run `scripts/audit_statements.py text` on a statement before investing;

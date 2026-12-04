@@ -1,0 +1,17 @@
+{
+  "id": "lucas_anchor_certificates",
+  "kind": "cli",
+  "stage": "prove",
+  "summary": "基于确定性 Miller-Rabin 与 Pollard rho 为有限块素数锚点自动生成 Lean Lucas 原根素性证书块",
+  "path": "scripts/lucas_anchor_certificates.py",
+  "argv": [
+    "python",
+    "scripts/lucas_anchor_certificates.py",
+    "--f03",
+    "--check"
+  ],
+  "references": [
+    "lean/GoldbachCircleToolkit/FiniteBlockAnchorKit.lean",
+    "docs/tooling/LUCAS_ANCHOR_CERTS_GUIDE.md"
+  ]
+}

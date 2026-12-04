@@ -1,0 +1,11 @@
+{
+  "id": "LUCAS_ANCHOR_CERTS_GUIDE",
+  "kind": "document",
+  "stage": "prove",
+  "summary": "有限块素数锚点 Lucas 原根证书生成器用法与 F03 复现说明",
+  "path": "docs/tooling/LUCAS_ANCHOR_CERTS_GUIDE.md",
+  "references": [
+    "scripts/lucas_anchor_certificates.py",
+    "lean/GoldbachCircleToolkit/FiniteBlockAnchorKit.lean"
+  ]
+}
