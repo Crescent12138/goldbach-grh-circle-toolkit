@@ -88,6 +88,34 @@ class GitCommitTests(unittest.TestCase):
             loose.write_text(COMMIT + "\n", encoding="ascii")
             self.assertEqual(L.build(root)["commit"], COMMIT)
 
+    def test_per_worktree_ref_storage(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            common = root / "common"
+            gitdir = common / "worktrees/linked"
+            gitdir.mkdir(parents=True)
+            (root / ".git").write_bytes(b"gitdir: common/worktrees/linked\n")
+            (gitdir / "commondir").write_bytes(b"../..\n")
+            (gitdir / "HEAD").write_bytes(b"ref: refs/heads/alias\n")
+            alias = common / "refs/heads/alias"
+            alias.parent.mkdir(parents=True)
+            packed = common / "packed-refs"
+            for namespace in ("worktree", "bisect", "rewritten"):
+                ref = f"refs/{namespace}/fixture"
+                alias.write_text(f"ref: {ref}\n", encoding="ascii")
+                (common / ref).parent.mkdir(parents=True)
+                (common / ref).write_text("b" * 40, encoding="ascii")
+                with self.subTest(namespace=namespace, storage="main loose only"):
+                    self.assertIsNone(L.git_commit(root))
+                packed.write_text(f"{COMMIT} {ref}\n", encoding="ascii")
+                with self.subTest(namespace=namespace, storage="packed"):
+                    self.assertEqual(L.git_commit(root), COMMIT)
+                (gitdir / ref).parent.mkdir(parents=True)
+                (gitdir / ref).write_text("c" * 40, encoding="ascii")
+                with self.subTest(namespace=namespace, storage="linked loose"):
+                    self.assertEqual(L.git_commit(root), "c" * 40)
+                packed.unlink()
+
     def test_symbolic_branch_target_loose_or_packed(self):
         with tempfile.TemporaryDirectory() as d:
             root = make_checkout(d)

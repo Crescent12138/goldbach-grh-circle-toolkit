@@ -190,9 +190,9 @@ def git_commit(root):
                 return None
             seen.add(ref)
             name = _git_ref_path(ref)
-            paths = (gitdir / name, common / name)
-            loose = next((path for path in paths if path.is_file()), None)
-            if loose is not None:
+            per_worktree = ref.startswith((b"refs/worktree/", b"refs/bisect/", b"refs/rewritten/"))
+            loose = (gitdir if per_worktree else common) / name
+            if loose.is_file():
                 head = loose.read_bytes().strip()
                 continue
             for line in (common / "packed-refs").read_bytes().splitlines():
