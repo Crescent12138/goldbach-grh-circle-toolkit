@@ -1,0 +1,24 @@
+{
+  "id": "CubicCurveFourfoldEnergyKit",
+  "kind": "lean",
+  "stage": "polynomial",
+  "summary": "三次曲线二维四重能量：精确纤维恒等式 J₄ ≤ |A|²·J₃ 及其推论（双条件 4-vs-4 计数 ≤ C·M^ε·|A|⁵），把四重能量归约到三次曲线三重能量",
+  "path": "lean/GoldbachCircleToolkit/CubicCurveFourfoldEnergyKit.lean",
+  "symbols": [
+    "GoldbachCircleToolkit.CubicCurveFourfold.Quad2D.J4_le_sq_mul_J3",
+    "GoldbachCircleToolkit.CubicCurveFourfold.Quad2D.J4_eq_sum_sq",
+    "GoldbachCircleToolkit.CubicCurveFourfold.Quad2D.J3_eq_sum_sq",
+    "GoldbachCircleToolkit.CubicCurveFourfold.Quad2D.quadBig_eq",
+    "GoldbachCircleToolkit.CubicCurveFourfold.two_dim_quad_energy_le"
+  ],
+  "references": [
+    "lean/Examples/CubicCurveFourfoldEnergyKitDemo.lean",
+    "docs/attribution.d/CubicCurveFourfoldEnergyKit.md"
+  ],
+  "import": "GoldbachCircleToolkit.CubicCurveFourfoldEnergyKit",
+  "imports": [
+    "Mathlib",
+    "GoldbachCircleToolkit.CubicLayerDivisorKit",
+    "GoldbachCircleToolkit.CubicCurveThreefoldEnergyKit"
+  ]
+}
