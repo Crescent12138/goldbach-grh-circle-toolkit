@@ -17,6 +17,7 @@ Prevents duplicate harvesting and duplicate pen-and-paper auditing across sessio
 from __future__ import annotations
 
 import argparse
+import datetime as dt
 import json
 import math
 import re
@@ -243,16 +244,38 @@ def extract_canonical_identifiers(record: dict[str, Any]) -> tuple[dict[str, str
     return out, arxiv_ver
 
 
-_VER_NUM_RE = re.compile(r"(?:^|[^a-z0-9])v(\d+)\b|(?:\d)v(\d+)\b", re.IGNORECASE)
+_PURE_ARXIV_VER_RE = re.compile(r"^(?:arxiv:)?([a-z0-9./-]+?)v(\d+)$", re.IGNORECASE)
+_EMBEDDED_ARXIV_VER_RE = re.compile(r"arxiv:([a-z0-9./-]+?)v(\d+)\b", re.IGNORECASE)
 _ZENODO_VER_RE = re.compile(r"^zenodo:(\d+)$", re.IGNORECASE)
 
 
-def _extract_v_number(raw: str) -> int | None:
-    matches = _VER_NUM_RE.findall(raw)
-    if not matches:
+def _parse_pure_arxiv_version(raw: str) -> tuple[str, int] | None:
+    m = _PURE_ARXIV_VER_RE.match(raw.strip())
+    if not m:
         return None
-    g1, g2 = matches[-1]
-    return int(g1 or g2)
+    return m.group(1).lower(), int(m.group(2))
+
+
+def _parse_embedded_arxiv_version(raw: str) -> tuple[str, int] | None:
+    m = _EMBEDDED_ARXIV_VER_RE.search(raw.strip())
+    if not m:
+        return None
+    return m.group(1).lower(), int(m.group(2))
+
+
+def _validate_iso_date(raw: str | None, label: str) -> str | None:
+    if raw is None:
+        return None
+    cleaned = raw.strip()
+    if not cleaned:
+        return None
+    try:
+        dt.date.fromisoformat(cleaned)
+    except ValueError as exc:
+        raise ValueError(f"invalid {label} {raw!r}: expected YYYY-MM-DD") from exc
+    if len(cleaned) != 10:
+        raise ValueError(f"invalid {label} {raw!r}: expected YYYY-MM-DD")
+    return cleaned
 
 
 def _compare_versions(
@@ -260,14 +283,13 @@ def _compare_versions(
     val: str,
     cand_ver: str,
     existing_ver: str,
-    arxiv_ver: str | None,
 ) -> tuple[str, str]:
-    """Compare candidate vs existing version strings without downgrading older revisions.
+    """Compare candidate vs existing version strings without downgrading or masking cross-source updates.
 
     Returns ``(decision, match_reason)`` where decision is one of:
-      - ``EXACT_IDENTIFIER_DUPLICATE`` (same or older numeric revision, or missing version)
-      - ``VERSION_UPDATE_CANDIDATE`` (strictly newer numeric revision, e.g. arXiv v2 -> v3)
-      - ``VERSION_REVIEW_NEEDED`` (non-equal versions that cannot be ordered offline)
+      - ``EXACT_IDENTIFIER_DUPLICATE`` (same or older numeric revision of the same version scheme, or missing version)
+      - ``VERSION_UPDATE_CANDIDATE`` (strictly newer numeric revision of the same version scheme)
+      - ``VERSION_REVIEW_NEEDED`` (cross-source or unorderable version differences requiring manual check)
     """
     if not cand_ver or not existing_ver:
         return "EXACT_IDENTIFIER_DUPLICATE", f"{key}={val}"
@@ -277,13 +299,20 @@ def _compare_versions(
     if c_norm == e_norm:
         return "EXACT_IDENTIFIER_DUPLICATE", f"{key}={val}"
 
-    # Ordered numeric comparison for arXiv / vN revisions
-    c_vnum = int(arxiv_ver[1:]) if arxiv_ver and arxiv_ver[1:].isdigit() else _extract_v_number(cand_ver)
-    e_vnum = _extract_v_number(existing_ver)
-    if c_vnum is not None and e_vnum is not None:
-        if c_vnum > e_vnum:
-            return "VERSION_UPDATE_CANDIDATE", f"{key}={val} (v{c_vnum} > existing v{e_vnum})"
-        return "EXACT_IDENTIFIER_DUPLICATE", f"{key}={val} (v{c_vnum} <= existing v{e_vnum})"
+    # Only auto-order when candidate version itself is a pure arXiv revision
+    c_arxiv = _parse_pure_arxiv_version(cand_ver)
+    e_arxiv = _parse_pure_arxiv_version(existing_ver)
+    if c_arxiv is not None and e_arxiv is not None and c_arxiv[0] == e_arxiv[0]:
+        if c_arxiv[1] > e_arxiv[1]:
+            return "VERSION_UPDATE_CANDIDATE", f"{key}={val} (v{c_arxiv[1]} > existing v{e_arxiv[1]})"
+        return "EXACT_IDENTIFIER_DUPLICATE", f"{key}={val} (v{c_arxiv[1]} <= existing v{e_arxiv[1]})"
+
+    # If existing record is a published/composite version embedding the same arXiv base (e.g. Math.Comp.2018-arXiv:1511.02032v2),
+    # an older/equal pure arXiv candidate is a duplicate; a strictly higher post-publication arXiv revision needs review.
+    if c_arxiv is not None and e_arxiv is None:
+        emb = _parse_embedded_arxiv_version(existing_ver)
+        if emb is not None and emb[0] == c_arxiv[0] and c_arxiv[1] <= emb[1]:
+            return "EXACT_IDENTIFIER_DUPLICATE", f"{key}={val} (v{c_arxiv[1]} <= existing embedded v{emb[1]})"
 
     # Ordered numeric comparison for Zenodo record IDs
     c_zen = _ZENODO_VER_RE.match(cand_ver.strip())
@@ -296,7 +325,7 @@ def _compare_versions(
 
     return (
         "VERSION_REVIEW_NEEDED",
-        f"{key}={val} (unorderable version diff: candidate={cand_ver!r} vs existing={existing_ver!r})",
+        f"{key}={val} (cross-source or unorderable version diff: candidate={cand_ver!r} vs existing={existing_ver!r})",
     )
 
 
@@ -309,8 +338,13 @@ def _window_contains(
     """Return True iff closed/open interval [prior_from, prior_to] covers [req_from, req_to].
 
     Empty/None endpoints are treated as unbounded (-inf for start, +inf for end):
-    a bounded historical window never covers an unbounded query side.
+    a bounded historical window never covers an unbounded query side. Inverted
+    intervals always return False.
     """
+    if prior_from and prior_to and prior_from > prior_to:
+        return False
+    if req_from and req_to and req_from > req_to:
+        return False
     lower_covered = (not prior_from) or (bool(req_from) and prior_from <= req_from)
     upper_covered = (not prior_to) or (bool(req_to) and prior_to >= req_to)
     return lower_covered and upper_covered
@@ -382,7 +416,7 @@ class DedupIndex:
                     or cand.get("pinned_commit")
                     or ""
                 )
-                decision, reason = _compare_versions(k, v, cand_ver, hit["latest_version"], arxiv_ver)
+                decision, reason = _compare_versions(k, v, cand_ver, hit["latest_version"])
                 return {
                     "decision": decision,
                     "matched_id": hit["id"],
@@ -453,6 +487,11 @@ def check_query_ledger(
     date_from: str | None = None,
     date_to: str | None = None,
 ) -> dict[str, Any]:
+    req_from = _validate_iso_date(date_from, "date_from")
+    req_to = _validate_iso_date(date_to, "date_to")
+    if req_from and req_to and req_from > req_to:
+        raise ValueError(f"inverted date window: date_from ({req_from}) > date_to ({req_to})")
+
     q_dir = root.resolve() / LIT_REL / "state" / "query_ledger.d"
     norm_q = " ".join(query.casefold().split())
     overlaps: list[dict[str, Any]] = []
@@ -473,7 +512,7 @@ def check_query_ledger(
                 prior_to = str(item.get("date_to") or "").strip()
                 covered = bool(
                     item.get("exhausted")
-                    and _window_contains(prior_from, prior_to, date_from, date_to)
+                    and _window_contains(prior_from, prior_to, req_from, req_to)
                 )
                 overlaps.append(
                     {
@@ -513,7 +552,11 @@ def main(argv: list[str] | None = None) -> int:
         if not args.source or not args.query:
             print("ERROR: --check-query requires --source and --query", file=sys.stderr)
             return 2
-        res = check_query_ledger(root, args.source, args.query, args.date_from, args.date_to)
+        try:
+            res = check_query_ledger(root, args.source, args.query, args.date_from, args.date_to)
+        except ValueError as exc:
+            print(f"ERROR: {exc}", file=sys.stderr)
+            return 2
         print(json.dumps(res, ensure_ascii=False, indent=2))
         return 0
 

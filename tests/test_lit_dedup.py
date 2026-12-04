@@ -139,6 +139,11 @@ class LitDedupTest(unittest.TestCase):
             self.assertEqual(same_v2["decision"], "EXACT_IDENTIFIER_DUPLICATE")
             newer_v3 = idx2.classify_candidate({"title": "The ternary Goldbach conjecture is true", "arxiv": "1312.7748v3"})
             self.assertEqual(newer_v3["decision"], "VERSION_UPDATE_CANDIDATE")
+            # Explicit cross-source version (e.g. journal published) must NOT be shadowed by attached arxiv v2
+            published_ver = idx2.classify_candidate(
+                {"title": "The ternary Goldbach conjecture is true", "arxiv": "1312.7748v2", "version": "2026-published"}
+            )
+            self.assertEqual(published_ver["decision"], "VERSION_REVIEW_NEEDED")
             same_commit = idx2.classify_candidate(
                 {"title": "PNT+", "github_repo": "https://github.com/AlexKontorovich/PrimeNumberTheoremAnd", "pinned_commit": "471f10c8164d59ed782680c5cd5d884e632e43c9"}
             )
@@ -193,6 +198,25 @@ class LitDedupTest(unittest.TestCase):
             self.assertFalse(open_lower["already_covered"])
             open_both = lit_dedup.check_query_ledger(root, "arxiv", "ti:Goldbach AND cat:math.NT", None, None)
             self.assertFalse(open_both["already_covered"])
+            # Inverted date windows must be rejected rather than reported as covered
+            with self.assertRaises(ValueError):
+                lit_dedup.check_query_ledger(root, "arxiv", "ti:Goldbach AND cat:math.NT", "2026-12-10", "2026-12-01")
+            rc = lit_dedup.main(
+                [
+                    "--root",
+                    str(root),
+                    "--check-query",
+                    "--source",
+                    "arxiv",
+                    "--query",
+                    "ti:Goldbach AND cat:math.NT",
+                    "--date-from",
+                    "2026-12-10",
+                    "--date-to",
+                    "2026-12-01",
+                ]
+            )
+            self.assertEqual(rc, 2)
 
 
 if __name__ == "__main__":
