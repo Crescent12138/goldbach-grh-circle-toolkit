@@ -1,0 +1,12 @@
+{
+  "id": "check_tool_catalog",
+  "kind": "cli",
+  "stage": "verify",
+  "summary": "离线工具目录双向一致性校验器（检查 docs/tool_catalog.json 与 docs/catalog.d/*.json 的正反向完整性）",
+  "path": "scripts/check_tool_catalog.py",
+  "argv": [
+    "python",
+    "scripts/check_tool_catalog.py",
+    "--help"
+  ]
+}
