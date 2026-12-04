@@ -1,0 +1,25 @@
+{
+  "id": "triangular_mobius_profiles",
+  "kind": "cli",
+  "stage": "sieve-linnik",
+  "summary": "Exact rational labelled factor-profile triangular alternating sums and telescoping positive-weight barrier diagnostics (finite model only)",
+  "path": "scripts/triangular_mobius_profiles.py",
+  "argv": [
+    "python",
+    "scripts/triangular_mobius_profiles.py",
+    "profile",
+    "--left",
+    "1/2",
+    "1/2",
+    "--right",
+    "1/3",
+    "1/3",
+    "1/3"
+  ],
+  "requires": "Python 3.10+",
+  "output": "JSON with exact rational strings and factor counts; barrier subcommand also returns positive grid indices",
+  "references": [
+    "docs/attribution.d/TriangularMobiusCancellationKit.md",
+    "docs/tooling/TRIANGULAR_MOBIUS_PROFILES.md"
+  ]
+}

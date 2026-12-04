@@ -1,0 +1,12 @@
+{
+  "id": "lean_project",
+  "kind": "cli",
+  "stage": "verify",
+  "summary": "供本仓验证与快速编译脚本共享导入的 Lean 工具链与 LEAN_PATH 环境辅助模块",
+  "path": "scripts/lean_project.py",
+  "argv": [
+    "python",
+    "scripts/lean_project.py",
+    "--help"
+  ]
+}

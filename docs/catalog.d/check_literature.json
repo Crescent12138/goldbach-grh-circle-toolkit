@@ -1,0 +1,19 @@
+{
+  "id": "check_literature",
+  "kind": "cli",
+  "stage": "verify",
+  "summary": "精华文献库离线确定性门禁：校验 Schema、跨池唯一 ID 与外部标识、强制 8 项纸笔核查单、L2 摘要核查章节及障碍/模块交叉引用",
+  "path": "scripts/check_literature.py",
+  "argv": [
+    "python",
+    "scripts/check_literature.py"
+  ],
+  "requires": "Python 3.10+",
+  "output": "PASS 或逐条 [rule] 报错，退出码 0/1",
+  "references": [
+    "docs/literature/SCHEMA.md",
+    "docs/literature/TAXONOMY.json",
+    "docs/tooling/LITERATURE_LIBRARY_GUIDE.md",
+    "docs/attribution.d/LiteratureKnowledgeBase.md"
+  ]
+}
