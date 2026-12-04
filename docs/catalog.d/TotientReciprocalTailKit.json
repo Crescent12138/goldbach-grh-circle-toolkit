@@ -1,0 +1,28 @@
+{
+  "id": "TotientReciprocalTailKit",
+  "kind": "lean",
+  "stage": "explicit-bounds",
+  "summary": "倒数欧拉函数尾和：Σ_{d≤Y} 1/(dφ(d)) ≤ 4、Σ_{y<d≤Y} 1/(dφ(d)) ≤ 8/y 与平方模形式 Σ_{y<d≤Y} 1/φ(d²) ≤ 8/y；辅助不等式 d/φ(d) ≤ Σ_{j|d} 1/φ(j)、φ(d²)=dφ(d)、φ(gm) ≤ gφ(m)；反射剩余类 q∣N−p 中素数 p<N 的个数 ≤ N/q，gcd(N,q)>1 时至多 1 个；Möbius 平方层和由同一计数控制。",
+  "path": "lean/GoldbachCircleToolkit/TotientReciprocalTailKit.lean",
+  "symbols": [
+    "GoldbachCircleToolkit.TotientReciprocalTail.div_totient_le_sum_inv_totient",
+    "GoldbachCircleToolkit.TotientReciprocalTail.totient_sq",
+    "GoldbachCircleToolkit.TotientReciprocalTail.totient_mul_le_mul_totient",
+    "GoldbachCircleToolkit.TotientReciprocalTail.sum_inv_sq_filter_dvd_le",
+    "GoldbachCircleToolkit.TotientReciprocalTail.sum_inv_mul_totient_le_four",
+    "GoldbachCircleToolkit.TotientReciprocalTail.sum_inv_mul_totient_tail",
+    "GoldbachCircleToolkit.TotientReciprocalTail.sum_inv_totient_sq_tail",
+    "GoldbachCircleToolkit.TotientReciprocalTail.card_primes_dvd_sub_le_div",
+    "GoldbachCircleToolkit.TotientReciprocalTail.card_primes_dvd_sub_le_one",
+    "GoldbachCircleToolkit.TotientReciprocalTail.card_primes_sq_dvd_sub_le_one",
+    "GoldbachCircleToolkit.TotientReciprocalTail.abs_sum_moebius_sq_layer_le_card"
+  ],
+  "references": [
+    "docs/attribution.d/TotientReciprocalTailKit.md",
+    "lean/Examples/TotientReciprocalTailKitDemo.lean"
+  ],
+  "import": "GoldbachCircleToolkit.TotientReciprocalTailKit",
+  "imports": [
+    "Mathlib"
+  ]
+}
