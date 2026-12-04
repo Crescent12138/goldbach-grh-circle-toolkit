@@ -1,0 +1,117 @@
+{
+  "schema_version": 1,
+  "id": "zhu-chen-2026-proofmesh",
+  "track": "frontier",
+  "resource_type": "lean4_toolkit",
+  "title": "zhu-chen/ProofMesh: Microservice-style Logical Agent Cluster for Collaborative Lean 4 Theorem Proving",
+  "title_alt": [
+    "ProofMesh：面向 Lean 4 协作形式化证明的分布式逻辑 Agent 集群（MCP + 闭合子引理 DAG）"
+  ],
+  "authors": [
+    "zhu-chen"
+  ],
+  "year": 2026,
+  "language": "zh",
+  "venue": "GitHub (zhu-chen/ProofMesh, MIT, v2.12.0)",
+  "identifiers": {
+    "doi": null,
+    "arxiv_base": null,
+    "zbl": null,
+    "mr": null,
+    "openalex": null,
+    "s2": null,
+    "eudml": null,
+    "numdam": null,
+    "zenodo_concept_doi": null,
+    "aixiv_id": null,
+    "hal_id": null,
+    "isbn": null,
+    "github_repo": "zhu-chen/ProofMesh"
+  },
+  "taxonomy": {
+    "domains": [
+      "formalization-lean4",
+      "goldbach-binary",
+      "goldbach-ternary"
+    ],
+    "methods": [
+      "lean4-formalization"
+    ],
+    "hypotheses": [
+      "unconditional"
+    ],
+    "constants_effective": null,
+    "related_barriers": [],
+    "related_toolkit_modules": [
+      "ProofMesh",
+      "COMMUNITY_TOOLS_CATALOG",
+      "TOOLKIT_GUIDE",
+      "AGENT_TOOL_WORKFLOWS",
+      "DECENTRALIZED_VERIFICATION_SPEC",
+      "assemble_module",
+      "check_guards"
+    ]
+  },
+  "one_line_takeaway": "零外部运行时依赖 Python 3.11+ 标准库构建的 Lean 4 多 Agent 协作证明集群（MIT，v2.12.0）：基于 SQLite WAL 闭合子引理 DAG 黑板、MCP 工具协议、L1/L2 沙箱公理审计与 51 种客户端接入，专为 goldbach-proofs 接力攻坚打造。",
+  "key_results": [
+    "Zero-runtime-dependency Python 3.11+ microservice architecture (94 .py modules, 50 test modules under tests/, MIT license, v2.12.0) coordinating asynchronous multi-agent Lean 4 proving over an SQLite WAL closed-sublemma DAG blackboard.",
+    "Role-scoped MCP HTTP/stdio toolsets (Prover / Planner / Admin), lease & checkpoint handoff with idempotent submission receipts, negative failure caching, optional metacognition monitor, and sandboxed L1/L2 Lean kernel + #print axioms verification.",
+    "Native Goldbach Research integration (proofmesh/goldbach*.py, proofmesh-goldbach-sync, proofmesh-import-gap, PR #64 kproof advanced verifier) and client config generators for 51 AI coding harnesses."
+  ],
+  "digest_path": "docs/literature/digests/zhu-chen-2026-proofmesh.md",
+  "audit": {
+    "status": "VERIFIED_WITH_CAVEATS",
+    "provenance_tier": "FORMAL_CODE_TOOL",
+    "unrefereed": true,
+    "audited_at": "2026-12-04",
+    "auditor": "wave4-batch-b-audit (Antigravity + GitHub API commit 21045d879938 + MIT license, pyproject.toml, ARCHITECTURE.md & test inventory audit)",
+    "summary": "已通过 GitHub API 实测核查锁定提交 21045d8799387f4d1877716b165783d6d5c18c1d（v2.12.0）、MIT 许可证、零外部依赖 Python 3.11+ 结构与 50 份测试套件目录；属活跃开源协作基础设施而非数学证明论文，且本次离线核查未在本地部署集群或运行 pytest，生产部署前须本地实测验证。",
+    "caveats": [
+      "未评审活跃工程基础设施：ProofMesh 为多 Agent 协作编排与验证平台（非数学定理证明本身），截至 2026-12-04 仍高频迭代（PR #64 合并于当日），启用须锁定具体提交 SHA 并关注上游 MCP 契约与安全补丁。",
+      "未本地执行测试与沙箱部署：本次核查仅经 GitHub API 核实了锁定提交、MIT 许可、pyproject.toml、README.md、docs/ARCHITECTURE.md 与文件目录结构，未在本地部署 ProofMesh 服务端、Docker/bwrap L1 沙箱或运行 pytest 套件。",
+      "遵循本仓 CONTRIBUTING.md 红线：本仓仅作外部工具索引与选型对照（见 docs/catalog.d/ProofMesh.json 与 COMMUNITY_TOOLS_CATALOG.md），不将第三方脚本镜像入本仓。"
+    ],
+    "checklist": {
+      "quantifiers_uniformity": "N/A",
+      "log_and_boundary_terms": "N/A",
+      "sign_and_parity": "N/A",
+      "effectiveness_clarity": "PASS",
+      "circularity_hidden_assumptions": "PASS",
+      "scaling_edge_cases": "PASS",
+      "citation_and_errata": "CAVEAT",
+      "empirical_or_formal_check": "CAVEAT"
+    }
+  },
+  "acquisition": {
+    "access": "open_access",
+    "text_provenance": "git_source",
+    "preferred_source": "github_repo",
+    "sources": [
+      {
+        "kind": "github_repo",
+        "url": "https://github.com/zhu-chen/ProofMesh",
+        "pinned_commit": "21045d8799387f4d1877716b165783d6d5c18c1d",
+        "notes": "MIT 开源仓库，v2.12.0（2026-12-04 锁定快照，PR #64 feat/goldbach-kproof-advanced-verifier）。"
+      }
+    ],
+    "copyright_note": "MIT 开源仓库，完全兼容本仓 Apache-2.0 / MIT 非营利学术边界；遵循 CONTRIBUTING.md 仅维护独立索引与核查摘要，不镜像第三方代码。"
+  },
+  "lifecycle": {
+    "latest_version": "commit:21045d8799387f4d1877716b165783d6d5c18c1d",
+    "versions": [
+      {
+        "version": "commit:21045d8799387f4d1877716b165783d6d5c18c1d",
+        "date": "2026-12-04",
+        "note": "v2.12.0: Merge pull request #64 from zhu-chen/feat/goldbach-kproof-advanced-verifier"
+      }
+    ],
+    "superseded_by": [],
+    "last_checked_at": "2026-12-04",
+    "watch_for_updates": true,
+    "update_cadence": "weekly"
+  },
+  "crawl_state": {
+    "refs_expanded": false,
+    "cited_by_watermark": "2026-12-04"
+  }
+}
