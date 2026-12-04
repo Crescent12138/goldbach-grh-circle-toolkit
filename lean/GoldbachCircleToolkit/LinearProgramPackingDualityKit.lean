@@ -38,12 +38,15 @@ static-guard clean, ready for headless delivery-fragment export):
    - `flow_value_le_cut_capacity`: Any feasible `s`-`t` flow value `graphDiv E src dst f s`
      is bounded above by the capacity of every `s`-`t` cut.
 
-5. **Finite-Dimensional Farkas' Lemma & LP Strong Duality**:
+5. **Finite-Dimensional Farkas' Lemma, LP Strong Duality & von Neumann Minimax**:
    - `farkas_linear_ineq_fin`, `farkas_linear_ineq`: Fourier-Motzkin elimination proving the
      exact dichotomy for unconstrained finite linear inequality systems.
    - `lp_farkas_iff`: Standard nonnegative Farkas' lemma for `x >= 0, A x <= b`.
-   - `lp_strong_duality_threshold`: Finite-dimensional LP strong duality (feasible primal
-     bounded above by `v` implies existence of dual feasible `y >= 0` with `b . y <= v`).
+   - `lp_strong_duality_threshold`, `lp_strong_duality_eq`: Finite-dimensional LP strong
+     duality (threshold form and exact primal-dual optimum attainment).
+   - `lp_eq_primal_strong_duality`: Strong duality for equality-constrained primal
+     `A x = b, x >= 0` against unconstrained dual `A^T y >= c`.
+   - `von_neumann_minimax`: von Neumann's minimax theorem for finite two-player zero-sum games.
 -/
 
 namespace GoldbachCircleToolkit.LinearProgramPackingDuality
@@ -975,6 +978,244 @@ theorem lp_strong_duality_threshold {ι κ : Type*} [DecidableEq ι] [DecidableE
       rw [Finset.sum_div]
       exact Finset.sum_congr rfl (fun j _ => by simp [x1, mul_div_assoc])
     rw [hval, div_le_iff₀ hlam_pos] at hbound
+    linarith
+
+/-- Finite-dimensional LP Strong Duality (exact optimum attainment):
+if both the primal LP (`x ≥ 0, A x ≤ b`) and dual LP (`y ≥ 0, A^T y ≥ c`) are feasible,
+then there exist primal feasible `x` and dual feasible `y` attaining `∑ c_j x_j = ∑ b_i y_i`. -/
+theorem lp_strong_duality_eq {ι κ : Type*} [DecidableEq ι] [DecidableEq κ]
+    (I : Finset ι) (J : Finset κ) (A : ι → κ → ℝ) (b : ι → ℝ) (c : κ → ℝ)
+    (hprimal : ∃ x0 : κ → ℝ, (∀ j ∈ J, 0 ≤ x0 j) ∧ (∀ i ∈ I, ∑ j ∈ J, A i j * x0 j ≤ b i))
+    (hdual : ∃ y0 : ι → ℝ, (∀ i ∈ I, 0 ≤ y0 i) ∧ (∀ j ∈ J, c j ≤ ∑ i ∈ I, y0 i * A i j)) :
+    ∃ (x : κ → ℝ) (y : ι → ℝ),
+      (∀ j ∈ J, 0 ≤ x j) ∧ (∀ i ∈ I, ∑ j ∈ J, A i j * x j ≤ b i) ∧
+      (∀ i ∈ I, 0 ≤ y i) ∧ (∀ j ∈ J, c j ≤ ∑ i ∈ I, y i * A i j) ∧
+      ∑ j ∈ J, c j * x j = ∑ i ∈ I, b i * y i := by
+  let S : Set ℝ := { v | ∃ x : κ → ℝ,
+    (∀ j ∈ J, 0 ≤ x j) ∧ (∀ i ∈ I, ∑ j ∈ J, A i j * x j ≤ b i) ∧ ∑ j ∈ J, c j * x j = v }
+  have hSne : S.Nonempty := by
+    obtain ⟨x0, hx0, hAx0⟩ := hprimal
+    exact ⟨∑ j ∈ J, c j * x0 j, x0, hx0, hAx0, rfl⟩
+  have hSbdd : BddAbove S := by
+    obtain ⟨y0, hy0, hATy0⟩ := hdual
+    refine ⟨∑ i ∈ I, b i * y0 i, ?_⟩
+    rintro v ⟨x, hx, hAx, rfl⟩
+    exact lp_weak_duality_le I J A b c x y0 hx hy0 hAx hATy0
+  let v : ℝ := sSup S
+  have hprimal_ub : ∀ x : κ → ℝ, (∀ j ∈ J, 0 ≤ x j) →
+      (∀ i ∈ I, ∑ j ∈ J, A i j * x j ≤ b i) → ∑ j ∈ J, c j * x j ≤ v :=
+    fun x hx hAx => le_csSup hSbdd ⟨x, hx, hAx, rfl⟩
+  obtain ⟨y, hy0, hATy, hby_le⟩ := lp_strong_duality_threshold I J A b c v hprimal hprimal_ub
+  have hdual_feas_neg : ∃ y0 : ι → ℝ, (∀ i ∈ I, 0 ≤ y0 i) ∧
+      (∀ j ∈ J, ∑ i ∈ I, (-A i j) * y0 i ≤ -c j) := by
+    obtain ⟨y0, hy0', hATy0'⟩ := hdual
+    refine ⟨y0, hy0', fun j hj => ?_⟩
+    have hneg : ∑ i ∈ I, (-A i j) * y0 i = -(∑ i ∈ I, y0 i * A i j) := by
+      rw [← Finset.sum_neg_distrib]
+      exact Finset.sum_congr rfl (fun i _ => by ring)
+    linarith [hATy0' j hj]
+  have hdual_ub_neg : ∀ y' : ι → ℝ, (∀ i ∈ I, 0 ≤ y' i) →
+      (∀ j ∈ J, ∑ i ∈ I, (-A i j) * y' i ≤ -c j) → ∑ i ∈ I, (-b i) * y' i ≤ -v := by
+    intro y' hy' hsys
+    have hATy' : ∀ j ∈ J, c j ≤ ∑ i ∈ I, y' i * A i j := by
+      intro j hj
+      have hneg : ∑ i ∈ I, (-A i j) * y' i = -(∑ i ∈ I, y' i * A i j) := by
+        rw [← Finset.sum_neg_distrib]
+        exact Finset.sum_congr rfl (fun i _ => by ring)
+      linarith [hsys j hj]
+    have hv_le : v ≤ ∑ i ∈ I, b i * y' i := by
+      refine csSup_le hSne ?_
+      rintro w ⟨x, hx, hAx, rfl⟩
+      exact lp_weak_duality_le I J A b c x y' hx hy' hAx hATy'
+    have hneg_b : ∑ i ∈ I, (-b i) * y' i = -(∑ i ∈ I, b i * y' i) := by
+      rw [← Finset.sum_neg_distrib]
+      exact Finset.sum_congr rfl (fun i _ => by ring)
+    linarith
+  obtain ⟨x, hx0, hAx_neg, hcx_neg⟩ :=
+    lp_strong_duality_threshold J I (fun j i => -A i j) (fun j => -c j) (fun i => -b i) (-v)
+      hdual_feas_neg hdual_ub_neg
+  have hAx : ∀ i ∈ I, ∑ j ∈ J, A i j * x j ≤ b i := by
+    intro i hi
+    have hneg : ∑ j ∈ J, x j * (-A i j) = -(∑ j ∈ J, A i j * x j) := by
+      rw [← Finset.sum_neg_distrib]
+      exact Finset.sum_congr rfl (fun j _ => by ring)
+    linarith [hAx_neg i hi]
+  have hcx_ge : v ≤ ∑ j ∈ J, c j * x j := by
+    have hneg : ∑ j ∈ J, (-c j) * x j = -(∑ j ∈ J, c j * x j) := by
+      rw [← Finset.sum_neg_distrib]
+      exact Finset.sum_congr rfl (fun j _ => by ring)
+    linarith
+  have hweak := lp_weak_duality_le I J A b c x y hx0 hy0 hAx hATy
+  exact ⟨x, y, hx0, hAx, hy0, hATy, by linarith⟩
+
+/-- Strong duality for equality-constrained primal LP (`x ≥ 0, A x = b`) against
+unconstrained dual multiplier `y`: if the primal is feasible and bounded above by `v`,
+then there exists `y : ι → ℝ` with `A^T y ≥ c` and `b · y ≤ v`. -/
+theorem lp_eq_primal_strong_duality {ι κ : Type*} [DecidableEq ι] [DecidableEq κ]
+    (I : Finset ι) (J : Finset κ) (A : ι → κ → ℝ) (b : ι → ℝ) (c : κ → ℝ) (v : ℝ)
+    (hfeas : ∃ x0 : κ → ℝ, (∀ j ∈ J, 0 ≤ x0 j) ∧ (∀ i ∈ I, ∑ j ∈ J, A i j * x0 j = b i))
+    (hub : ∀ x : κ → ℝ, (∀ j ∈ J, 0 ≤ x j) →
+      (∀ i ∈ I, ∑ j ∈ J, A i j * x j = b i) → ∑ j ∈ J, c j * x j ≤ v) :
+    ∃ y : ι → ℝ, (∀ j ∈ J, c j ≤ ∑ i ∈ I, y i * A i j) ∧ ∑ i ∈ I, b i * y i ≤ v := by
+  let K : Finset (ι ⊕ ι) := I.image Sum.inl ∪ I.image Sum.inr
+  let Ak : (ι ⊕ ι) → κ → ℝ := fun k j =>
+    match k with
+    | Sum.inl i => A i j
+    | Sum.inr i => -A i j
+  let bk : (ι ⊕ ι) → ℝ := fun k =>
+    match k with
+    | Sum.inl i => b i
+    | Sum.inr i => -b i
+  have hdisj : Disjoint (I.image Sum.inl) (I.image Sum.inr) := by
+    refine Finset.disjoint_left.mpr (fun k hk1 hk2 => ?_)
+    rcases Finset.mem_image.mp hk1 with ⟨_, _, rfl⟩
+    rcases Finset.mem_image.mp hk2 with ⟨_, _, hEq⟩
+    exact Sum.inl_ne_inr hEq.symm
+  have hfeas' : ∃ x0 : κ → ℝ, (∀ j ∈ J, 0 ≤ x0 j) ∧
+      (∀ k ∈ K, ∑ j ∈ J, Ak k j * x0 j ≤ bk k) := by
+    obtain ⟨x0, hx0, hAx0⟩ := hfeas
+    refine ⟨x0, hx0, fun k hk => ?_⟩
+    rcases Finset.mem_union.mp hk with h1 | h2
+    · rcases Finset.mem_image.mp h1 with ⟨i, hi, rfl⟩
+      simp only [Ak, bk]
+      exact (hAx0 i hi).le
+    · rcases Finset.mem_image.mp h2 with ⟨i, hi, rfl⟩
+      simp only [Ak, bk]
+      have hneg : ∑ j ∈ J, (-A i j) * x0 j = -(∑ j ∈ J, A i j * x0 j) := by
+        rw [← Finset.sum_neg_distrib]
+        exact Finset.sum_congr rfl (fun j _ => by ring)
+      rw [hneg, hAx0 i hi]
+  have hub' : ∀ x : κ → ℝ, (∀ j ∈ J, 0 ≤ x j) →
+      (∀ k ∈ K, ∑ j ∈ J, Ak k j * x j ≤ bk k) → ∑ j ∈ J, c j * x j ≤ v := by
+    intro x hx hAx
+    refine hub x hx (fun i hi => ?_)
+    have h1 := hAx (Sum.inl i) (Finset.mem_union_left _ (Finset.mem_image_of_mem _ hi))
+    have h2 := hAx (Sum.inr i) (Finset.mem_union_right _ (Finset.mem_image_of_mem _ hi))
+    simp only [Ak, bk] at h1 h2
+    have hneg : ∑ j ∈ J, (-A i j) * x j = -(∑ j ∈ J, A i j * x j) := by
+      rw [← Finset.sum_neg_distrib]
+      exact Finset.sum_congr rfl (fun j _ => by ring)
+    linarith
+  obtain ⟨z, _, hzA, hzb⟩ := lp_strong_duality_threshold K J Ak bk c v hfeas' hub'
+  refine ⟨fun i => z (Sum.inl i) - z (Sum.inr i), fun j hj => ?_, ?_⟩
+  · have h0 := hzA j hj
+    rw [Finset.sum_union hdisj,
+      Finset.sum_image (fun _ _ _ _ h => Sum.inl.inj h),
+      Finset.sum_image (fun _ _ _ _ h => Sum.inr.inj h)] at h0
+    have hcomb :
+        (∑ i ∈ I, z (Sum.inl i) * Ak (Sum.inl i) j) +
+          (∑ i ∈ I, z (Sum.inr i) * Ak (Sum.inr i) j) =
+        ∑ i ∈ I, (z (Sum.inl i) - z (Sum.inr i)) * A i j := by
+      rw [← Finset.sum_add_distrib]
+      exact Finset.sum_congr rfl (fun i _ => by dsimp only [Ak]; ring)
+    linarith
+  · rw [Finset.sum_union hdisj,
+      Finset.sum_image (fun _ _ _ _ h => Sum.inl.inj h),
+      Finset.sum_image (fun _ _ _ _ h => Sum.inr.inj h)] at hzb
+    have hcomb :
+        (∑ i ∈ I, bk (Sum.inl i) * z (Sum.inl i)) +
+          (∑ i ∈ I, bk (Sum.inr i) * z (Sum.inr i)) =
+        ∑ i ∈ I, b i * (z (Sum.inl i) - z (Sum.inr i)) := by
+      rw [← Finset.sum_add_distrib]
+      exact Finset.sum_congr rfl (fun i _ => by dsimp only [bk]; ring)
+    linarith
+
+/-- von Neumann's Minimax Theorem for finite two-player zero-sum games:
+for any nonempty finite strategy sets `I, J` and payoff matrix `M : ι → κ → ℝ`,
+there exist probability distributions `p` on `I`, `q` on `J`, and a game value `v : ℝ`
+such that `v ≤ ∑ i ∈ I, p i * M i j` for all `j ∈ J` and `∑ j ∈ J, M i j * q j ≤ v`
+for all `i ∈ I`. -/
+theorem von_neumann_minimax {ι κ : Type*} [DecidableEq ι] [DecidableEq κ]
+    (I : Finset ι) (J : Finset κ) (hI : I.Nonempty) (hJ : J.Nonempty) (M : ι → κ → ℝ) :
+    ∃ (p : ι → ℝ) (q : κ → ℝ) (v : ℝ),
+      (∀ i ∈ I, 0 ≤ p i) ∧ (∑ i ∈ I, p i = 1) ∧
+      (∀ j ∈ J, 0 ≤ q j) ∧ (∑ j ∈ J, q j = 1) ∧
+      (∀ j ∈ J, v ≤ ∑ i ∈ I, p i * M i j) ∧
+      (∀ i ∈ I, ∑ j ∈ J, M i j * q j ≤ v) := by
+  let vals := (I ×ˢ J).image (fun ij => M ij.1 ij.2)
+  have hvals_ne : vals.Nonempty := (hI.product hJ).image _
+  let shift : ℝ := 1 - vals.min' hvals_ne
+  let M' : ι → κ → ℝ := fun i j => M i j + shift
+  have hM'_ge : ∀ i ∈ I, ∀ j ∈ J, 1 ≤ M' i j := by
+    intro i hi j hj
+    have hmem : M i j ∈ vals :=
+      Finset.mem_image.mpr ⟨(i, j), Finset.mem_product.mpr ⟨hi, hj⟩, rfl⟩
+    have hmin : vals.min' hvals_ne ≤ M i j := Finset.min'_le vals _ hmem
+    dsimp only [M', shift]
+    linarith
+  have hprimal : ∃ x0 : κ → ℝ, (∀ j ∈ J, 0 ≤ x0 j) ∧
+      (∀ i ∈ I, ∑ j ∈ J, M' i j * x0 j ≤ 1) := by
+    refine ⟨fun _ => 0, fun _ _ => le_refl 0, fun i _ => ?_⟩
+    simp
+  have hdual : ∃ y0 : ι → ℝ, (∀ i ∈ I, 0 ≤ y0 i) ∧
+      (∀ j ∈ J, 1 ≤ ∑ i ∈ I, y0 i * M' i j) := by
+    obtain ⟨i0, hi0⟩ := hI
+    refine ⟨fun i => if i = i0 then 1 else 0, fun i _ => ?_, fun j hj => ?_⟩
+    · dsimp only
+      split_ifs <;> linarith
+    · rw [Finset.sum_eq_single i0]
+      · simpa using hM'_ge i0 hi0 j hj
+      · intro i _ hne; simp [hne]
+      · intro hn; exact absurd hi0 hn
+  obtain ⟨x, y, hx0, hMx, hy0, hMy, heq⟩ :=
+    lp_strong_duality_eq I J M' (fun _ => 1) (fun _ => 1) hprimal hdual
+  let V : ℝ := ∑ i ∈ I, y i
+  have hV_eq_x : ∑ j ∈ J, x j = V := by
+    simpa [V] using heq
+  have hV_pos : 0 < V := by
+    have hV_nn : 0 ≤ V := Finset.sum_nonneg hy0
+    rcases eq_or_lt_of_le hV_nn with hV0 | hVpos
+    · exfalso
+      have hy_zero : ∀ i ∈ I, y i = 0 := (Finset.sum_eq_zero_iff_of_nonneg hy0).mp hV0.symm
+      obtain ⟨j0, hj0⟩ := hJ
+      have h1 := hMy j0 hj0
+      have hsum0 : ∑ i ∈ I, y i * M' i j0 = 0 :=
+        Finset.sum_eq_zero (fun i hi => by rw [hy_zero i hi, zero_mul])
+      linarith
+    · exact hVpos
+  let p : ι → ℝ := fun i => y i / V
+  let q : κ → ℝ := fun j => x j / V
+  let v : ℝ := 1 / V - shift
+  refine ⟨p, q, v, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · exact fun i hi => div_nonneg (hy0 i hi) hV_pos.le
+  · have hsum : ∑ i ∈ I, p i = V / V := by
+      dsimp only [p, V]
+      rw [← Finset.sum_div]
+    rw [hsum, div_self hV_pos.ne']
+  · exact fun j hj => div_nonneg (hx0 j hj) hV_pos.le
+  · have hsum : ∑ j ∈ J, q j = (∑ j ∈ J, x j) / V := by
+      dsimp only [q]
+      rw [← Finset.sum_div]
+    rw [hsum, hV_eq_x, div_self hV_pos.ne']
+  · intro j hj
+    have hp_sum : ∑ i ∈ I, p i = 1 := by
+      have hsum : ∑ i ∈ I, p i = V / V := by
+        dsimp only [p, V]
+        rw [← Finset.sum_div]
+      rw [hsum, div_self hV_pos.ne']
+    have hshift : ∑ i ∈ I, p i * M' i j = (∑ i ∈ I, p i * M i j) + shift := by
+      simp only [M', mul_add, Finset.sum_add_distrib, ← Finset.sum_mul, hp_sum, one_mul]
+    have hdiv : ∑ i ∈ I, p i * M' i j = (∑ i ∈ I, y i * M' i j) / V := by
+      rw [Finset.sum_div]
+      exact Finset.sum_congr rfl (fun i _ => by dsimp only [p]; ring)
+    have hge : 1 / V ≤ (∑ i ∈ I, y i * M' i j) / V :=
+      div_le_div_of_nonneg_right (hMy j hj) hV_pos.le
+    dsimp only [v]
+    linarith
+  · intro i hi
+    have hq_sum : ∑ j ∈ J, q j = 1 := by
+      have hsum : ∑ j ∈ J, q j = (∑ j ∈ J, x j) / V := by
+        dsimp only [q]
+        rw [← Finset.sum_div]
+      rw [hsum, hV_eq_x, div_self hV_pos.ne']
+    have hshift : ∑ j ∈ J, M' i j * q j = (∑ j ∈ J, M i j * q j) + shift := by
+      simp only [M', add_mul, Finset.sum_add_distrib, ← Finset.mul_sum, hq_sum, mul_one]
+    have hdiv : ∑ j ∈ J, M' i j * q j = (∑ j ∈ J, M' i j * x j) / V := by
+      rw [Finset.sum_div]
+      exact Finset.sum_congr rfl (fun j _ => by dsimp only [q]; ring)
+    have hle : (∑ j ∈ J, M' i j * x j) / V ≤ 1 / V :=
+      div_le_div_of_nonneg_right (hMx i hi) hV_pos.le
+    dsimp only [v]
     linarith
 
 end GoldbachCircleToolkit.LinearProgramPackingDuality
