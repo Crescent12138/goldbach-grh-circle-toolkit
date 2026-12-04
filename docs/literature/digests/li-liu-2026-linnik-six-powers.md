@@ -5,7 +5,7 @@
 - **规范 ID**：`li-liu-2026-linnik-six-powers`
 - **轨道 / 类型**：`frontier` / `preprint`（**未经同行评审的 2026-10-11 v1 预印本，周更追踪**）
 - **作者与出处**：Huixi Li（李慧曦）、Zhixin Liu（刘志新），[`arXiv:2610.15784v1`](https://arxiv.org/abs/2610.15784)（2026-10-11）
-- **核查裁决**：`VERIFIED_WITH_CAVEATS`（Linnik–Goldbach 方向重要里程碑，其第 3–4 节二幂迹界与筛法归一化已在本仓研究报告中交叉复用；但属未审 v1 预印本、阈值非有效，且本仓近期研究已进一步推进无条件 $K=5$ 与次幂 $K=6$ 方案）
+- **核查裁决**：`VERIFIED_WITH_CAVEATS`（Linnik–Goldbach 方向重要里程碑，其第 3–4 节二幂迹界与筛法归一化已在本仓研究报告中交叉引用；但属未审 v1 预印本、阈值非有效；另见下文关于本仓无条件 $K=5$ 与次幂 $K=6$ 研究报告之 Lean 归约、有限证书与外部解析输入边界说明）
 - **核心假设**：无条件（`unconditional`，证 $K=6$）与广义黎曼猜想（`grh`，证 $K=5$）；**非有效常数**（`constants_effective: false`）
 - **关联本仓障碍与模块**：[`B09-grh-pointwise-single-log-gap`](../../route_barriers_2026.json) · [`LinnikZeroDiagMajorantKit.lean`](../../../lean/GoldbachCircleToolkit/LinnikZeroDiagMajorantKit.lean)、[`LinnikMechanism2Mod3Kit.lean`](../../../lean/GoldbachCircleToolkit/LinnikMechanism2Mod3Kit.lean)、[`SelbergSieveWheelKit.lean`](../../../lean/GoldbachCircleToolkit/SelbergSieveWheelKit.lean)、[`LINNIK_GRH_ROADMAP.md`](../../LINNIK_GRH_ROADMAP.md)、[`linnik_five_unconditional_breakthrough.md`](../../../research_handoff/reports/linnik_five_unconditional_breakthrough.md)、[`k6_full_modulus_margin.md`](../../../research_handoff/reports/k6_full_modulus_margin.md)
 
@@ -28,8 +28,8 @@ Huixi Li 与 Zhixin Liu 在本文 `arXiv:2610.15784` 中借助改进的多项式
 1. **为什么本文经典反射法在无条件止步于 $K = 6$**：
    - 将 $K = 5$ 反射拆成 $3 + 2$ 并通过 Cauchy–Schwarz 配出 $|S(\alpha)G(\alpha)|^2$ 时，同时引发非对称拆分损耗与反射核在 $h = 0$ 处的大弧对角项开销 $\frac{11}{50}b^2\log 2$；
    - 并且对于 $3 \mid N$，由于 $2^\nu \bmod 3$ 在 $\{2, 1\}$ 交替，标准模 3 指数和 $\gamma_3(1) = -\frac{1}{2}$ 在 $K = 6$ 给出正贡献 $\gamma_3(1)^6 = +\frac{1}{64} > 0$，但在 $K = 5$ 翻转为负贡献 $\gamma_3(1)^5 = -\frac{1}{32} < 0$，拉低大弧奇异级数。
-2. **本仓最新突破与纯 Mathlib 工具衔接**：
-   - [`linnik_five_unconditional_breakthrough.md`](../../../research_handoff/reports/linnik_five_unconditional_breakthrough.md) 摒弃反射法，提出**直接带符号多项式圆法 + 模 3 奇偶扭转权重（$1 + (-1)^{\nu_1+\nu_2}$，将 $q=3$ 贡献从 $-1/32$ 翻转为 $+1/16$）+ 四分支 Ruelle 转移算子 $T_4(t) = 4t\bmod 1$**，在精确有理证书（[`certify_uncond_k5_k6_exact.py`](../../../research_handoff/tools/certify_uncond_k5_k6_exact.py)）与 1,387 行零 `sorry` Lean 桥梁模块下将无条件纪录推进至 **$K = 5$**，同时将无条件 $K = 6$ 次幂偏移压至 $\sum_{i=1}^6 2^{\nu_i} \le N^{43/50}$；
+2. **本仓后续研究方案与纯 Mathlib 工具衔接（核查边界说明）**：
+   - [`linnik_five_unconditional_breakthrough.md`](../../../research_handoff/reports/linnik_five_unconditional_breakthrough.md) 摒弃反射法，提出**直接带符号多项式圆法 + 模 3 奇偶扭转权重（$1 + (-1)^{\nu_1+\nu_2}$，将 $q=3$ 贡献从 $-1/32$ 翻转为 $+1/16$）+ 四分支 Ruelle 转移算子 $T_4(t) = 4t\bmod 1$**，提出无条件 **$K = 5$** 及无条件 **$K = 6$ 次幂界**（$\sum_{i=1}^6 2^{\nu_i} \le N^{43/50}$）方案；按该报告第 118 行与第 126–134 行依赖账本，其机器核查边界为：**Lean 4.36.0 覆盖归约与结构桥梁**（`linnik_five_direct_reduction`、Ruelle 转移算子与模 $M$ 奇异级数卷积等价，3 个零 `sorry` 模块共 1,387 行，见上游 PR `#7017`），**精确有限证书覆盖数值裕度**（[`certify_uncond_k5_k6_exact.py`](../../../research_handoff/tools/certify_uncond_k5_k6_exact.py)），而**最终结论另依赖报告第 132–134 行所列外部解析输入**（包括 Pintz–Ruzsa 2020 大弧主项、Lichtman 2023 / Platt–Trudgian 2015 / Khalfalah–Pintz 2006 筛法与全局上界、Kumchev 2006 近小弧界，以及用于 $\gamma = 0.5602$ 的远小弧弱四次矩输入）；
    - 本仓已形式化纯 Mathlib 组件 [`LinnikZeroDiagMajorantKit.lean`](../../../lean/GoldbachCircleToolkit/LinnikZeroDiagMajorantKit.lean)（偶/奇二幂单一项零对角 Parseval 与带符号 `L² + Re(H)` 次弧优控）、[`LinnikMechanism2Mod3Kit.lean`](../../../lean/GoldbachCircleToolkit/LinnikMechanism2Mod3Kit.lean)（四次二幂对角计数 `2L²-L` 与模 3 加权 4/6 阶矩）及 [`SelbergSieveWheelKit.lean`](../../../lean/GoldbachCircleToolkit/SelbergSieveWheelKit.lean)（有序 6 幂和重数锐界 `77,760` 与 $K$-移位桥）。
 
 ## 5. 已知勘误、边界局限与排雷警示
@@ -52,7 +52,7 @@ Huixi Li 与 Zhixin Liu 在本文 `arXiv:2610.15784` 中借助改进的多项式
   - **启发式表示密度 $N(\log N)^{K-2}/(\log 2)^K$ 与移位规模 $L^K$ 抽验**（$L = \lfloor \log_2(N/10)\rfloor$）：
     - $N = 10^{20}$ ($L = 63$)：$K = 5$ 时 $L^5 = 9.924\times 10^8$、密度因子 $6.104\times 10^5$；$K = 6$ 时 $L^6 = 6.252\times 10^{10}$、密度因子 $4.055\times 10^7$；
     - $N = 10^{30}$ ($L = 96$)：$K = 5$ 时 $L^5 = 8.154\times 10^9$、密度因子 $2.060\times 10^6$；$K = 6$ 时 $L^6 = 7.828\times 10^{11}$、密度因子 $2.053\times 10^8$；
-  - **无条件例外集指数 $\gamma = 0.5602$ 对应 Ruelle 阈值核对**：$\rho_{K5} > 0.5602\log 2 = 0.388301$（与本仓报告取 `0.38831` 一致），次幂 $\eta = 43/50$ 时 $\rho_{K6} > \frac{0.5602}{43/50}\log 2 = 0.451513$（与报告取 `0.45155` 一致）。
+  - **无条件例外集指数 $\gamma = 0.5602$ 对应 Ruelle 阈值算术核对**：$\rho_{K5} > 0.5602\log 2 = 0.388301$（与本仓报告取 `0.38831` 一致），次幂 $\eta = 43/50$ 时 $\rho_{K6} > \frac{0.5602}{43/50}\log 2 = 0.451513$（与报告取 `0.45155` 一致）。**核查范围声明**：以上模 3、重数与阈值算术验算仅核实对应代数恒等式与数值门槛，并未单独证明或核查报告第 132–134 行外部解析输入（尤其是用于 $\gamma = 0.5602$ 的远小弧弱四次矩）满足归约定理 `linnik_five_direct_reduction` 所需的全部适用范围。
 - **8 项必检结论**：
   - `quantifiers_uniformity`: `CAVEAT` — 渐近充分大偶数阈值非有效；
   - `log_and_boundary_terms`: `PASS` — 二幂生成函数长度 $L \asymp \log_2 N$ 与 4/6 阶迹归一化自洽；

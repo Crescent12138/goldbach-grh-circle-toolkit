@@ -58,7 +58,7 @@
       "certify_k6_wheel_tail"
     ]
   },
-  "one_line_takeaway": "在 Linnik–Goldbach 问题中刷新纪录至无条件 6 个 2 的幂（GRH 下 5 个 2 的幂），其第 3–4 节二幂迹界与筛法归一化已成为本仓进一步推进无条件 K=5 与次幂 K=6 的直接解析输入。",
+  "one_line_takeaway": "在 Linnik–Goldbach 问题中刷新纪录至无条件 6 个 2 的幂（GRH 下 5 个 2 的幂），其第 3–4 节二幂迹界与筛法归一化已被本仓无条件 K=5 与次幂 K=6 研究报告直接引用为解析输入。",
   "key_results": [
     "Every sufficiently large even integer N can be represented unconditionally as the sum of two primes and at most K = 6 powers of 2 (improving prior Pintz-Ruzsa K=8 / Heath-Brown-Puchta K=7 records).",
     "Assuming the Generalized Riemann Hypothesis (GRH), every sufficiently large even integer is the sum of two primes and at most K = 5 powers of 2.",
@@ -71,11 +71,11 @@
     "unrefereed": true,
     "audited_at": "2026-12-04",
     "auditor": "wave2-batch-b-audit (Antigravity + arXiv:2610.15784v1 metadata check + repo research_handoff reports & Python mod-3/multiplicity verification)",
-    "summary": "Linnik–Goldbach 方向重要前沿预印本，其 4/6 阶迹界与素数差筛法归一化已在本仓 k6_full_modulus_margin.md 与 linnik_five_unconditional_breakthrough.md 中交叉复核并复用；属未评审 v1 预印本、阈值非有效，且本仓研究报告已在直接带符号多项式圆法 + 模 3 奇偶扭转下将无条件纪录进一步推进至 K=5。",
+    "summary": "Linnik–Goldbach 方向重要前沿预印本，其 4/6 阶迹界与素数差筛法归一化已在本仓 k6_full_modulus_margin.md 与 linnik_five_unconditional_breakthrough.md 中引用对照；属未评审 v1 预印本、阈值非有效。另注：本仓研究报告提出无条件 K=5 及 K=6 次幂界，Lean 核查覆盖归约，有限证书覆盖数值裕度，结论另依赖报告第 132–134 行所列外部解析输入（含用于 γ=0.5602 的远小弧弱四次矩，本条目未单独核查该输入的适用范围）。",
     "caveats": [
       "2026-10-11 发布的 v1 预印本，尚未经同行评审，须追踪 v2+ 版本与期刊审稿动态。",
       "充分大偶数阈值 N_0 非有效（constants_effective: false），受 Siegel 零点及大弧渐近估计制约。",
-      "本文采用多项式反射法在无条件情形止步于 K = 6（K = 5 拆分 3+2 引入 Cauchy-Schwarz 损耗与 h = 0 反射对角项）；本仓 research_handoff/reports/linnik_five_unconditional_breakthrough.md 提出了无条件 K = 5 与 K = 6 次幂界 N^(43/50) 突破方案，并依托 Lean 4.36.0 与精确有理证书进行推进；此外 sernau-alpoge-2026-grh-lean 证毕 GRH 后，本文条件结论 K = 5 在形式化体系下已与无条件 GRH 底座直接衔接。"
+      "本文采用多项式反射法在无条件情形止步于 K = 6（K = 5 拆分 3+2 引入 Cauchy-Schwarz 损耗与 h = 0 反射对角项）；本仓 research_handoff/reports/linnik_five_unconditional_breakthrough.md 提出无条件 K = 5 及 K = 6 次幂界 N^(43/50)，其中 Lean 4.36.0 核查覆盖归约与桥梁（linnik_five_direct_reduction 等），精确有理/整数有限证书覆盖数值裕度，最终结论另依赖报告第 132–134 行所列外部解析输入（特别是用于 γ = 0.5602 的远小弧弱四次矩，本条目未单独核查其对归约的适用范围）；此外 sernau-alpoge-2026-grh-lean 证毕 GRH 后，本文条件结论 K = 5 在形式化生态中已与无条件 GRH 底座直接衔接。"
     ],
     "checklist": {
       "quantifiers_uniformity": "CAVEAT",
