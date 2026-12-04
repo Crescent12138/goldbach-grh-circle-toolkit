@@ -46,6 +46,12 @@ integrability on every positive compact window. The removable value at `r=0`,
 transform decay in the spectral parameter, and either Kuznetsov identity
 remain unproved.
 
+The formal layer also proves the algebraic identities `maassJKernel_zero`,
+`maassJKernel_neg`, `maassJTransform_neg`, and
+`maassJPositiveAxisTransform_neg`. These identities organize the spectral
+symmetry of the `J` transform but do not supply the missing removable value,
+decay, or trace formula.
+
 ## Deshouillers--Iwaniec hybrid large sieve
 
 `DIHybridLargeSieveKit` formalizes the finite expression in equation (5.1) of

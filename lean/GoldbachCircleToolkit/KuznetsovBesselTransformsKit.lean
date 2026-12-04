@@ -66,6 +66,54 @@ noncomputable def maassKPositiveAxisTransform (r : ℝ) (φ : ℝ → ℂ) : ℂ
   (4 / Real.pi * Real.cosh (Real.pi * r) : ℝ) •
     ∫ x in Ioi 0, besselKKernel r φ x
 
+/-! ## Algebraic symmetries of the Maass `J` transform -/
+
+/-- At order zero the two Bessel terms in the Maass kernel cancel exactly. -/
+theorem maassJKernel_zero (φ : ℝ → ℂ) (x : ℝ) :
+    maassJKernel 0 φ x = 0 := by
+  simp [maassJKernel]
+
+/-- The unnormalised Maass `J` kernel is odd in its real spectral parameter. -/
+theorem maassJKernel_neg (r : ℝ) (φ : ℝ → ℂ) (x : ℝ) :
+    maassJKernel (-r) φ x = -maassJKernel r φ x := by
+  unfold maassJKernel
+  have h₁ : 2 * Complex.I * ((-r : ℝ) : ℂ) =
+      -(2 * Complex.I * (r : ℂ)) := by
+    push_cast
+    ring
+  have h₂ : -2 * Complex.I * ((-r : ℝ) : ℂ) =
+      2 * Complex.I * (r : ℂ) := by
+    push_cast
+    ring
+  rw [h₁, h₂]
+  ring
+
+/-- Away from zero, the hyperbolic prefactor and odd kernel combine to make
+the windowed Maass `J` transform even in its spectral parameter. -/
+theorem maassJTransform_neg (r : ℝ) (hr : r ≠ 0)
+    (φ : ℝ → ℂ) (a b : ℝ) :
+    maassJTransform (-r) (neg_ne_zero.mpr hr) φ a b =
+      maassJTransform r hr φ a b := by
+  simp only [maassJTransform, maassJKernel_neg]
+  rw [integral_neg]
+  have hsinh : Real.sinh (Real.pi * -r) = -Real.sinh (Real.pi * r) := by
+    rw [show Real.pi * -r = -(Real.pi * r) by ring, Real.sinh_neg]
+  rw [hsinh]
+  simp only [div_neg, neg_smul, smul_neg, neg_neg]
+
+/-- The same evenness holds for the positive-axis transform whenever its
+defining integral is used. -/
+theorem maassJPositiveAxisTransform_neg (r : ℝ) (hr : r ≠ 0)
+    (φ : ℝ → ℂ) :
+    maassJPositiveAxisTransform (-r) (neg_ne_zero.mpr hr) φ =
+      maassJPositiveAxisTransform r hr φ := by
+  simp only [maassJPositiveAxisTransform, maassJKernel_neg]
+  rw [integral_neg]
+  have hsinh : Real.sinh (Real.pi * -r) = -Real.sinh (Real.pi * r) := by
+    rw [show Real.pi * -r = -(Real.pi * r) by ring, Real.sinh_neg]
+  rw [hsinh]
+  simp only [div_neg, neg_smul, smul_neg, neg_neg]
+
 /-! ## Integrability on positive compact windows -/
 
 private theorem besselJ_continuousOn_of_pos (ν : ℂ) {a b : ℝ} (ha : 0 < a) :
