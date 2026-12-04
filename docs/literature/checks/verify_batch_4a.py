@@ -17,7 +17,6 @@ from __future__ import annotations
 
 import cmath
 import math
-import sys
 
 
 def sieve_primes_and_spf(limit: int) -> tuple[list[int], list[int]]:

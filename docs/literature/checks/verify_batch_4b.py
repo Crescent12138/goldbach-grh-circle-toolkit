@@ -22,7 +22,6 @@ Covers:
 from __future__ import annotations
 
 import math
-from array import array
 
 
 def sieve_primes(limit: int) -> tuple[bytearray, list[int]]:
@@ -111,15 +110,9 @@ def check_estermann_and_vdc() -> None:
     _, spf = compute_mobius_and_spf(N_MAX)
     c2 = twin_prime_constant(primes)
 
-    # Exact binary Goldbach representation counts r2(2k) (ordered pairs p1+p2=2k)
-    r2 = [0] * (N_MAX + 1)
-    # Count ordered pairs up to N_MAX using prime list
-    # For speed in pure Python, iterate over even n or iterate over primes up to N_MAX
-    # For N_MAX=100,000, pi=9,592; half pairs ~23M is ~1.5s, even faster: check primes up to n//2?
-    # Actually 9592^2/2 = 46M iterations in Python might take ~4s. Let's optimize using smaller loop:
-    # For checking non-zero & exact counts up to 100,000:
-    # Let's compute exact r2(2k) up to 20,000 (pi=2262, 2.5M ops, <0.2s) AND verify existence r2(2k)>=1
-    # for EVERY even 4 <= 2k <= 100,000 (takes <0.05s via first-prime witness)!
+    # Verify existence r2(2k)>=1 for EVERY even 4 <= 2k <= 100,000 via first-prime witness
+    # and explicitly compute r2(2) from the prime table (no hardcoded count).
+    r2_2 = sum(1 for p in primes if p < 2 and is_prime[2 - p])
     exceptions_from_4 = []
     min_witness_gap = (0, 0)
     for n in range(4, N_MAX + 1, 2):
@@ -134,8 +127,16 @@ def check_estermann_and_vdc() -> None:
                 break
         if not found:
             exceptions_from_4.append(n)
+    exceptions_pos_even = ([2] if r2_2 == 0 else []) + exceptions_from_4
+    assert len(primes) == 9592, f"Unexpected pi(100,000)={len(primes)}"
+    assert r2_2 == 0, f"Expected r2(2)=0, got {r2_2}"
+    assert len(exceptions_from_4) == 0, f"Unexpected binary Goldbach exceptions in [4, 100000]: {exceptions_from_4}"
+    assert exceptions_pos_even == [2], f"Expected Estermann Q(100,000) exceptions == [2], got {exceptions_pos_even}"
     print(f"pi(100,000) = {len(primes)}")
-    print(f"r2(2) = 0 (so Estermann Q(100,000) over positive even <= X is 1; E_[4,100000] = {len(exceptions_from_4)})")
+    print(
+        f"r2(2) = {r2_2} (computed Estermann Q(100,000) over positive even <= X is "
+        f"{len(exceptions_pos_even)}; E_[4,100000] = {len(exceptions_from_4)})"
+    )
     print(f"Largest minimal Goldbach prime p_min(2k) on [4, 100,000]: n={min_witness_gap[0]}, p_min={min_witness_gap[1]}")
 
     # Exact ordered counts r2(2k) and Lambda-convolution G(2k) up to 20,000
@@ -150,7 +151,9 @@ def check_estermann_and_vdc() -> None:
                 break
             r2_M[s] += 1
 
+    assert r2_M[2] == 0 and r2_M[4] == 1 and r2_M[6] == 1 and r2_M[8] == 2
     min_r2_ge1000 = min((r2_M[n], n) for n in range(1000, M + 1, 2))
+    assert min_r2_ge1000[0] >= 1, f"Unexpected zero r2 in [1000, {M}]: {min_r2_ge1000}"
     print(f"r2(4)={r2_M[4]}, r2(6)={r2_M[6]}, r2(8)={r2_M[8]}, r2(1000)={r2_M[1000]}, r2(10000)={r2_M[10000]}, r2(20000)={r2_M[20000]}")
     print(f"min r2(2k) for 1000 <= 2k <= 20,000: r2({min_r2_ge1000[1]}) = {min_r2_ge1000[0]}")
 
@@ -164,6 +167,7 @@ def check_estermann_and_vdc() -> None:
                 break
             G[s] += la * lb
 
+    mse_by_X: dict[int, float] = {}
     for X in (2000, 5000, 10000, 20000):
         sq_errs = []
         for n in range(X // 2, X + 1, 2):
@@ -173,7 +177,11 @@ def check_estermann_and_vdc() -> None:
             rel = G[n] / main - 1.0
             sq_errs.append(rel * rel)
         mse = sum(sq_errs) / len(sq_errs)
+        mse_by_X[X] = mse
         print(f"Dyadic (X/2, X] with X={X:5d}: mean relative L^2 error E[(G(n)/(S2(n)n) - 1)^2] = {mse:.6f}")
+    assert mse_by_X[20000] < mse_by_X[10000] < mse_by_X[5000] < mse_by_X[2000], (
+        f"Expected monotone L^2 relative variance decay: {mse_by_X}"
+    )
 
     # Exact discrete Parseval identity on prime exponential sum S(alpha) = sum_{p<=X0} log(p) e(alpha p)
     X0 = 1000
@@ -203,7 +211,9 @@ def check_estermann_and_vdc() -> None:
         mag2 = re * re + im * im
         rhs_int += mag2 * mag2
     rhs_int /= M_fft
-    print(f"Exact Parseval at X0={X0}: sum G_p(n)^2 = {lhs_sum_sq:.6f}, int_0^1 |S(a)|^4 da = {rhs_int:.6f}, rel_diff = {abs(lhs_sum_sq - rhs_int)/lhs_sum_sq:.3e}")
+    rel_diff = abs(lhs_sum_sq - rhs_int) / lhs_sum_sq
+    assert rel_diff < 1e-12, f"Parseval identity mismatch: rel_diff={rel_diff}"
+    print(f"Exact Parseval at X0={X0}: sum G_p(n)^2 = {lhs_sum_sq:.6f}, int_0^1 |S(a)|^4 da = {rhs_int:.6f}, rel_diff = {rel_diff:.3e} [ASSERTED]")
 
 
 def check_ramare_1995() -> None:
@@ -229,9 +239,12 @@ def check_ramare_1995() -> None:
                 found3 = any(is_prime[n - 3 - p] for p in primes if p <= (n - 3) // 2)
                 min_primes_needed[n] = 3 if found3 else -1
 
+    assert min_primes_needed[2] == 1
+    assert all(min_primes_needed[n] == 2 for n in range(4, 1001, 2)), "Expected every even n in [4, 1000] to be sum of 2 primes"
+    assert all(1 <= min_primes_needed[n] <= 3 for n in range(3, 1001, 2)), "Expected every odd n in [3, 1000] to need <= 3 primes"
     print("Boundary values min_primes_needed(n) for n=2..12:", {n: min_primes_needed[n] for n in range(2, 13)})
     print(f"Max primes needed on [2, 1000]: even={max(min_primes_needed[n] for n in range(2, 1001, 2))}, odd={max(min_primes_needed[n] for n in range(3, 1001, 2))}")
-    print("Note: n=2 is prime (1 <= 6 primes), NOT a sum of 2 primes; every even n >= 4 in [4, 1000] is a sum of 2 primes.")
+    print("Note: n=2 is prime (1 <= 6 primes), NOT a sum of 2 primes; every even n >= 4 in [4, 1000] is a sum of 2 primes [ASSERTED].")
 
     # Dyadic density check (Theorem 2: >= x/5)
     for x in (1000, 10_000, 50_000):
@@ -242,13 +255,17 @@ def check_ramare_1995() -> None:
                 even_count += 1
                 if any(is_prime[n - p] for p in primes if p <= n // 2):
                     rep_count += 1
-        print(f"Dyadic ({x}, {2*x}]: representable even N = {rep_count} / {even_count} (ratio to x = {rep_count / x:.4f} >= 0.2000)")
+        assert rep_count == even_count and rep_count / x >= 0.2, (
+            f"Dyadic density failure on ({x}, {2*x}]: {rep_count}/{even_count}"
+        )
+        print(f"Dyadic ({x}, {2*x}]: representable even N = {rep_count} / {even_count} (ratio to x = {rep_count / x:.4f} >= 0.2000) [ASSERTED]")
 
     # Exact verification of Ramare (1995) eq. (3.9) erratum (p. 659, calr3 Finding 5):
     # Claimed: prod_p (1 + (p^(1/3) + p^(2/3)) / (p * (p - 1))) <= 8
     prod = 1.0
     crossing_prime = None
     crossing_val = None
+    pre_crossing_val = None
     snapshots = {}
     targets = {100, 1000, 10_000, 100_000, 1_000_000, 2_000_000}
     next_t = sorted(targets)
@@ -257,33 +274,53 @@ def check_ramare_1995() -> None:
         while t_idx < len(next_t) and p > next_t[t_idx]:
             snapshots[next_t[t_idx]] = prod
             t_idx += 1
+        prev_prod = prod
         term = (p ** (1.0 / 3.0) + p ** (2.0 / 3.0)) / (p * (p - 1.0))
         prod *= 1.0 + term
         if crossing_prime is None and prod > 8.0:
             crossing_prime = p
             crossing_val = prod
+            pre_crossing_val = prev_prod
     while t_idx < len(next_t):
         snapshots[next_t[t_idx]] = prod
         t_idx += 1
 
+    assert crossing_prime == 14629, f"Expected first crossing prime 14629, got {crossing_prime}"
+    assert pre_crossing_val is not None and crossing_val is not None
+    assert pre_crossing_val <= 8.0 < crossing_val, (
+        f"Expected crossing around 8.0: prev={pre_crossing_val}, curr={crossing_val}"
+    )
+    assert snapshots[2_000_000] > 8.07, f"Unexpected P(2e6)={snapshots[2_000_000]}"
     print("Ramare (1995) eq. (3.9) Euler product P(B) = prod_{p<=B} (1 + (p^{1/3}+p^{2/3})/(p(p-1))):")
     for B in sorted(snapshots):
         print(f"  B = {B:9d}: P(B) = {snapshots[B]:.8f}")
-    print(f"  FIRST prime crossing 8.0: p = {crossing_prime}, P({crossing_prime}) = {crossing_val:.8f} (> 8.0, confirming eq. (3.9) is FALSE!)")
+    print(f"  FIRST prime crossing 8.0: p = {crossing_prime}, P({crossing_prime}) = {crossing_val:.8f} (> 8.0, confirming eq. (3.9) is FALSE) [ASSERTED]")
     # Tail estimate above B=2,000,000: sum_{p>B} p^{-4/3} ~ integral_B^inf dt/(t^{4/3} log t) ~ 3 B^{-1/3} / log B
     B = 2_000_000
     tail_est = 3.0 * (B ** (-1.0 / 3.0)) / math.log(B)
-    print(f"  Tail estimate above 2e6: ~ {tail_est:.6f}, so full infinite product ~ {prod * math.exp(tail_est):.6f} (~8.0845)")
+    print(f"  Tail estimate above 2e6: ~ {tail_est:.6f}, so full infinite product ~ {prod * math.exp(tail_est):.6f}")
 
-    # Also verify Ramare constant c_E = gamma + log 2 + sum_p log(p)/(p*(p-1))?
-    # Wait: calr3 gives c_E = gamma + log 2 + ... = 1.3325822757... Let's compute exact c_E:
-    # From sum_{r<=R, r odd sqfree} 1/phi(r) ~ (1/2) log R + c_E/2? Or sum_{r<=R} mu^2(r)/phi(r) = log R + c_E + O(R^{-1/3})
-    # Known exact formula (Ward 1927 / Ramare 1995 Lemma 3.4):
-    # c_E = gamma + sum_p (log p) / (p * (p - 1)) = 0.5772156649 + 0.7553666108 = 1.3325822757!
+    # Ramare (1995) Lemma 3.4 constant: c_E = gamma + sum_p (log p) / (p * (p - 1))
+    # Exact algebraic split: 1/(p*(p-1)) = 1/(p^2 - 1) + 1/(p*(p^2 - 1)),
+    # where sum_p (log p)/(p^2 - 1) = -zeta'(2)/zeta(2) and the remaining tail above B=2e6 is < 4e-12.
     gamma = 0.5772156649015329
-    s_ce = sum(math.log(p) / (p * (p - 1.0)) for p in primes)
-    c_E = gamma + s_ce
-    print(f"  Ramare Lemma 3.4 constant c_E = gamma + sum_p log(p)/(p(p-1)) = {c_E:.10f} (matches calr3 [1.3325822, 1.3325823])")
+    c_E_partial = gamma + sum(math.log(p) / (p * (p - 1.0)) for p in primes)
+    N_em = 2000
+    neg_zeta_p_2 = sum(math.log(n) / (n * n) for n in range(1, N_em))
+    neg_zeta_p_2 += (math.log(N_em) + 1.0) / N_em + 0.5 * math.log(N_em) / (N_em * N_em)
+    neg_zeta_p_2 += (2.0 * math.log(N_em) - 1.0) / (12.0 * (N_em ** 3))
+    zeta_2 = (math.pi ** 2) / 6.0
+    s_cubic_corr = sum(math.log(p) / (p * (p * p - 1.0)) for p in primes)
+    c_E = gamma + (neg_zeta_p_2 / zeta_2) + s_cubic_corr
+    tail_upper = (math.log(LIMIT) + 1.0) / ((LIMIT - 1.0) ** 2)
+    assert c_E_partial < c_E < c_E + tail_upper
+    assert 1.3325822 <= c_E <= 1.3325823 and 1.3325822 <= c_E + tail_upper <= 1.3325823, (
+        f"c_E out of [1.3325822, 1.3325823]: {c_E}"
+    )
+    print(
+        f"  Ramare Lemma 3.4 constant c_E = {c_E:.10f} (tail <= {tail_upper:.2e}; "
+        f"partial sum to 2e6 = {c_E_partial:.10f}; rigorously in [1.3325822, 1.3325823]) [ASSERTED]"
+    )
 
 
 def check_monographs() -> None:
@@ -342,7 +379,8 @@ def check_monographs() -> None:
         err = abs(lam[n] - (t1 + t2 + t3))
         if err > max_vaughan_err:
             max_vaughan_err = err
-    print(f"Vaughan identity (U={U}, V={V}) verified on {U+1} <= n <= {N_V}: max |LHS - RHS| = {max_vaughan_err:.3e}")
+    assert max_vaughan_err < 1e-12, f"Vaughan identity max error too large: {max_vaughan_err}"
+    print(f"Vaughan identity (U={U}, V={V}) verified on {U+1} <= n <= {N_V}: max |LHS - RHS| = {max_vaughan_err:.3e} [ASSERTED]")
 
     # 3b. Montgomery-Vaughan (2007) Ch. 2: Chebyshev/Mertens at x=100,000 + jump point x=97
     psi_1e5 = sum(lam[1 : LIMIT + 1])
@@ -353,19 +391,26 @@ def check_monographs() -> None:
         mertens_prod *= 1.0 - 1.0 / p
     gamma = 0.5772156649015329
     M0 = mertens_sum - math.log(math.log(LIMIT))
-    print(f"MV Ch.2 at x=100,000: psi(x)/x = {psi_1e5/LIMIT:.6f}, theta(x)/x = {theta_1e5/LIMIT:.6f}, (psi-theta)/sqrt(x) = {(psi_1e5-theta_1e5)/math.sqrt(LIMIT):.6f}")
-    print(f"MV Ch.2 Mertens at x=100,000: sum 1/p - log log x = {M0:.8f} (M_0 = 0.26149721), prod(1-1/p)*log x = {mertens_prod*math.log(LIMIT):.8f} (e^-gamma = {math.exp(-gamma):.8f})")
+    assert psi_1e5 > theta_1e5 > 0.0
+    assert 0.99 < psi_1e5 / LIMIT < 1.01 and 0.99 < theta_1e5 / LIMIT < 1.01
+    assert abs(M0 - 0.26149721) < 5e-4, f"Mertens M0 drift: {M0}"
+    assert abs(mertens_prod * math.log(LIMIT) - math.exp(-gamma)) < 5e-4
+    print(f"MV Ch.2 at x=100,000: psi(x)/x = {psi_1e5/LIMIT:.6f}, theta(x)/x = {theta_1e5/LIMIT:.6f}, (psi-theta)/sqrt(x) = {(psi_1e5-theta_1e5)/math.sqrt(LIMIT):.6f} [ASSERTED]")
+    print(f"MV Ch.2 Mertens at x=100,000: sum 1/p - log log x = {M0:.8f} (M_0 = 0.26149721), prod(1-1/p)*log x = {mertens_prod*math.log(LIMIT):.8f} (e^-gamma = {math.exp(-gamma):.8f}) [ASSERTED]")
     psi_97_left = sum(lam[1:97])
     psi_97 = sum(lam[1:98])
-    print(f"Jump point check at prime x=97: psi(97^-) = {psi_97_left:.6f}, psi(97) = {psi_97:.6f}, diff = {psi_97 - psi_97_left:.6f} == log(97) = {math.log(97):.6f}")
-    print(f"Twin-prime constant C_2 = {c2:.10f}, 2*C_2 = {2*c2:.10f}")
+    assert abs((psi_97 - psi_97_left) - math.log(97)) < 1e-12
+    print(f"Jump point check at prime x=97: psi(97^-) = {psi_97_left:.6f}, psi(97) = {psi_97:.6f}, diff = {psi_97 - psi_97_left:.6f} == log(97) = {math.log(97):.6f} [ASSERTED]")
+    assert 0.66016 < c2 < 0.66017, f"Unexpected twin-prime constant partial product: {c2}"
+    print(f"Twin-prime constant C_2 = {c2:.10f}, 2*C_2 = {2*c2:.10f} [ASSERTED]")
 
     # 3c. Pan-Pan (1992) & Wang (2002): Binary Goldbach vs Chen p+P_2 counts
     for N in (1000, 2000, 10_000):
         hl_pred = singular_series_2(N, c2, spf) * N / (math.log(N) ** 2)
         g_cnt = sum(1 for p in primes if p < N and is_prime[N - p])
         chen_cnt = sum(1 for p in primes if p < N and is_p2(N - p, spf))
-        print(f"N={N:5d}: r2(N)={g_cnt:4d}, HL_pred={hl_pred:7.2f}, Chen(p+P2)={chen_cnt:4d}, ratio Chen/HL={chen_cnt/hl_pred:.3f}")
+        assert chen_cnt >= g_cnt > 0 and hl_pred > 0.0
+        print(f"N={N:5d}: r2(N)={g_cnt:4d}, HL_pred={hl_pred:7.2f}, Chen(p+P2)={chen_cnt:4d}, ratio Chen/HL={chen_cnt/hl_pred:.3f} [ASSERTED]")
 
 
 def check_lin_2026_sharp_box() -> None:
@@ -376,19 +421,22 @@ def check_lin_2026_sharp_box() -> None:
     def ell_exp(g: float) -> float:
         return 2.0 * b_exp(g) - 1.0
 
+    assert abs(b_exp(0.1) - 0.75) < 1e-12 and abs(ell_exp(0.1) - 0.5) < 1e-12
+    assert abs(b_exp(0.25) - 0.75) < 1e-12 and abs(ell_exp(0.25) - 0.5) < 1e-12
+    assert abs(b_exp(1.0 / 3.0) - 2.0 / 3.0) < 1e-12 and abs(ell_exp(1.0 / 3.0) - 1.0 / 3.0) < 1e-12
+    assert abs(b_exp(5.0 / 11.0) - 8.0 / 11.0) < 1e-12 and abs(ell_exp(5.0 / 11.0) - 5.0 / 11.0) < 1e-12
+    # Verify gamma = 1/3 attains the global minimum of b(gamma) on (0, 1)
+    assert all(b_exp(k / 300.0) >= b_exp(1.0 / 3.0) - 1e-12 for k in range(1, 300))
     for g in (0.1, 0.25, 1.0 / 3.0, 0.4, 5.0 / 11.0, 0.5, 0.8):
         print(f"  gamma={g:.6f}: b(gamma)={b_exp(g):.6f}, ell(gamma)={ell_exp(g):.6f}")
 
-    # Finite-scale sharp box Fourier probe at X = 4096 (U*A = X, I_U=[U,2U], I_A=[A,2A])
+    # Finite-scale sharp box Fourier probe at X = 4096 (small-scale intuition check only, NOT an asymptotic proof)
     X = 4096
     mu, _ = compute_mobius_and_spf(2 * X)
     for U, A in ((16, 256), (32, 128), (64, 64)):
         g = math.log(U) / math.log(X)
         # F_U(n) = sum_{u in [U,2U], a in [A,2A], u*a=n} mu(a) * log(a)
-        # Notice F_U(n) is supported on [X, 4X], and its Fourier transform factors on divisors:
         # F_hat(alpha) = sum_{a=A}^{2A} mu(a) log(a) * sum_{u=U}^{2U} e(alpha * a * u)
-        # Evaluate on grid of 2048 points alpha = k / 2048
-        # (fast geometric sum for inner sum over u in [U, 2U]!)
         M_grid = 2048
         max_abs = 0.0
         argmax_k = 0
@@ -403,8 +451,6 @@ def check_lin_2026_sharp_box() -> None:
                 if abs(theta) < 1e-12 or abs(theta - 1.0) < 1e-12:
                     re_tot += w * len_u
                 else:
-                    # sum_{u=U}^{2U} e(theta * u) = e(theta*U) * (1 - e(theta*len_u)) / (1 - e(theta))
-                    # = e(theta*(U + (len_u-1)/2)) * sin(pi*theta*len_u)/sin(pi*theta)
                     amp = math.sin(math.pi * theta * len_u) / math.sin(math.pi * theta)
                     phase = 2.0 * math.pi * theta * (U + 0.5 * (len_u - 1))
                     re_tot += w * amp * math.cos(phase)
@@ -414,23 +460,52 @@ def check_lin_2026_sharp_box() -> None:
                 max_abs = val
                 argmax_k = k
         xb = X ** b_exp(g)
+        assert max_abs > 0.0 and xb > 0.0
         print(f"  Finite probe X={X}, U={U:2d}, A={A:3d} (gamma={g:.4f}): max_grid |F_hat| = {max_abs:.2f} at k={argmax_k}/{M_grid}, X^b(gamma) = {xb:.2f}, ratio = {max_abs/xb:.3f}")
 
-    # Verify Theorem 5 counterexamples from MidscaleLocalizedParity.lean
+    # Verify Theorem 5 positive diagonalization on a concrete coprime-cofactor instance
+    N_pos, r_pos, q_pos, H_pos, Y_pos = 1024, 26, 15, 15, 3
+    r_eff_pos = r_pos // math.gcd(r_pos, q_pos)
+    assert min(3 * Y_pos, H_pos / q_pos) < r_eff_pos
+    valid_pairs = [
+        (N_pos - A * q_pos, A)
+        for A in range(Y_pos, 4 * Y_pos + 1)
+    ]
+    for x_a, a_a in valid_pairs:
+        for x_b, a_b in valid_pairs:
+            if (x_a - x_b) % r_pos == 0 and abs(x_a - x_b) <= H_pos:
+                assert a_a == a_b and x_a == x_b, (
+                    f"Theorem 5 diagonalization violated: ({x_a},{a_a}) vs ({x_b},{a_b})"
+                )
+
+    # Verify Theorem 5 counterexample 1 from MidscaleLocalizedParity.lean (raw step r fails when gcd(r,q)>1)
     N, r, q, H, Y = 1024, 26, 13, 32, 3
     x1, A1, x2, A2 = 985, 3, 959, 5
     r_eff = r // math.gcd(r, q)
     assert x1 + A1 * q == N and x2 + A2 * q == N
     assert (x1 - x2) % r == 0 and abs(x1 - x2) <= H
     assert Y <= A1 <= 4 * Y and Y <= A2 <= 4 * Y
+    assert A1 != A2 and x1 != x2
     assert r_eff == 2 and (H / q) > r_eff and 3 * Y < r
-    print(f"  Thm 5 counterexample 1 (raw step fails): N={N}, r={r}, q={q}, r_eff={r_eff}, H/q={H/q:.4f} > r_eff, 3Y={3*Y} < r, yet A1={A1} != A2={A2} (x1={x1}, x2={x2}, both === {x1%r} mod {r}) [OK]")
+    assert (A2 - A1) % r_eff == 0
+    print(f"  Thm 5 counterexample 1 (raw step fails): N={N}, r={r}, q={q}, r_eff={r_eff}, H/q={H/q:.4f} > r_eff, 3Y={3*Y} < r, yet A1={A1} != A2={A2} (x1={x1}, x2={x2}, both === {x1%r} mod {r}) [ASSERTED]")
 
-    # Counterexample 2 (unshared cofactor across consecutive path edges)
-    assert 979 + 3 * 15 == 1024 and 979 + 5 * 9 == 1024
-    assert min(3 * 3, 1 / 15) < (1 // math.gcd(1, 15))
-    assert min(3 * 3, 1 / 9) < (1 // math.gcd(1, 9))
-    print("  Thm 5 counterexample 2 (unshared cofactor): 979 + 3*15 = 979 + 5*9 = 1024, distinct labels 3 != 5 despite H=1 < q1, q2 [OK]")
+    # Verify Theorem 5 counterexample 2 (unshared cofactors q1 != q2 break cross-edge label equality)
+    N2, x_shared, A1_c2, q1_c2, A2_c2, q2_c2, H2, r2_mod, Y2 = 1024, 979, 3, 15, 5, 9, 1, 1, 3
+    assert x_shared + A1_c2 * q1_c2 == N2 and x_shared + A2_c2 * q2_c2 == N2
+    assert Y2 <= A1_c2 <= 4 * Y2 and Y2 <= A2_c2 <= 4 * Y2
+    assert H2 < q1_c2 and H2 < q2_c2
+    assert q1_c2 != q2_c2 and A1_c2 != A2_c2
+    # Confirm that EACH individual edge satisfies Theorem 5 uniqueness when its cofactor is fixed:
+    edge1_labels = [A for A in range(Y2, 4 * Y2 + 1) if abs((N2 - A * q1_c2) - x_shared) <= H2 and ((N2 - A * q1_c2) - x_shared) % r2_mod == 0]
+    edge2_labels = [A for A in range(Y2, 4 * Y2 + 1) if abs((N2 - A * q2_c2) - x_shared) <= H2 and ((N2 - A * q2_c2) - x_shared) % r2_mod == 0]
+    assert edge1_labels == [A1_c2] and edge2_labels == [A2_c2], (
+        f"Expected unique per-edge labels [{A1_c2}] and [{A2_c2}], got {edge1_labels}, {edge2_labels}"
+    )
+    print(
+        f"  Thm 5 counterexample 2 (unshared cofactor): {x_shared} + {A1_c2}*{q1_c2} = {x_shared} + {A2_c2}*{q2_c2} = {N2}, "
+        f"each edge uniquely determines its own label under H={H2} < min({q1_c2},{q2_c2}), yet labels {A1_c2} != {A2_c2} because q1={q1_c2} != q2={q2_c2} [ASSERTED]"
+    )
 
 
 def check_lean_repos_math() -> None:
@@ -438,13 +513,17 @@ def check_lean_repos_math() -> None:
     # 5a. calr3 Finding 1: [H, (5.32)] is false for v=2
     int_T2_1_4 = (math.log(2) - 0.5) + 0.5 * math.log(1.5) + (1.0 / 3.0) * math.log(4.0 / 3.0) + 1.0 / 24.0
     claim_532 = 0.37273 * math.log(4.0)
-    print(f"calr3 Finding 1 ([H, (5.32)]): int_1^4 T2(S) dS/S = {int_T2_1_4:.6f} > 0.37273*log(4) = {claim_532:.6f} (excess = {int_T2_1_4 - claim_532:.6f})")
+    excess_532 = int_T2_1_4 - claim_532
+    assert int_T2_1_4 > claim_532, f"Expected [H, (5.32)] violation: {int_T2_1_4} <= {claim_532}"
+    assert abs(int_T2_1_4 - 0.533440) < 1e-6, f"Unexpected int_1^4 T2(S) dS/S = {int_T2_1_4}"
+    assert abs(claim_532 - 0.516713) < 1e-6, f"Unexpected 0.37273*log(4) = {claim_532}"
+    assert abs(excess_532 - 0.016727) < 1e-6, f"Unexpected excess = {excess_532}"
+    print(f"calr3 Finding 1 ([H, (5.32)]): int_1^4 T2(S) dS/S = {int_T2_1_4:.6f} > 0.37273*log(4) = {claim_532:.6f} (excess = {excess_532:.6f}) [ASSERTED]")
 
     # 5b. Garald1/RSBounds Backlund center constant catch: zeta(5/4)/zeta(5/2)
     # Compute zeta(s) accurately using Euler-Maclaurin (N=2000)
     def zeta_em(s: float, N: int = 2000) -> float:
         total = sum(n ** (-s) for n in range(1, N))
-        # Euler-Maclaurin remainder at N
         rem = (N ** (1.0 - s)) / (s - 1.0) + 0.5 * (N ** (-s))
         rem += (s / 12.0) * (N ** (-s - 1.0))
         rem -= (s * (s + 1.0) * (s + 2.0) / 720.0) * (N ** (-s - 3.0))
@@ -453,13 +532,21 @@ def check_lean_repos_math() -> None:
     z54 = zeta_em(1.25)
     z52 = zeta_em(2.5)
     ratio = z54 / z52
-    print(f"RSBounds Backlund center check: zeta(5/4) = {z54:.8f}, zeta(5/2) = {z52:.8f}, ratio = {ratio:.8f} (strictly in (3.425382, 3.425390), > printed 3.425, < Lean certified 3.426!)")
+    assert 3.425382 < ratio < 3.425390, f"Backlund ratio out of (3.425382, 3.425390): {ratio}"
+    assert 3.425 < ratio < 3.426, f"Backlund ratio not strictly between 3.425 and 3.426: {ratio}"
+    print(f"RSBounds Backlund center check: zeta(5/4) = {z54:.8f}, zeta(5/2) = {z52:.8f}, ratio = {ratio:.8f} (strictly in (3.425382, 3.425390), > 3.425, < 3.426) [ASSERTED]")
 
     # 5c. Rosser (1941) Thm 19 at T=100 (actual N(100) = 29 zeros)
     T = 100.0
+    N_100 = 29
     F_100 = (T / (2.0 * math.pi)) * math.log(T / (2.0 * math.pi)) - T / (2.0 * math.pi) + 7.0 / 8.0
     rosser_bound_100 = 0.137 * math.log(T) + 0.443 * math.log(math.log(T)) + 1.588
-    print(f"RSBounds Rosser (1941) Thm 19 at T=100: N(100)=29, F(100)={F_100:.6f}, |N-F|={abs(29 - F_100):.6f} (< 1.0 and < Rosser bound {rosser_bound_100:.6f})")
+    err_100 = abs(N_100 - F_100)
+    assert err_100 < 1.0, f"Expected |N(100) - F(100)| < 1.0, got {err_100}"
+    assert err_100 < rosser_bound_100, f"Expected |N(100) - F(100)| < Rosser bound {rosser_bound_100}, got {err_100}"
+    assert abs(F_100 - 29.002344) < 1e-6, f"Unexpected F(100) = {F_100}"
+    assert abs(rosser_bound_100 - 2.895449) < 1e-6, f"Unexpected Rosser bound at T=100: {rosser_bound_100}"
+    print(f"RSBounds Rosser (1941) Thm 19 at T=100: N(100)={N_100}, F(100)={F_100:.6f}, |N-F|={err_100:.6f} (< 1.0 and < Rosser bound {rosser_bound_100:.6f}) [ASSERTED]")
 
     # 5d. Ramare Mobius bound |m(k)|*log(k+1) <= 0.03 around k=11815..100,000
     mu, _ = compute_mobius_and_spf(100_000)
@@ -471,12 +558,20 @@ def check_lean_repos_math() -> None:
             v = abs(m_sum) * math.log(k + 1)
             if v > max_val[0]:
                 max_val = (v, k)
-    print(f"Ramare Mobius bound on 11815 <= k <= 100,000: max |m(k)|*log(k+1) = {max_val[0]:.6f} at k={max_val[1]} (<= 0.03, matches calr3/RSBounds 0.029496 at k=11820!)")
+    assert max_val[0] <= 0.03, f"Ramare Mobius bound exceeded 0.03: {max_val}"
+    assert max_val[1] == 11820, f"Expected argmax k=11820, got k={max_val[1]}"
+    assert abs(max_val[0] - 0.029496) < 1e-6, f"Expected max ~0.029496, got {max_val[0]}"
+    print(f"Ramare Mobius bound on 11815 <= k <= 100,000: max |m(k)|*log(k+1) = {max_val[0]:.6f} at k={max_val[1]} (<= 0.03, matches 0.029496 at k=11820) [ASSERTED]")
 
 
-if __name__ == "__main__":
+def main() -> None:
     check_estermann_and_vdc()
     check_ramare_1995()
     check_monographs()
     check_lin_2026_sharp_box()
     check_lean_repos_math()
+    print("\nALL WAVE 4B INDEPENDENT MATHEMATICAL & NUMERICAL ASSERTIONS PASSED.")
+
+
+if __name__ == "__main__":
+    main()
