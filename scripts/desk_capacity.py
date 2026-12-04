@@ -28,7 +28,7 @@ import json
 import math
 import re
 import sys
-from decimal import Decimal, InvalidOperation
+from decimal import Decimal, DecimalException, InvalidOperation
 from pathlib import Path
 
 CAP_BYTES = 2 * 1024 * 1024  # desk cap per submitted .lean file
@@ -108,11 +108,19 @@ def measure(cert: Path, lo: Decimal, hi: Decimal, records: int | None) -> dict:
     if "\r\n" in text:
         text = text.replace("\r\n", "\n")
     size = len(text.encode("utf-8"))
-    span = hi - lo
+    if size == 0:
+        raise SystemExit(f"certificate is empty: {cert}")
+    try:
+        span = hi - lo
+    except DecimalException:
+        raise SystemExit("--span is outside the supported decimal range") from None
     if span <= 0:
         raise SystemExit("--span needs lo < hi")
+    if records is not None and records <= 0:
+        raise SystemExit("--records must be positive")
     if records is None:
         records = count_records(text)
+    density = Decimal(size) / span
     result = {
         "cert": cert.name,
         "bytes": size,
@@ -120,22 +128,37 @@ def measure(cert: Path, lo: Decimal, hi: Decimal, records: int | None) -> dict:
         "span_hi": _plain(hi),
         "span": _plain(span),
         "records": records,
-        "bytes_per_span": float(Decimal(size) / span),
+        "bytes_per_span": _finite(float(density), "bytes per unit span", density,
+                                  over_hint="use a larger --span",
+                                  under_hint="use a smaller --span"),
     }
     if records:
-        result["bytes_per_record"] = float(Decimal(size) / records)
-        result["span_per_record"] = float(span / records)
+        per_record = Decimal(size) / records
+        span_record = span / records
+        result["bytes_per_record"] = _finite(float(per_record), "bytes per record",
+                                             per_record,
+                                             over_hint="use a smaller --records",
+                                             under_hint="use a smaller --records")
+        result["span_per_record"] = _finite(float(span_record), "span per record",
+                                            span_record,
+                                            over_hint="use a smaller --span or a larger --records",
+                                            under_hint="use a larger --span or a smaller --records")
     return result
 
 
 def budget(density: Decimal, lo: Decimal | None = None,
-           hi: Decimal | None = None) -> dict:
+           hi: Decimal | None = None,
+           hints: dict[str, str] | None = None) -> dict:
+    hints = hints or {}
     if density <= 0:
         raise SystemExit("--density must be positive")
+    need_over = hints.get("need_over", "use a smaller --density or a shorter --target")
     result = {
         "density_bytes_per_span": _finite(float(density), "density", density,
-                                          over_hint="use a smaller --density",
-                                          under_hint="use a larger --density"),
+                                          over_hint=hints.get("density_over",
+                                                              "use a smaller --density"),
+                                          under_hint=hints.get("density_under",
+                                                               "use a larger --density")),
         "cap_bytes": CAP_BYTES,
         "cap_mib": CAP_BYTES / MIB,
         # Longest span a single capped file can carry at this density.
@@ -143,17 +166,24 @@ def budget(density: Decimal, lo: Decimal | None = None,
     }
     if lo is None or hi is None:
         return result
-    span = hi - lo
+    try:
+        span = hi - lo
+    except DecimalException:
+        raise SystemExit("--target is outside the supported decimal range") from None
     if span <= 0:
         raise SystemExit("--target needs lo < hi")
-    need = density * span
+    try:
+        need = density * span
+    except DecimalException:
+        raise SystemExit("the target span is too large to compute exactly") from None
     result.update({
         "target_lo": _plain(lo),
         "target_hi": _plain(hi),
         "target_span": _plain(span),
-        "required_bytes": _finite(float(need), "required bytes", need),
-        "required_mib": _finite(float(need / MIB), "required MiB", need / MIB),
-        "over_cap": _finite(float(need / CAP_BYTES), "over-cap ratio", need / CAP_BYTES),
+        "required_bytes": _finite(float(need), "required bytes", need, over_hint=need_over),
+        "required_mib": _finite(float(need / MIB), "required MiB", need / MIB, over_hint=need_over),
+        "over_cap": _finite(float(need / CAP_BYTES), "over-cap ratio", need / CAP_BYTES,
+                            over_hint=need_over),
     })
     return result
 
@@ -172,7 +202,7 @@ def print_measure(result: dict) -> None:
     print(f"certificate        : {result['cert']}")
     print(f"file size          : {result['bytes']:,} B")
     print(f"covered interval   : [{result['span_lo']}, {result['span_hi']}]")
-    print(f"span               : {_fmt(float(result['span']))}")
+    print(f"span               : {_fmt_span(result['span'])}")
     if result.get("records"):
         print(f"records            : {result['records']:,}")
         print(f"bytes per record   : {result['bytes_per_record']:.2f} B")
@@ -187,7 +217,7 @@ def print_budget(result: dict) -> None:
     if "target_span" not in result:
         return
     print(f"target interval    : [{result['target_lo']}, {result['target_hi']}]")
-    print(f"target span        : {_fmt(float(result['target_span']))}")
+    print(f"target span        : {_fmt_span(result['target_span'])}")
     print(f"required size      : {_fmt(result['required_mib'])} MiB "
           f"({_fmt(result['required_bytes'])} B)")
     print(f"over cap           : {result['over_cap']:.2f}x")
@@ -226,7 +256,12 @@ def main(argv: list[str] | None = None) -> int:
         out = {"measure": measured}
         if args.target:
             out["budget"] = budget(Decimal(measured["bytes"]) / Decimal(measured["span"]),
-                                   args.target[0], args.target[1])
+                                   args.target[0], args.target[1],
+                                   hints={
+                                       "density_over": "use a larger --span",
+                                       "density_under": "use a smaller --span",
+                                       "need_over": "use a shorter --target",
+                                   })
         if args.json:
             print(json.dumps(out, indent=2, allow_nan=False))
         else:

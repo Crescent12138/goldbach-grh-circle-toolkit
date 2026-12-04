@@ -159,6 +159,37 @@ class MeasureTest(unittest.TestCase):
         with self.assertRaises(SystemExit):
             desk_capacity.measure(self.dir / "nope.lean", Decimal("0"), Decimal("1"), None)
 
+    def test_rejects_non_positive_record_count(self) -> None:
+        cert = self.write("Cert.lean", "theorem sU1 : Holds 1 2 3\n")
+        for bad in (0, -3):
+            with self.assertRaises(SystemExit):
+                desk_capacity.measure(cert, Decimal("0"), Decimal("64"), bad)
+
+    def test_rejects_an_empty_certificate(self) -> None:
+        cert = self.dir / "Empty.lean"
+        cert.write_bytes(b"")
+        with self.assertRaises(SystemExit):
+            desk_capacity.measure(cert, Decimal("0"), Decimal("64"), None)
+
+    def test_rejects_a_density_that_overflows_float(self) -> None:
+        # A 1e-310 span turns bytes/span into inf; JSON cannot carry it.
+        cert = self.write("Cert.lean", "theorem sU1 : Holds 1 2 3\n")
+        with self.assertRaises(SystemExit):
+            desk_capacity.measure(cert, Decimal("0"), Decimal("1e-310"), None)
+
+    def test_rejects_a_density_that_underflows_float(self) -> None:
+        # No record shape here, so only bytes_per_span is emitted; a 1e330 span
+        # rounds it to 0.0, which would contradict the nonzero file size.
+        cert = self.write("Cert.lean", "theorem foo : True := trivial\n")
+        with self.assertRaises(SystemExit):
+            desk_capacity.measure(cert, Decimal("0"), Decimal("1e330"), None)
+
+    def test_rejects_a_span_beyond_the_decimal_range(self) -> None:
+        # hi - lo itself overflows the Decimal context, before any float work.
+        cert = self.write("Cert.lean", "theorem sU1 : Holds 1 2 3\n")
+        with self.assertRaises(SystemExit):
+            desk_capacity.measure(cert, Decimal("0"), Decimal("1e999999999999999999"), None)
+
 
 class BudgetTest(unittest.TestCase):
     """The budget formula is pinned to the leanest measured certificate."""
@@ -200,6 +231,11 @@ class BudgetTest(unittest.TestCase):
         # would report a zero density next to a nonzero byte count.
         with self.assertRaises(SystemExit):
             desk_capacity.budget(Decimal("1e-324"), Decimal("0"), Decimal("1e330"))
+
+    def test_rejects_a_target_beyond_the_decimal_range(self) -> None:
+        # hi - lo overflows the Decimal context before any float conversion.
+        with self.assertRaises(SystemExit):
+            desk_capacity.budget(Decimal("1e-6"), Decimal("0"), Decimal("1e999999999999999999"))
 
 
 class CliTest(unittest.TestCase):
@@ -263,6 +299,45 @@ class CliTest(unittest.TestCase):
         proc = run_cli("measure", "--cert", "does-not-exist.lean", "--span", "0", "1")
         self.assertNotEqual(proc.returncode, 0)
         self.assertIn("no such file", proc.stderr)
+        self.assertNotIn("Traceback", proc.stderr)
+
+    def test_measure_overflow_is_a_clean_error(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            cert = Path(tmp) / "Cert.lean"
+            cert.write_text("theorem sU1 : Holds 1 2 3\n", encoding="utf-8")
+            proc = run_cli("measure", "--cert", str(cert), "--span", "0", "1e-310", "--json")
+        self.assertNotEqual(proc.returncode, 0)
+        self.assertEqual(proc.stdout.strip(), "")
+        self.assertIn("overflow", proc.stderr)
+        self.assertNotIn("Traceback", proc.stderr)
+
+    def test_measure_underflow_is_a_clean_error(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            cert = Path(tmp) / "Cert.lean"
+            cert.write_text("theorem foo : True := trivial\n", encoding="utf-8")
+            proc = run_cli("measure", "--cert", str(cert), "--span", "0", "1e330", "--json")
+        self.assertNotEqual(proc.returncode, 0)
+        self.assertEqual(proc.stdout.strip(), "")
+        self.assertIn("underflow", proc.stderr)
+        self.assertNotIn("Traceback", proc.stderr)
+
+    def test_measure_rejects_zero_records(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            cert = Path(tmp) / "Cert.lean"
+            cert.write_text("theorem sU1 : Holds 1 2 3\n", encoding="utf-8")
+            proc = run_cli("measure", "--cert", str(cert), "--span", "0", "64",
+                           "--records", "0", "--json")
+        self.assertNotEqual(proc.returncode, 0)
+        self.assertEqual(proc.stdout.strip(), "")
+        self.assertIn("positive", proc.stderr)
+        self.assertNotIn("Traceback", proc.stderr)
+
+    def test_budget_target_beyond_decimal_range_is_a_clean_error(self) -> None:
+        proc = run_cli("budget", "--density", "1e-6", "--target", "0",
+                       "1e999999999999999999", "--json")
+        self.assertNotEqual(proc.returncode, 0)
+        self.assertEqual(proc.stdout.strip(), "")
+        self.assertIn("decimal range", proc.stderr)
         self.assertNotIn("Traceback", proc.stderr)
 
 
