@@ -1,0 +1,10 @@
+{
+  "id": "ReflectedParityLiterature",
+  "kind": "document",
+  "stage": "literature",
+  "summary": "KenRui Lin 两篇反射奇偶论文、公开 Lean 冻结提交、已验证有限范围与分析输入边界的对照索引",
+  "path": "docs/ReflectedParityLiterature.md",
+  "references": [
+    "docs/attribution.d/ReflectedParityLiterature.md"
+  ]
+}
