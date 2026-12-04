@@ -18,6 +18,10 @@ g(t) = t^(-1/2) on (0, δ), at every scale).
 Rules V1 and V2 catch a related failure: a quantified variable with no admissible
 value, e.g. `∃ x1, ∀ x2, x1 ≤ x2 → x2 ≤ 1000 → …` (take x1 = 1001) or
 `10^15 ≤ x → x ≤ 10^10 → …`. Such a statement holds vacuously.
+Rule V3 catches a function class with one member: `ContDiff ℝ ⊤ f` means analytic
+in current Mathlib (smooth is `ContDiff ℝ ∞ f`), and an analytic function with
+compact support is 0, so `∀ f, ContDiff ℝ ⊤ f → HasCompactSupport f → …` is a
+statement about f = 0 only.
 
 Usage:
   audit_statements.py text 'STATEMENT'          scan one statement
@@ -71,6 +75,9 @@ RULES = {
           "the witness x1 = C + 1 empties the range, so the statement holds vacuously.",
     "V2": "Contradictory constant bounds on a quantified variable (`10^15 ≤ x → x ≤ 10^10 → …`): "
           "the range is empty, so the statement holds vacuously.",
+    "V3": "Analytic function with compact support: in current Mathlib `ContDiff 𝕜 ⊤ f` (or `ω`) means "
+          "analytic, and an analytic or entire function with compact support is 0, so the statement "
+          "is only about f = 0. Smooth is `ContDiff 𝕜 ∞ f`.",
     "P1": "A proof closes its statement by refuting one of the statement's own premises "
           "(vacuous closure): check whether the contradiction is mathematical or a junk value.",
 }
@@ -397,6 +404,8 @@ def scan_statement(stmt):
         add("J12", LOW, m.start())
     for m in re.finditer(r"\bClassical\.(?:choose|epsilon)\b", flat):
         add("J13", LOW, m.start())
+    for pos, _name in scan_analytic_support(flat):
+        add("V3", HIGH, pos, 120)
     findings += scan_ranges(flat)
     return findings
 
@@ -412,9 +421,10 @@ def _depth_map(text):
 
 
 # ---------------------------------------------------------------------------
-# Vacuous ranges (V1, V2). These are not junk values, but they do the same harm:
-# a quantified variable has no admissible value, so the statement holds (or a
-# premise is met) for no mathematical reason.
+# Vacuous ranges (V1, V2) and one-member function classes (V3). These are not
+# junk values, but they do the same harm: a quantified variable has no admissible
+# value (or only a trivial one), so the statement holds (or a premise is met) for
+# no mathematical reason.
 
 OPEN, CLOSE = "([{⟨⦃", ")]}⟩⦄"
 _IDENT = re.compile(r"(?<![\w'.₀-₉])([A-Za-z_][\w'₀-₉]*)(?![\w'₀-₉.])")
@@ -751,6 +761,59 @@ def scan_ranges(flat):
                     continue
                 break
     return findings
+
+
+# V3. In current Mathlib `ContDiff 𝕜 n f` takes `n : WithTop ℕ∞`. Its top element
+# (`⊤`, scoped notation `ω`) means analytic; smooth is `∞`, i.e. `((⊤ : ℕ∞) : WithTop ℕ∞)`.
+# An analytic function on a connected space that vanishes outside a compact set
+# vanishes everywhere (identity theorem), and so does a complex-differentiable
+# function on a complex space (Liouville). Over ℂ every order from 1 up gives
+# complex differentiability, so `ContDiff ℂ ∞ f` counts as well.
+_V3_NAME = r"(?P<name>[^\W\d][\w'₀-₉]*)(?![\w'₀-₉.])"
+_V3_ARG = r"(?:\([^()]*(?:\([^()]*\)[^()]*)*\)|[^\s()]+)"
+_V3_ANALYTIC_ORDER = re.compile(r"⊤|ω|\(\s*⊤\s*:\s*(?:WithTop\s+ℕ∞|ℕ∞ω)\s*\)")
+_V3_COMPLEX_ORDER = re.compile(
+    r"∞|[1-9]\d*|\(\s*(?:⊤|[1-9]\d*)\s*:\s*(?:ℕ∞|ℕ)\s*\)|↑\s*\(\s*⊤\s*:\s*ℕ∞\s*\)"
+    r"|\(\s*\(\s*⊤\s*:\s*ℕ∞\s*\)\s*:\s*(?:WithTop\s+ℕ∞|ℕ∞ω)\s*\)")
+_V3_CONTDIFF = re.compile(rf"\bContDiff\s+(?P<field>{_V3_ARG})\s+(?P<order>↑?\s*{_V3_ARG})\s+{_V3_NAME}")
+_V3_ANALYTIC = (
+    re.compile(rf"\bDifferentiable\s+ℂ\s+{_V3_NAME}"),
+    re.compile(rf"\bAnalyticOn(?:Nhd)?\s+{_V3_ARG}\s+{_V3_NAME}\s+(?:Set\.)?univ\b"),
+)
+_V3_BOUNDED = r"\(?\s*(?:(?:Set\.)?(?:Icc|Ioo|Ico|Ioc|uIcc|uIoc)|(?:Metric\.)?(?:closedBall|ball))\b"
+_V3_POINT = r"(?P<x>[^\W\d][\w'₀-₉]*)"
+_V3_SUPPORT = (
+    re.compile(rf"\bHasCompactSupport\s+{_V3_NAME}"),
+    re.compile(rf"\bIsCompact\s*\(\s*(?:Function\.)?t?support\s+{_V3_NAME}\s*\)"),
+    re.compile(rf"(?<![\w.])(?:Function\.)?t?support\s+{_V3_NAME}\s*⊆\s*{_V3_BOUNDED}"),
+    # ∀ x ∉ Set.Icc a b, f x = 0
+    re.compile(rf"∀\s*{_V3_POINT}\s*∉\s*{_V3_BOUNDED}[^,]{{0,200}},\s*{_V3_NAME}\s+(?P=x)\s*=\s*0(?![\d.])"),
+    # ∀ x, x ∉ Set.Icc a b → f x = 0  (also with `(x : ℝ)`)
+    re.compile(rf"∀\s*\(?\s*{_V3_POINT}\s*(?::[^,()]*)?\)?\s*,\s*(?P=x)\s*∉\s*{_V3_BOUNDED}[^→,]{{0,200}}→"
+               rf"\s*{_V3_NAME}\s+(?P=x)\s*=\s*0(?![\d.])"),
+)
+
+
+def scan_analytic_support(flat):
+    """V3: the same function is analytic (or complex differentiable on the whole
+    space) and compactly supported, so it is 0. Returns (position, name) pairs."""
+    analytic = {}
+
+    def note(name, pos):
+        analytic[name] = min(pos, analytic.get(name, pos))
+
+    for m in _V3_CONTDIFF.finditer(flat):
+        order = m.group("order").strip()
+        if _V3_ANALYTIC_ORDER.fullmatch(order) or (
+                m.group("field") == "ℂ" and _V3_COMPLEX_ORDER.fullmatch(order)):
+            note(m.group("name"), m.start())
+    for pat in _V3_ANALYTIC:
+        for m in pat.finditer(flat):
+            note(m.group("name"), m.start())
+    if not analytic:
+        return []
+    supported = {m.group("name") for pat in _V3_SUPPORT for m in pat.finditer(flat)}
+    return sorted((pos, name) for name, pos in analytic.items() if name in supported)
 
 
 # column 0 only (statement_end stops at the next column-0 line); attributes and
