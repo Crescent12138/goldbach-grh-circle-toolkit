@@ -40,7 +40,9 @@ theorem intervalIntegral_exp_I_mul_frequency {T ω : ℝ} (hω : ω ≠ 0) :
     push_cast
     ring
   rw [hintegrand, integral_exp_mul_complex hcoef]
-  congr 1 <;> push_cast <;> ring
+  congr 1
+  push_cast
+  ring
 
 /-- At zero frequency, the same Fourier kernel is the interval length. -/
 theorem intervalIntegral_exp_I_mul_frequency_zero (T : ℝ) :
@@ -159,7 +161,7 @@ theorem sum_normSq_fiber_eq_pairs {ι κ : Type*} [Fintype κ]
       apply Finset.sum_congr rfl
       intro i hi
       by_cases hir : fibre i = r
-      · simp only [if_pos hir]
+      · simp only [ite_eq_left hir]
         rw [Finset.sum_filter]
       · simp [hir]
     _ = ∑ i ∈ s, ∑ j ∈ s, ∑ r : κ,
@@ -458,7 +460,7 @@ theorem dyadicCoefficientEnergy_nonneg (N : ℝ) (b : ℕ → ℂ) :
 
 /-- The square root of a common divisor is bounded by the sum over all common
 divisors of `c`. This expands the gcd weight into a positive divisor sum. -/
-theorem sqrt_gcd_le_divisor_sum {m n c : ℕ} (hm : 0 < m) (hn : 0 < n)
+theorem sqrt_gcd_le_divisor_sum {m n c : ℕ} (hm : 0 < m) (_hn : 0 < n)
     (hc : 0 < c) :
     Real.sqrt ((Nat.gcd (Nat.gcd m n) c : ℕ) : ℝ) ≤
       ∑ d ∈ c.divisors,
@@ -1195,7 +1197,6 @@ theorem phasePoly_gaussian_real_integral_bound {ι : Type*} [DecidableEq ι]
     push_cast
     ring
   have hrealpoint (x : ℝ) : Complex.re (g x) = f x := by
-    change Complex.re (g x) = f x
     rw [← hcast x]
     simp
   have hwholeRe : (∫ x : ℝ, f x) = Complex.re (∫ x : ℝ, g x) := by
@@ -1656,6 +1657,7 @@ theorem completeFareyHybridIntegrand_eq_card_mul_residueClassEnergy
   have hre := congrArg Complex.re h
   simpa [ZMod.card] using hre
 
+omit [NeZero c] in
 /-- Each logarithmic residue polynomial is a finite sum of continuous
 exponentials, hence is continuous in the real parameter. -/
 theorem continuous_logarithmicResiduePolynomial (N : ℝ) (b : ℕ → ℂ)
@@ -1781,7 +1783,7 @@ theorem mul_gaussianHybridResidueConstant_eq {c : ℕ} [NeZero c]
         6 + 8 * Real.sqrt Real.pi * N / ((c : ℝ) * T) := by
     rw [hden]
     field_simp
-    <;> ring
+    ring
   rw [gaussianHybridResidueConstant, hsqrt, hbracket]
   field_simp
 

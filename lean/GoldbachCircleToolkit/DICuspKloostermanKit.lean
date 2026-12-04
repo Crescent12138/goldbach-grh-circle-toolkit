@@ -232,7 +232,7 @@ for the second residue in (2.16).  After removing `g = (γ,u)`, write
 This lemma isolates that exact implication without assuming a selector. -/
 
 theorem normalized_cusp_inverse_compatibility {g d : ℕ} (δ u v : ℤ)
-    (hg : 0 < g) (hd : 0 < d)
+    (_hg : 0 < g) (_hd : 0 < d)
     (hv : v = (g : ℤ) + u * δ)
     (hrel : Int.ModEq (d : ℤ) (δ * v) u)
     (hu : IsUnit (u : ZMod (g * d)))
@@ -253,7 +253,6 @@ theorem normalized_cusp_inverse_compatibility {g d : ℕ} (δ u v : ℤ)
   have hscaled : (g * d : ℤ) ∣ (g : ℤ) * (δ * v - u) := by
     refine ⟨k, ?_⟩
     rw [hk]
-    push_cast
     ring
   have hcastInt : (((g : ℤ) * (δ * v - u) : ℤ) : R) = 0 := by
     rw [ZMod.intCast_zmod_eq_zero_iff_dvd]
@@ -341,8 +340,8 @@ theorem AlphaSelector.alpha_spec (P : CuspParameters)
     ((A.alpha P δ : ZMod P.modulusOne) = P.deltaInverse δ ∧
       (A.alpha P δ : ZMod P.modulusTwo) = A.crtResidueTwo δ) := by
   have hcrt := (Nat.chineseRemainder' (A.crtCompatibility δ hδ)).property
-  letI : NeZero P.modulusOne := ⟨Nat.ne_of_gt P.modulusOne_pos⟩
-  letI : NeZero P.modulusTwo := ⟨Nat.ne_of_gt P.modulusTwo_pos⟩
+  let : NeZero P.modulusOne := ⟨Nat.ne_of_gt P.modulusOne_pos⟩
+  let : NeZero P.modulusTwo := ⟨Nat.ne_of_gt P.modulusTwo_pos⟩
   constructor
   · calc
       (A.alpha P δ : ZMod P.modulusOne) =

@@ -176,7 +176,7 @@ theorem hasDerivAt_regularizedHGFun_zero_complex (u z : ℂ)
   intro n
   simpa only [Nat.cast_add, Nat.cast_one] using coeff_complex_shift u n (hu n)
 
-theorem hasDerivAt_regularizedHGFun_zero_one (z : ℂ) :
+private theorem hasDerivAt_regularizedHGFun_zero_one (z : ℂ) :
     HasDerivAt (Complex.regularizedHGFun 0 {1})
       (Complex.regularizedHGFun 0 {2} z) z := by
   simpa only [show (1 : ℂ) + 1 = 2 by norm_num] using
@@ -184,7 +184,7 @@ theorem hasDerivAt_regularizedHGFun_zero_one (z : ℂ) :
       intro n
       convert coeff_nat_shift 0 n using 1 <;> norm_num [Nat.cast_add]))
 
-theorem hasDerivAt_regularizedHGFun_zero_two (z : ℂ) :
+private theorem hasDerivAt_regularizedHGFun_zero_two (z : ℂ) :
     HasDerivAt (Complex.regularizedHGFun 0 {2})
       (Complex.regularizedHGFun 0 {3} z) z := by
   simpa only [show (2 : ℂ) + 1 = 3 by norm_num] using
@@ -443,7 +443,7 @@ private theorem regularizedHGFunNat_recurrence (m : ℕ) (z : ℂ) :
       ((m + 1 : ℕ) : ℂ) z)
 
 /-- The Bessel equation for every nonnegative integral order of `Complex.besselJ`. -/
-theorem besselJ_nat_ode (m : ℕ) (x : ℂ) :
+private theorem besselJ_nat_ode (m : ℕ) (x : ℂ) :
     x ^ 2 * deriv (deriv (Complex.besselJ (m : ℂ))) x +
       x * deriv (Complex.besselJ (m : ℂ)) x +
       (x ^ 2 - (m : ℂ) ^ 2) * Complex.besselJ (m : ℂ) x = 0 := by

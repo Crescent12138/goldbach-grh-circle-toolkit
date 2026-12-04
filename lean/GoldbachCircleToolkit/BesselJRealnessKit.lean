@@ -24,7 +24,7 @@ private theorem regularizedHGFun_conj_nat (n : ℕ) (z : ℂ) :
     Complex.regularizedHGFunCoeff, hΓ]
 
 /-- `J_n(x)` is real for real `x` and natural order `n`. -/
-theorem conj_besselJ_nat_order (n : ℕ) (x : ℝ) :
+private theorem conj_besselJ_nat_order (n : ℕ) (x : ℝ) :
     star (Complex.besselJ (n : ℂ) (x : ℂ)) =
       Complex.besselJ (n : ℂ) (x : ℂ) := by
   rw [Complex.besselJ_def]

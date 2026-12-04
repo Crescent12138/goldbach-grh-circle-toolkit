@@ -29,7 +29,7 @@ noncomputable def quadraticForm {ι : Type*} (s : Finset ι) (b : ι → ℂ)
 square of the `ℓ¹` norm of its coefficients, provided the phase has unit
 modulus. -/
 theorem norm_quadraticForm_le_l1_sq {ι : Type*} (s : Finset ι)
-    (b : ι → ℂ) (S phase : ι → ι → ℂ) {K : ℝ} (hK : 0 ≤ K)
+    (b : ι → ℂ) (S phase : ι → ι → ℂ) {K : ℝ} (_hK : 0 ≤ K)
     (hS : ∀ m ∈ s, ∀ n ∈ s, ‖S m n‖ ≤ K)
     (hphase : ∀ m ∈ s, ∀ n ∈ s, ‖phase m n‖ = 1) :
     ‖quadraticForm s b S phase‖ ≤

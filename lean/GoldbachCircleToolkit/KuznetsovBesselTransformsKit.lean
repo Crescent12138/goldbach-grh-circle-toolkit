@@ -114,6 +114,30 @@ theorem maassJPositiveAxisTransform_neg (r : ℝ) (hr : r ≠ 0)
   rw [hsinh]
   simp only [div_neg, neg_smul, smul_neg, neg_neg]
 
+/-! The continuous-spectrum `K` transform has the complementary evenness
+coming from the evenness of the pure-imaginary order in `K_{2ir}`. -/
+
+/-- The `K_{2ir}` kernel is even in its real spectral parameter. -/
+theorem besselKKernel_neg (r : ℝ) (φ : ℝ → ℂ) (x : ℝ) :
+    besselKKernel (-r) φ x = besselKKernel r φ x := by
+  unfold besselKKernel
+  have horder : 2 * (-r : ℝ) = -(2 * r) := by ring
+  rw [horder, BesselK.imaginaryOrderValue_neg_order]
+
+/-- The windowed continuous-spectrum `K` transform is even in its spectral
+parameter. -/
+theorem maassKTransform_neg (r : ℝ) (φ : ℝ → ℂ) (a b : ℝ) :
+    maassKTransform (-r) φ a b = maassKTransform r φ a b := by
+  unfold maassKTransform
+  rw [funext (besselKKernel_neg r φ), mul_neg, Real.cosh_neg]
+
+/-- The same evenness holds for the positive-axis continuous-spectrum
+transform. -/
+theorem maassKPositiveAxisTransform_neg (r : ℝ) (φ : ℝ → ℂ) :
+    maassKPositiveAxisTransform (-r) φ = maassKPositiveAxisTransform r φ := by
+  unfold maassKPositiveAxisTransform
+  rw [funext (besselKKernel_neg r φ), mul_neg, Real.cosh_neg]
+
 /-! ## Integrability on positive compact windows -/
 
 private theorem besselJ_continuousOn_of_pos (ν : ℂ) {a b : ℝ} (ha : 0 < a) :
