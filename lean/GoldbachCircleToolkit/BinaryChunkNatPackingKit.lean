@@ -3,10 +3,15 @@ import Mathlib
 /-!
 # Balanced binary-tree chunk packing for large natural numbers
 
-Split an arbitrary natural number into a balanced binary tree of base-`2^width`
-leaves so no individual stored leaf exceeds a fixed bit-width or base-128 varint
-byte budget, while preserving exact lossless reassembly, canonical uniqueness on
-bounded trees, and `O(h)` indexed chunk lookup matching radix-`2^width` sums.
+Split a natural number `n` into a balanced binary tree of height `h` with
+base-`2^width` chunk positions. Reassembly (`assemble_split`) is exact and
+unconditional for all `width`, `h`, and `n`; when `n ≥ 2^(width * 2^h)`, the
+overflow remains in the highest leaf. When `n < 2^(width * 2^h)`, every leaf is
+strictly below `2^width` (`allLeaves_lt_split`), and additionally assuming
+`0 < B` and `width ≤ 7 * B` ensures every leaf fits in at most `B` base-128
+varint bytes (`allLeaves_varintBytes_le_split`). Also provides canonical
+uniqueness on bounded height-`h` trees and `O(h)` indexed chunk lookup matching
+radix-`2^width` sums.
 
 Contributed by @Nagi-ovo under Apache-2.0.
 -/
@@ -21,7 +26,9 @@ inductive ChunkTree where
   | fork (lo hi : ChunkTree) : ChunkTree
   deriving DecidableEq
 
-/-- Recursively split `n` into a height-`h` binary tree of `width`-bit leaves. -/
+/-- Recursively split `n` into a height-`h` binary tree of base-`2^width` chunks.
+    Reassembly is exact for every `n`; every leaf is `< 2^width` provided
+    `n < 2^(width * 2^h)` (otherwise the highest leaf absorbs the overflow). -/
 def split (width : ℕ) : ℕ → ℕ → ChunkTree
   | 0, n => .leaf n
   | h + 1, n =>
