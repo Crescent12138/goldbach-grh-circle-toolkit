@@ -141,6 +141,12 @@ class DropinShardingTest(unittest.TestCase):
         self.assertEqual(mg.returncode, 0, mg.stdout + mg.stderr)
 
     def test_verify_builds_and_audits_example_shard(self) -> None:
+        self._check_verify_builds_and_audits_example_shard(coexistence=False)
+
+    def test_verify_builds_and_audits_example_shard_with_coexistence(self) -> None:
+        self._check_verify_builds_and_audits_example_shard(coexistence=True)
+
+    def _check_verify_builds_and_audits_example_shard(self, *, coexistence: bool) -> None:
         root = self._make_repo()
         (root / "lean" / "Examples" / "ShardedKitDemo.lean").write_text(
             "import GoldbachCircleToolkit.BaseKit\ntheorem demo_ok : True := base_ok\n",
@@ -155,6 +161,7 @@ class DropinShardingTest(unittest.TestCase):
         expected_modules = ["GoldbachCircleToolkit.BaseKit", "Examples.ShardedKitDemo"]
         outputs: list[Path] = []
         audited: list[str] = []
+        probes: list[str] = []
 
         def fake_run(cmd, *, cwd, env, capture_output, text):
             self.assertEqual(cwd, project)
@@ -172,25 +179,43 @@ class DropinShardingTest(unittest.TestCase):
             )
             for output in outputs:
                 self.assertEqual(output.read_bytes(), b"OLEAN")
-            audited.extend(env["AUDIT_MODULES"].split(","))
-            self.assertEqual(audited, expected_modules)
-            audit_source = Path(cmd[-1]).read_text(encoding="utf-8")
+            probe = Path(cmd[-1])
+            probes.append(probe.name)
+            audit_source = probe.read_text(encoding="utf-8")
             for module in expected_modules:
                 self.assertIn(f"import {module}\n", audit_source)
+            if probe.name == "_AllToolkitCoexistence.lean":
+                self.assertNotIn("AUDIT_MODULES", env)
+                self.assertEqual(
+                    audit_source.splitlines(),
+                    [f"import {module}" for module in expected_modules],
+                )
+                return subprocess.CompletedProcess(cmd, 0, stdout="", stderr="")
+
+            self.assertEqual(probe.name, "_AxiomAudit.lean")
+            audited.extend(env["AUDIT_MODULES"].split(","))
+            self.assertEqual(audited, expected_modules)
             report = "".join(
                 f"AXIOMS\t{module}\tpublic\t{module}.mock_decl\tpropext\n"
                 for module in expected_modules
             ) + "AUDIT\tdeclarations=2\tmodules=2\n"
             return subprocess.CompletedProcess(cmd, 0, stdout=report, stderr="")
 
+        argv = ["verify.py", "--project", str(project)]
+        if coexistence:
+            argv.append("--coexistence-check")
         with (
             mock.patch.object(verify_mod, "__file__", str(root / "verify.py")),
-            mock.patch.object(sys, "argv", ["verify.py", "--project", str(project)]),
+            mock.patch.object(sys, "argv", argv),
             mock.patch.object(verify_mod.subprocess, "check_output", return_value="BASE_PATH\n"),
             mock.patch.object(verify_mod.subprocess, "run", side_effect=fake_run),
         ):
             self.assertEqual(verify_mod.main(), 0)
         self.assertEqual(audited, expected_modules)
+        self.assertEqual(
+            probes,
+            (["_AllToolkitCoexistence.lean"] if coexistence else []) + ["_AxiomAudit.lean"],
+        )
 
     def test_shard_filename_mismatch_and_duplicate_id_are_rejected(self) -> None:
         root = self._make_repo()
