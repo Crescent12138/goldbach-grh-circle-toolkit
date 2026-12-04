@@ -5,6 +5,14 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Cubic-layer divisor engine for the cubic case of the difference-weight (CDW)
 problem: fibre counting on the layers of an integral cubic curve.
 
+The "CDW" here is Adam Cushman, Ciprian Demeter and Shukun Wu, `Near optimal
+three-fold additive energy bound for points on convex curves`, arXiv:2608.12316
+[math.CA] (v3, 24 Aug 2026); this module is a from-scratch engine built for the
+strictly cubic case of the same two-condition counting problem, not a copy of
+that paper (see `docs/attribution.d/CubicLayerDivisorKit.md` for the full source
+and the exact relation). The related upstream issue
+`CGandGameEngineLearner/goldbach-proofs#7953` is NOT closed or solved here.
+
 For an integral cubic `P(X) = a*X^3 + b*X^2 + g*X + n` and a triple
 `(x, y, z)` on a fixed layer (`sum x = S`, `sum P(x) = t`), the substitution
 `u = a + b`, `w = a - b` turns the layer condition into the exact identity
@@ -40,6 +48,11 @@ counterpart of `QuadraticStructuralDecompKit.heavy_divisor_fiber_peeling`
 (which peels heavy divisor fibres of an arbitrary set, not the fixed layer
 constant `G(0)` of a cubic curve), and it depends on
 `ArithmeticDivisorConstantsKit` for the divisor bound instead of duplicating it.
+Likewise the short generic name `collisionCount` is NOT redefined here: the
+repository already declares it verbatim in `PolynomialMomentBarrierKit` (same
+namespace root `GoldbachCircleToolkit`), so this module imports that module and
+reuses the definition, contributing only the first-coordinate fibre expansion
+`collisionCount_eq_sum`.
 The cubic layer identity and the fibre bounds below are not available elsewhere
 in the repository.
 
@@ -49,6 +62,7 @@ in the repository.
 
 import Mathlib
 import GoldbachCircleToolkit.ArithmeticDivisorConstantsKit
+import GoldbachCircleToolkit.PolynomialMomentBarrierKit
 
 /- ============================================================
    第 0 部分：除数函数 τ(n) ≤ C·n^ε（复用仓内 ArithmeticDivisorConstantsKit）
@@ -153,11 +167,14 @@ lemma eval_natAbs_le {P : ℤ[X]} (hdegP : P.natDegree = 3) {M : ℕ} (hM : 1 �
         ring
 
 /- ============================================================
-   第 2 部分：碰撞计数 ============================================================ -/
+   第 2 部分：碰撞计数（复用仓内 PolynomialMomentBarrierKit）
+   ============================================================ -/
 
-/-- 有序碰撞对 `(x, y) ∈ S × S` 且 `F x = F y` 的数量。 -/
-def collisionCount {α β : Type*} [DecidableEq β] (S : Finset α) (F : α → β) : ℕ :=
-  ((S ×ˢ S).filter (fun z => F z.1 = F z.2)).card
+/- `collisionCount` 不是本模块的新定义：仓内 `PolynomialMomentBarrierKit`
+（命名空间 `GoldbachCircleToolkit`）已给出有序碰撞对计数的同一份定义，
+本模块只 `import` 并直接复用（本命名空间 `GoldbachCircleToolkit.CubicLayerDivisor`
+嵌套于 `GoldbachCircleToolkit`，无需桥接）。下面给出的是本模块自己的
+按第一坐标纤维的展开式。 -/
 
 /-- 碰撞计数按纤维展开：`#{(x,y) : F x = F y} = Σ_x #{y : F y = F x}`。 -/
 lemma collisionCount_eq_sum {α β : Type*} [DecidableEq α] [DecidableEq β]

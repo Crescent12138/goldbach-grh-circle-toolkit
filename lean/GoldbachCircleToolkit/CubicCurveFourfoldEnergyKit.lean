@@ -5,6 +5,14 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Two-dimensional fourfold energy on a cubic curve, and the exact inequality
 `J4 <= |A|^2 * J3`.
 
+The CDW reference behind the surrounding family is Adam Cushman, Ciprian Demeter
+and Shukun Wu, `Near optimal three-fold additive energy bound for points on
+convex curves`, arXiv:2608.12316 [math.CA] (v3, 24 Aug 2026); that paper proves
+the THREEFOLD bound, so the fourfold identity `J4 <= |A|^2 * J3` and the
+4-vs-4 theorem below are NOT its theorems. Nothing is copied from it; see
+`docs/attribution.d/CubicCurveFourfoldEnergyKit.md`. The related upstream issue
+`CGandGameEngineLearner/goldbach-proofs#7953` is NOT closed or solved here.
+
 For every integral cubic `P`, every `eps > 0` there is `C > 0` such that for
 every `M >= 2` and every `A subset [1, M]`
 

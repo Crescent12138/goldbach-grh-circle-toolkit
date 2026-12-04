@@ -2,7 +2,7 @@
   "id": "CubicLayerDivisorKit",
   "kind": "lean",
   "stage": "polynomial",
-  "summary": "整系数三次曲线的层恒等式与层内整除引擎：层条件化为 (3αu+2β)(u²−w²)=4(P(u)+ν+P(S−u)−t)，从而 z:=3αu+2β 整除与坐标无关的层常数 G(0)，并给出纤维计数 r ≤ 4τ(|G(0)|)+3|A|、退化层 ≤3|A|²、逐点 M^ε 形式；除数界复用仓内 ArithmeticDivisorConstantsKit",
+  "summary": "整系数三次曲线的层恒等式与层内整除引擎：层条件化为 (3αu+2β)(u²−w²)=4(P(u)+ν+P(S−u)−t)，从而 z:=3αu+2β 整除与坐标无关的层常数 G(0)，并给出纤维计数 r ≤ 4τ(|G(0)|)+3|A|、退化层 ≤3|A|²、逐点 M^ε 形式；除数界复用仓内 ArithmeticDivisorConstantsKit，碰撞计数复用仓内 PolynomialMomentBarrierKit",
   "path": "lean/GoldbachCircleToolkit/CubicLayerDivisorKit.lean",
   "symbols": [
     "GoldbachCircleToolkit.CubicLayerDivisor.divisor_card_rpow",
@@ -24,6 +24,7 @@
   "import": "GoldbachCircleToolkit.CubicLayerDivisorKit",
   "imports": [
     "Mathlib",
-    "GoldbachCircleToolkit.ArithmeticDivisorConstantsKit"
+    "GoldbachCircleToolkit.ArithmeticDivisorConstantsKit",
+    "GoldbachCircleToolkit.PolynomialMomentBarrierKit"
   ]
 }

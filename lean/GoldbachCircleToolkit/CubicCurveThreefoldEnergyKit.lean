@@ -4,6 +4,17 @@ Released under Apache 2.0 license as described in the file LICENSE.
 
 Two-dimensional triple energy on a cubic curve: the CDW cubic case.
 
+The "CDW" of the title is Adam Cushman, Ciprian Demeter and Shukun Wu,
+`Near optimal three-fold additive energy bound for points on convex curves`,
+arXiv:2608.12316 [math.CA] (v3, 24 Aug 2026), whose theorem is
+`J_3(gamma(X)) <<_eps |X|^(3 + eps)` for `gamma(t) = (t, f(t))` with `f` strictly
+convex. The theorem below is an INDEPENDENT elementary proof of the same
+two-condition 3-vs-3 count in the strictly cubic case (`deg P = 3`); nothing is
+copied from that paper, whose method (decoupling / determinant) is different, and
+`docs/attribution.d/CubicCurveThreefoldEnergyKit.md` records the full source and
+the exact relation. The related upstream issue
+`CGandGameEngineLearner/goldbach-proofs#7953` is NOT closed or solved here.
+
 For every integral cubic `P`, every `eps > 0` there is `C > 0` such that for
 every `M >= 2` and every `A subset [1, M]`
 
