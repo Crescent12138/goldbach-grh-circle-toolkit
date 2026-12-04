@@ -1,0 +1,130 @@
+{
+  "schema_version": 1,
+  "id": "pintz-2018-explicit-formula-ii-exceptional-set",
+  "track": "classic",
+  "resource_type": "preprint",
+  "title": "A new explicit formula in the additive theory of primes with applications II. The exceptional set in Goldbach's problem",
+  "title_alt": [
+    "加性素数论中的新显式公式及其应用 II：哥德巴赫问题的例外集"
+  ],
+  "authors": [
+    "János Pintz"
+  ],
+  "year": 2018,
+  "language": "en",
+  "venue": "arXiv:1804.09084 [math.NT] (v2, 2018-04-30; companion to Part I arXiv:1804.05561 / Acta Arith. 210 (2023), 53-94)",
+  "identifiers": {
+    "doi": null,
+    "arxiv_base": "1804.09084",
+    "zbl": null,
+    "mr": null,
+    "openalex": null,
+    "s2": null,
+    "eudml": null,
+    "numdam": null,
+    "zenodo_concept_doi": null,
+    "aixiv_id": null,
+    "hal_id": null,
+    "isbn": null,
+    "github_repo": null
+  },
+  "taxonomy": {
+    "domains": [
+      "goldbach-binary",
+      "circle-method",
+      "zero-density-grh"
+    ],
+    "methods": [
+      "hardy-littlewood-circle",
+      "explicit-formula-zeros",
+      "zero-density-large-values"
+    ],
+    "hypotheses": [
+      "unconditional"
+    ],
+    "constants_effective": false,
+    "related_barriers": [
+      "B09-grh-pointwise-single-log-gap",
+      "B11-beyond-grh-zero-conjectures",
+      "B12-green-tao-and-moments"
+    ],
+    "related_toolkit_modules": [
+      "MajorArcGRH",
+      "MajorArcDesk",
+      "MajorArcSingular",
+      "RectangularResidueContourKit",
+      "CongruenceVarianceCircleKit"
+    ]
+  },
+  "one_line_takeaway": "应用 Part I 的宽主弧显式公式（P <= X^(4/9-eps)）联用新零点密度与 Deuring-Heilbronn 排斥，将无条件二元哥猜例外集 E(X) 从 Lu (2010) 的 X^0.879 锐降至 E(X) < X^0.72（非有效阈值 X_2）；若存在 Siegel 零点则更强至 X^(3/5+eps')。",
+  "key_results": [
+    "Theorem 1 (Unconditional Goldbach exceptional set): there exists an ineffective constant X_2 such that E(X) = #{2|n <= X : n != p + p'} < X^0.72 for all X > X_2, sharply improving Chen-Liu (0.95), Li (0.914), and Lu (0.879).",
+    "Theorem B (Siegel-zero repulsion bonus): if a Siegel zero beta_1 > 1 - h/log X exists for a character chi_1 of conductor <= X^(4/9 - eps'), then Deuring-Heilbronn repulsion yields the much sharper bound E(X) < X^(3/5 + eps') (matching the minor-arc budget X/P at P = X^(2/5)).",
+    "Theorems A, C, D (Wide major-arc explicit formula + Graham-weighted log-free zero-density): invokes Part I (arXiv:1804.05561, published in Acta Arith. 210 (2023), 53-94, Zbl 1541.11083) for P <= X^(4/9 - eps) together with minor-arc Parseval control |R_2(m)| <= X/sqrt(log X) off O((X/P) log^10 X) exceptions for P <= X^(2/5)."
+  ],
+  "digest_path": "docs/literature/digests/pintz-2018-explicit-formula-ii-exceptional-set.md",
+  "audit": {
+    "status": "VERIFIED_WITH_CAVEATS",
+    "provenance_tier": "ARXIV_PREPRINT",
+    "unrefereed": true,
+    "audited_at": "2026-12-04",
+    "auditor": "wave4-batch-a-audit (Antigravity + arXiv:1804.09084v2 LaTeX source + zbMATH Pintz 2018-2026 status check + verify_batch_4a.py)",
+    "summary": "大幅刷新无条件哥德巴赫例外集指数至 E(X) < X^0.72 的重要论文（并揭示存在 Siegel 零点时反而骤降至 X^(3/5+eps') 的奇异现象）；但截至核查日，Part I 已正式发表于 Acta Arith. 210 (2023) (Zbl 1541.11083) 而本 Part II 仍停留在 arXiv:1804.09084v2 预印本，且阈值 X_2 显式声明为非有效常数。",
+    "caveats": [
+      "未评审预印本与 Part I 发表状态区分：Part I（arXiv:1804.05561）已于 2023 年正式发表于 Acta Arithmetica 210, 53-94（DOI 10.4064/aa220728-31-3, Zbl 1541.11083），而本 Part II（arXiv:1804.09084v2, 2018-04-30）在 zbMATH 中仍为预印本状态，需持续追踪正式发表版与后续更优指数。",
+      "阈值非有效（与 Montgomery-Vaughan 1975 对比）：Theorem 1 与 Theorem B 明确声明常数 X_2 与 X(eps') 为非有效（ineffective），不同于 Montgomery-Vaughan (1975) 给出有效但极小的 delta > 0；不可用于有限验证闭环。",
+      "无法突破 GRH Parseval X^(1/2) 地板与单点壁垒（B09/B12）：即使在最有利的 Siegel 零点情形（Theorem B），次弧 Parseval 预算 (X/P) log^10 X 在 P <= X^(2/5) 处也卡在 X^0.6，而全 GRH 下圆法 L^2 地板仍为 X^(1/2)(log X)^c，永远无法排除所有例外以证逐点强哥猜。"
+    ],
+    "checklist": {
+      "quantifiers_uniformity": "PASS",
+      "log_and_boundary_terms": "PASS",
+      "sign_and_parity": "PASS",
+      "effectiveness_clarity": "CAVEAT",
+      "circularity_hidden_assumptions": "PASS",
+      "scaling_edge_cases": "PASS",
+      "citation_and_errata": "CAVEAT",
+      "empirical_or_formal_check": "PASS"
+    }
+  },
+  "acquisition": {
+    "access": "open_access",
+    "text_provenance": "latex_src",
+    "preferred_source": "latex_src",
+    "sources": [
+      {
+        "kind": "latex_src",
+        "url": "https://arxiv.org/e-print/1804.09084",
+        "notes": "arXiv 原生 LaTeX 源码（v2, 2018-04-30，修正了 v1 排印并在 Theorems C/D 公共证明中添加说明句）。"
+      },
+      {
+        "kind": "oa_pdf",
+        "url": "https://arxiv.org/pdf/1804.09084.pdf",
+        "notes": "arXiv 官方开放 PDF。"
+      }
+    ],
+    "copyright_note": "arXiv 开放获取预印本；本仓坚持严格非营利公益学术定位，仅收录原创中文摘要、核查记录与官方指针，不镜像原 PDF 或源码。"
+  },
+  "lifecycle": {
+    "latest_version": "arXiv:1804.09084v2",
+    "versions": [
+      {
+        "version": "arXiv:1804.09084v1",
+        "date": "2018-04-24",
+        "note": "Initial arXiv preprint"
+      },
+      {
+        "version": "arXiv:1804.09084v2",
+        "date": "2018-04-30",
+        "note": "Misprints corrected and explanatory sentence added to common proof of Theorems C and D"
+      }
+    ],
+    "superseded_by": [],
+    "last_checked_at": "2026-12-04",
+    "watch_for_updates": true,
+    "update_cadence": "monthly"
+  },
+  "crawl_state": {
+    "refs_expanded": false,
+    "cited_by_watermark": "2026-12-04"
+  }
+}

@@ -1,0 +1,130 @@
+{
+  "schema_version": 1,
+  "id": "helfgott-radziwill-2021-expansion-divisibility-parity",
+  "track": "frontier",
+  "resource_type": "preprint",
+  "title": "Expansion, divisibility and parity",
+  "title_alt": [
+    "图扩张、整除性与奇偶性（素数整除局部 Ramanujan 扩张图）"
+  ],
+  "authors": [
+    "Harald Andrés Helfgott",
+    "Maksym Radziwiłł"
+  ],
+  "year": 2021,
+  "language": "en",
+  "venue": "arXiv:2103.06853 [math.NT] (v2, 2021-04-13, 101 pp., unpublished preprint; companion exposition in CANT 2021, Springer PROMS 395 (2022), 199-237)",
+  "identifiers": {
+    "doi": null,
+    "arxiv_base": "2103.06853",
+    "zbl": null,
+    "mr": null,
+    "openalex": null,
+    "s2": null,
+    "eudml": null,
+    "numdam": null,
+    "zenodo_concept_doi": null,
+    "aixiv_id": null,
+    "hal_id": null,
+    "isbn": null,
+    "github_repo": null
+  },
+  "taxonomy": {
+    "domains": [
+      "parity-barrier",
+      "exponential-sums-dispersion",
+      "additive-combinatorics-moments"
+    ],
+    "methods": [
+      "weighted-dilation-graph",
+      "bilinear-type-ii",
+      "large-sieve"
+    ],
+    "hypotheses": [
+      "unconditional"
+    ],
+    "constants_effective": false,
+    "related_barriers": [
+      "B06-marked-unmarked-cancellation",
+      "B08-orbit-sum-inversion",
+      "P04-fixed-N-moebius-and-reflected-chowla"
+    ],
+    "related_toolkit_modules": [
+      "RamareParityIdentityKit",
+      "PARITY_BARRIERS_AND_2026_ROUTES",
+      "TriangularMobiusCancellationKit"
+    ]
+  },
+  "one_line_takeaway": "证明素数整除图在剔除极小高度点集后几乎处处为局部 Ramanujan 强扩张图（特征值 O(sqrt(L))），取代熵递减将对数平均与几乎全尺度二点 Chowla 推进至 O(1/sqrt(log log x))，直接孕育 2026 年加权伸缩图破奇偶路线。",
+  "key_results": [
+    "Main Theorem (Locally Ramanujan prime-divisibility expander): for primes P in [H_0, H] with log H_0 >= (log H)^(2/3) (log log H)^2, L = sum_{p in P} 1/p >= e, log H <= sqrt((log N)/L), and 1 <= K <= (log N)/(L (log H)^2), there exists X subset (N, 2N] with |(N,2N] \\ X| << N exp(-K L log K) + N/sqrt(H_0) such that every eigenvalue of the centered divisibility operator (A|_X f)(n) = sum_{p|n, n+-p in X} f(n+-p) - sum_{n+-p in X} f(n+-p)/p is O(sqrt(K L)) (optimal up to a constant).",
+    "Corollary (Quantitative 2-point log-averaged Chowla): for any e < w <= x with w -> infty, (1/log w) sum_{x/w <= n <= x} lambda(n) lambda(n+1) / n = O(1 / sqrt(log log w)), quantitatively strengthening Tao (2016) by enlarging H up to exp((log N)^(1/2 - eps)).",
+    "Almost-all-scales unweighted 2-point Chowla and Omega-level-set equidistribution: sum_{N < n <= 2N} lambda(n) lambda(n+1) = o(N) at almost all scales with O(1/sqrt(log log N))-type error, and the average of lambda(n+1) over S_{N,k} = {N < n <= 2N : Omega(n) = k} is o(1) at almost all scales for every popular k = log log N + O(sqrt(log log N)).",
+    "Direct foundational precursor to the 2026 weighted-dilation-graph parity-breaking wave (Pilatte, Lichtman arXiv:2611.28392, Lü-Wang-Wu arXiv:2610.20242)."
+  ],
+  "digest_path": "docs/literature/digests/helfgott-radziwill-2021-expansion-divisibility-parity.md",
+  "audit": {
+    "status": "VERIFIED_WITH_CAVEATS",
+    "provenance_tier": "ARXIV_PREPRINT",
+    "unrefereed": true,
+    "audited_at": "2026-12-04",
+    "auditor": "wave4-batch-a-audit (Antigravity + arXiv:2103.06853v2 LaTeX source + verify_batch_4a.py toy divisibility-expander spectral audit)",
+    "summary": "素数整除扩张图范式的 101 页开创性预印本，Python 玩具谱审计精确验证了中心化算子 A|_X 的严格自伴性（|<Au,v>-<u,Av>| = 2.91e-15，因 p|n <=> p|n+-p）与局部 Ramanujan 标度 ||A|_X||_2 / sqrt(L) = 3.56；须注意本文仍系未审预印本，且仅给出 O(1/sqrt(log log x)) 的对数平均/几乎全尺度界，既不能直接替代自然密度亦不能绕过哥猜大移位 B06/P04 障碍。",
+    "caveats": [
+      "未评审预印本与姊妹综述区分：arXiv:2103.06853v2（2021-04-13，101 页）在 zbMATH 仍仅收录为预印本；Harald Helfgott 另于 CANT 2021 论文集（Springer PROMS 395 (2022), 199-237, arXiv:2201.00799, Zbl 1508.11095）发表了单人导读版《Expansion, divisibility and parity: an explanation》，切勿将导读版的 DOI/Zbl 混填至本文。",
+      "必须剔除高次例外点集 V \\ X：若不在 V = (N, 2N] 中删除含超过 K L 个 P 中素因子的高次顶点，算子 A 的谱半径无界，局部 Ramanujan 界 O(sqrt(K L)) 仅在限制算子 A|_X 上成立。",
+      "衰减速度与哥猜移位鸿沟（B06/B08/P04）：本文量化节省为 O(1/sqrt(log log x))（而非 (log x)^(-eta)；(log x)^(-c) 与 (log x)^(-1+eps) 级节省系后续 Pilatte 与 Lichtman 2026 等工作对加权伸缩图的进一步突破）；且本文仅处理固定位移 h=1 的对数平均或几乎所有尺度，无法直接施用于单个大偶数 N 的强哥猜（见 B06/B08/P04）。"
+    ],
+    "checklist": {
+      "quantifiers_uniformity": "CAVEAT",
+      "log_and_boundary_terms": "PASS",
+      "sign_and_parity": "PASS",
+      "effectiveness_clarity": "CAVEAT",
+      "circularity_hidden_assumptions": "PASS",
+      "scaling_edge_cases": "PASS",
+      "citation_and_errata": "CAVEAT",
+      "empirical_or_formal_check": "PASS"
+    }
+  },
+  "acquisition": {
+    "access": "open_access",
+    "text_provenance": "latex_src",
+    "preferred_source": "latex_src",
+    "sources": [
+      {
+        "kind": "latex_src",
+        "url": "https://arxiv.org/e-print/2103.06853",
+        "notes": "arXiv 原生 LaTeX 源码（v2, 2021-04-13, 101 页）。"
+      },
+      {
+        "kind": "oa_pdf",
+        "url": "https://arxiv.org/pdf/2103.06853.pdf",
+        "notes": "arXiv 官方开放 PDF。"
+      }
+    ],
+    "copyright_note": "arXiv 开放获取预印本；本仓坚持严格非营利公益学术定位，仅收录原创中文摘要、核查记录与官方指针，不镜像原 PDF 或源码。"
+  },
+  "lifecycle": {
+    "latest_version": "arXiv:2103.06853v2",
+    "versions": [
+      {
+        "version": "arXiv:2103.06853v1",
+        "date": "2021-03-11",
+        "note": "Initial arXiv preprint"
+      },
+      {
+        "version": "arXiv:2103.06853v2",
+        "date": "2021-04-13",
+        "note": "Expanded 101-page second version with minor corrections"
+      }
+    ],
+    "superseded_by": [],
+    "last_checked_at": "2026-12-04",
+    "watch_for_updates": true,
+    "update_cadence": "monthly"
+  },
+  "crawl_state": {
+    "refs_expanded": false,
+    "cited_by_watermark": "2026-12-04"
+  }
+}

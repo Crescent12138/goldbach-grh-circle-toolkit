@@ -1,0 +1,122 @@
+{
+  "schema_version": 1,
+  "id": "vinogradov-1937-three-primes",
+  "track": "classic",
+  "resource_type": "journal_paper",
+  "title": "Representation of an odd number as a sum of three primes",
+  "title_alt": [
+    "Представление нечетного числа суммой трех простых",
+    "将奇数表为三个素数之和"
+  ],
+  "authors": [
+    "I. M. Vinogradov"
+  ],
+  "year": 1937,
+  "language": "ru",
+  "venue": "Dokl. Akad. Nauk SSSR 15 (1937), 291-294 (full proof: Mat. Sb. 2 (1937), 179-195)",
+  "identifiers": {
+    "doi": null,
+    "arxiv_base": null,
+    "zbl": "0016.29101",
+    "mr": null,
+    "openalex": null,
+    "s2": null,
+    "eudml": null,
+    "numdam": null,
+    "zenodo_concept_doi": null,
+    "aixiv_id": null,
+    "hal_id": null,
+    "isbn": null,
+    "github_repo": null
+  },
+  "taxonomy": {
+    "domains": [
+      "goldbach-ternary",
+      "circle-method",
+      "exponential-sums-dispersion"
+    ],
+    "methods": [
+      "hardy-littlewood-circle",
+      "bilinear-type-ii",
+      "weyl-hua-differencing"
+    ],
+    "hypotheses": [
+      "unconditional"
+    ],
+    "constants_effective": false,
+    "related_barriers": [
+      "P01-lemma-M-liouville-prime-multipliers"
+    ],
+    "related_toolkit_modules": [
+      "VinogradovReciprocalKit",
+      "ArithProgCircleKit",
+      "FareySobolevKit",
+      "WeylDifferencingHuaKit"
+    ]
+  },
+  "one_line_takeaway": "首次无条件证明充分大奇数可表为三素数之和（Vinogradov 三素数定理），核心在于用双线性素数指数和估计彻底摆脱次弧对 GRH 的依赖，但主弧因 Siegel-Walfisz 导致阈值 N_0 非有效。",
+  "key_results": [
+    "Unconditional asymptotic ternary Goldbach theorem: every sufficiently large odd integer N >= N_0 is the sum of three primes, with R_3(N) = (1/2) * S_3(N) * N^2 + O_A(N^2 / (log N)^A).",
+    "Non-trivial minor-arc bound for prime exponential sums sum_{p <= N} e(alpha * p) via bilinear decomposition and Vinogradov's reciprocal sum lemma."
+  ],
+  "digest_path": "docs/literature/digests/vinogradov-1937-three-primes.md",
+  "audit": {
+    "status": "VERIFIED_WITH_CAVEATS",
+    "provenance_tier": "PEER_REVIEWED_CLASSIC",
+    "unrefereed": false,
+    "audited_at": "2026-12-04",
+    "auditor": "wave2-batch-a-audit (Antigravity + zbMATH Zbl 0016.29101 + Python prime exponential-sum & reciprocal-sum check)",
+    "summary": "无条件三素数定理及双线性次弧指数和机制完全成立；但主弧依赖 Siegel-Walfisz 定理使阈值 N_0 严格非有效，且 1937 原文初等双线性拆分现多由 Vaughan (1977) 恒等式替代。",
+    "caveats": [
+      "阈值 N_0 非有效（constants_effective: false）：主弧模范围 q <= (log N)^B 直接调用 Siegel-Walfisz 定理（因 Siegel 零点非有效性），原证明不能给出显式可计算的 N_0；显式有效阈值见后续 Borozdkin (1956)、Chen-Wang (1989)、Liu-Wang (2002) 及完全证明 Helfgott (2013)。",
+      "1937 原文次弧双线性估计采用 Vinogradov 筛法拆分，步骤冗长；现代圆法与 Lean 形式化（如本仓 PrescribedResiduePacketsAC 与 VinogradovReciprocalKit）通常以 Vaughan 恒等式替代该步骤。",
+      "该无条件次弧节省仅足以击败三元卷积主项 N^2（差出任意对数幂），对二元哥猜仅能推出几乎所有偶数成立（结合 van der Corput / Estermann / Chudakov），无法处理固定单点大偶数。"
+    ],
+    "checklist": {
+      "quantifiers_uniformity": "PASS",
+      "log_and_boundary_terms": "PASS",
+      "sign_and_parity": "PASS",
+      "effectiveness_clarity": "CAVEAT",
+      "circularity_hidden_assumptions": "PASS",
+      "scaling_edge_cases": "PASS",
+      "citation_and_errata": "PASS",
+      "empirical_or_formal_check": "PASS"
+    }
+  },
+  "acquisition": {
+    "access": "closed_bibliographic_only",
+    "text_provenance": "metadata_and_secondary_verified",
+    "preferred_source": "publisher_doi",
+    "sources": [
+      {
+        "kind": "publisher_doi",
+        "url": "https://zbmath.org/0016.29101",
+        "notes": "zbMATH 权威书目索引（Zbl 0016.29101）；俄文简报载 Dokl. Akad. Nauk SSSR 15 (1937), 291-294，全文载 Mat. Sb. 2 (1937), 179-195。"
+      }
+    ],
+    "copyright_note": "经典历史期刊文献，本仓坚持非营利公益学术定位，仅收录以 MIT/Apache-2.0 兼容方式独立撰写的数学摘要、核查记录与官方书目指针，不镜像或托管原始 PDF。"
+  },
+  "lifecycle": {
+    "latest_version": "1937-full-proof",
+    "versions": [
+      {
+        "version": "1937-announcement",
+        "date": "1937",
+        "note": "Dokl. Akad. Nauk SSSR 15 (1937), 291-294 简报"
+      },
+      {
+        "version": "1937-full-proof",
+        "date": "1937",
+        "note": "Mat. Sb. (N.S.) 2(44) (1937), 179-195 完整证明"
+      }
+    ],
+    "superseded_by": [],
+    "last_checked_at": "2026-12-04",
+    "watch_for_updates": false,
+    "update_cadence": "static"
+  },
+  "crawl_state": {
+    "refs_expanded": false,
+    "cited_by_watermark": "2026-12-04"
+  }
+}

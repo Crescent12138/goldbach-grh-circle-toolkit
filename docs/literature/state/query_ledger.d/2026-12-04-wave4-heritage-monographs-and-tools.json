@@ -1,0 +1,68 @@
+{
+  "schema_version": 1,
+  "batch_id": "2026-12-04-wave4-heritage-monographs-and-tools",
+  "executed_at_utc": "2026-12-04T12:55:00Z",
+  "queries": [
+    {
+      "source": "arxiv",
+      "query": "wave4-abs:1511.03409,2207.09452,1802.00085,1501.04585,1503.05121,1509.05422,2103.06853,1804.09084,0705.1652",
+      "date_from": "2004-01-01",
+      "date_to": "2026-12-04",
+      "exhausted": true,
+      "raw_hits": 9,
+      "promoted_ids": [
+        "yamada-2015-explicit-chen",
+        "bordignon-johnston-starichkova-2022-explicit-chen",
+        "bmor-2018-explicit-primes-ap",
+        "matomaki-radziwill-2016-multiplicative-short-intervals",
+        "matomaki-radziwill-tao-2015-averaged-chowla",
+        "tao-2016-log-averaged-chowla",
+        "helfgott-radziwill-2021-expansion-divisibility-parity",
+        "pintz-2018-explicit-formula-ii-exceptional-set",
+        "wu-2004-chen-double-sieve"
+      ]
+    },
+    {
+      "source": "zbmath",
+      "query": "wave4-heritage-and-monographs:Zbl:64.0126.05,Zbl:0018.05203,Zbl:0851.11057,Zbl:1031.11060,Zbl:0868.11046,Zbl:1142.11001,Zbl:0849.11080,Zbl:1019.11027",
+      "date_from": "1937-01-01",
+      "date_to": "2007-12-31",
+      "exhausted": true,
+      "raw_hits": 8,
+      "promoted_ids": [
+        "estermann-1938-goldbach-almost-all",
+        "van-der-corput-1937-goldbach-presque-tous",
+        "ramare-1995-snirelman-constant",
+        "pintz-ruzsa-2003-linnik-goldbach-i",
+        "vaughan-1997-hardy-littlewood-method",
+        "montgomery-vaughan-2007-mnt-i",
+        "pan-pan-1992-goldbach-conjecture",
+        "wang-2002-goldbach-conjecture"
+      ]
+    },
+    {
+      "source": "zenodo",
+      "query": "wave4-zenodo:record/24645305 (conceptdoi 10.5281/zenodo.24645304)",
+      "date_from": "2026-11-01",
+      "date_to": "2026-12-04",
+      "exhausted": true,
+      "raw_hits": 1,
+      "promoted_ids": [
+        "lin-2026-sharp-mobius-boxes-grh"
+      ]
+    },
+    {
+      "source": "github",
+      "query": "wave4-repos:zhu-chen/ProofMesh,calr3/ternary-goldbach,Garald1/RSBounds",
+      "date_from": "2025-01-01",
+      "date_to": "2026-12-04",
+      "exhausted": true,
+      "raw_hits": 3,
+      "promoted_ids": [
+        "zhu-chen-2026-proofmesh",
+        "calr3-2026-ternary-goldbach-lean",
+        "garald1-2026-rsbounds-lean"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,128 @@
+{
+  "schema_version": 1,
+  "id": "van-der-corput-1937-goldbach-presque-tous",
+  "track": "classic",
+  "resource_type": "journal_paper",
+  "title": "Sur l'hypothèse de Goldbach pour presque tous les nombres pairs",
+  "title_alt": [
+    "On Goldbach's hypothesis for almost all even numbers",
+    "关于几乎所有偶数的哥德巴赫猜想"
+  ],
+  "authors": [
+    "Johannes Gualtherus van der Corput"
+  ],
+  "year": 1937,
+  "language": "fr",
+  "venue": "Acta Arithmetica 2 (1937), no. 2, 266-290",
+  "identifiers": {
+    "doi": "10.4064/aa-2-2-266-290",
+    "arxiv_base": null,
+    "zbl": "0018.05203",
+    "mr": null,
+    "openalex": null,
+    "s2": null,
+    "eudml": "205454",
+    "numdam": null,
+    "zenodo_concept_doi": null,
+    "aixiv_id": null,
+    "hal_id": null,
+    "isbn": null,
+    "github_repo": null
+  },
+  "taxonomy": {
+    "domains": [
+      "goldbach-binary",
+      "circle-method",
+      "exponential-sums-dispersion"
+    ],
+    "methods": [
+      "hardy-littlewood-circle",
+      "van-der-corput",
+      "bilinear-type-ii"
+    ],
+    "hypotheses": [
+      "unconditional"
+    ],
+    "constants_effective": false,
+    "related_barriers": [
+      "B09-grh-pointwise-single-log-gap",
+      "B12-green-tao-and-moments"
+    ],
+    "related_toolkit_modules": [
+      "FareySobolevKit",
+      "VinogradovReciprocalKit",
+      "CongruenceVarianceCircleKit",
+      "OscillatoryIntegralSmoothingKit"
+    ]
+  },
+  "one_line_takeaway": "法语历史奠基文献（Acta Arith. 1937，EuDML 开放档案）：与 Chudakov、Estermann 独立完成的首批无条件「几乎所有偶数满足二元哥猜」证明，给出 E(X) <<_A X / (log X)^A（Siegel-Walfisz 致常数非有效）。",
+  "key_results": [
+    "Unconditional almost-all binary Goldbach theorem (independent with Chudakov 1937 and Estermann 1938): for every fixed A > 0, the number of even integers <= X not representable as a sum of two primes is O_A(X / (log X)^A).",
+    "25-page self-contained French exposition in Acta Arithmetica combining Vinogradov's prime exponential sum method, Siegel-Walfisz major arcs, and L^2 Parseval/Bessel exceptional-set bounds."
+  ],
+  "digest_path": "docs/literature/digests/van-der-corput-1937-goldbach-presque-tous.md",
+  "audit": {
+    "status": "VERIFIED_WITH_CAVEATS",
+    "provenance_tier": "PEER_REVIEWED_CLASSIC",
+    "unrefereed": false,
+    "audited_at": "2026-12-04",
+    "auditor": "wave4-batch-b-audit (Antigravity + zbMATH Zbl 0018.05203 + EuDML 205454 + Crossref DOI 10.4064/aa-2-2-266-290 + Python L^2 binary Goldbach check up to N=100,000)",
+    "summary": "首批无条件证明二元哥猜对几乎所有偶数成立的法语历史经典，EuDML / Polish DML 开放获取；注意事项在于主弧经 Siegel-Walfisz 导致隐含常数非有效、历史扫描 PDF 提取公式须严格人工原图复核，且 Crossref 元数据卷起始年标为 1936 而实际卷期出版年为 1937。",
+    "caveats": [
+      "常数严格非有效（constants_effective: false）：主弧依赖 Siegel-Walfisz 定理（受潜在 Siegel 零点制约），无法计算显式常数；有效幂次节省 E(X) << X^(1-delta) 须改引 Montgomery-Vaughan (1975)。",
+      "历史法语扫描 PDF 警示：Polish DML / EuDML (doc/205454) 存档为 1937 年印刷扫描件，直接 OCR 极易误识法语重音、哥特体变量与上下标；仅作历史查证与书目定位，如需现代证明框架请对照 Estermann (1938) 与 Vaughan (1997) Ch. 3。",
+      "书目年份元数据差异：IMPAN/Crossref 记录卷起始年为 1936，而 zbMATH (Zbl 0018.05203) 与 Acta Arith. Vol. 2 No. 2 实际出版年为 1937（全库统一记 1937）；同时注意正偶数例外计数中 n = 2 的平凡边界。"
+    ],
+    "checklist": {
+      "quantifiers_uniformity": "PASS",
+      "log_and_boundary_terms": "PASS",
+      "sign_and_parity": "PASS",
+      "effectiveness_clarity": "CAVEAT",
+      "circularity_hidden_assumptions": "PASS",
+      "scaling_edge_cases": "PASS",
+      "citation_and_errata": "CAVEAT",
+      "empirical_or_formal_check": "PASS"
+    }
+  },
+  "acquisition": {
+    "access": "open_access",
+    "text_provenance": "metadata_and_secondary_verified",
+    "preferred_source": "eudml_pdf",
+    "sources": [
+      {
+        "kind": "eudml_pdf",
+        "url": "https://eudml.org/doc/205454",
+        "notes": "EuDML 历史开放档案记录（EuDML 205454，对应 Polish DML 扫描 PDF http://matwbn.icm.edu.pl/ksiazki/aa/aa2/aa2211.pdf；历史扫描版如 OCR 须原图双校验）。"
+      },
+      {
+        "kind": "publisher_doi",
+        "url": "https://doi.org/10.4064/aa-2-2-266-290",
+        "notes": "IMPAN Acta Arithmetica 官方 DOI。"
+      },
+      {
+        "kind": "publisher_doi",
+        "url": "https://zbmath.org/0018.05203",
+        "notes": "zbMATH 权威索引（Zbl 0018.05203）。"
+      }
+    ],
+    "copyright_note": "Acta Arithmetica 历史开放数字图书馆（EuDML / Polish DML）文献；本仓坚持严格非营利公益学术定位，仅收录独立撰写的摘要、核查记录与官方链接，绝不将扫描 PDF 提交入仓。"
+  },
+  "lifecycle": {
+    "latest_version": "1937-published",
+    "versions": [
+      {
+        "version": "1937-published",
+        "date": "1937",
+        "note": "Acta Arithmetica 2 (1937), no. 2, 266-290（法语原文）"
+      }
+    ],
+    "superseded_by": [],
+    "last_checked_at": "2026-12-04",
+    "watch_for_updates": false,
+    "update_cadence": "static"
+  },
+  "crawl_state": {
+    "refs_expanded": false,
+    "cited_by_watermark": "2026-12-04"
+  }
+}

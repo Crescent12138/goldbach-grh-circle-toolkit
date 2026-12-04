@@ -1,0 +1,124 @@
+{
+  "schema_version": 1,
+  "id": "pintz-ruzsa-2003-linnik-goldbach-i",
+  "track": "classic",
+  "resource_type": "journal_paper",
+  "title": "On Linnik's approximation to Goldbach's problem. I",
+  "title_alt": [
+    "论 Linnik 对哥德巴赫问题的逼近（I）：GRH 下 K=7 与二幂指数和大值测度"
+  ],
+  "authors": [
+    "János Pintz",
+    "Imre Z. Ruzsa"
+  ],
+  "year": 2003,
+  "language": "en",
+  "venue": "Acta Arithmetica 109 (2003), no. 2, 169-194",
+  "identifiers": {
+    "doi": "10.4064/aa109-2-6",
+    "arxiv_base": null,
+    "zbl": "1031.11060",
+    "mr": null,
+    "openalex": null,
+    "s2": null,
+    "eudml": null,
+    "numdam": null,
+    "zenodo_concept_doi": null,
+    "aixiv_id": null,
+    "hal_id": null,
+    "isbn": null,
+    "github_repo": null
+  },
+  "taxonomy": {
+    "domains": [
+      "goldbach-binary",
+      "linnik-binary-shifts",
+      "circle-method",
+      "zero-density-grh"
+    ],
+    "methods": [
+      "hardy-littlewood-circle",
+      "selberg-sieve"
+    ],
+    "hypotheses": [
+      "grh",
+      "unconditional"
+    ],
+    "constants_effective": false,
+    "related_barriers": [
+      "B09-grh-pointwise-single-log-gap"
+    ],
+    "related_toolkit_modules": [
+      "LinnikZeroDiagMajorantKit",
+      "LinnikMechanism2Mod3Kit",
+      "SelbergSieveWheelKit",
+      "LINNIK_GRH_ROADMAP"
+    ]
+  },
+  "one_line_takeaway": "Linnik-Goldbach 经典 Part I：建立无条件二幂指数和大值测度锐界（|G(alpha)| > 0.716344 L 的测度为 O(N^(-1/2) L^(-100))）并在 GRH 下证得 K = 7；重要勘误警示：无条件 K = 8 在本篇仅作预告，直至 17 年后的 Part II (Acta Math. Hung. 2020) 才正式证毕发表。",
+  "key_results": [
+    "Main Theorem (Conditional on GRH, K >= 7): assuming GRH for Dirichlet L-functions, for every K >= 7 there exists N_0(K) such that every even integer N > N_0(K) is representable as N = p_1 + p_2 + 2^(nu_1) + ... + 2^(nu_K), drastically improving Wang (1999, K=160) and independently matching Heath-Brown & Puchta (2002, K=7).",
+    "Core Unconditional Measure Bound for Powers-of-Two Exponential Sum G(alpha) = sum_{m<=L} e(2^m alpha): proves without GRH that mu({alpha in [0,1] : |G(alpha)| > 0.716344 L}) = O(N^(-1/2) L^(-100)), introducing the refined measure-level method powering subsequent Linnik-Goldbach records.",
+    "Distinction vs Part II (2020): Part I ONLY announces the unconditional K >= 8 theorem; the actual unconditional proof of K = 8 appeared 17 years later in Part II (Acta Math. Hungar. 161 (2020), no. 2, 569-582, DOI 10.1007/s10474-020-01077-8, Zbl 1474.11173)."
+  ],
+  "digest_path": "docs/literature/digests/pintz-ruzsa-2003-linnik-goldbach-i.md",
+  "audit": {
+    "status": "VERIFIED_WITH_CAVEATS",
+    "provenance_tier": "PEER_REVIEWED_CLASSIC",
+    "unrefereed": false,
+    "audited_at": "2026-12-04",
+    "auditor": "wave4-batch-a-audit (Antigravity + zbMATH Zbl 1031.11060 & Zbl 1474.11173 full reviews + DOI 10.4064/aa109-2-6 + verify_batch_4a.py exact DFT level-set audit)",
+    "summary": "经 zbMATH 1031.11060 与 1474.11173 双重核对，捕获最易混淆的文献归属坑：Part I (2003) 正式证明的是 GRH 下的 K = 7 及无条件 G(alpha) 水平集测度界（|G(alpha)| > 0.716344 L），而无条件 K = 8 仅在本篇预告、直到 Part II (2020) 才发表完整证明；Python 精确 DFT 校验了该阈值水平集测度在 L=12, 16 上的急剧衰减与 K=7/8 的模 3 奇偶符号差异。",
+    "caveats": [
+      "严禁混淆 Part I (2003) 与 Part II (2020) 的定理归属：许多二手文献甚至个别评注把无条件 K = 8 笼统归于 2003 年 Part I；根据 zbMATH 1031.11060 权威综述核实，Part I (Acta Arith. 109, 2003) 实际证明的是 GRH 下 K >= 7（与 Heath-Brown & Puchta 2002 独立平行），仅预告将在 Part II 证明无条件 K >= 8——后者迟至 2020 年方发表于 Acta Math. Hungar. 161, 569-582 (Zbl 1474.11173)。",
+      "阈值显式性与闭源核查范围声明：Zbl 1031.11060 提及 GRH 下存在 'explicit number N_0(K)'（因 GRH 排除 Siegel 零点故原则上有效可算），但本轮核查未获取付费期刊 PDF 原文以核实文中是否给出具体数值 N_0(7)，故保守标为 constants_effective: false；此外证明调用 Khalfalah-Pintz (2006, Zbl 1177.11085) 的外围结果，且 Part II 的无条件 K=8 阈值非有效。",
+      "后续纪录更新：无条件与 GRH 下的 2 的幂个数纪录现已被前沿工作进一步刷新（如 li-liu-2026-linnik-six-powers 的无条件 K = 6、GRH 下 K = 5），且本篇仍无法触及 K = 0 强哥猜（B09）。"
+    ],
+    "checklist": {
+      "quantifiers_uniformity": "PASS",
+      "log_and_boundary_terms": "PASS",
+      "sign_and_parity": "PASS",
+      "effectiveness_clarity": "CAVEAT",
+      "circularity_hidden_assumptions": "PASS",
+      "scaling_edge_cases": "PASS",
+      "citation_and_errata": "CAVEAT",
+      "empirical_or_formal_check": "PASS"
+    }
+  },
+  "acquisition": {
+    "access": "closed_bibliographic_only",
+    "text_provenance": "metadata_and_secondary_verified",
+    "preferred_source": "publisher_doi",
+    "sources": [
+      {
+        "kind": "publisher_doi",
+        "url": "https://doi.org/10.4064/aa109-2-6",
+        "notes": "Acta Arithmetica 109 (2003), no. 2, 169-194 官方 DOI（IMPAN）。"
+      },
+      {
+        "kind": "publisher_doi",
+        "url": "https://zbmath.org/1031.11060",
+        "notes": "zbMATH 完整书评与书目索引（Zbl 1031.11060）。"
+      }
+    ],
+    "copyright_note": "版权归 IMPAN / Acta Arithmetica 所有；本仓坚持严格非营利公益学术定位，仅收录基于公开书目/书评与独立数值验算撰写的原创摘要及官方 DOI/zbMATH 指针，不存储受版权保护全文。"
+  },
+  "lifecycle": {
+    "latest_version": "AA.2003-109-169",
+    "versions": [
+      {
+        "version": "AA.2003-109-169",
+        "date": "2003",
+        "note": "Published in Acta Arithmetica 109 (2003), no. 2, 169-194 (Part I: GRH K=7 & unconditional G(alpha) measure bound; Part II unconditional K=8 published in Acta Math. Hung. 161 (2020), 569-582)"
+      }
+    ],
+    "superseded_by": [],
+    "last_checked_at": "2026-12-04",
+    "watch_for_updates": false,
+    "update_cadence": "static"
+  },
+  "crawl_state": {
+    "refs_expanded": false,
+    "cited_by_watermark": "2026-12-04"
+  }
+}

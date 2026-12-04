@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "batch_id": "2026-12-04-wave4",
+  "sources": {
+    "arxiv": "2026-12-04T12:55:00Z",
+    "eudml_numdam": "2026-12-04T12:55:00Z",
+    "github": "2026-12-04T12:55:00Z",
+    "zbmath": "2026-12-04T12:55:00Z",
+    "zenodo": "2026-12-04T12:55:00Z"
+  },
+  "notes": "Drop-in per-wave watermark shard for Wave 4 (21 entries promoted + 22 Wave 5 candidates queued)."
+}

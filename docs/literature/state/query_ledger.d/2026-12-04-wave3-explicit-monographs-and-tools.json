@@ -1,0 +1,57 @@
+{
+  "schema_version": 1,
+  "batch_id": "2026-12-04-wave3-explicit-monographs-and-tools",
+  "executed_at_utc": "2026-12-04T08:50:00Z",
+  "queries": [
+    {
+      "source": "arxiv",
+      "query": "wave3-abs:1002.0442,2002.11068,2204.02588,1305.2897,1804.05561,1311.4600,2405.18576,2402.07921,2508.16400,1405.6592,math/0201299",
+      "date_from": "2002-01-01",
+      "date_to": "2026-12-04",
+      "exhausted": true,
+      "raw_hits": 11,
+      "promoted_ids": [
+        "dusart-2010-explicit-primes",
+        "broadbent-kadiri-lumley-ng-wilk-2021-theta",
+        "fiori-kadiri-swidinsky-2023-psi",
+        "helfgott-2013-major-arcs",
+        "pintz-2018-explicit-formula-goldbach",
+        "maynard-2015-small-gaps-primes",
+        "alsetri-shao-2024-density-binary-goldbach",
+        "cumberbatch-2024-digital-goldbach",
+        "grimmelt-teravainen-2025-chen-exceptional-set",
+        "koukoulopoulos-2015-short-ap",
+        "heath-brown-puchta-2002-powers-of-two"
+      ]
+    },
+    {
+      "source": "zbmath",
+      "query": "wave3-classics:Zbl:0588.10042,Zbl:1059.11001,Zbl:1226.11099,Zbl:0298.10026",
+      "date_from": "1974-01-01",
+      "date_to": "2010-12-31",
+      "exhausted": true,
+      "raw_hits": 4,
+      "promoted_ids": [
+        "bfi-1986-primes-large-moduli",
+        "iwaniec-kowalski-2004-ant-monograph",
+        "friedlander-iwaniec-2010-opera-de-cribro",
+        "halberstam-richert-1974-sieve-methods"
+      ]
+    },
+    {
+      "source": "github",
+      "query": "wave3-repos:nisbenz/goldbach-grh-lean,COH2357/goldbach-094-cert,Visio-Vanitas/lean-prune-tools,google-deepmind/formal-conjectures,goldbach-proofs-resources/buthe-table1-audit",
+      "date_from": "2025-01-01",
+      "date_to": "2026-12-04",
+      "exhausted": true,
+      "raw_hits": 5,
+      "promoted_ids": [
+        "nisbenz-2026-goldbach-grh-lean",
+        "coh2357-2026-goldbach-094-cert",
+        "visio-vanitas-2026-lean-prune-tools",
+        "deepmind-2025-formal-conjectures",
+        "buthe-table1-audit-2026"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,133 @@
+{
+  "schema_version": 1,
+  "id": "sernau-alpoge-2026-grh-lean",
+  "track": "frontier",
+  "resource_type": "lean4_toolkit",
+  "title": "GRH for Dirichlet L-functions, in Lean 4",
+  "title_alt": [
+    "Dirichlet L-函数广义黎曼猜想（GRH）Lean 4 形式化证明"
+  ],
+  "authors": [
+    "Luke Sernau",
+    "Levent Alpöge",
+    "Anthropic Claude"
+  ],
+  "year": 2026,
+  "language": "en",
+  "venue": "GitHub (lsernau/grh-lean, Apache-2.0, 2026-11-25; based on Levent Alpöge 2026-11-20 alpo.ge/remark.pdf)",
+  "identifiers": {
+    "doi": null,
+    "arxiv_base": null,
+    "zbl": null,
+    "mr": null,
+    "openalex": null,
+    "s2": null,
+    "eudml": null,
+    "numdam": null,
+    "zenodo_concept_doi": null,
+    "aixiv_id": null,
+    "hal_id": null,
+    "isbn": null,
+    "github_repo": "lsernau/grh-lean"
+  },
+  "taxonomy": {
+    "domains": [
+      "zero-density-grh",
+      "formalization-lean4"
+    ],
+    "methods": [
+      "lean4-formalization",
+      "explicit-formula-zeros",
+      "mellin-plancherel",
+      "large-sieve"
+    ],
+    "hypotheses": [
+      "unconditional"
+    ],
+    "constants_effective": null,
+    "related_barriers": [
+      "B09-grh-pointwise-single-log-gap",
+      "B10-even-odd-character-covariance",
+      "B11-beyond-grh-zero-conjectures"
+    ],
+    "related_toolkit_modules": [
+      "GRH_EXPLICIT_BOUNDS",
+      "build_grh_stub",
+      "TwistedPrimeSumGRH",
+      "MajorArcGRH",
+      "DirichletLRightHalfPlaneKit"
+    ]
+  },
+  "one_line_takeaway": "在 Lean 4 中以纯标准三公理、零 sorry 机器证毕全部模 N >= 1 的 Dirichlet L-函数广义黎曼猜想（GRH）及 RH，并经 6 个独立内核检验器复验通过。",
+  "key_results": [
+    "Proves 5 headline theorems in src/Main.lean: riemannHypothesis, riemannZeta_eq_zero_re, LFunction_ne_zero_of_half_lt_re, LFunction_eq_zero_re, and LFunction_eq_zero_re_of_isPrimitive covering all moduli N >= 1 (both primitive and imprimitive Dirichlet characters).",
+    "Uses strictly standard Lean axioms [propext, Classical.choice, Quot.sound] with zero sorry; ships both readable (grh/, ~300k lines) and compact (grh-compact/, ~76k lines across 794 modules) editions at commit 72fead102f663d5c7a407964a13dc0cf9d977207.",
+    "Independently verified on 2026-11-26 by Michael Rubinstein (UWaterloo) and Andrew Sutherland (MIT) via lake comparator --paranoid across 6 independent checkers (Lean default & paranoid, nanoda, lean4lean, con-leche, con-ron)."
+  ],
+  "digest_path": "docs/literature/digests/sernau-alpoge-2026-grh-lean.md",
+  "audit": {
+    "status": "VERIFIED_SOUND",
+    "provenance_tier": "FORMAL_CODE_TOOL",
+    "unrefereed": true,
+    "audited_at": "2026-12-04",
+    "auditor": "wave2-batch-b-audit (Antigravity + pinned commit 72fead102f66 + repo scripts/build_grh_stub.py & docs/GRH_EXPLICIT_BOUNDS.md signature check)",
+    "summary": "机器内核形式化真实性已由 6 个独立类型检查器在标准三公理下严格复验通过，上游 goldbach-proofs 已迁移至 Main / New.Main 作为无条件 GRH 底座；但仓库尚无同行评审论文且工具链为 Lean v4.35.0（与本仓 v4.36.0 存在小版本差），人类可读导读另见 Rubinstein 与 Holtz 条目。",
+    "caveats": [
+      "仓库 README.md 明确声明「No mathematician has read it through, and no paper comes with it」，尚无同行评审期刊论文；数学可读性阐释须配套阅读 rubinstein-2026-alpoge-grh-exposition 与 holtz-2026-rh-for-humans。",
+      "原仓锁定工具链为 Lean v4.35.0（Mathlib 提交前缀 56a005855ea17e0b），而本仓及 goldbach-proofs 锁定 Lean v4.36.0；工程调用应通过上游已迁移的 New.Main / Main 或本地开发桩 scripts/build_grh_stub.py 衔接。",
+      "GRH 已证毕仅自动消去各类条件定理中的 GRH 前提，并不直接突破二元哥德巴赫猜想的次弧单对数缺口（B09）与单点奇偶特征协方差屏障（B10/B11）。"
+    ],
+    "checklist": {
+      "quantifiers_uniformity": "PASS",
+      "log_and_boundary_terms": "PASS",
+      "sign_and_parity": "N/A",
+      "effectiveness_clarity": "PASS",
+      "circularity_hidden_assumptions": "PASS",
+      "scaling_edge_cases": "PASS",
+      "citation_and_errata": "CAVEAT",
+      "empirical_or_formal_check": "PASS"
+    }
+  },
+  "acquisition": {
+    "access": "open_access",
+    "text_provenance": "git_source",
+    "preferred_source": "github_repo",
+    "sources": [
+      {
+        "kind": "github_repo",
+        "url": "https://github.com/lsernau/grh-lean",
+        "pinned_commit": "72fead102f663d5c7a407964a13dc0cf9d977207",
+        "notes": "Apache-2.0；2026-11-25 锁定快照（Lean v4.35.0），含 grh/ (~300k LOC) 与 grh-compact/ (~76k LOC, 794 modules)。"
+      },
+      {
+        "kind": "oa_pdf",
+        "url": "https://alpo.ge/remark.pdf",
+        "notes": "Levent Alpöge 2026-11-20 原始说明文档。"
+      }
+    ],
+    "copyright_note": "Apache-2.0 开源仓库；本子系统坚持严格非营利公益学术定位，遵循 MIT/Apache-2.0 兼容边界与 CONTRIBUTING.md §7，不镜像任何第三方 .lean 源码文件，仅存独立索引与审计摘要。"
+  },
+  "lifecycle": {
+    "latest_version": "commit:72fead102f663d5c7a407964a13dc0cf9d977207",
+    "versions": [
+      {
+        "version": "alpo.ge/remark.pdf",
+        "date": "2026-11-20",
+        "note": "Initial Alpöge-Claude Lean archive release (175,187 files)"
+      },
+      {
+        "version": "commit:72fead102f663d5c7a407964a13dc0cf9d977207",
+        "date": "2026-11-25",
+        "note": "Shortened Apache-2.0 lsernau/grh-lean release (grh/ & grh-compact/, 6-checker verified Nov 26)"
+      }
+    ],
+    "superseded_by": [],
+    "last_checked_at": "2026-12-04",
+    "watch_for_updates": true,
+    "update_cadence": "weekly"
+  },
+  "crawl_state": {
+    "refs_expanded": false,
+    "cited_by_watermark": "2026-12-04"
+  }
+}

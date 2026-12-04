@@ -1,0 +1,129 @@
+{
+  "schema_version": 1,
+  "id": "helfgott-2012-minor-arcs",
+  "track": "classic",
+  "resource_type": "preprint",
+  "title": "Minor arcs for Goldbach's problem",
+  "title_alt": [
+    "哥德巴赫问题的显式次弧估计"
+  ],
+  "authors": [
+    "H. A. Helfgott"
+  ],
+  "year": 2012,
+  "language": "en",
+  "venue": "arXiv:1205.5252 (v3, 2013-06-14, 79 pages; companion to ternary Goldbach proof)",
+  "identifiers": {
+    "doi": null,
+    "arxiv_base": "1205.5252",
+    "zbl": null,
+    "mr": null,
+    "openalex": null,
+    "s2": null,
+    "eudml": null,
+    "numdam": null,
+    "zenodo_concept_doi": null,
+    "aixiv_id": null,
+    "hal_id": null,
+    "isbn": null,
+    "github_repo": null
+  },
+  "taxonomy": {
+    "domains": [
+      "goldbach-ternary",
+      "circle-method",
+      "exponential-sums-dispersion",
+      "prime-distribution-explicit"
+    ],
+    "methods": [
+      "hardy-littlewood-circle",
+      "vaughan-identity",
+      "large-sieve",
+      "bilinear-type-ii"
+    ],
+    "hypotheses": [
+      "unconditional"
+    ],
+    "constants_effective": true,
+    "related_barriers": [
+      "B09-grh-pointwise-single-log-gap"
+    ],
+    "related_toolkit_modules": [
+      "VinogradovReciprocalKit",
+      "FareySobolevKit",
+      "FejerSamplingKit",
+      "OscillatoryIntegralSmoothingKit",
+      "LargeValuesRankinSieveKit"
+    ]
+  },
+  "one_line_takeaway": "三素数弱哥德巴赫猜想完全证明的核心次弧配套论文：给出全显式 Vaughan 分解与大筛法素数指数和次弧界及主弧尾部估计，全常数有效。",
+  "key_results": [
+    "Establishes fully explicit minor-arc upper bounds for prime exponential sums sum_{p <= x} e(alpha*p) and smoothed prime sums via an optimized explicit Vaughan identity and Montgomery-style large sieve.",
+    "Provides explicit major-arc tail bounds bridging to Platt's finite GRH verification, slashing the analytic threshold from Vinogradov-style >10^1300 to the computationally verifiable 10^27 regime.",
+    "Forms the explicit minor-arc engine paired with arXiv:1305.2897 (major arcs) and helfgott-2013-ternary-goldbach (arXiv:1312.7748, full assembly)."
+  ],
+  "digest_path": "docs/literature/digests/helfgott-2012-minor-arcs.md",
+  "audit": {
+    "status": "VERIFIED_SOUND",
+    "provenance_tier": "PEER_REVIEWED_CLASSIC",
+    "unrefereed": false,
+    "audited_at": "2026-12-04",
+    "auditor": "wave2-batch-b-audit (Antigravity + arXiv:1205.5252v3 primary metadata check + cross-check with helfgott-2013-ternary-goldbach & calr3/ternary-goldbach)",
+    "summary": "显式圆法次弧估计的现代经典奠基文献（v3 共 79 页，全常数有效），与主弧篇 arXiv:1305.2897 及总装篇 helfgott-2013-ternary-goldbach 共同支撑三素数弱哥猜在 n >= 10^27 处闭环，并与 8.875*10^30 素数阶梯留有 8,875 倍重叠安全余量。",
+    "caveats": [
+      "本文为次弧显式界专题配套篇；完整证明弱哥德巴赫猜想须联合 arXiv:1305.2897（主弧）与 helfgott-2013-ternary-goldbach（arXiv:1312.7748 总装），部分具体常数与平滑核在后续总装稿及专著修订中进一步收紧。",
+      "逐点次弧界可驱动三素数圆法 sup|S| * int|S|^2，但无法直接解决二元强哥猜的次弧单对数缺口（B09）。"
+    ],
+    "checklist": {
+      "quantifiers_uniformity": "PASS",
+      "log_and_boundary_terms": "PASS",
+      "sign_and_parity": "PASS",
+      "effectiveness_clarity": "PASS",
+      "circularity_hidden_assumptions": "PASS",
+      "scaling_edge_cases": "PASS",
+      "citation_and_errata": "PASS",
+      "empirical_or_formal_check": "PASS"
+    }
+  },
+  "acquisition": {
+    "access": "open_access",
+    "text_provenance": "latex_src",
+    "preferred_source": "latex_src",
+    "sources": [
+      {
+        "kind": "latex_src",
+        "url": "https://arxiv.org/e-print/1205.5252",
+        "notes": "arXiv 原生 LaTeX 源码包（1205.5252v3，2013-06-14，79 页），零 OCR 误差。"
+      },
+      {
+        "kind": "oa_pdf",
+        "url": "https://arxiv.org/pdf/1205.5252.pdf",
+        "notes": "arXiv 官方 PDF。"
+      }
+    ],
+    "copyright_note": "arXiv 开放获取文献；本仓遵循严格非营利 MIT/Apache-2.0 兼容边界，不镜像原文 PDF/TeX，仅保存官方索引与独立核查摘要。"
+  },
+  "lifecycle": {
+    "latest_version": "arXiv:1205.5252v3",
+    "versions": [
+      {
+        "version": "arXiv:1205.5252v1",
+        "date": "2012-05-23",
+        "note": "Initial minor-arc explicit bounds preprint"
+      },
+      {
+        "version": "arXiv:1205.5252v3",
+        "date": "2013-06-14",
+        "note": "79-page revised companion for complete ternary Goldbach proof"
+      }
+    ],
+    "superseded_by": [],
+    "last_checked_at": "2026-12-04",
+    "watch_for_updates": false,
+    "update_cadence": "static"
+  },
+  "crawl_state": {
+    "refs_expanded": false,
+    "cited_by_watermark": "2026-12-04"
+  }
+}
