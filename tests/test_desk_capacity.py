@@ -312,6 +312,46 @@ class CliTest(unittest.TestCase):
                     self.assertIn("decimal range", proc.stderr)
                     self.assertNotIn("Traceback", proc.stderr)
 
+    def test_budget_accepts_a_target_span_at_the_10000_digit_limit(self) -> None:
+        proc = run_cli(
+            "budget", "--density", "1", "--target", "1e-10000", "1", "--json",
+        )
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        payload = strict_json(proc.stdout)
+        self.assertEqual(payload["target_span"], "0." + "9" * 10_000)
+
+    def test_budget_rejects_a_target_span_over_the_10000_digit_limit_cleanly(self) -> None:
+        proc = run_cli(
+            "budget", "--density", "1", "--target", "1e-10001", "1", "--json",
+        )
+        self.assertNotEqual(proc.returncode, 0)
+        self.assertEqual(proc.stdout.strip(), "")
+        self.assertIn("decimal range", proc.stderr)
+        self.assertNotIn("Traceback", proc.stderr)
+
+    def test_measure_accepts_a_span_at_the_10000_digit_limit(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            cert = Path(tmp) / "Cert.lean"
+            cert.write_text("theorem foo : True := trivial\n", encoding="utf-8")
+            proc = run_cli(
+                "measure", "--cert", str(cert), "--span", "1e-10000", "1", "--json",
+            )
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        payload = strict_json(proc.stdout)
+        self.assertEqual(payload["measure"]["span"], "0." + "9" * 10_000)
+
+    def test_measure_rejects_a_span_over_the_10000_digit_limit_cleanly(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            cert = Path(tmp) / "Cert.lean"
+            cert.write_text("theorem foo : True := trivial\n", encoding="utf-8")
+            proc = run_cli(
+                "measure", "--cert", str(cert), "--span", "1e-10001", "1", "--json",
+            )
+        self.assertNotEqual(proc.returncode, 0)
+        self.assertEqual(proc.stdout.strip(), "")
+        self.assertIn("decimal range", proc.stderr)
+        self.assertNotIn("Traceback", proc.stderr)
+
     def test_budget_json(self) -> None:
         proc = run_cli("budget", "--density", "1.3748e-6", "--target", "1e12", "1e13", "--json")
         self.assertEqual(proc.returncode, 0, proc.stderr)

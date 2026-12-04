@@ -88,6 +88,7 @@ def _plain(value: Decimal) -> str:
 def _exact_span(lo: Decimal, hi: Decimal) -> Decimal:
     """Subtract without rounding, preserving the caller's context and range."""
     with localcontext() as context:
+        context.prec = min(context.prec, MAX_SPAN_PRECISION)
         context.traps[Inexact] = True
         try:
             return hi - lo
@@ -97,9 +98,7 @@ def _exact_span(lo: Decimal, hi: Decimal) -> Decimal:
             nonzero = [value for value in (lo, hi) if value]
             precision = (max(value.adjusted() for value in nonzero)
                          - min(value.as_tuple().exponent for value in nonzero) + 2)
-            if precision > MAX_SPAN_PRECISION:
-                raise InvalidOperation from None
-            context.prec = max(context.prec, precision)
+            context.prec = min(max(context.prec, precision), MAX_SPAN_PRECISION)
             return hi - lo
 
 
