@@ -421,6 +421,15 @@ class AnalyticCompactSupportTests(unittest.TestCase):
         self.assertEqual(A.scan_analytic_support(stmt), [])
         self.assertLess(time.perf_counter() - t0, 1.0)
 
+    def test_pair_check_is_bounded_on_many_occurrences(self):
+        # 3000 × 3000 pairs, none of them joint: the check stops after 16 of each.
+        import time
+        stmt = ("∀ (w : ℝ → ℝ), " + "ContDiff ℝ ⊤ w → " * 3000 +
+                "¬ HasCompactSupport w ∧ " * 3000 + "True")
+        t0 = time.perf_counter()
+        self.assertEqual(A.scan_analytic_support(stmt), [])
+        self.assertLess(time.perf_counter() - t0, 1.0)
+
 
 class RepoMappingTests(unittest.TestCase):
     def test_details_only_audit_requires_a_saved_record(self):
