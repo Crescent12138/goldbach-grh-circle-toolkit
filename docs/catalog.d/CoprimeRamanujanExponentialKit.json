@@ -1,0 +1,29 @@
+{
+  "id": "CoprimeRamanujanExponentialKit",
+  "kind": "lean",
+  "stage": "harmonic",
+  "summary": "Ramanujan 指数和 c_q(a) 的模 q 完全正交性、Möbius 反演闭式、互素条件 c_q(a)=μ(q)、关于模数 q 的积性、素数幂精确求值、一般 gcd(a,q)=d 的 Hölder 闭式公式及平方自由奇异级数单项平方乘积分解（沉淀自上游 29 次重复手证簇，Issue #175 候选包 C，L2 指数和与特征和工具）",
+  "path": "lean/GoldbachCircleToolkit/CoprimeRamanujanExponentialKit.lean",
+  "import": "GoldbachCircleToolkit.CoprimeRamanujanExponentialKit",
+  "imports": [
+    "Mathlib",
+    "GoldbachCircleToolkit.CongruenceVarianceCircleKit"
+  ],
+  "references": [
+    "lean/Examples/CoprimeRamanujanExponentialDemo.lean",
+    "docs/attribution.d/CoprimeRamanujanExponentialKit.md"
+  ],
+  "symbols": [
+    "GoldbachCircleToolkit.CoprimeRamanujan.ramanujanSum_eq_toolkit",
+    "GoldbachCircleToolkit.CoprimeRamanujan.sum_exp_mod_eq",
+    "GoldbachCircleToolkit.CoprimeRamanujan.sum_divisors_ramanujanSum",
+    "GoldbachCircleToolkit.CoprimeRamanujan.ramanujanSum_eq_sum_divisors_moebius",
+    "GoldbachCircleToolkit.CoprimeRamanujan.ramanujanSum_coprime_eq_moebius",
+    "GoldbachCircleToolkit.CoprimeRamanujan.ramanujanSum_zero_eq_totient",
+    "GoldbachCircleToolkit.CoprimeRamanujan.ramanujanSum_prime_pow",
+    "GoldbachCircleToolkit.CoprimeRamanujan.ramanujanSum_mul_coprime",
+    "GoldbachCircleToolkit.CoprimeRamanujan.ramanujanSum_holder_mul",
+    "GoldbachCircleToolkit.CoprimeRamanujan.ramanujanSum_holder",
+    "GoldbachCircleToolkit.CoprimeRamanujan.singular_series_term_sq_of_squarefree"
+  ]
+}

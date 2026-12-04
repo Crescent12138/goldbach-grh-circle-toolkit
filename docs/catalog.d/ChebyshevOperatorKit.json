@@ -1,0 +1,27 @@
+{
+  "id": "ChebyshevOperatorKit",
+  "kind": "lean",
+  "stage": "polynomial",
+  "summary": "Non-commutative Chebyshev operator stability, even-moment Gram identity, and forced Krylov residual propagation on complex Hilbert spaces.",
+  "path": "lean/GoldbachCircleToolkit/ChebyshevOperatorKit.lean",
+  "symbols": [
+    "ChebyshevOperator.abs_chebyshevT_eval_le_one",
+    "ChebyshevOperator.abs_chebyshevU_eval_le",
+    "ChebyshevOperator.chebOpT",
+    "ChebyshevOperator.chebOpU",
+    "ChebyshevOperator.compressOp",
+    "ChebyshevOperator.norm_chebOpT_sub_le",
+    "ChebyshevOperator.compressOp_chebOpT_two_mul",
+    "ChebyshevOperator.forced_recurrence_eq",
+    "ChebyshevOperator.norm_forced_recurrence_le",
+    "ChebyshevOperator.block_forced_recurrence_eq",
+    "ChebyshevOperator.norm_block_forced_recurrence_le"
+  ],
+  "import": "GoldbachCircleToolkit.ChebyshevOperatorKit",
+  "imports": [
+    "Mathlib"
+  ],
+  "references": [
+    "docs/attribution.d/ChebyshevOperatorKit.md"
+  ]
+}

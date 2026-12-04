@@ -1,0 +1,11 @@
+{
+  "id": "FAILED_ROUTE_LESSONS",
+  "kind": "document",
+  "stage": "verify",
+  "summary": "从 goldbach-frontier 失败路线台账提炼的贡献者清单：写陈述时的边界情形（Mathlib 记号、空类型、端点、量词范围、条件结果）、内核重放与形式化工程坑（内存口径、分块、繁饰爆炸、实例与证明无关性）、与本仓 Kloosterman/Linnik/GRH/奇偶 kit 相邻的受阻路线，均附台账编号",
+  "path": "docs/FAILED_ROUTE_LESSONS.md",
+  "references": [
+    "docs/attribution.d/FAILED_ROUTE_LESSONS.md",
+    "docs/JUNK_VALUES.md"
+  ]
+}

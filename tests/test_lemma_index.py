@@ -164,6 +164,13 @@ class LemmaIndexTests(unittest.TestCase):
         self.assertNotIn("y", out)
         self.assertIn('"s -- t"', out)
 
+    def test_mutual_end_keeps_the_namespace(self):
+        src = ("namespace Foo\nmutual\ndef ev : Nat → Bool\n  | 0 => true\n  | n + 1 => od n\n"
+               "def od : Nat → Bool\n  | 0 => false\n  | n + 1 => ev n\nend\n"
+               "theorem after_mutual : ev 0 = true := rfl\nend Foo\n")
+        decls, _ = L.scan_module("T", src)
+        self.assertEqual([d["name"] for d in decls], ["Foo.after_mutual"])
+
     def test_desk_profile_is_detected(self):
         self.assertEqual(self.index["profile"], "desk")
         self.assertEqual(self.index["repo_url"], L.DEFAULT_REPO_URL)

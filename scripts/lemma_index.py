@@ -73,7 +73,7 @@ DECL = re.compile(
     r"(?m)^[ \t]*(?:@\[[^\]]*\][ \t]*)*"
     r"((?:(?:private|protected|noncomputable|unsafe|nonrec|partial)[ \t]+)*)"
     r"(theorem|lemma|def|abbrev|structure|inductive|class|opaque|instance)[ \t]+([^\s:(\[{]+)")
-SCOPE = re.compile(r"(?m)^[ \t]*(?:noncomputable[ \t]+|private[ \t]+|public[ \t]+)?(namespace|section|end)\b[ \t]*([^\s-]*)")
+SCOPE = re.compile(r"(?m)^[ \t]*(?:noncomputable[ \t]+|private[ \t]+|public[ \t]+)?(namespace|section|mutual|end)\b[ \t]*([^\s-]*)")
 IMPORT = re.compile(r"(?m)^import\s+(\S+)")
 IDENT = re.compile(r"[A-Za-z_][\w'.]*[\w']|[A-Za-z_]")
 KEYWORDS = {"fun", "let", "have", "show", "from", "by", "in", "if", "then", "else", "match",
@@ -374,6 +374,8 @@ def scan_module_defs(mod, src):
                 stack.append(("ns", arg))
             elif kw == "section":
                 stack.append(("sec", arg))
+            elif kw == "mutual":  # its `end` must not close the enclosing namespace
+                stack.append(("mut", ""))
             elif kw == "end" and stack:
                 stack.pop()
             continue
@@ -473,6 +475,7 @@ def build(root, include=None, commit=None, profile=None, repo_url=None):
         return out
 
     importers = Counter(i for m in texts for i in set(imports[m]))
+    size = {m: len(t.encode()) for m, t in texts.items()}
     lean = (root / "lean").resolve()
     position = {mod: mi for mi, mod in enumerate(indexed)}
     modules, decls, defs = [], [], []
@@ -481,9 +484,9 @@ def build(root, include=None, commit=None, profile=None, repo_url=None):
         modules.append({
             "name": mod,
             "path": paths[mod].resolve().relative_to(lean.parent).as_posix(),
-            "bytes": len(texts[mod].encode()),
+            "bytes": size[mod],
             "closure_modules": len(c),
-            "closure_bytes": len(texts[mod].encode()) + sum(len(texts[x].encode()) for x in c),
+            "closure_bytes": size[mod] + sum(size[x] for x in c),
             "grh": any(x == "Main" or x.startswith("New.") for x in c) or mod.startswith(GRH_MODULES),
             "importers": importers.get(mod, 0),
             "imports": sorted({position[x] for x in imports[mod] if x in position}),

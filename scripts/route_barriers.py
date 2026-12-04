@@ -5,6 +5,9 @@ Provides two deterministic, zero-network capabilities for agents and contributor
   1. Search `docs/route_barriers_2026.json` by keyword, category, or status before claiming
      or splitting tasks so dead-end strategies (parity barrier, fixed-residue level > 1/2,
      Frey-curve reciprocity cancellation, single-log minor-arc gap) are spotted immediately.
+     The search also covers external ledgers of failed routes imported as shards under
+     `docs/route_barriers.d/` (see `scripts/import_route_ledger.py`). Their entries carry a
+     `source`, a pinned `url` and `refereed: false`; they are pointers to read, not verdicts.
   2. Numerically verify and profile the exact identities formalized in
      `GoldbachCircleToolkit.RamareParityIdentityKit` on any target even integer `N >= 4`
      (Pan Chengdong double-Moebius Part I / Region Q split, marked/unmarked binary
@@ -12,6 +15,8 @@ Provides two deterministic, zero-network capabilities for agents and contributor
 
 Usage:
   python scripts/route_barriers.py --query "Kloosterman"
+  python scripts/route_barriers.py --query "Kloosterman" --brief
+  python scripts/route_barriers.py --source goldbach-frontier --category lean --status FALSE --brief
   python scripts/route_barriers.py --status candidate-new
   python scripts/route_barriers.py --verify-identities 200
 """
@@ -25,6 +30,9 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_DB = REPO_ROOT / "docs" / "route_barriers_2026.json"
+DEFAULT_SHARDS = REPO_ROOT / "docs" / "route_barriers.d"
+TOOLKIT_SOURCE = "toolkit"
+SHARD_KIND = "external-route-ledger"
 MAX_VERIFY_N = 5000
 
 
@@ -35,18 +43,47 @@ def load_entries(db_path: Path) -> list[dict[str, object]]:
     return list(data["entries"])
 
 
+def load_shards(shard_dir: Path) -> list[dict[str, object]]:
+    """Entries of every `*.json` shard in `shard_dir`, each tagged with its source.
+
+    A shard is written by `scripts/import_route_ledger.py`. Each returned entry gets
+    `source` (the shard's source id) and `refereed` (from the shard's source block).
+    """
+    out: list[dict[str, object]] = []
+    if not shard_dir.is_dir():
+        return out
+    for path in sorted(shard_dir.glob("*.json")):
+        data = json.loads(path.read_text(encoding="utf-8"))
+        if (
+            int(data.get("schema_version", 0)) != 1
+            or data.get("kind") != SHARD_KIND
+            or not isinstance(data.get("entries"), list)
+            or not isinstance(data.get("source"), dict)
+        ):
+            raise ValueError(f"Invalid route ledger shard {path}")
+        source = data["source"]
+        source_id = str(source.get("id") or path.stem)
+        refereed = bool(source.get("refereed", False))
+        for item in data["entries"]:
+            out.append({**item, "source": source_id, "refereed": refereed})
+    return out
+
+
 def filter_entries(
     entries: list[dict[str, object]],
     query: str | None = None,
     category: str | None = None,
     status: str | None = None,
+    source: str | None = None,
 ) -> list[dict[str, object]]:
     out: list[dict[str, object]] = []
     q = query.lower().strip() if query else None
     for item in entries:
         if category and str(item.get("category", "")) != category:
             continue
-        if status and str(item.get("status", "")) != status:
+        if status and str(item.get("status", "")).lower() != status.lower():
+            continue
+        if source and str(item.get("source", TOOLKIT_SOURCE)) != source:
             continue
         if q:
             haystack = " ".join(
@@ -55,7 +92,10 @@ def filter_entries(
                     str(item.get("title", "")),
                     str(item.get("summary", "")),
                     str(item.get("quantitative_barrier", "")),
+                    str(item.get("claim", "")),
+                    str(item.get("open", "")),
                     " ".join(str(t) for t in item.get("tags", [])),
+                    " ".join(str(t) for t in item.get("terms", [])),
                     " ".join(str(s) for s in item.get("toolkit_symbols", [])),
                 ]
             ).lower()
@@ -189,14 +229,57 @@ def verify_identities(n_target: int, dilation_d: int = 3) -> dict[str, object]:
     }
 
 
+def format_brief(matched: list[dict[str, object]]) -> str:
+    lines = []
+    external = 0
+    for item in matched:
+        source = str(item.get("source", TOOLKIT_SOURCE))
+        where = str(item.get("url") or item.get("category", ""))
+        if source != TOOLKIT_SOURCE and not item.get("refereed", False):
+            external += 1
+            source += " (unrefereed)"
+        lines.append(f"{item.get('id', '')}  {item.get('status', '')}  {source}  {item.get('title', '')}  {where}")
+    lines.append(f"{len(matched)} hit(s)")
+    if external:
+        lines.append(
+            f"{external} hit(s) come from external ledgers that are not refereed: a pointer to read "
+            "before relying on a route, not a verdict on it."
+        )
+    return "\n".join(lines)
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(
         description="Search Goldbach route barriers / 2026 parity-breaking candidates or verify exact identities."
     )
     ap.add_argument("--db", type=Path, default=DEFAULT_DB, help="Path to route_barriers_2026.json")
-    ap.add_argument("--query", default=None, help="Case-insensitive substring search across title/summary/barrier/tags")
-    ap.add_argument("--category", default=None, help="Filter by category (e.g. parity-sieve, 2026-candidate, provable-target)")
-    ap.add_argument("--status", default=None, help="Filter by status (blocked, candidate-new, audited-ready, likely-provable, open-route)")
+    ap.add_argument(
+        "--shards",
+        type=Path,
+        default=DEFAULT_SHARDS,
+        help="Directory of external ledger shards to search as well (default docs/route_barriers.d)",
+    )
+    ap.add_argument(
+        "--query",
+        default=None,
+        help="Case-insensitive substring search across title/summary/barrier/claim/open/tags/terms",
+    )
+    ap.add_argument(
+        "--category",
+        default=None,
+        help="Filter by category (e.g. parity-sieve, provable-target; for ledger shards the track: exponent, k3, single-n, lean)",
+    )
+    ap.add_argument(
+        "--status",
+        default=None,
+        help="Filter by status, case-insensitive (blocked, candidate-new, ...; ledger shards: FALSE, BARRIER, UNPROVED, SUPERSEDED, LISTED)",
+    )
+    ap.add_argument(
+        "--source",
+        default=None,
+        help=f"Only entries from this source: {TOOLKIT_SOURCE} (route_barriers_2026.json) or a shard's source id",
+    )
+    ap.add_argument("--brief", action="store_true", help="One line per hit instead of JSON")
     ap.add_argument(
         "--verify-identities",
         type=int,
@@ -223,9 +306,15 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps(report, ensure_ascii=False, indent=2))
         return 0 if bool(report["ok"]) else 1
 
-    entries = load_entries(args.db.resolve())
-    matched = filter_entries(entries, query=args.query, category=args.category, status=args.status)
-    print(json.dumps(matched, ensure_ascii=False, indent=2))
+    entries = [{**item, "source": TOOLKIT_SOURCE} for item in load_entries(args.db.resolve())]
+    entries += load_shards(args.shards.resolve())
+    matched = filter_entries(
+        entries, query=args.query, category=args.category, status=args.status, source=args.source
+    )
+    if args.brief:
+        print(format_brief(matched))
+    else:
+        print(json.dumps(matched, ensure_ascii=False, indent=2))
     return 0
 
 

@@ -190,6 +190,31 @@ class CatalogCheckerTest(unittest.TestCase):
             self.assertEqual(main(["--root", str(self.root)]), 1)
         self.assertIn("[duplicate-id] ID=Kit", out.getvalue())
 
+    def test_unregistered_script_or_tooling_doc_is_flagged(self) -> None:
+        self.write("scripts/zz_unregistered.py", "print('x')\n")
+        self.write("docs/tooling/ORPHAN.md", "# orphan\n")
+        issues = check_catalog(self.root)
+        unreg = [line for line in issues if line.startswith("[unregistered-path]")]
+        self.assertEqual(len(unreg), 2)
+        self.assertTrue(any("scripts/zz_unregistered.py" in line for line in unreg))
+        self.assertTrue(any("docs/tooling/ORPHAN.md" in line for line in unreg))
+
+    def test_unknown_library_kind_is_rejected(self) -> None:
+        self.write("scripts/shared_lib.py", "X = 1\n")
+        catalog = self.load_catalog()
+        catalog["entries"].append(
+            {
+                "id": "shared_lib",
+                "kind": "library",
+                "stage": "test",
+                "summary": "shared library module",
+                "path": "scripts/shared_lib.py",
+            }
+        )
+        self.write_catalog(catalog)
+        problems = check_catalog(self.root)
+        self.assertTrue(any("[invalid-kind] ID=shared_lib" in line for line in problems))
+
 
 if __name__ == "__main__":
     unittest.main()

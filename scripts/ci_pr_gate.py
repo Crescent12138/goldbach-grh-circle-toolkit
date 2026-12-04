@@ -222,6 +222,71 @@ def classify_change_lane(rel: str, status: str) -> tuple[str, str]:
 # Gate 1: Static Security, Trojan Unicode, & Trusted Base `main_guard.py`
 # ---------------------------------------------------------------------------
 
+def _collect_tree_paths(pr_root: Path) -> list[str]:
+    """Collect repo-relative file paths from the Git tree (if present) and working tree.
+
+    Reading ``git ls-tree -r -z --name-only HEAD`` preserves exact case-sensitive
+    tree entries even when auditing on case-insensitive filesystems (Windows/macOS).
+    """
+    paths: set[str] = set()
+    git_exe = shutil.which("git")
+    if git_exe and (pr_root / ".git").exists():
+        try:
+            res = subprocess.run(
+                [git_exe, "-C", str(pr_root), "ls-tree", "-r", "-z", "--name-only", "HEAD"],
+                capture_output=True,
+                check=False,
+            )
+            if res.returncode == 0 and res.stdout:
+                for raw_entry in res.stdout.split(b"\x00"):
+                    if not raw_entry:
+                        continue
+                    rel = raw_entry.decode("utf-8", errors="replace").replace("\\", "/")
+                    if not rel.startswith((".git/", ".lake/")):
+                        paths.add(rel)
+        except OSError:
+            pass
+    for p in pr_root.rglob("*"):
+        if p.is_file():
+            rel = p.relative_to(pr_root).as_posix()
+            if not rel.startswith((".git/", ".lake/")):
+                paths.add(rel)
+    return sorted(paths)
+
+
+def find_case_collisions(rel_paths: list[str] | set[str]) -> list[tuple[str, str]]:
+    """Return sorted pairs of distinct repo-relative paths that collide on case-insensitive filesystems.
+
+    Checks every directory entry prefix (files and ancestor directories) so that:
+    - file-vs-file collisions (`a/Foo.json` vs `a/foo.json`),
+    - file-vs-directory collisions (`a/Foo` vs `a/foo/bar.md`), and
+    - directory-vs-directory casing collisions (`a/Foo/x.md` vs `a/foo/y.md`)
+    are all detected deterministically.
+    """
+    # Map folded prefix -> (exact_prefix, is_dir, representative_file_path)
+    seen: dict[str, tuple[str, bool, str]] = {}
+    collisions: set[tuple[str, str]] = set()
+    for raw in sorted(set(rel_paths)):
+        rel = raw.replace("\\", "/").strip("/")
+        if not rel:
+            continue
+        parts = rel.split("/")
+        for depth in range(1, len(parts) + 1):
+            prefix = "/".join(parts[:depth])
+            is_dir = depth < len(parts)
+            key = prefix.casefold()
+            prev = seen.get(key)
+            if prev is None:
+                seen[key] = (prefix, is_dir, rel)
+            else:
+                prev_prefix, prev_is_dir, prev_rel = prev
+                if prev_prefix != prefix or prev_is_dir != is_dir:
+                    pair = (prev_rel, rel) if prev_rel <= rel else (rel, prev_rel)
+                    if pair[0] != pair[1]:
+                        collisions.add(pair)
+    return sorted(collisions)
+
+
 def run_gate1_static_security(
     base_root: Path,
     pr_root: Path,
@@ -280,6 +345,14 @@ def run_gate1_static_security(
                 problems.append(
                     f"[LEAN_METAPROGRAMMING] {rel}:{line_no} uses forbidden elaborator/macro syntax {tok!r}"
                 )
+
+    # Check for case-insensitive path collisions using Git tree + working-tree paths
+    # (prevents Windows/macOS checkout overwrites for file/file, file/dir, and dir/dir).
+    tree_paths = _collect_tree_paths(pr_root)
+    for first, second in find_case_collisions(tree_paths):
+        problems.append(
+            f"[CASE_COLLISION] {first!r} and {second!r} collide on case-insensitive filesystems (Windows/macOS)"
+        )
 
     return {
         "gate": "G1_STATIC_SECURITY",
@@ -596,6 +669,74 @@ def detect_structural_tautology(stmt: str, audit_mod: Any, lemma_mod: Any) -> st
     return None
 
 
+_SCOPE_SCAN_RE = re.compile(
+    r"(?m)^[ \t]*(?:noncomputable[ \t]+|private[ \t]+|public[ \t]+)?(namespace|section|mutual|end)\b(?:[ \t]+([^\s-]+))?"
+)
+_DECL_SCAN_RE = re.compile(
+    r"(?m)^[ \t]*((?:@\[[^\]]*\]\s*|(?:private|protected|noncomputable|unsafe|nonrec|partial|scoped|local)\b\s*)*)"
+    r"\b(theorem|lemma|def|abbrev|structure|inductive|class|opaque|instance)[ \t]+([^\s:(\[{]+)"
+)
+_ATTR_STRIP_RE = re.compile(r"@\[[^\]]*\]")
+_PRIVATE_MOD_RE = re.compile(r"\bprivate\b")
+
+
+def scan_public_decl_names(raw_src: str, lemma_mod: Any) -> list[tuple[str, int]]:
+    """Return `[(qualified_name, line_no)]` for every non-private kernel declaration (`def`,
+    `abbrev`, `theorem`, `lemma`, `structure`, `inductive`, `class`, `opaque`) in `raw_src`.
+
+    Tracks `namespace A.B`, `section [A.B]`, `mutual`, bare `end` (which closes only unnamed
+    `section` / `mutual` blocks and never pops enclosing `namespace` segments), and named
+    `end A.B` segments accurately. Note that `protected def bar` inside `namespace Foo` still
+    elaborates to kernel constant `Foo.bar`, so it is intentionally included in collision checks.
+    """
+    clean = lemma_mod.blank_comments(raw_src)
+    events: list[tuple[Any, ...]] = [
+        (m.start(), "scope", m.group(1), m.group(2) or "")
+        for m in _SCOPE_SCAN_RE.finditer(clean)
+    ]
+    events += [(m.start(), "decl", m) for m in _DECL_SCAN_RE.finditer(clean)]
+    events.sort(key=lambda e: e[0])
+    stack: list[tuple[str, str]] = []
+    out: list[tuple[str, int]] = []
+    line_starts = [0] + [i + 1 for i, c in enumerate(clean) if c == "\n"]
+
+    for ev in events:
+        if ev[1] == "scope":
+            kw, arg = ev[2], ev[3]
+            if kw == "namespace" and arg:
+                for seg in arg.split("."):
+                    stack.append(("ns", seg))
+            elif kw == "section":
+                if arg:
+                    for seg in arg.split("."):
+                        stack.append(("sec", seg))
+                else:
+                    stack.append(("sec", ""))
+            elif kw == "mutual":
+                stack.append(("mutual", ""))
+            elif kw == "end":
+                if not arg:
+                    if stack and stack[-1][0] in ("sec", "mutual") and stack[-1][1] == "":
+                        stack.pop()
+                else:
+                    for seg in reversed(arg.split(".")):
+                        if stack and stack[-1][1] == seg:
+                            stack.pop()
+            continue
+        m = ev[2]
+        mods, kind, name = m.group(1), m.group(2), m.group(3)
+        mods_no_attrs = _ATTR_STRIP_RE.sub(" ", mods)
+        if _PRIVATE_MOD_RE.search(mods_no_attrs) or kind == "instance":
+            continue
+        if name.startswith("_root_."):
+            full = name[len("_root_."):]
+        else:
+            full = ".".join([a for k, a in stack if k == "ns"] + [name])
+        line_no = 1 + sum(1 for ls in line_starts[1:] if ls <= m.start())
+        out.append((full, line_no))
+    return out
+
+
 def _load_all_catalog_paths(root: Path) -> set[str]:
     paths: set[str] = set()
     mono = root / "docs" / "tool_catalog.json"
@@ -645,7 +786,15 @@ def run_gate4_math_quality_and_dedup(
         )
         and c["path"].endswith(".lean")
     ]
-    if not changed_kits:
+    changed_examples = [
+        c for c in changes
+        if c["status"] in ("A", "M")
+        and (
+            c["path"] == "lean/Examples.lean"
+            or (c["path"].startswith("lean/Examples/") and c["path"].endswith(".lean"))
+        )
+    ]
+    if not changed_kits and not changed_examples:
         return {
             "gate": "G4_MATH_QUALITY_AND_DEDUP",
             "status": "PASS",
@@ -660,6 +809,51 @@ def run_gate4_math_quality_and_dedup(
     warnings: list[str] = []
     near_duplicates: list[dict[str, Any]] = []
     substance_metrics: dict[str, Any] = {}
+
+    # Cross-module exported declaration collision check (#162): index all non-private
+    # declarations across `GoldbachCircleToolkit/*.lean`, `TwistedPrimeSumGRH/*.lean`,
+    # `Examples.lean`, and `Examples/*.lean` in `pr_root`, checking changed files against
+    # both unchanged files and other files changed in the same PR.
+    changed_collision_items = changed_kits + changed_examples
+    changed_collision_set = {c["path"] for c in changed_collision_items}
+    all_collision_files: list[Path] = []
+    for sub in ("lean/GoldbachCircleToolkit", "lean/TwistedPrimeSumGRH", "lean/Examples"):
+        sdir = pr_root / sub
+        if sdir.is_dir():
+            all_collision_files.extend(sorted(sdir.glob("*.lean")))
+    if (pr_root / "lean" / "Examples.lean").is_file():
+        all_collision_files.append(pr_root / "lean" / "Examples.lean")
+
+    existing_decl_owners: dict[str, tuple[str, int]] = {}
+    for lf in all_collision_files:
+        rel_lf = lf.relative_to(pr_root).as_posix()
+        if rel_lf in changed_collision_set:
+            continue
+        for qname, lno in scan_public_decl_names(lf.read_text(encoding="utf-8", errors="replace"), L):
+            existing_decl_owners.setdefault(qname, (rel_lf, lno))
+
+    for item in changed_collision_items:
+        rel_c = item["path"]
+        raw_c = (pr_root / rel_c).read_text(encoding="utf-8", errors="replace")
+        for qname, lno in scan_public_decl_names(raw_c, L):
+            if qname in existing_decl_owners and existing_decl_owners[qname][0] != rel_c:
+                prev_rel, prev_lno = existing_decl_owners[qname]
+                problems.append(
+                    f"[CROSS_MODULE_NAME_COLLISION] {rel_c}:{lno} declares `{qname}`, colliding with {prev_rel}:{prev_lno} (#162)"
+                )
+            else:
+                existing_decl_owners[qname] = (rel_c, lno)
+
+    if not changed_kits:
+        return {
+            "gate": "G4_MATH_QUALITY_AND_DEDUP",
+            "status": "PASS" if not problems else "FAIL",
+            "checked_modules": len(changed_examples),
+            "problems": problems,
+            "warnings": warnings,
+            "near_duplicates": near_duplicates,
+            "substance_metrics": substance_metrics,
+        }
 
     # 1. Index existing public theorems in `base_root` (excluding modules modified in this PR
     #    when comparing cross-module duplicates, while retaining base declarations of other modules).

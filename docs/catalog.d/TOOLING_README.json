@@ -1,0 +1,10 @@
+{
+  "id": "TOOLING_README",
+  "kind": "document",
+  "stage": "orient",
+  "summary": "本仓基建脚本清单、工具目录调用入口与本地复核总索引",
+  "path": "docs/tooling/README.md",
+  "references": [
+    "docs/tool_catalog.json"
+  ]
+}

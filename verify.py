@@ -22,7 +22,12 @@ import sys
 import tempfile
 from pathlib import Path
 
-ALLOWED_AXIOMS = {"propext", "Classical.choice", "Quot.sound"}
+# Shared Tier-1 pure-Mathlib axiom allowlist (zero GRH or external axioms).
+# Tier-2 modules under `lean/TwistedPrimeSumGRH/` depend on the upstream GRH closure
+# (`New.grh`) and are audited separately via `scripts/verify_full_mathlib.py` +
+# `scripts/check_guards.py` against an upstream `goldbach-proofs` checkout.
+STANDARD_MATHLIB_AXIOMS = {"propext", "Classical.choice", "Quot.sound"}
+ALLOWED_AXIOMS = STANDARD_MATHLIB_AXIOMS
 
 # Lean meta program run after the build. It enumerates every constant of the modules named in
 # the comma-separated AUDIT_MODULES environment variable and prints one "AXIOMS" line per
@@ -152,6 +157,11 @@ def main() -> int:
     ap.add_argument("--lake", type=Path, default=None, help="Optional explicit path to lake executable")
     ap.add_argument("--lean", type=Path, default=None, help="Optional explicit path to lean executable")
     ap.add_argument("--elan-home", type=Path, default=Path(os.environ["ELAN_HOME"]) if "ELAN_HOME" in os.environ else None)
+    ap.add_argument(
+        "--coexistence-check",
+        action="store_true",
+        help="Run an extra standalone simultaneous-import probe across all discovered modules before `_AxiomAudit.lean` (#162; omitted by default to avoid a second multi-module import pass)",
+    )
     args = ap.parse_args()
 
     project_dir = args.project.resolve()
@@ -161,6 +171,13 @@ def main() -> int:
 
     lean_root = here / "lean"
     mods = discover_ordered_modules(lean_root)
+    tier2_dir = lean_root / "TwistedPrimeSumGRH"
+    tier2_files = sorted(tier2_dir.glob("*.lean")) if tier2_dir.is_dir() else []
+    print(
+        f"[scope] Discovered {len(mods)} Tier-1 pure-Mathlib module(s); "
+        f"skipped {len(tier2_files)} Tier-2 GRH-dependent file(s) under lean/TwistedPrimeSumGRH/ "
+        "(audit Tier-2 via scripts/verify_full_mathlib.py against upstream goldbach-proofs)."
+    )
     for _, src in mods:
         raw = src.read_bytes()
         if b"\r" in raw:
@@ -191,6 +208,7 @@ def main() -> int:
 
         for mod_name, src in mods:
             out_olean = build_dir.joinpath(*mod_name.split(".")).with_suffix(".olean")
+            out_olean.parent.mkdir(parents=True, exist_ok=True)
             print(f"[build] {mod_name} ...")
             res = subprocess.run(
                 [lean_exe, "-R", str(lean_root), "-o", str(out_olean), str(src)],
@@ -206,6 +224,30 @@ def main() -> int:
             if res.returncode != 0:
                 print(f"FAILED building {mod_name} (exit {res.returncode})", file=sys.stderr)
                 return res.returncode
+
+        # Optional standalone kernel-level cross-module coexistence probe (#162):
+        # imports all discovered modules (including `lean/Examples/*.lean`) together
+        # without `import Lean`. Gated behind `--coexistence-check` to avoid adding
+        # a second multi-Mathlib peak RSS step by default on <12 GiB hosts.
+        if args.coexistence_check and mods:
+            coexist_src = build_dir / "_AllToolkitCoexistence.lean"
+            coexist_imports = [f"import {mod_name}" for mod_name, _ in mods]
+            coexist_src.write_bytes(("\n".join(coexist_imports) + "\n").encode("utf-8"))
+            print(f"[coexistence] Importing all {len(coexist_imports)} discovered modules simultaneously ...")
+            co_res = subprocess.run(
+                [lean_exe, "-R", str(build_dir), str(coexist_src)],
+                cwd=project_dir,
+                env=env,
+                capture_output=True,
+                text=True,
+            )
+            if co_res.returncode != 0:
+                if co_res.stdout:
+                    print(co_res.stdout, end="")
+                if co_res.stderr:
+                    print(co_res.stderr, end="", file=sys.stderr)
+                print("FAILED cross-module coexistence check (#162)", file=sys.stderr)
+                return co_res.returncode
 
         audit_src = build_dir / "_AxiomAudit.lean"
         audit_lines = [f"import {mod_name}" for mod_name, _ in mods] + [""] + [AUDIT_PROGRAM]
