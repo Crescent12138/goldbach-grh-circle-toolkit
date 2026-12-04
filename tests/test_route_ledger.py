@@ -241,6 +241,20 @@ TAGS_FIXTURE = """# Tags on several bullets
 - track: exponent | status: FALSE | claim: Three.
 - tags: parity, Chowla
 - open: follow up | tags: parity
+
+### F-EXP-104 · Tags on the track line <a id="f-exp-104"></a>
+
+- track: exponent | status: FALSE | tags: fixture-marker
+- open: follow up
+
+### F-EXP-105 · Tags after the claim <a id="f-exp-105"></a>
+
+- track: exponent | status: BARRIER | claim: Five, with | inside. | tags: tail-marker, sieve
+- scope: example | tags: sieve, divisors
+
+### F-EXP-106 · Short layout with tags <a id="f-exp-106"></a>
+
+- track: exponent · status: UNPROVED | tags: short-marker
 """
 
 
@@ -256,7 +270,22 @@ class ReviewRegressionTests(unittest.TestCase):
         opens = {e["id"]: e["open"] for e in shard["entries"]}
         self.assertEqual(opens["F-EXP-101"], "follow up")
         hits = R.filter_entries(shard["entries"], query="divisors")
-        self.assertEqual([h["id"] for h in hits], ["F-EXP-101", "F-EXP-102"])
+        self.assertEqual([h["id"] for h in hits], ["F-EXP-101", "F-EXP-102", "F-EXP-105"])
+
+    def test_tags_on_the_track_line_are_kept(self) -> None:
+        shard, _ = L.build_shard(TAGS_FIXTURE, SOURCE)
+        by_id = {e["id"]: e for e in shard["entries"]}
+        self.assertEqual(by_id["F-EXP-104"]["tags"], ["fixture-marker"])
+        self.assertEqual(by_id["F-EXP-104"]["status"], "FALSE")
+        self.assertEqual(by_id["F-EXP-104"]["open"], "follow up")
+        self.assertEqual(by_id["F-EXP-105"]["tags"], ["tail-marker", "sieve", "divisors"])
+        self.assertEqual(by_id["F-EXP-105"]["claim"], "Five, with | inside.")
+        self.assertEqual(by_id["F-EXP-106"]["tags"], ["short-marker"])
+        self.assertEqual(by_id["F-EXP-106"]["status"], "UNPROVED")
+        for marker, rid in (("fixture-marker", "F-EXP-104"), ("tail-marker", "F-EXP-105"),
+                            ("short-marker", "F-EXP-106")):
+            hits = R.filter_entries(shard["entries"], query=marker)
+            self.assertEqual([h["id"] for h in hits], [rid], marker)
 
     def test_digest_is_of_the_file_bytes(self) -> None:
         lf = FIXTURE.encode("utf-8")

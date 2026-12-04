@@ -24,7 +24,7 @@ The query is a case-insensitive substring of the ID, name, claim, the ledger's "
 
 ## What a shard keeps, and what it leaves out
 
-Each record keeps the route's ID, name, track, status (with `status_note` when the ledger's status had extra words), the evidence label of its refutation (`proved`, `checked by …`, `open`, …), the claim, the ledger's "open" line, tags (from every bullet of the entry that carries them), `terms`, section and a permalink pinned to the source commit. Entries that an addendum only names, with no text in the public file, appear with status `LISTED`.
+Each record keeps the route's ID, name, track, status (with `status_note` when the ledger's status had extra words), the evidence label of its refutation (`proved`, `checked by …`, `open`, …), the claim, the ledger's "open" line, tags (from every bullet of the entry that carries them, the track line included), `terms`, section and a permalink pinned to the source commit. Entries that an addendum only names, with no text in the public file, appear with status `LISTED`.
 
 The refutation prose and its citations stay in the source ledger: follow `url`. This keeps the shard a pointer rather than a second copy that drifts, and avoids presenting citations nobody here can check as toolkit knowledge.
 

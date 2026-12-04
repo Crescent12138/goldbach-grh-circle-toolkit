@@ -216,7 +216,11 @@ def parse_ledger(text: str) -> dict[str, object]:
                 current["status"] = status
                 if note:
                     current["status_note"] = note
-                current["claim"] = clean(first.get("claim", ""))
+                # Tags before the claim arrive as their own field; tags after it end
+                # the claim text, which runs to the end of the line.
+                claim, claim_tags = _split_tags(first.get("claim", ""))
+                current["claim"] = clean(claim)
+                _merge_tags(current, _tag_list(first.get("tags", "")) + claim_tags)
             elif key == "open":
                 body, tags = _split_tags(value)
                 current["open"] = clean(body)
