@@ -1,0 +1,129 @@
+{
+  "schema_version": 1,
+  "id": "lin-2026-sharp-mobius-boxes-grh",
+  "track": "frontier",
+  "resource_type": "preprint",
+  "title": "Sharp Möbius Boxes and Localized Rough-Prime Parity under GRH",
+  "title_alt": [
+    "Dirichlet GRH 下的尖锐方盒与粗糙反射奇偶"
+  ],
+  "authors": [
+    "KenRui Lin"
+  ],
+  "year": 2026,
+  "language": "en",
+  "venue": "Zenodo record 24645305 (companion frozen Lean snapshot 827caf6a in longinuslkr-collab/farey-goldbach-grh)",
+  "identifiers": {
+    "doi": "10.5281/zenodo.24645305",
+    "arxiv_base": null,
+    "zbl": null,
+    "mr": null,
+    "openalex": null,
+    "s2": null,
+    "eudml": null,
+    "numdam": null,
+    "zenodo_concept_doi": "10.5281/zenodo.24645304",
+    "aixiv_id": null,
+    "hal_id": null,
+    "isbn": null,
+    "github_repo": null
+  },
+  "taxonomy": {
+    "domains": [
+      "parity-barrier",
+      "sieve-theory",
+      "zero-density-grh",
+      "exponential-sums-dispersion",
+      "formalization-lean4"
+    ],
+    "methods": [
+      "bilinear-type-ii",
+      "farey-sobolev",
+      "weighted-dilation-graph",
+      "lean4-formalization"
+    ],
+    "hypotheses": [
+      "grh"
+    ],
+    "constants_effective": false,
+    "related_barriers": [
+      "B05-pan-double-moebius-region-Q",
+      "B06-marked-unmarked-cancellation",
+      "B09-grh-pointwise-single-log-gap",
+      "P04-fixed-N-moebius-and-reflected-chowla"
+    ],
+    "related_toolkit_modules": [
+      "RamareParityIdentityKit",
+      "ResidueCrossMomentKit",
+      "CenteredBilinearReflectionKit",
+      "TriangularMobiusCancellationKit",
+      "FareySobolevKit"
+    ]
+  },
+  "one_line_takeaway": "【仅限局部有限代数/对角化引理复用】Zenodo 未评审 GRH 姊妹预印本：冻结提交 827caf6a 的 Lean 4.36.0 证书仅证毕指数分段、有限 Parseval、非单位类消零与无条件共享余因子对角化（含两则反例），主体 Theorems 1-4 的 GRH 解析估计未经评审且未由 Lean 证明。",
+  "key_results": [
+    "Verified reusable finite layer (frozen commit 827caf6a, lean/FareyGoldbach/MidscaleLocalizedParity.lean, 1894 lines, 107 public + 15 private theorems, 0 sorry, 0 custom axiom): unconditional shared-cofactor diagonalization criterion (r_eff = r/gcd(r,q), min(3Y, H/q) < r_eff => A_1 = A_2 and x_1 = x_2), finite diagonal-square identity, two explicit sharpness counterexamples, exact piecewise box exponents b(gamma) and ell(gamma), and non-unit residue class prime/Mobius vanishing.",
+    "Unrefereed analytic claims (NOT verified as proved theorems here): GRH sharp Mobius box Fourier norm ||F_U_hat||_inf << X^{b(gamma)+eps}, ternary rough-prime parity with Dickman main terms past exp(sqrt(log N)), short-window binary rough parity for H/(log X)^6 -> inf, and localized interval+residue reflected correlations depending on unrefereed Paper 4 (Zenodo 24635814) spectral/inverse-L inputs."
+  ],
+  "digest_path": "docs/literature/digests/lin-2026-sharp-mobius-boxes-grh.md",
+  "audit": {
+    "status": "PARTIAL_TOOL_ONLY",
+    "provenance_tier": "HIGH_RISK_PREPRINT_OR_AI",
+    "unrefereed": true,
+    "audited_at": "2026-12-04",
+    "auditor": "wave4-batch-b-audit (Antigravity + Zenodo API 24645305 + GitHub API longinuslkr-collab/farey-goldbach-grh@827caf6a inspection + Python check of box exponents, finite Fourier probe, & Theorem 5 counterexamples)",
+    "summary": "严格延续姊妹篇 lin-2026-reflected-binary-chowla 的 PARTIAL_TOOL_ONLY 准入裁决：经源码级审查冻结提交 827caf6a 的 MidscaleLocalizedParity.lean（1894 行、0 sorry、0 自定义公理），确认其仅形式化有限代数/指数规划/共享余因子对角化（定理 5）与条件总装，而论文核心 Theorems 1-4 的 GRH 解析与谱估计均沿用未评审 Paper 4 输入且未在 Lean 中证毕，严禁当作已证解析定理调用。",
+    "caveats": [
+      "Zenodo 未评审高风险预印本（HIGH_RISK_PREPRINT_OR_AI）：Theorems 1-4 的 GRH 尖锐方盒 Fourier 界、三元/二元粗糙奇偶与局部化关联估计严重依赖同作者未评审 Paper 4（Zenodo 24635814）的逆 L 函数与谱历史算子 Proposition history，未经独立同行审稿，不可作为已证解析定理引用。",
+      "Lean 证书精确覆盖边界：MidscaleLocalizedParity.lean 模块头文档明确承认「凡消耗解析估计的不等式均将该估计作为有限数据上的显式前提」；本次仅通过 GitHub API 审查了源码与 RouteJ5Audit.lean，未在本地克隆编译验证，实际参考重写有限引理前须自行在 Lean 4.36.0 独立复现。",
+      "仓库分支漂移与去重规则：MidscaleLocalizedParity.lean 仅存在于冻结提交 827caf6a6b130c1376203894da7a84c50a0ab822，在默认分支 main (2734c47d) 上返回 404 不存在！且按全库唯一标识防重规范，github_repo 归属姊妹条目 lin-2026-reflected-binary-chowla，本条目 identifiers.github_repo 置 null，仅于 acquisition.sources 锁定 40 位 SHA。"
+    ],
+    "checklist": {
+      "quantifiers_uniformity": "CAVEAT",
+      "log_and_boundary_terms": "CAVEAT",
+      "sign_and_parity": "CAVEAT",
+      "effectiveness_clarity": "CAVEAT",
+      "circularity_hidden_assumptions": "PASS",
+      "scaling_edge_cases": "PASS",
+      "citation_and_errata": "CAVEAT",
+      "empirical_or_formal_check": "CAVEAT"
+    }
+  },
+  "acquisition": {
+    "access": "open_access",
+    "text_provenance": "born_digital",
+    "preferred_source": "zenodo_pdf",
+    "sources": [
+      {
+        "kind": "zenodo_pdf",
+        "url": "https://zenodo.org/records/24645305/files/MidscaleSharpBox_LocalizedRoughParity_GRH.pdf?download=1",
+        "notes": "Zenodo 记录 24645305（CC-BY-4.0，Concept DOI 10.5281/zenodo.24645304，309 KB）。"
+      },
+      {
+        "kind": "github_repo",
+        "url": "https://github.com/longinuslkr-collab/farey-goldbach-grh",
+        "pinned_commit": "827caf6a6b130c1376203894da7a84c50a0ab822",
+        "notes": "Paper 5 冻结提交 827caf6a（Lean v4.36.0，含 MidscaleLocalizedParity.lean 与 RouteJ5Audit.lean；注意 main 分支 2734c47d 不含此文件；仓库 LICENSE 为 Apache-2.0 文本但 GitHub SPDX 识别为 NOASSERTION）。"
+      }
+    ],
+    "copyright_note": "Zenodo 记录采用 CC-BY-4.0，配套 GitHub 仓 LICENSE 为 Apache-2.0 文本；遵循本仓 CONTRIBUTING.md 红线，绝不拷贝第三方 PDF 或 Lean 源码，仅保留独立审校与范围边界摘要。"
+  },
+  "lifecycle": {
+    "latest_version": "zenodo:24645305",
+    "versions": [
+      {
+        "version": "zenodo:24645305",
+        "date": "2026-11-29",
+        "note": "Paper 5 on Zenodo (Concept DOI 10.5281/zenodo.24645304) with frozen Lean snapshot 827caf6a"
+      }
+    ],
+    "superseded_by": [],
+    "last_checked_at": "2026-12-04",
+    "watch_for_updates": true,
+    "update_cadence": "weekly"
+  },
+  "crawl_state": {
+    "refs_expanded": false,
+    "cited_by_watermark": "2026-12-04"
+  }
+}

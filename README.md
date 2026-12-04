@@ -22,6 +22,7 @@ Agent 程序入口见[工具目录](docs/tool_catalog.json)与[调用和交接�
 - **[Chebyshev 零点和的批量核验](./research_handoff/chebyshev-certificates/README.md)**：从 Mertens 低段实验提取的带状 Dirichlet 和、打包卷积和连续网格误差引理，附真实零点样本复跑命令和 `0.94` 单侧界的接续条件。
 - 🌀 **[GRH 扭曲素数和模块 (`lean/TwistedPrimeSumGRH/`)](./docs/TWISTED_PRIME_SUMS.md)**（社区 PR `#3` `@JasperHuwww`，配套 Agent Skill [`skills/twisted-prime-sums/SKILL.md`](./skills/twisted-prime-sums/SKILL.md)）：在 GRH 假设 `TwistedGRH.GRHH`（同构于 `DirichletLNonvanishingRightOfHalf`）下给出扭曲特征和、剩余类和与有理点 $a/q$ 附近 `N^ε` 界（依赖上游 2-模块闭包 `GmSmoothedExplicitFormula`，25/25 公开声明实测通过 `#print axioms` 与 `local_check_proof`）。
 - 🧪 **[平台任务尝试记录 (`docs/attempts/`)](./docs/attempts/README.md)**：领取过的 `goldbach-proofs` 任务的命题原文、已有弹药、尝试路径、定量负结果与可编译的归约接口（首篇：Type-II 矩阵格点 `(1,1)`，`Jdeep = Rmain − Warc` 已形式化）。
+- 🏛️ **[哥德巴赫精华文献与前沿工具知识库 (`docs/literature/`)](./docs/literature/README.md)**（[Agent 检索与维护指南](./docs/tooling/LITERATURE_LIBRARY_GUIDE.md)）：收录经典论文/专著与 arXiv/Zenodo/GitHub 前沿预印本及 Lean 4 工具仓，按 **L1 索引 → L2 结构化摘要与强制 8 项纸笔核查单 → L3 按需拉取官方源**渐进式检索，附 [`docs/literature/checks/`](./docs/literature/checks/README.md) 可复跑 Python 验算脚本与错误/撤稿隔离台账（`rejected.d/`，严格非营利、原创内容 MIT/Apache-2.0 兼容，不存版权原文）。在仓库根运行 `python scripts/lit_index.py --stats` 查看动态统计，或 `python scripts/lit_index.py --barrier B09-grh-pointwise-single-log-gap --brief` 按障碍/主题离线定位文献。
 
 ### 本仓纯 Mathlib 模块功能分组（全量 `verify.py` 通过，全部模块 `local_check_proof` 洁净；动态列表以 `lean/GoldbachCircleToolkit/` 与 `docs/tool_catalog.json` 为准）
 
@@ -299,6 +300,7 @@ Agent 程序入口见[工具目录](docs/tool_catalog.json)与[调用和交接�
 | [`scripts/lemma_index.py`](./scripts/lemma_index.py) & [`docs/LEMMA_INDEX.md`](./docs/LEMMA_INDEX.md) | 独立原创（`@JasperHuwww`） | 可导入引理索引：为 goldbach-proofs 主线上 `Conjectures.*` 与 `Main`/`New.*` 的全部公开定理（32893cc96 时 6830 个模块、120525 条）建索引，按常量、文本或名称检索，标注种类（定理/证伪/拆题前提/空真）、RH/GRH 假设、有限区间、导入需回放的源码量与是否进入 GRH 通道、被引用数，并列出同一陈述的全部副本与最常被私有重证的引理。 |
 | [`scripts/assemble_module.py`](./scripts/assemble_module.py) | 独立原创 | 将本地分层开发的多个 `.lean` 模块剥离中间 `import` 合并为严格 LF 单文件，并可选核对目标命题 SHA-256。 |
 | [`scripts/scan_open_gaps.py`](./scripts/scan_open_gaps.py) | 独立原创（读取上游 `gaps.json` 格式） | 列出 catalogue 已登记但本地 checkout 缺失的源文件，并计算任意社区模块的传递 `Conjectures.*` 依赖闭包大小；只报文件缺失，不判断平台任务是否仍开放。 |
+| [`docs/literature/`](./docs/literature/README.md)、[`docs/tooling/LITERATURE_LIBRARY_GUIDE.md`](./docs/tooling/LITERATURE_LIBRARY_GUIDE.md) & [`scripts/lit_*.py`](./scripts/lit_index.py) | 独立原创（非营利学术知识库，原创脚本/摘要 MIT，兼容本仓 Apache-2.0，详见 [`docs/attribution.d/LiteratureKnowledgeBase.md`](./docs/attribution.d/LiteratureKnowledgeBase.md)） | 双轨精华文献与前沿数学工具知识库及离线 Python 3.10+ 标准库 CLI：[`lit_index.py`](./scripts/lit_index.py)（L1/L2 离线检索与 `--stats`）、[`check_literature.py`](./scripts/check_literature.py)（8 项纸笔核查门禁与跨池防重）、[`lit_dedup.py`](./scripts/lit_dedup.py)（多标识符/版本/检索账本去重）与 [`lit_fetch.py`](./scripts/lit_fetch.py)（L3 按需拉取官方源至 `.cache/`）；配套 [`docs/literature/checks/`](./docs/literature/checks/README.md) 可复跑验算脚本与零冲突按轮次状态分片。 |
 
 ---
 
