@@ -120,7 +120,14 @@ def measure(cert: Path, lo: Decimal, hi: Decimal, records: int | None) -> dict:
         raise SystemExit("--records must be positive")
     if records is None:
         records = count_records(text)
-    density = Decimal(size) / span
+    try:
+        density = Decimal(size) / span
+    except DecimalException:
+        raise SystemExit("bytes per unit span overflows the supported decimal range; "
+                         "use a larger --span") from None
+    if density == 0:
+        raise SystemExit("bytes per unit span underflows the supported decimal range; "
+                         "use a smaller --span")
     result = {
         "cert": cert.name,
         "bytes": size,
@@ -133,8 +140,14 @@ def measure(cert: Path, lo: Decimal, hi: Decimal, records: int | None) -> dict:
                                   under_hint="use a smaller --span"),
     }
     if records:
-        per_record = Decimal(size) / records
-        span_record = span / records
+        try:
+            per_record = Decimal(size) / records
+            span_record = span / records
+        except DecimalException:
+            raise SystemExit("record statistics are outside the supported decimal range") from None
+        if per_record == 0 or span_record == 0:
+            raise SystemExit("record statistics underflow the supported decimal range; "
+                             "use a smaller --records")
         result["bytes_per_record"] = _finite(float(per_record), "bytes per record",
                                              per_record,
                                              over_hint="use a smaller --records",
@@ -153,16 +166,23 @@ def budget(density: Decimal, lo: Decimal | None = None,
     if density <= 0:
         raise SystemExit("--density must be positive")
     need_over = hints.get("need_over", "use a smaller --density or a shorter --target")
+    density_out = _finite(float(density), "density", density,
+                          over_hint=hints.get("density_over", "use a smaller --density"),
+                          under_hint=hints.get("density_under", "use a larger --density"))
+    try:
+        max_span = Decimal(CAP_BYTES) / density
+    except DecimalException:
+        raise SystemExit("max span overflows the supported decimal range; "
+                         "use a larger --density") from None
+    if max_span == 0:
+        raise SystemExit("max span underflows the supported decimal range; "
+                         "use a larger --density")
     result = {
-        "density_bytes_per_span": _finite(float(density), "density", density,
-                                          over_hint=hints.get("density_over",
-                                                              "use a smaller --density"),
-                                          under_hint=hints.get("density_under",
-                                                               "use a larger --density")),
+        "density_bytes_per_span": density_out,
         "cap_bytes": CAP_BYTES,
         "cap_mib": CAP_BYTES / MIB,
         # Longest span a single capped file can carry at this density.
-        "max_span": _plain(Decimal(CAP_BYTES) / density),
+        "max_span": _plain(max_span),
     }
     if lo is None or hi is None:
         return result
@@ -176,6 +196,9 @@ def budget(density: Decimal, lo: Decimal | None = None,
         need = density * span
     except DecimalException:
         raise SystemExit("the target span is too large to compute exactly") from None
+    if need == 0:
+        raise SystemExit("required bytes underflow the supported decimal range; "
+                         "use a larger --density or a longer --target")
     result.update({
         "target_lo": _plain(lo),
         "target_hi": _plain(hi),

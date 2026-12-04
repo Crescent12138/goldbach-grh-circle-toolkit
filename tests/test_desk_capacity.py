@@ -190,6 +190,13 @@ class MeasureTest(unittest.TestCase):
         with self.assertRaises(SystemExit):
             desk_capacity.measure(cert, Decimal("0"), Decimal("1e999999999999999999"), None)
 
+    def test_rejects_a_density_division_beyond_the_decimal_range(self) -> None:
+        # hi - lo is a valid positive Decimal (1e-999999), but bytes / span
+        # exceeds the default Decimal exponent range before any float work.
+        cert = self.write("Cert.lean", "theorem sU1 : Holds 1 2 3\n")
+        with self.assertRaises(SystemExit):
+            desk_capacity.measure(cert, Decimal("0"), Decimal("1e-999999"), None)
+
 
 class BudgetTest(unittest.TestCase):
     """The budget formula is pinned to the leanest measured certificate."""
@@ -236,6 +243,12 @@ class BudgetTest(unittest.TestCase):
         # hi - lo overflows the Decimal context before any float conversion.
         with self.assertRaises(SystemExit):
             desk_capacity.budget(Decimal("1e-6"), Decimal("0"), Decimal("1e999999999999999999"))
+
+    def test_rejects_a_required_size_that_underflows_decimal(self) -> None:
+        # 5e-324 * 1e-999999 rounds to zero; reporting zero bytes next to a
+        # positive density and span would be self-contradictory.
+        with self.assertRaises(SystemExit):
+            desk_capacity.budget(Decimal("5e-324"), Decimal("0"), Decimal("1e-999999"))
 
 
 class CliTest(unittest.TestCase):
@@ -321,6 +334,17 @@ class CliTest(unittest.TestCase):
         self.assertIn("underflow", proc.stderr)
         self.assertNotIn("Traceback", proc.stderr)
 
+    def test_measure_decimal_division_overflow_is_a_clean_error(self) -> None:
+        # 0 < 1e-999999, so hi - lo succeeds; only bytes / span overflows.
+        with tempfile.TemporaryDirectory() as tmp:
+            cert = Path(tmp) / "Cert.lean"
+            cert.write_text("theorem sU1 : Holds 1 2 3\n", encoding="utf-8")
+            proc = run_cli("measure", "--cert", str(cert), "--span", "0", "1e-999999", "--json")
+        self.assertNotEqual(proc.returncode, 0)
+        self.assertEqual(proc.stdout.strip(), "")
+        self.assertIn("decimal range", proc.stderr)
+        self.assertNotIn("Traceback", proc.stderr)
+
     def test_measure_rejects_zero_records(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             cert = Path(tmp) / "Cert.lean"
@@ -335,6 +359,14 @@ class CliTest(unittest.TestCase):
     def test_budget_target_beyond_decimal_range_is_a_clean_error(self) -> None:
         proc = run_cli("budget", "--density", "1e-6", "--target", "0",
                        "1e999999999999999999", "--json")
+        self.assertNotEqual(proc.returncode, 0)
+        self.assertEqual(proc.stdout.strip(), "")
+        self.assertIn("decimal range", proc.stderr)
+        self.assertNotIn("Traceback", proc.stderr)
+
+    def test_budget_required_size_underflow_is_a_clean_error(self) -> None:
+        proc = run_cli("budget", "--density", "5e-324", "--target", "0",
+                       "1e-999999", "--json")
         self.assertNotEqual(proc.returncode, 0)
         self.assertEqual(proc.stdout.strip(), "")
         self.assertIn("decimal range", proc.stderr)
