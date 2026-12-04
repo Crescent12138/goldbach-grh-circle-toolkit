@@ -83,6 +83,19 @@ def _is_valid_iso_date(val: object) -> bool:
         return False
 
 
+def _is_valid_iso_utc(val: object) -> bool:
+    if not isinstance(val, str) or not val.strip():
+        return False
+    s = val.strip()
+    if s.endswith("Z"):
+        s = s[:-1] + "+00:00"
+    try:
+        parsed = dt.datetime.fromisoformat(s)
+    except ValueError:
+        return False
+    return parsed.tzinfo is not None
+
+
 def _load_known_barriers(root: Path) -> set[str] | None:
     path = root / "docs" / "route_barriers_2026.json"
     if not path.is_file():
@@ -550,6 +563,23 @@ def check_literature(root: Path = REPO_ROOT) -> list[str]:
                 continue
             if not isinstance(obj, dict) or obj.get("schema_version") != SCHEMA_VERSION:
                 problems.append(_problem("schema-version", rel, "schema_version", f"expected {SCHEMA_VERSION}"))
+                continue
+            if sub == "watermarks.d":
+                if "sources" in obj:
+                    if not _is_nonempty_str(obj.get("batch_id")):
+                        problems.append(_problem("invalid-watermark-shard", rel, "batch_id", "per-wave watermark shard requires non-empty batch_id"))
+                    srcs = obj.get("sources")
+                    if not isinstance(srcs, dict) or not srcs:
+                        problems.append(_problem("invalid-watermark-shard", rel, "sources", "per-wave watermark shard requires non-empty sources mapping"))
+                    else:
+                        for src_name, ts in srcs.items():
+                            if not _is_nonempty_str(src_name) or not _is_valid_iso_utc(ts):
+                                problems.append(_problem("invalid-watermark-timestamp", rel, f"sources.{src_name}", f"expected ISO-8601 UTC timestamp, got {ts!r}"))
+                else:
+                    if not _is_nonempty_str(obj.get("source")):
+                        problems.append(_problem("invalid-watermark-shard", rel, "source", "baseline watermark shard requires non-empty source"))
+                    if not _is_valid_iso_utc(obj.get("last_synced_utc")):
+                        problems.append(_problem("invalid-watermark-timestamp", rel, "last_synced_utc", f"expected ISO-8601 UTC timestamp, got {obj.get('last_synced_utc')!r}"))
 
     return problems
 

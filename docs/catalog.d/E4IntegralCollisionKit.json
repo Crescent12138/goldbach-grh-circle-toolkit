@@ -1,0 +1,29 @@
+{
+  "id": "E4IntegralCollisionKit",
+  "kind": "lean",
+  "stage": "harmonic",
+  "summary": "指数和的八阶矩 ∫₀¹‖Σ_{a∈A} e(αP(a))‖⁸ dα 精确等于 P-和碰撞计数 #{(u,v) ∈ A⁴×A⁴ : sval u = sval v}，并给出 E₄ ≥ n⁴、E₄ ≥ n⁸/((8H+1)M³) 两个初等下界及其逐集合版与平均版（平均版无条件）",
+  "path": "lean/GoldbachCircleToolkit/E4IntegralCollisionKit.lean",
+  "symbols": [
+    "GoldbachCircleToolkit.E4IntegralCollision.efun_eq_eChar",
+    "GoldbachCircleToolkit.E4IntegralCollision.integral_efun",
+    "GoldbachCircleToolkit.E4IntegralCollision.integral_key",
+    "GoldbachCircleToolkit.E4IntegralCollision.E4_eq_card",
+    "GoldbachCircleToolkit.E4IntegralCollision.E4_ge_pow_four",
+    "GoldbachCircleToolkit.E4IntegralCollision.E4set_card_eq_sum_fiber_sq",
+    "GoldbachCircleToolkit.E4IntegralCollision.card_ge_cauchy",
+    "GoldbachCircleToolkit.E4IntegralCollision.E4_ge_cauchy",
+    "GoldbachCircleToolkit.E4IntegralCollision.E4_pointwise_lower",
+    "GoldbachCircleToolkit.E4IntegralCollision.B1_lower"
+  ],
+  "references": [
+    "lean/Examples/E4IntegralCollisionKitDemo.lean",
+    "docs/attribution.d/E4IntegralCollisionKit.md"
+  ],
+  "import": "GoldbachCircleToolkit.E4IntegralCollisionKit",
+  "imports": [
+    "Mathlib",
+    "GoldbachCircleToolkit.ContinuousParsevalTrigKit",
+    "GoldbachCircleToolkit.PolynomialMomentBarrierKit"
+  ]
+}

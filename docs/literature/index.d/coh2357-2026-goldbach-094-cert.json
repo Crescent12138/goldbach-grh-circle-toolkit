@@ -1,0 +1,118 @@
+{
+  "schema_version": 1,
+  "id": "coh2357-2026-goldbach-094-cert",
+  "track": "frontier",
+  "resource_type": "python_verifier",
+  "title": "COH2357/goldbach-094-cert: The 0.94 Wall Numerical Certificate & MVA Analysis Repository",
+  "title_alt": [
+    "「0.94 墙」数值证书项目资料库（cert-0.94）与 MVA 实测记录"
+  ],
+  "authors": [
+    "COH2357"
+  ],
+  "year": 2026,
+  "language": "zh",
+  "venue": "GitHub (COH2357/goldbach-094-cert, upstream Discussion #7183)",
+  "identifiers": {
+    "doi": null,
+    "arxiv_base": null,
+    "zbl": null,
+    "mr": null,
+    "openalex": null,
+    "s2": null,
+    "eudml": null,
+    "numdam": null,
+    "zenodo_concept_doi": null,
+    "aixiv_id": null,
+    "hal_id": null,
+    "isbn": null,
+    "github_repo": "COH2357/goldbach-094-cert"
+  },
+  "taxonomy": {
+    "domains": [
+      "prime-distribution-explicit",
+      "computational-verification",
+      "formalization-lean4"
+    ],
+    "methods": [
+      "explicit-formula-zeros",
+      "interval-arithmetic-cert",
+      "lean4-formalization"
+    ],
+    "hypotheses": [
+      "finite-rh",
+      "unconditional"
+    ],
+    "constants_effective": true,
+    "related_barriers": [],
+    "related_toolkit_modules": [
+      "ExplicitChebyshevMertensKit",
+      "ChebyshevKernelSieveKit",
+      "WindowCorrectionKit",
+      "MERTENS_PEER_LEARNING",
+      "COMMUNITY_TOOLS_CATALOG"
+    ]
+  },
+  "one_line_takeaway": "系统量化评估 Büthe 0.94 墙在 [10^10, 10^19] 上的 Lean 内核证书可行性与 MVA 实测瓶颈，证明纯数据表核验差 5e6-5e7 倍（NO-GO），而 31 行 Table 1 微证书（2.7 KB / 39.6 s）可行且规则通道是唯一门。",
+  "key_results": [
+    "MVA benchmarks establish Lean 4 kernel arithmetic throughput (~2.0e3 ops/s) and prove raw zero-table verification for Buthe's 0.94 bound on [10^10, 10^19] is NO-GO under current 2 MiB / 20 min / 16 GiB platform limits (off by 5e6-5e7x; 3.6e11 zeros ~ 5.7 TB).",
+    "MVA E3b demonstrates Buthe Table 1 micro-certificate (31 rows / 62 rationals) takes only 2,682 bytes / 53 lines and 39.6 s in the Lean kernel, while full analytic reduction formalization is estimated at 31-51 person-weeks.",
+    "MVA E2b confirms rectangular-kernel truncated explicit formulas need T ~ 5.09e30 at x = 10^19 vs Buthe's Bessel kernel T = 3.22e9 (a 1.6e21x gap), explaining why RH Schoenfeld bounds are 20-50x weaker than 0.94 on [10^10, 10^19]."
+  ],
+  "digest_path": "docs/literature/digests/coh2357-2026-goldbach-094-cert.md",
+  "audit": {
+    "status": "VERIFIED_WITH_CAVEATS",
+    "provenance_tier": "FORMAL_CODE_TOOL",
+    "unrefereed": true,
+    "audited_at": "2026-12-04",
+    "auditor": "wave3-batch-b-audit (Antigravity + GitHub API commit 3c17521b1657 + LICENSE.md audit + verify_batch_3b.py Table 1 check)",
+    "summary": "极具工程价值的 0.94 墙定量分析与 MVA 实测资料库，与 buthe-2018-analytic-psi-explicit 及 buthe-table1-audit-2026 高度互补，且严守版权零 PDF 分发；属未同行评审研究笔记，GitHub SPDX 为 NOASSERTION（正文 LICENSE.md 声明原创部分 CC BY 4.0 + 第三方例外）。",
+    "caveats": [
+      "仓库 README 明确声明本仓属于研究笔记与 MVA 实测记录、并非同行评审学术论文；归档的 02-external-reports/Gemini_report*.md 属于外部 AI 分析稿，仅作辅助参考，不可当作独立数学证明。",
+      "GitHub API 许可标识为 NOASSERTION，因自定义 LICENSE.md 仅对作者原创分析/脚本授予 CC BY 4.0 许可，同时显式排除第三方文献（仅留链接、不分发 PDF）、AI 报告与平台公开 API 快照。",
+      "吞吐与时长实测数据（2.0e3 ops/s、39.6 s 微证书等）依赖特定硬件环境与 2026-12-01 时点 goldbach.tech 平台资源限制（2 MiB / 20 min / 16 GiB）。"
+    ],
+    "checklist": {
+      "quantifiers_uniformity": "PASS",
+      "log_and_boundary_terms": "PASS",
+      "sign_and_parity": "N/A",
+      "effectiveness_clarity": "PASS",
+      "circularity_hidden_assumptions": "PASS",
+      "scaling_edge_cases": "PASS",
+      "citation_and_errata": "CAVEAT",
+      "empirical_or_formal_check": "PASS"
+    }
+  },
+  "acquisition": {
+    "access": "open_access",
+    "text_provenance": "git_source",
+    "preferred_source": "github_repo",
+    "sources": [
+      {
+        "kind": "github_repo",
+        "url": "https://github.com/COH2357/goldbach-094-cert",
+        "pinned_commit": "3c17521b165798b495b47bba7ff8b19382e1c415",
+        "notes": "2026-12-02 锁定快照；GitHub SPDX = NOASSERTION（LICENSE.md 声明原创部分 CC BY 4.0，零第三方 PDF 分发）。"
+      }
+    ],
+    "copyright_note": "原创部分按作者 LICENSE.md 声明为 CC BY 4.0（GitHub API 显示 NOASSERTION），明确不分发任何第三方版权 PDF；本子系统遵循严格非营利 MIT/Apache-2.0 兼容边界，仅存独立索引与审计摘要。"
+  },
+  "lifecycle": {
+    "latest_version": "commit:3c17521b165798b495b47bba7ff8b19382e1c415",
+    "versions": [
+      {
+        "version": "commit:3c17521b165798b495b47bba7ff8b19382e1c415",
+        "date": "2026-12-02",
+        "note": "Tidy contributor Mertens packing experiment into 07-contributions"
+      }
+    ],
+    "superseded_by": [],
+    "last_checked_at": "2026-12-04",
+    "watch_for_updates": true,
+    "update_cadence": "monthly"
+  },
+  "crawl_state": {
+    "refs_expanded": false,
+    "cited_by_watermark": "2026-12-04"
+  }
+}

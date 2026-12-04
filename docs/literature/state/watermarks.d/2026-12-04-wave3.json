@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "batch_id": "2026-12-04-wave3",
+  "sources": {
+    "arxiv": "2026-12-04T08:50:00Z",
+    "eudml_numdam": "2026-12-04T08:50:00Z",
+    "github": "2026-12-04T08:50:00Z",
+    "zbmath": "2026-12-04T08:50:00Z",
+    "zenodo": "2026-12-04T08:50:00Z"
+  },
+  "notes": "Drop-in per-wave watermark shard for Wave 3 (20 entries promoted + 21 Wave 4 candidates queued); avoids editing shared baseline watermarks.d/<source>.json files across concurrent literature PRs."
+}

@@ -1,0 +1,131 @@
+{
+  "schema_version": 1,
+  "id": "koukoulopoulos-2015-short-ap",
+  "track": "classic",
+  "resource_type": "journal_paper",
+  "title": "Primes in short arithmetic progressions",
+  "title_alt": [
+    "短区间等差数列中的素数分布"
+  ],
+  "authors": [
+    "Dimitris Koukoulopoulos"
+  ],
+  "year": 2015,
+  "language": "en",
+  "venue": "International Journal of Number Theory 11 (2015), no. 5, 1499-1521 (arXiv:1405.6592v2)",
+  "identifiers": {
+    "doi": "10.1142/s1793042115400035",
+    "arxiv_base": "1405.6592",
+    "zbl": null,
+    "mr": null,
+    "openalex": null,
+    "s2": null,
+    "eudml": null,
+    "numdam": null,
+    "zenodo_concept_doi": null,
+    "aixiv_id": null,
+    "hal_id": null,
+    "isbn": null,
+    "github_repo": null
+  },
+  "taxonomy": {
+    "domains": [
+      "prime-distribution-explicit",
+      "zero-density-grh",
+      "exponential-sums-dispersion"
+    ],
+    "methods": [
+      "zero-density-large-values",
+      "bombieri-vinogradov",
+      "large-sieve"
+    ],
+    "hypotheses": [
+      "unconditional"
+    ],
+    "constants_effective": false,
+    "related_barriers": [
+      "B13-kloosterman-fractions-and-level-gt-half"
+    ],
+    "related_toolkit_modules": [
+      "ArithProgCircleKit",
+      "ApBlockSieveTrimKit",
+      "CongruenceVarianceCircleKit",
+      "LargeValuesRankinSieveKit"
+    ]
+  },
+  "one_line_takeaway": "无条件证明对绝大多数模 q <= Q 与绝大多数窗口 (y, y+h]（h > x^(1/6+eps)），全部既约剩余类均获渐近预期素数个数，且当 Q^2 <= h/x^(1/15+eps) 时均含至少一个素数。",
+  "key_results": [
+    "For most moduli q <= Q and most y <= x, every reduced arithmetic progression a (mod q) contains approximately the expected number of primes in (y, y + h], provided h > x^(1/6 + eps) and Q satisfies explicit bounds in terms of h and x.",
+    "For most moduli q <= Q and most y <= x, every reduced arithmetic progression a (mod q) contains at least one prime in (y, y + h], provided 1 <= Q^2 <= h / x^(1/15 + eps).",
+    "Directly cited by upstream Lean module CubicSharedWindowResidueMass for short-window arithmetic progression prime mass."
+  ],
+  "digest_path": "docs/literature/digests/koukoulopoulos-2015-short-ap.md",
+  "audit": {
+    "status": "VERIFIED_SOUND",
+    "provenance_tier": "PEER_REVIEWED_CLASSIC",
+    "unrefereed": false,
+    "audited_at": "2026-12-04",
+    "auditor": "wave3-batch-b-audit (Antigravity + IJNT 2015 DOI 10.1142/s1793042115400035 + arXiv:1405.6592v2 + verify_batch_3b.py exponent & window checks)",
+    "summary": "已正式发表于 IJNT 2015 的短区间等差数列素数分布经典论文，渐近指数 1/6 与存在性指数 1/15 均针对绝大多数 (q, y) 成立，无已知勘误；使用时切忌将几乎所有窗口/模的均值结论误当作逐点 (y, q) 界。",
+    "caveats": [
+      "所有 1/6 与 1/15 短区间指数均带「对大多数模 q <= Q 与大多数 y <= x」的双重几乎所有量词，不可替代逐点短区间素数定理（Huxley 7/12 或 Guth-Maynard 17/30）。",
+      "隐含常数依赖 eps 且非显式有效（constants_effective: false），且 Q 的允许上界受限于 h 与 x 的显式关系。"
+    ],
+    "checklist": {
+      "quantifiers_uniformity": "PASS",
+      "log_and_boundary_terms": "PASS",
+      "sign_and_parity": "N/A",
+      "effectiveness_clarity": "CAVEAT",
+      "circularity_hidden_assumptions": "PASS",
+      "scaling_edge_cases": "PASS",
+      "citation_and_errata": "PASS",
+      "empirical_or_formal_check": "PASS"
+    }
+  },
+  "acquisition": {
+    "access": "open_access",
+    "text_provenance": "latex_src",
+    "preferred_source": "latex_src",
+    "sources": [
+      {
+        "kind": "latex_src",
+        "url": "https://arxiv.org/e-print/1405.6592",
+        "notes": "arXiv 终稿 LaTeX 源码（1405.6592v2，2015-10-19，21 页，IJNT 最终发表版）。"
+      },
+      {
+        "kind": "oa_pdf",
+        "url": "https://arxiv.org/pdf/1405.6592.pdf",
+        "notes": "arXiv 官方 PDF。"
+      },
+      {
+        "kind": "publisher_doi",
+        "url": "https://doi.org/10.1142/s1793042115400035",
+        "notes": "World Scientific IJNT 正式出版 DOI。"
+      }
+    ],
+    "copyright_note": "arXiv 开放获取终稿 + 出版方官方 DOI 索引；本子系统遵循严格非营利公益学术定位与 MIT/Apache-2.0 兼容边界，不镜像原文 PDF/TeX。"
+  },
+  "lifecycle": {
+    "latest_version": "IJNT.2015-arXiv:1405.6592v2",
+    "versions": [
+      {
+        "version": "arXiv:1405.6592v1",
+        "date": "2014-05-26",
+        "note": "Initial preprint"
+      },
+      {
+        "version": "arXiv:1405.6592v2",
+        "date": "2015-10-19",
+        "note": "Final 21-page version published in IJNT 11 (2015), no. 5, 1499-1521"
+      }
+    ],
+    "superseded_by": [],
+    "last_checked_at": "2026-12-04",
+    "watch_for_updates": false,
+    "update_cadence": "static"
+  },
+  "crawl_state": {
+    "refs_expanded": false,
+    "cited_by_watermark": "2026-12-04"
+  }
+}

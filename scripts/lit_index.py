@@ -70,6 +70,21 @@ def _parse_iso_date(raw: object) -> dt.date | None:
         return None
 
 
+def _parse_iso_utc(raw: object) -> dt.datetime | None:
+    if not isinstance(raw, str) or not raw.strip():
+        return None
+    s = raw.strip()
+    if s.endswith("Z"):
+        s = s[:-1] + "+00:00"
+    try:
+        parsed = dt.datetime.fromisoformat(s)
+    except ValueError:
+        return None
+    if parsed.tzinfo is None:
+        return None
+    return parsed.astimezone(dt.timezone.utc)
+
+
 def filter_entries(
     entries: list[dict[str, Any]],
     *,
@@ -172,14 +187,38 @@ def compute_stats(root: Path = REPO_ROOT) -> dict[str, Any]:
             watch_count += 1
 
     watermarks: dict[str, str] = {}
+    wm_parsed: dict[str, dt.datetime | None] = {}
     wm_dir = root / WATERMARKS_DIR_REL
     if wm_dir.is_dir():
         for wm_file in sorted(wm_dir.glob("*.json")):
             try:
                 obj = json.loads(wm_file.read_text(encoding="utf-8"))
-                watermarks[str(obj.get("source", wm_file.stem))] = str(obj.get("last_synced_utc", ""))
             except (OSError, json.JSONDecodeError):
                 continue
+            if not isinstance(obj, dict):
+                continue
+            updates: list[tuple[str, str]] = []
+            if isinstance(obj.get("sources"), dict):
+                for src, ts in obj["sources"].items():
+                    if isinstance(src, str) and src and isinstance(ts, str):
+                        updates.append((src, ts))
+            elif isinstance(obj.get("source"), str) and obj.get("source"):
+                updates.append((str(obj["source"]), str(obj.get("last_synced_utc", ""))))
+            else:
+                updates.append((wm_file.stem, str(obj.get("last_synced_utc", ""))))
+
+            for src, ts in updates:
+                cand_dt = _parse_iso_utc(ts)
+                if src not in watermarks:
+                    watermarks[src] = ts
+                    wm_parsed[src] = cand_dt
+                    continue
+                cur_dt = wm_parsed[src]
+                if cand_dt is not None and (cur_dt is None or cand_dt > cur_dt):
+                    watermarks[src] = ts
+                    wm_parsed[src] = cand_dt
+                elif cand_dt is None and cur_dt is None and ts > watermarks[src]:
+                    watermarks[src] = ts
 
     return {
         "accepted_total": len(accepted),
@@ -188,7 +227,7 @@ def compute_stats(root: Path = REPO_ROOT) -> dict[str, Any]:
         "by_track": dict(sorted(by_track.items())),
         "by_audit_status": dict(sorted(by_status.items())),
         "by_domain": dict(sorted(by_domain.items())),
-        "watermarks": watermarks,
+        "watermarks": dict(sorted(watermarks.items())),
     }
 
 

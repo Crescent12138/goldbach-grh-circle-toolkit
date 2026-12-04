@@ -1,0 +1,23 @@
+{
+  "id": "FarWindowZeroClassKit",
+  "kind": "lean",
+  "stage": "polynomial",
+  "summary": "远窗零类判据：窗口 [X,X+L] 上 4|3αX+β|L²+4|α|L³ < |P'(X)| 时，整系数三次 P 的冻结母题集在任意环境上界 M 下为空（任意密度 A），并给出导数形式与 P'(X) 形式的两种陈述",
+  "path": "lean/GoldbachCircleToolkit/FarWindowZeroClassKit.lean",
+  "symbols": [
+    "GoldbachCircleToolkit.FarWindowZeroClass.MSet",
+    "GoldbachCircleToolkit.FarWindowZeroClass.cubic_decomp",
+    "GoldbachCircleToolkit.FarWindowZeroClass.eval_shift",
+    "GoldbachCircleToolkit.FarWindowZeroClass.sum_eval_shift",
+    "GoldbachCircleToolkit.FarWindowZeroClass.mother_zero_of_far_window",
+    "GoldbachCircleToolkit.FarWindowZeroClass.mother_zero_of_far_window_deriv"
+  ],
+  "references": [
+    "lean/Examples/FarWindowZeroClassKitDemo.lean",
+    "docs/attribution.d/FarWindowZeroClassKit.md"
+  ],
+  "import": "GoldbachCircleToolkit.FarWindowZeroClassKit",
+  "imports": [
+    "Mathlib"
+  ]
+}

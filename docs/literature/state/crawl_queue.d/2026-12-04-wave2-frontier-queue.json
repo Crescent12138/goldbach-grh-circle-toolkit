@@ -2,11 +2,12 @@
   "schema_version": 1,
   "batch_id": "2026-12-04-wave2-frontier-queue",
   "created_at_utc": "2026-12-04T07:28:00Z",
-  "notes": "Deduplicated frontier candidates queued for full pen-and-paper audit in Session 2 (not visible to scripts/lit_index.py until audited).",
+  "processed_at_utc": "2026-12-04T08:15:00Z",
+  "notes": "Both queued frontier candidates completed pen-and-paper audit in Wave 2 and were promoted to docs/literature/index.d/ and docs/literature/digests/.",
   "candidates": [
     {
       "id": "lu-wang-wu-2026-hl-chowla",
-      "status": "pending",
+      "status": "processed",
       "track": "frontier",
       "title": "On the Hardy--Littlewood--Chowla conjecture",
       "authors": ["Guangshi Lü", "Zhiwei Wang", "Jie Wu"],
@@ -15,11 +16,11 @@
         "arxiv_base": "2610.20242"
       },
       "version": "arXiv:2610.20242v2",
-      "notes": "Updated 2026-11-19; priority pen-and-paper audit for shifted-prime Mobius cancellation and Remark 3 shift-transfer boundary."
+      "notes": "Promoted to index.d/lu-wang-wu-2026-hl-chowla.json (VERIFIED_WITH_CAVEATS)."
     },
     {
       "id": "li-liu-2026-linnik-six-powers",
-      "status": "pending",
+      "status": "processed",
       "track": "frontier",
       "title": "6 powers of 2 in the Linnik--Goldbach problem",
       "authors": ["Huixi Li", "Zhixin Liu"],
@@ -28,7 +29,7 @@
         "arxiv_base": "2610.15784"
       },
       "version": "arXiv:2610.15784v1",
-      "notes": "Submitted 2026-10-11; priority audit for unconditional K=6 / GRH K=5 Linnik powers-of-2 bounds (cross-check against research_handoff/reports/linnik_five_unconditional_breakthrough.md)."
+      "notes": "Promoted to index.d/li-liu-2026-linnik-six-powers.json (VERIFIED_WITH_CAVEATS)."
     }
   ]
 }

@@ -1,0 +1,132 @@
+{
+  "schema_version": 1,
+  "id": "li-liu-2026-goldbach-1-plus-1-9",
+  "track": "frontier",
+  "resource_type": "preprint",
+  "title": "Theorem (1+1.9) on the Goldbach Conjecture",
+  "title_alt": [
+    "哥德巴赫猜想的 (1+1.9) 定理"
+  ],
+  "authors": [
+    "Jiamin Li",
+    "Jianya Liu"
+  ],
+  "year": 2026,
+  "language": "en",
+  "venue": "arXiv:2606.05224 (2026-06-01, rev. 2026-08-08, 66 pages)",
+  "identifiers": {
+    "doi": null,
+    "arxiv_base": "2606.05224",
+    "zbl": null,
+    "mr": null,
+    "openalex": null,
+    "s2": null,
+    "eudml": null,
+    "numdam": null,
+    "zenodo_concept_doi": null,
+    "aixiv_id": null,
+    "hal_id": null,
+    "isbn": null,
+    "github_repo": null
+  },
+  "taxonomy": {
+    "domains": [
+      "goldbach-binary",
+      "sieve-theory",
+      "parity-barrier"
+    ],
+    "methods": [
+      "weighted-sieve",
+      "linear-sieve",
+      "chen-switching",
+      "bombieri-vinogradov",
+      "bilinear-type-ii"
+    ],
+    "hypotheses": [
+      "unconditional",
+      "elliott-halberstam"
+    ],
+    "constants_effective": false,
+    "related_barriers": [
+      "B01-rough-pigeonhole",
+      "B02-chebyshev-product-log",
+      "B04-eh-parity-shrink"
+    ],
+    "related_toolkit_modules": [
+      "BuchstabLevelKit",
+      "SelbergSieveWheelKit",
+      "LargeValuesRankinSieveKit"
+    ]
+  },
+  "one_line_takeaway": "引入在陈氏定理 (1+2) 与二元哥猜 (1+1) 间连续插值的命题 (1+a)（N=p+rq, r<=q^(a-1)），无条件证得 (1+1.9)（即 r < N^(9/19)），并在 Elliott–Halberstam 猜想下推进至 (1+1.4)（r < N^(2/7)）。",
+  "key_results": [
+    "Defines Proposition (1+a) for 1 <= a <= 2: every sufficiently large even N = p + r*q with p, q prime, r = 1 or prime, and r <= q^(a-1) (interpolating between binary Goldbach a=1 and Chen's theorem a=2).",
+    "Proves Proposition (1+1.9) unconditionally (forcing r < N^(9/19) ≈ N^0.473684 and q >= (N-p)^(10/19) ≈ (N-p)^0.526316, removing the balanced semiprime strip N^(9/19) < r <= N^(1/2)).",
+    "Proves Proposition (1+1.4) under the Elliott-Halberstam conjecture (forcing r < N^(2/7) ≈ N^0.285714 and q >= (N-p)^(5/7) ≈ (N-p)^0.714286), plus twin-prime analogues (1-1.75) unconditionally (r < (p+2)^(3/7)) and (1-1.4) under EH."
+  ],
+  "digest_path": "docs/literature/digests/li-liu-2026-goldbach-1-plus-1-9.md",
+  "audit": {
+    "status": "VERIFIED_WITH_CAVEATS",
+    "provenance_tier": "ARXIV_PREPRINT",
+    "unrefereed": true,
+    "audited_at": "2026-12-04",
+    "auditor": "wave2-batch-b-audit (Antigravity + arXiv:2606.05224 metadata check + Python exact Fraction exponent verification)",
+    "summary": "命题 (1+a) 插值定义严谨且对均衡半素数带 r ≈ N^(1/2) 的定量压缩（无条件删去宽度 1/38、EH 下删去 3/14）已由精确有理代数核验无误；属 66 页未评审预印本、充分大阈值非有效，且仍止步于筛选奇偶屏障（a > 1），不可外推至 a = 1。",
+    "caveats": [
+      "66 页未评审预印本（2026-06-01 提交，2026-08-08 修订）；内部加权筛函数权重与双线性估算常数须在正式依赖前逐段复核最新 arXiv 版本。",
+      "充分大偶数阈值 N_0 非有效（constants_effective: false），受 Bombieri–Vinogradov / Siegel–Walfisz 隐含非有效常数制约。",
+      "本路线剔除了靠近 sqrt(N) 的均衡半素数带，但并未突破筛选奇偶屏障 B01/B04：即便在全分布水平 Elliott–Halberstam 下仍停在 (1+1.4)，无法令 a -> 1 得到二元强哥德巴赫猜想 (1+1)。"
+    ],
+    "checklist": {
+      "quantifiers_uniformity": "CAVEAT",
+      "log_and_boundary_terms": "PASS",
+      "sign_and_parity": "PASS",
+      "effectiveness_clarity": "CAVEAT",
+      "circularity_hidden_assumptions": "PASS",
+      "scaling_edge_cases": "PASS",
+      "citation_and_errata": "CAVEAT",
+      "empirical_or_formal_check": "PASS"
+    }
+  },
+  "acquisition": {
+    "access": "open_access",
+    "text_provenance": "latex_src",
+    "preferred_source": "latex_src",
+    "sources": [
+      {
+        "kind": "latex_src",
+        "url": "https://arxiv.org/e-print/2606.05224",
+        "notes": "arXiv 原生 LaTeX 源码（2606.05224，2026-08-08 修订版，66 页）。"
+      },
+      {
+        "kind": "oa_pdf",
+        "url": "https://arxiv.org/pdf/2606.05224.pdf",
+        "notes": "arXiv 官方 PDF。"
+      }
+    ],
+    "copyright_note": "arXiv 开放获取预印本；本仓遵循严格非营利 MIT/Apache-2.0 兼容边界，不镜像原文 PDF/TeX，仅保存官方索引与独立纸笔核查摘要。"
+  },
+  "lifecycle": {
+    "latest_version": "arXiv:2606.05224 (rev. 2026-08-08)",
+    "versions": [
+      {
+        "version": "arXiv:2606.05224v1",
+        "date": "2026-06-01",
+        "note": "Initial preprint proving unconditional (1+1.9) and EH (1+1.4)"
+      },
+      {
+        "version": "arXiv:2606.05224 (revised)",
+        "date": "2026-08-08",
+        "note": "66-page revised version"
+      }
+    ],
+    "superseded_by": [],
+    "last_checked_at": "2026-12-04",
+    "watch_for_updates": true,
+    "update_cadence": "weekly"
+  },
+  "crawl_state": {
+    "refs_expanded": false,
+    "cited_by_watermark": "2026-12-04"
+  }
+}

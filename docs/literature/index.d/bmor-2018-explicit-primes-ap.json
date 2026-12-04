@@ -1,0 +1,147 @@
+{
+  "schema_version": 1,
+  "id": "bmor-2018-explicit-primes-ap",
+  "track": "classic",
+  "resource_type": "journal_paper",
+  "title": "Explicit bounds for primes in arithmetic progressions",
+  "title_alt": [
+    "等差数列中素数分布的显式界（BMOR 2018）"
+  ],
+  "authors": [
+    "Michael A. Bennett",
+    "Greg Martin",
+    "Kevin O'Bryant",
+    "Andrew Rechnitzer"
+  ],
+  "year": 2018,
+  "language": "en",
+  "venue": "Illinois Journal of Mathematics 62 (2018), no. 1-4, 427-532 (arXiv:1802.00085v3)",
+  "identifiers": {
+    "doi": "10.1215/ijm/1552442669",
+    "arxiv_base": "1802.00085",
+    "zbl": "1440.11180",
+    "mr": null,
+    "openalex": null,
+    "s2": null,
+    "eudml": null,
+    "numdam": null,
+    "zenodo_concept_doi": null,
+    "aixiv_id": null,
+    "hal_id": null,
+    "isbn": null,
+    "github_repo": null
+  },
+  "taxonomy": {
+    "domains": [
+      "prime-distribution-explicit",
+      "zero-density-grh",
+      "computational-verification"
+    ],
+    "methods": [
+      "explicit-formula-zeros",
+      "interval-arithmetic-cert",
+      "mellin-plancherel"
+    ],
+    "hypotheses": [
+      "unconditional",
+      "finite-rh"
+    ],
+    "constants_effective": true,
+    "related_barriers": [
+      "B09-grh-pointwise-single-log-gap"
+    ],
+    "related_toolkit_modules": [
+      "ExplicitChebyshevMertensKit",
+      "ArithProgCircleKit",
+      "PartialSummationKit",
+      "GRH_EXPLICIT_BOUNDS"
+    ]
+  },
+  "one_line_takeaway": "等差数列素数显式估计的现代标准工具箱（106 页）：对一切 q >= 3、gcd(a,q)=1 给出 psi/theta/pi(x;q,a) 的显式界（3 <= q <= 10^5 且 x >= 8e9 时误差 < (1/160) x/log x，单模更尖锐），并经独立扫描核验了附录跳点左极限 x^- 及一处附录笔误。",
+  "key_results": [
+    "Theorems 1.1-1.3 (Unified explicit AP bounds for all q >= 3, gcd(a,q)=1): |psi(x;q,a) - x/phi(q)| < c_psi(q) x/log x, |theta(x;q,a) - x/phi(q)| < c_theta(q) x/log x, |pi(x;q,a) - Li(x)/phi(q)| < c_pi(q) x/(log x)^2 for all x >= x_*(q), with c_*(q) <= c_0(q) (1/840 for 3 <= q <= 10^4; 1/160 for q > 10^4) and x_*(q) <= x_0(q) (8e9 for 3 <= q <= 10^5; exp(0.03 sqrt(q) log^3 q) for q > 10^5).",
+    "Sharp individual constants for small moduli (e.g. q=3: c_theta(3) = 0.0004015 for x >= 7,932,309,757, improving Dusart's 0.262 by ~650x) and Corollary 1.6 (1 <= q <= 1200, x >= 50 q^2): x/(phi(q) log x) < pi(x;q,a) < (x/(phi(q) log x))(1 + 5/(2 log x)).",
+    "Corollary 1.7 (Moderate-x uniform bounds, 1 <= q <= 10^5): for x >= 10^3, error constants are 0.19 (psi), 0.40 (theta), 0.53 (pi); for x >= 10^6, error constants tighten to 0.011 (psi), 0.024 (theta), 0.027 (pi).",
+    "Theorem 1.9 (Small-x square-root bounds up to x_2(q) up to 4e13): |psi - y/phi| <= 1.745 sqrt(x), |theta - y/phi| <= 2.072 sqrt(x), |pi - Li(y)/phi| <= 2.734 sqrt(x)/log x, plus improved explicit lower bounds for L(1, chi) and upper bounds for exceptional zeros."
+  ],
+  "digest_path": "docs/literature/digests/bmor-2018-explicit-primes-ap.md",
+  "audit": {
+    "status": "VERIFIED_WITH_CAVEATS",
+    "provenance_tier": "PEER_REVIEWED_CLASSIC",
+    "unrefereed": false,
+    "audited_at": "2026-12-04",
+    "auditor": "wave4-batch-a-audit (Antigravity + DOI 10.1215/ijm/1552442669 / Zbl 1440.11180 / arXiv:1802.00085v3 LaTeX source + verify_batch_4a.py exact left/right jump-point scan)",
+    "summary": "同行评审权威工具论文，Python 独立扫描 q in {3,4,5,8} 至 x=200,000 及全部 6 个附录极值跳点左极限 x^- 均完全通过；同时在 arXiv:1802.00085v3 附录中抓出一处漏零排版笔误（将 theta 在 x>=10^6 的极值点 1,000,117^- 误印为 100,117^-）与一处 0.59 vs 0.53 正文数字不一致（主定理 0.53 本身正确且留有裕度）。",
+    "caveats": [
+      "阶梯函数跳点左极限 x^- 严格性（极易踩坑）：psi(x;q,a)、theta(x;q,a) 与 pi(x;q,a) 按 p <= x 定义为右连续阶梯函数，但其与光滑主项之差的极值全部取在素数/素数幂跳点的左极限 x^- 处！例如 q=4, a=3, x=1423^- 给出 0.165801 (BMOR 报 0.1659)，而右极限 x=1423 仅 0.128756；形式化或数值检验时若漏检左极限会严重低估误差。",
+      "arXiv:1802.00085v3 附录两处非致命排版笔误（Python 实测确证）：(1) 附录计算说明将 x >= 10^6 上 theta 的最坏点误印为 q=4, x=100117^-（100,117 < 10^6 且合数，其处比值为 0.031368），真实极值点应为紧随其后 pi 所列的素数 q=4, a=1, x=1,000,117^-（实测左极限 0.023257，向上取整恰好为 BMOR 所报 0.0233）；(2) 附录正文将 x >= 10^3 上 pi 的检查阈值写为 0.59，而 Corollary 1.7 正式陈述为 0.53（实测最大值为 q=3, a=1, x=1009^- 处的 0.423564 < 0.53，故主定理安全成立）。",
+      "外部计算表依赖与大模数阈值膨胀：3 <= q <= 10^5 的尖锐常数依赖 Platt 有限 GRH 零点验证及 UBC 外部 Mathematica 数据表；而对 q > 10^5 的大模数，无条件门槛 x_0(q) = exp(0.03 sqrt(q) log^3 q) 呈次指数爆炸，若需更紧大模数界需改用 GRH 或无 Siegel 零点条件分支（Proposition 5.x）。"
+    ],
+    "checklist": {
+      "quantifiers_uniformity": "PASS",
+      "log_and_boundary_terms": "CAVEAT",
+      "sign_and_parity": "PASS",
+      "effectiveness_clarity": "PASS",
+      "circularity_hidden_assumptions": "PASS",
+      "scaling_edge_cases": "CAVEAT",
+      "citation_and_errata": "CAVEAT",
+      "empirical_or_formal_check": "PASS"
+    }
+  },
+  "acquisition": {
+    "access": "open_access",
+    "text_provenance": "latex_src",
+    "preferred_source": "latex_src",
+    "sources": [
+      {
+        "kind": "latex_src",
+        "url": "https://arxiv.org/e-print/1802.00085",
+        "notes": "arXiv 原生 LaTeX 源码（v3, 2018-11-27, 103 页，零 OCR 误差）。"
+      },
+      {
+        "kind": "oa_pdf",
+        "url": "https://arxiv.org/pdf/1802.00085.pdf",
+        "notes": "arXiv 官方开放 PDF。"
+      },
+      {
+        "kind": "publisher_doi",
+        "url": "https://doi.org/10.1215/ijm/1552442669",
+        "notes": "Illinois J. Math. 62 (2018), no. 1-4, 427-532 官方 DOI（Project Euclid）。"
+      },
+      {
+        "kind": "publisher_doi",
+        "url": "https://zbmath.org/1440.11180",
+        "notes": "zbMATH 权威书目索引（Zbl 1440.11180）。"
+      }
+    ],
+    "copyright_note": "arXiv 开放获取论文（正式发表于 Illinois J. Math. 62 (2018), 427-532）；本仓坚持严格非营利公益学术定位，仅收录原创中文摘要、独立核查记录与官方指针，不镜像原 PDF 或数据表。"
+  },
+  "lifecycle": {
+    "latest_version": "IJM.2018-arXiv:1802.00085v3",
+    "versions": [
+      {
+        "version": "arXiv:1802.00085v1",
+        "date": "2018-01-31",
+        "note": "Initial arXiv preprint"
+      },
+      {
+        "version": "arXiv:1802.00085v2",
+        "date": "2018-03-16",
+        "note": "Second revision"
+      },
+      {
+        "version": "arXiv:1802.00085v3",
+        "date": "2018-11-27",
+        "note": "Final revision with improved Section 2 nu(q) method; matches Illinois J. Math. 62 (2018)"
+      }
+    ],
+    "superseded_by": [],
+    "last_checked_at": "2026-12-04",
+    "watch_for_updates": false,
+    "update_cadence": "static"
+  },
+  "crawl_state": {
+    "refs_expanded": false,
+    "cited_by_watermark": "2026-12-04"
+  }
+}

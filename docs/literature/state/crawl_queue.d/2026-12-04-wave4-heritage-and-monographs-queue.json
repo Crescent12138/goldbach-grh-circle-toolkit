@@ -1,0 +1,303 @@
+{
+  "schema_version": 1,
+  "batch_id": "2026-12-04-wave4-heritage-and-monographs-queue",
+  "created_at_utc": "2026-12-04T08:50:00Z",
+  "notes": "All 21 verified Wave 4 candidates (explicit Chen/AP bounds, parity/Chowla pillars, heritage EuDML/Numdam classics, 4 core monographs, Zenodo 24645305, and 3 Lean 4/agent tool repos) completed fresh dual-subagent pen-and-paper audit and were promoted in Wave 4.",
+  "candidates": [
+    {
+      "id": "yamada-2015-explicit-chen",
+      "status": "processed",
+      "track": "classic",
+      "title": "Explicit Chen's theorem",
+      "authors": [
+        "Tomohiro Yamada"
+      ],
+      "year": 2015,
+      "identifiers": {
+        "arxiv_base": "1511.03409"
+      }
+    },
+    {
+      "id": "bordignon-johnston-starichkova-2022-explicit-chen",
+      "status": "processed",
+      "track": "frontier",
+      "title": "An explicit version of Chen's theorem and the linear sieve",
+      "authors": [
+        "Matteo Bordignon",
+        "Daniel R. Johnston",
+        "Valeriia Starichkova"
+      ],
+      "year": 2022,
+      "identifiers": {
+        "arxiv_base": "2207.09452"
+      }
+    },
+    {
+      "id": "bmor-2018-explicit-primes-ap",
+      "status": "processed",
+      "track": "classic",
+      "title": "Explicit bounds for primes in arithmetic progressions",
+      "authors": [
+        "Michael A. Bennett",
+        "Greg Martin",
+        "Kevin O'Bryant",
+        "Andrew Rechnitzer"
+      ],
+      "year": 2018,
+      "identifiers": {
+        "arxiv_base": "1802.00085"
+      }
+    },
+    {
+      "id": "matomaki-radziwill-2016-multiplicative-short-intervals",
+      "status": "processed",
+      "track": "classic",
+      "title": "Multiplicative functions in short intervals",
+      "authors": [
+        "Kaisa Matomäki",
+        "Maksym Radziwiłł"
+      ],
+      "year": 2016,
+      "identifiers": {
+        "arxiv_base": "1501.04585"
+      }
+    },
+    {
+      "id": "matomaki-radziwill-tao-2015-averaged-chowla",
+      "status": "processed",
+      "track": "classic",
+      "title": "An averaged form of Chowla's conjecture",
+      "authors": [
+        "Kaisa Matomäki",
+        "Maksym Radziwiłł",
+        "Terence Tao"
+      ],
+      "year": 2015,
+      "identifiers": {
+        "arxiv_base": "1503.05121",
+        "doi": "10.2140/ant.2015.9.2167"
+      }
+    },
+    {
+      "id": "tao-2016-log-averaged-chowla",
+      "status": "processed",
+      "track": "classic",
+      "title": "The logarithmically averaged Chowla and Elliott conjectures for two-point correlations",
+      "authors": [
+        "Terence Tao"
+      ],
+      "year": 2016,
+      "identifiers": {
+        "arxiv_base": "1509.05422"
+      }
+    },
+    {
+      "id": "helfgott-radziwill-2021-expansion-divisibility-parity",
+      "status": "processed",
+      "track": "frontier",
+      "title": "Expansion, divisibility and parity",
+      "authors": [
+        "Harald Andrés Helfgott",
+        "Maksym Radziwiłł"
+      ],
+      "year": 2021,
+      "identifiers": {
+        "arxiv_base": "2103.06853"
+      }
+    },
+    {
+      "id": "pintz-2018-explicit-formula-ii-exceptional-set",
+      "status": "processed",
+      "track": "classic",
+      "title": "A new explicit formula in the additive theory of primes with applications II. The exceptional set in Goldbach's problem",
+      "authors": [
+        "Janos Pintz"
+      ],
+      "year": 2018,
+      "identifiers": {
+        "arxiv_base": "1804.09084"
+      }
+    },
+    {
+      "id": "estermann-1938-goldbach-almost-all",
+      "status": "processed",
+      "track": "classic",
+      "title": "On Goldbach's problem: proof that almost all even positive integers are sums of two primes",
+      "authors": [
+        "Theodor Estermann"
+      ],
+      "year": 1938,
+      "identifiers": {
+        "zbl": "64.0126.05",
+        "doi": "10.1112/plms/s2-44.4.307"
+      }
+    },
+    {
+      "id": "van-der-corput-1937-goldbach-presque-tous",
+      "status": "processed",
+      "track": "classic",
+      "title": "Sur l'hypothèse de Goldbach pour presque tous les nombres pairs",
+      "authors": [
+        "Johannes Gualtherus van der Corput"
+      ],
+      "year": 1937,
+      "identifiers": {
+        "zbl": "0018.05203",
+        "doi": "10.4064/aa-2-2-266-290",
+        "eudml": "205454"
+      }
+    },
+    {
+      "id": "ramare-1995-snirelman-constant",
+      "status": "processed",
+      "track": "classic",
+      "title": "On Šnirel'man's constant",
+      "authors": [
+        "Olivier Ramaré"
+      ],
+      "year": 1995,
+      "identifiers": {
+        "zbl": "0851.11057",
+        "numdam": "ASNSP_1995_4_22_4_645_0",
+        "eudml": "84218"
+      }
+    },
+    {
+      "id": "pintz-ruzsa-2003-linnik-goldbach-i",
+      "status": "processed",
+      "track": "classic",
+      "title": "On Linnik's approximation to Goldbach's problem. I",
+      "authors": [
+        "János Pintz",
+        "Imre Z. Ruzsa"
+      ],
+      "year": 2003,
+      "identifiers": {
+        "zbl": "1031.11060",
+        "doi": "10.4064/aa109-2-6"
+      }
+    },
+    {
+      "id": "wu-2004-chen-double-sieve",
+      "status": "processed",
+      "track": "classic",
+      "title": "Chen's double sieve, Goldbach's conjecture and the twin prime problem",
+      "authors": [
+        "Jie Wu"
+      ],
+      "year": 2004,
+      "identifiers": {
+        "zbl": "1049.11107",
+        "doi": "10.4064/aa114-3-2",
+        "arxiv_base": "0705.1652"
+      }
+    },
+    {
+      "id": "vaughan-1997-hardy-littlewood-method",
+      "status": "processed",
+      "track": "classic",
+      "title": "The Hardy-Littlewood method",
+      "authors": [
+        "R. C. Vaughan"
+      ],
+      "year": 1997,
+      "identifiers": {
+        "zbl": "0868.11046"
+      }
+    },
+    {
+      "id": "montgomery-vaughan-2007-mnt-i",
+      "status": "processed",
+      "track": "classic",
+      "title": "Multiplicative number theory. I. Classical theory",
+      "authors": [
+        "Hugh L. Montgomery",
+        "Robert C. Vaughan"
+      ],
+      "year": 2007,
+      "identifiers": {
+        "zbl": "1142.11001"
+      }
+    },
+    {
+      "id": "pan-pan-1992-goldbach-conjecture",
+      "status": "processed",
+      "track": "classic",
+      "title": "Goldbach conjecture",
+      "authors": [
+        "Chengdong Pan",
+        "Chengbiao Pan"
+      ],
+      "year": 1992,
+      "identifiers": {
+        "zbl": "0849.11080"
+      }
+    },
+    {
+      "id": "wang-2002-goldbach-conjecture",
+      "status": "processed",
+      "track": "classic",
+      "title": "The Goldbach conjecture",
+      "authors": [
+        "Yuan Wang"
+      ],
+      "year": 2002,
+      "identifiers": {
+        "zbl": "1019.11027"
+      }
+    },
+    {
+      "id": "lin-2026-sharp-mobius-boxes-grh",
+      "status": "processed",
+      "track": "frontier",
+      "title": "Sharp Möbius Boxes and Localized Rough-Prime Parity under GRH",
+      "authors": [
+        "KenRui Lin"
+      ],
+      "year": 2026,
+      "identifiers": {
+        "zenodo_concept_doi": "10.5281/zenodo.24645304",
+        "doi": "10.5281/zenodo.24645305"
+      }
+    },
+    {
+      "id": "zhu-chen-2026-proofmesh",
+      "status": "processed",
+      "track": "frontier",
+      "title": "ProofMesh: Microservice-style Logical Agent Cluster for collaborative Lean 4 theorem proving",
+      "authors": [
+        "zhu-chen"
+      ],
+      "year": 2026,
+      "identifiers": {
+        "github_repo": "zhu-chen/ProofMesh"
+      }
+    },
+    {
+      "id": "calr3-2026-ternary-goldbach-lean",
+      "status": "processed",
+      "track": "frontier",
+      "title": "ternary-goldbach: Lean formalization of the ternary Goldbach conjecture",
+      "authors": [
+        "calr3"
+      ],
+      "year": 2026,
+      "identifiers": {
+        "github_repo": "calr3/ternary-goldbach"
+      }
+    },
+    {
+      "id": "garald1-2026-rsbounds-lean",
+      "status": "processed",
+      "track": "frontier",
+      "title": "RSBounds: Lean 4 formalization of Rosser-Schoenfeld style explicit prime bounds",
+      "authors": [
+        "Garald1"
+      ],
+      "year": 2026,
+      "identifiers": {
+        "github_repo": "Garald1/RSBounds"
+      }
+    }
+  ]
+}

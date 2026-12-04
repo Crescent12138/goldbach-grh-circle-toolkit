@@ -1,0 +1,147 @@
+{
+  "schema_version": 1,
+  "id": "tao-2016-log-averaged-chowla",
+  "track": "classic",
+  "resource_type": "journal_paper",
+  "title": "The logarithmically averaged Chowla and Elliott conjectures for two-point correlations",
+  "title_alt": [
+    "二点关联的对数平均 Chowla 与 Elliott 猜想（熵递减论证）"
+  ],
+  "authors": [
+    "Terence Tao"
+  ],
+  "year": 2016,
+  "language": "en",
+  "venue": "Forum of Mathematics, Pi 4 (2016), Paper No. e8, 36 pp. (arXiv:1509.05422v4)",
+  "identifiers": {
+    "doi": "10.1017/fmp.2016.6",
+    "arxiv_base": "1509.05422",
+    "zbl": "1383.11116",
+    "mr": null,
+    "openalex": null,
+    "s2": null,
+    "eudml": null,
+    "numdam": null,
+    "zenodo_concept_doi": null,
+    "aixiv_id": null,
+    "hal_id": null,
+    "isbn": null,
+    "github_repo": null
+  },
+  "taxonomy": {
+    "domains": [
+      "parity-barrier",
+      "circle-method",
+      "additive-combinatorics-moments"
+    ],
+    "methods": [
+      "hardy-littlewood-circle",
+      "bilinear-type-ii",
+      "weighted-dilation-graph"
+    ],
+    "hypotheses": [
+      "unconditional"
+    ],
+    "constants_effective": false,
+    "related_barriers": [
+      "B06-marked-unmarked-cancellation",
+      "P04-fixed-N-moebius-and-reflected-chowla"
+    ],
+    "related_toolkit_modules": [
+      "RamareParityIdentityKit",
+      "PARITY_BARRIERS_AND_2026_ROUTES"
+    ]
+  },
+  "one_line_takeaway": "首创「熵递减论证」联用小素数乘性伸缩与 MRT 短区间指数和界，无条件打破对数平均二点 Chowla/Elliott 猜想的奇偶屏障（也是解决 Erdős 偏差问题的核心引擎）；须严区分对数密度 vs 自然密度以及固定移位 vs 哥猜大移位 h=N。",
+  "key_results": [
+    "Theorem 1.1 (Logarithmically averaged 2-point Chowla conjecture): for fixed natural numbers a_1, a_2 and integers b_1, b_2 with a_1 b_2 - a_2 b_1 != 0 and any 1 <= omega(x) <= x with omega(x) -> infty, sum_{x/omega(x) < n <= x} lambda(a_1 n + b_1) lambda(a_2 n + b_2) / n = o(log omega(x)).",
+    "Sign-pattern equidistribution in logarithmic density: setting omega(x) = x gives sum_{n<=x} lambda(n)lambda(n+1)/n = o(log x), implying each of the 4 sign patterns (lambda(n), lambda(n+1)) in {-1,+1}^2 has exact logarithmic density 1/4.",
+    "Extension to general 1-bounded multiplicative functions (2-point logarithmically averaged Elliott conjecture), directly enabling Tao's subsequent resolution of the Erdős discrepancy problem.",
+    "Methodological breakthrough: introduces the Shannon-entropy 'entropy decrement argument' to decouple the random sequence (lambda(n+1),...,lambda(n+H)) from the small-prime divisibility graph G_{n,H}, breaking the parity barrier for bilinear multiplicative correlations."
+  ],
+  "digest_path": "docs/literature/digests/tao-2016-log-averaged-chowla.md",
+  "audit": {
+    "status": "VERIFIED_WITH_CAVEATS",
+    "provenance_tier": "PEER_REVIEWED_CLASSIC",
+    "unrefereed": false,
+    "audited_at": "2026-12-04",
+    "auditor": "wave4-batch-a-audit (Antigravity + DOI 10.1017/fmp.2016.6 / Zbl 1383.11116 / arXiv:1509.05422v4 LaTeX source + verify_batch_4a.py)",
+    "summary": "Forum of Mathematics, Pi 4 (2016) 破奇偶里程碑论文；Python 实测直观印证了对数平均的小 n 偏差效应（全区间 [1,10^5] 比值 -0.0693，而截断窗 (1000,10^5] 立即骤降至 +0.00292）及四符号模式对数密度收敛趋势；面向哥猜须严格区分对数平均与自然密度、乘性函数与素数示性函数、以及固定移位与反射移位 h=N。",
+    "caveats": [
+      "对数平均严格弱于无权自然密度：由分部求和知无权二点 Chowla (sum_{n<=x} lambda(n)lambda(n+1) = o(x)) 蕴含对数平均版本，反之不成立（无权版本等价于 omega(x) 取有界常数而非趋于无穷）；本文证明极度依赖 1/n 权重提供的伸缩近似仿射不变性 n -> pn。",
+      "无法直接推广到孪生素数或强哥猜（B06/P04）：核心步骤强依赖小素数处的完全乘性 lambda(pn) = -lambda(n)，对素数特征函数 theta(n)theta(n+2) 完全不适用（作者在 §1 明确声明）；且固定移位 b_1, b_2 无法自动转移到随尺度增长的哥猜反射移位 h = N（详见 P04 与 B06）。",
+      "定性极慢衰减与后续量化推进：熵递减论证仅给出定性 o(log omega(x))（隐含有效速率为多重对数级）；后续由 Helfgott-Radziwiłł (2021) 用素数整除扩张图改进至 O((log log x)^(-1/2))，再由 Pilatte 与 Lichtman (2026) 推进至无权与对数幂级节省。"
+    ],
+    "checklist": {
+      "quantifiers_uniformity": "CAVEAT",
+      "log_and_boundary_terms": "PASS",
+      "sign_and_parity": "PASS",
+      "effectiveness_clarity": "CAVEAT",
+      "circularity_hidden_assumptions": "PASS",
+      "scaling_edge_cases": "PASS",
+      "citation_and_errata": "PASS",
+      "empirical_or_formal_check": "PASS"
+    }
+  },
+  "acquisition": {
+    "access": "open_access",
+    "text_provenance": "latex_src",
+    "preferred_source": "latex_src",
+    "sources": [
+      {
+        "kind": "latex_src",
+        "url": "https://arxiv.org/e-print/1509.05422",
+        "notes": "arXiv 原生 LaTeX 源码（v4, 2016-07-29，对应 Forum Math. Pi 终稿）。"
+      },
+      {
+        "kind": "oa_pdf",
+        "url": "https://arxiv.org/pdf/1509.05422.pdf",
+        "notes": "arXiv 官方开放 PDF。"
+      },
+      {
+        "kind": "publisher_doi",
+        "url": "https://doi.org/10.1017/fmp.2016.6",
+        "notes": "Forum of Mathematics, Pi 4 (2016), e8 官方开放获取 DOI。"
+      },
+      {
+        "kind": "publisher_doi",
+        "url": "https://zbmath.org/1383.11116",
+        "notes": "zbMATH 书目索引（Zbl 1383.11116）。"
+      }
+    ],
+    "copyright_note": "开放获取期刊论文（Forum of Mathematics, Pi 4 (2016), e8，CC-BY）及 arXiv 源码；本仓坚持严格非营利公益学术定位，仅收录原创中文摘要、核查记录与官方指针，不镜像原 PDF 或源码。"
+  },
+  "lifecycle": {
+    "latest_version": "FMP.2016-arXiv:1509.05422v4",
+    "versions": [
+      {
+        "version": "arXiv:1509.05422v1",
+        "date": "2015-09-17",
+        "note": "Initial arXiv preprint"
+      },
+      {
+        "version": "arXiv:1509.05422v3",
+        "date": "2016-02-29",
+        "note": "Revision incorporating first-round referee comments"
+      },
+      {
+        "version": "arXiv:1509.05422v4",
+        "date": "2016-07-29",
+        "note": "Final accepted version for Forum of Mathematics, Pi"
+      },
+      {
+        "version": "FMP.2016",
+        "date": "2016",
+        "note": "Published in Forum of Mathematics, Pi 4 (2016), Paper No. e8, 36 pp."
+      }
+    ],
+    "superseded_by": [],
+    "last_checked_at": "2026-12-04",
+    "watch_for_updates": false,
+    "update_cadence": "static"
+  },
+  "crawl_state": {
+    "refs_expanded": false,
+    "cited_by_watermark": "2026-12-04"
+  }
+}

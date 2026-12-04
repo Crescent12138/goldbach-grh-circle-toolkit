@@ -16,6 +16,11 @@
 ### 冻结的共享热点文件与命名空间防冲突约定
 
 - **禁止在新模块 / 新工具 / 新尝试 PR 中追加以下共享总表**：`lean/Examples.lean`、`docs/tool_catalog.json`、`ATTRIBUTION.md`、`README.md`、`docs/attempts/README.md`、`docs/tooling/COMMUNITY_TOOLS_CATALOG.md`、`docs/tooling/TOOLKIT_GUIDE.md`（仅允许在专门的文档纠错或总览整理 PR 中修改）。
+- **扩充已有旧模块的例外规则**（当被扩充模块的历史条目仍在 `docs/tool_catalog.json` 且原示例在 `lean/Examples.lean`）：
+  - 新增示例依然必须放入独立分片 `lean/Examples/<ModuleName>Demo.lean`（**禁止改动 `lean/Examples.lean`**）；
+  - 新增归属说明放入 `docs/attribution.d/<CatalogId>.md`（注明原模块创建者及本次新增部分）；
+  - 目录更新二选一：**就地更新** `docs/tool_catalog.json` 中该既有条目的 `symbols`/`references`/`summary`，或在同一 PR 内将该单条条目迁移至 `docs/catalog.d/<CatalogId>.json`（禁止两端保留重复 `"id"`）。
+- **共享内部 Python 辅助脚本登记规则**：`scripts/check_tool_catalog.py` 对 `scripts/*.py` 执行反向完备性检查且 `schema_version: 1` 固定支持 `lean` / `cli` / `experiment` / `document` 四类 `kind`。新增无独立 CLI 入口的共享辅助模块（如 `scripts/lean_project.py`）时，请同样新增 `docs/catalog.d/<id>.json`，使用 `"kind": "cli"` 与占位 `"argv": ["python", "scripts/<name>.py", "--help"]`，并在 `"summary"` 中标明为共享辅助模块。
 - **防止 Lean 语义冲突**：新模块如包含短通用名（如 `omega3`、`phase`、`ramanujanSum`、`eChar`），请封装在模块专属子命名空间（如 `namespace GoldbachCircleToolkit.MyNewKit`）下，或直接复用/桥接主干已有定义，避免与根命名空间 `GoldbachCircleToolkit` 中的其他模块发生联合导入冲突。
 
 ---

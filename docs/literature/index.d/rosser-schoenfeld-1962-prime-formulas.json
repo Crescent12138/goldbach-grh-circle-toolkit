@@ -1,0 +1,115 @@
+{
+  "schema_version": 1,
+  "id": "rosser-schoenfeld-1962-prime-formulas",
+  "track": "classic",
+  "resource_type": "journal_paper",
+  "title": "Approximate formulas for some functions of prime numbers",
+  "authors": [
+    "J. Barkley Rosser",
+    "Lowell Schoenfeld"
+  ],
+  "year": 1962,
+  "language": "en",
+  "venue": "Illinois Journal of Mathematics 6 (1962), 64-94",
+  "identifiers": {
+    "doi": null,
+    "arxiv_base": null,
+    "zbl": "0122.05001",
+    "mr": null,
+    "openalex": null,
+    "s2": null,
+    "eudml": null,
+    "numdam": null,
+    "zenodo_concept_doi": null,
+    "aixiv_id": null,
+    "hal_id": null,
+    "isbn": null,
+    "github_repo": null
+  },
+  "taxonomy": {
+    "domains": [
+      "prime-distribution-explicit",
+      "computational-verification"
+    ],
+    "methods": [
+      "explicit-formula-zeros",
+      "interval-arithmetic-cert"
+    ],
+    "hypotheses": [
+      "unconditional",
+      "finite-rh"
+    ],
+    "constants_effective": true,
+    "related_barriers": [],
+    "related_toolkit_modules": [
+      "ExplicitChebyshevMertensKit",
+      "ChebyshevKernelSieveKit",
+      "WindowCorrectionKit",
+      "ArithmeticDivisorConstantsKit",
+      "PartialSummationKit",
+      "MERTENS_PEER_LEARNING"
+    ]
+  },
+  "one_line_takeaway": "显式素数分布公式的经典手册：给出 pi(x), theta(x), psi(x) 及 Mertens 和与乘积的全显式无条件上下界，端点阈值（如 x >= 17, x >= 286, 峰值 x = 113）高度紧致。",
+  "key_results": [
+    "Explicit prime-counting bounds: x / log x < pi(x) for x >= 17, and pi(x) < 1.25506 * x / log x for x > 1 (peak at x = 113).",
+    "Global Chebyshev upper bounds: theta(x) < 1.01624 * x and psi(x) < 1.03883 * x for all x > 0 (psi/x peak at x = 113).",
+    "Explicit Mertens prime reciprocal sum bound: |sum_{p <= x} 1/p - log log x - B| <= 1 / (2 * (log x)^2) for x >= 286 (lower bound holds for all x > 1).",
+    "Explicit Mertens product bound: (e^(-gamma) / log x) * (1 - 1 / (2 * (log x)^2)) < prod_{p <= x} (1 - 1/p) < (e^(-gamma) / log x) * (1 + 1 / (2 * (log x)^2)) for x >= 285 (upper bound holds for all x > 1)."
+  ],
+  "digest_path": "docs/literature/digests/rosser-schoenfeld-1962-prime-formulas.md",
+  "audit": {
+    "status": "VERIFIED_WITH_CAVEATS",
+    "provenance_tier": "PEER_REVIEWED_CLASSIC",
+    "unrefereed": false,
+    "audited_at": "2026-12-04",
+    "auditor": "wave2-batch-a-audit (Antigravity + zbMATH Zbl 0122.05001 + Python exhaustive jump-point scan up to 300,000)",
+    "summary": "全部核心显式界在 [2, 300000] 左右极限全扫描中零违例并通过刀尖边界复算；但单侧与双侧起效阈值高度敏感（如 17^-、285、113），且现代大区间精度常需更紧的后续文献衔接。",
+    "caveats": [
+      "端点阈值极其紧致，严禁随意下调：实测 pi(x) > x/log x 在 x = 17^- 处失效（6 < 6.000254）；Mertens 倒数和上界在 x = 285 处失效（0.015849 > 0.015649），精确穿越于 x ~ 285.33，严格起效于 x >= 286；Mertens 乘积下界在 x = 284 处失效，起效于 x >= 285。",
+      "上界常数在 x = 113 处贴近刀尖：pi(113)*log(113)/113 = 1.25505871（对比上界 1.25506），psi(113)/113 = 1.03882058（对比上界 1.03883）；形式化时若按实数区间做步长放缩极易在 x = 113 附近击穿。",
+      "1962 大区间解析常数依赖早期有限高度零点验证（Lehmer）；当形式化任务要求 x >= 10^15 上的 10^-6 / log x 级 Mertens 误差（如 docs/MERTENS_PEER_LEARNING.md 所记）时，需改用 Büthe (2018)、Axler (2018) 或 BKLNW (2021) 等更紧现代界。"
+    ],
+    "checklist": {
+      "quantifiers_uniformity": "PASS",
+      "log_and_boundary_terms": "CAVEAT",
+      "sign_and_parity": "PASS",
+      "effectiveness_clarity": "PASS",
+      "circularity_hidden_assumptions": "PASS",
+      "scaling_edge_cases": "CAVEAT",
+      "citation_and_errata": "PASS",
+      "empirical_or_formal_check": "PASS"
+    }
+  },
+  "acquisition": {
+    "access": "mixed",
+    "text_provenance": "metadata_and_secondary_verified",
+    "preferred_source": "publisher_doi",
+    "sources": [
+      {
+        "kind": "publisher_doi",
+        "url": "https://zbmath.org/0122.05001",
+        "notes": "zbMATH 权威书目索引（Zbl 0122.05001），Illinois Journal of Mathematics 6 (1962), 64-94。"
+      }
+    ],
+    "copyright_note": "经典期刊文献，本仓坚持非营利公益学术定位，仅收录以 MIT/Apache-2.0 兼容方式独立撰写的数学摘要、核查记录与官方书目指针，不镜像或托管原始 PDF。"
+  },
+  "lifecycle": {
+    "latest_version": "1962-published",
+    "versions": [
+      {
+        "version": "1962-published",
+        "date": "1962",
+        "note": "Illinois Journal of Mathematics 6 (1962), 64-94 正式发表版（后续 1975/1976 论文进一步改进了 Chebyshev 常数）"
+      }
+    ],
+    "superseded_by": [],
+    "last_checked_at": "2026-12-04",
+    "watch_for_updates": false,
+    "update_cadence": "static"
+  },
+  "crawl_state": {
+    "refs_expanded": false,
+    "cited_by_watermark": "2026-12-04"
+  }
+}
