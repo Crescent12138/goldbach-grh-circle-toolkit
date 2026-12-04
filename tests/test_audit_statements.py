@@ -341,6 +341,53 @@ class AnalyticCompactSupportTests(unittest.TestCase):
                                   "∀ t ∈ Set.Icc (1 / 4 : ℝ) (3 / 4), w t = 1"))
         self.assertIn("V3", rules("(φ : ℝ → ℂ) (hφ : ContDiff ℝ ω φ) (hs : HasCompactSupport φ) : P φ"))
 
+    def test_conditions_must_hold_together(self):
+        # Review of #235: under `¬` or in a disjunct, the support condition is not assumed.
+        self.assertNotIn("V3", rules("∃ f : ℝ → ℝ, ContDiff ℝ ⊤ f ∧ ¬ HasCompactSupport f"))
+        self.assertNotIn("V3", rules("∃ f : ℝ → ℝ, (ContDiff ℝ ⊤ f ∨ HasCompactSupport f) ∧ f 0 = 1"))
+        for stmt in (
+                "∃ w : ℝ → ℝ, ¬ ContDiff ℝ ⊤ w ∧ HasCompactSupport w",
+                "∀ (w : ℝ → ℝ), ¬ (ContDiff ℝ ⊤ w ∧ HasCompactSupport w)",
+                "∀ (w : ℝ → ℝ), ContDiff ℝ ⊤ w ↔ HasCompactSupport w",
+                "∀ (w : ℝ → ℝ), ContDiff ℝ ⊤ w → (HasCompactSupport w ∨ w 0 = 0) → P w",
+                "∀ (w : ℝ → ℝ), ContDiff ℝ ⊤ w → HasCompactSupport w → False",
+                # one condition is the conclusion drawn from the other
+                "∀ (w : ℝ → ℝ), ContDiff ℝ ⊤ w → HasCompactSupport w",
+                "∀ (w : ℝ → ℝ), HasCompactSupport w → ContDiff ℝ ⊤ w",
+                ": (∀ (w : ℝ → ℝ), ContDiff ℝ ⊤ w → HasCompactSupport w)",
+                "∀ (w : ℝ → ℝ), (ContDiff ℝ ⊤ w ∧ HasCompactSupport w) → False",
+                "∀ (w : ℝ → ℝ) (hw : ContDiff ℝ ⊤ w), HasCompactSupport w",
+                "(w : ℝ → ℝ) (hw : ContDiff ℝ ⊤ w) : HasCompactSupport w",
+                "∀ (w : ℝ → ℝ), ContDiff ℝ ⊤ w → (P w → HasCompactSupport w) → Q w"):
+            with self.subTest(stmt=stmt):
+                self.assertNotIn("V3", rules(stmt))
+        for stmt in (
+                "∀ (w : ℝ → ℝ), ContDiff ℝ ⊤ w ∧ HasCompactSupport w → P w",
+                "∀ (w : ℝ → ℝ), ContDiff ℝ ⊤ w → ∀ x : ℝ, HasCompactSupport w → P w x",
+                "∀ (w : ℝ → ℝ), ContDiff ℝ ⊤ w → (HasCompactSupport w ∧ 0 ≤ w 0) → P w",
+                "∃ (w : ℝ → ℝ) (hw : ContDiff ℝ ⊤ w), HasCompactSupport w",
+                "let S := fun (w : ℝ → ℝ) (X : ℝ) => w X; ∀ w : ℝ → ℝ, ContDiff ℝ ⊤ w → "
+                "Function.support w ⊆ Set.Icc 0 1 → ∀ ε : ℝ, 0 < ε → S w ε = 0",
+                # the whole statement in brackets after the colon, as frozen Task statements are
+                ": (have S : (ℝ → ℝ) → ℝ → ℝ := fun (w : ℝ → ℝ) (X : ℝ) => w X; ∀ (w : ℝ → ℝ), "
+                "ContDiff ℝ ⊤ w → Function.support w ⊆ Set.Icc 0 1 → ∀ ε : ℝ, 0 < ε → S w ε = 0)",
+                "∀ (w : ℝ → ℝ), P w → (ContDiff ℝ ⊤ w ∧ HasCompactSupport w)"):
+            with self.subTest(stmt=stmt):
+                self.assertIn("V3", rules(stmt, A.HIGH))
+
+    def test_high_only_on_real_or_complex_domains(self):
+        # Review of #235: on the one-point type `Fin 0 → ℝ` the constant 1 is analytic and
+        # compactly supported, so the finding is only a prompt to check.
+        fin0 = "∃ f : (Fin 0 → ℝ) → ℝ, ContDiff ℝ ⊤ f ∧ HasCompactSupport f ∧ f 0 = 1"
+        self.assertEqual([(f["rule"], f["severity"]) for f in A.scan_statement(fin0) if f["rule"] == "V3"],
+                         [("V3", A.MEDIUM)])
+        for stmt, sev in (("∀ (w : E → ℝ), ContDiff ℝ ⊤ w → HasCompactSupport w → P w", A.MEDIUM),
+                          ("ContDiff ℝ ⊤ w → HasCompactSupport w → P w", A.MEDIUM),
+                          ("∀ (w : ℂ → ℝ), ContDiff ℝ ⊤ w → HasCompactSupport w → P w", A.HIGH),
+                          ("∀ (v w : ℝ → ℝ), ContDiff ℝ ⊤ w → HasCompactSupport w → P v", A.HIGH)):
+            with self.subTest(stmt=stmt):
+                self.assertEqual([f["severity"] for f in A.scan_statement(stmt) if f["rule"] == "V3"], [sev])
+
     def test_entire_functions(self):
         self.assertIn("V3", rules("∀ (f : ℂ → ℂ), Differentiable ℂ f → HasCompactSupport f → P f"))
         self.assertIn("V3", rules("∀ (f : ℂ → ℂ), ContDiff ℂ ∞ f → HasCompactSupport f → P f"))

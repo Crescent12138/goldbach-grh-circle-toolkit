@@ -76,7 +76,7 @@ python3 scripts/audit_statements.py repo /path/to/goldbach-proofs --tasks tasks.
 | J10, J11, J12, J13 | MEDIUM / LOW | `sSup`/`⨆`, `limUnder`/`limsup`, `toReal`/`toNat`, `Classical.choose` |
 | V1 | HIGH | `∃ x1, ∀ x2, x1 ≤ x2 → x2 ≤ C → …` with C fixed before x1 is chosen: x1 = C + 1 empties the range |
 | V2 | HIGH | contradictory constant bounds on a quantified variable, such as `10^15 ≤ x → x ≤ 10^10 → …` |
-| V3 | HIGH | one function that is analytic (`ContDiff 𝕜 ⊤ f`, `ContDiff 𝕜 ω f`, `AnalyticOnNhd 𝕜 f univ`) or entire (`Differentiable ℂ f`, `ContDiff ℂ ∞ f`) and also compactly supported (`HasCompactSupport f`, `tsupport f ⊆ Set.Icc a b`, `∀ x ∉ Set.Icc a b, f x = 0`, …): only f = 0 qualifies |
+| V3 | HIGH / MEDIUM | one function assumed (or asserted) to be both analytic (`ContDiff 𝕜 ⊤ f`, `ContDiff 𝕜 ω f`, `AnalyticOnNhd 𝕜 f univ`) or entire (`Differentiable ℂ f`, `ContDiff ℂ ∞ f`) and compactly supported (`HasCompactSupport f`, `tsupport f ⊆ Set.Icc a b`, `∀ x ∉ Set.Icc a b, f x = 0`, …): on ℝ or ℂ only f = 0 qualifies (HIGH); on a domain V3 does not recognize, MEDIUM |
 | P1 | review | a proof closes its statement by refuting one of its premises |
 
 The rules are heuristics. A finding means "check this by hand", not "this is wrong".
@@ -99,7 +99,13 @@ In current Mathlib, `ContDiff 𝕜 n f` takes `n : WithTop ℕ∞`. Its top elem
 
 A smooth bump is written `ContDiff ℝ ∞ w` (with `open scoped ContDiff`) or `ContDiff ℝ (⊤ : ℕ∞) w`. `HyperbolicLaplacianKit` pairs `ContDiff ℝ ∞ f` with `HasCompactSupport f`, and V3 leaves it alone.
 
-V3 needs the same variable name in both hypotheses. It reads `HasCompactSupport f`, `IsCompact (tsupport f)`, `support f` or `tsupport f` contained in an `Icc`/`Ioo`/`Ico`/`Ioc`/`uIcc`/`closedBall`/`ball`, and `∀ x ∉ Set.Icc a b, f x = 0`. It does not see a lambda (`ContDiff ℝ ⊤ (fun x => …)`), `ContDiffOn` on a set, or analyticity stated pointwise (`∀ x, AnalyticAt ℝ f x`).
+V3 needs the same variable name in both conditions, and the two conditions must hold together. It splits the statement at `→`, `↔`, `,`, `:` and binder lists, bracket by bracket, and skips a pair when:
+- either condition is negated (`¬ HasCompactSupport f`), sits in a disjunct (`ContDiff ℝ ⊤ f ∨ HasCompactSupport f`) or on one side of `↔`;
+- one is concluded from the other (`ContDiff ℝ ⊤ f → HasCompactSupport f`, or `→ False`), since that states the trap instead of falling into it.
+
+The severity depends on where f lives. When V3 finds f declared on ℝ or ℂ (`f : ℝ → ℝ`, `w : ℂ → ℂ`), the class is {0} and the finding is HIGH. On any other domain it is MEDIUM: on a one-point type such as `Fin 0 → ℝ` the constant 1 is analytic with compact support, so `∃ f : (Fin 0 → ℝ) → ℝ, ContDiff ℝ ⊤ f ∧ HasCompactSupport f ∧ f 0 = 1` is true.
+
+It reads `HasCompactSupport f`, `IsCompact (tsupport f)`, `support f` or `tsupport f` contained in an `Icc`/`Ioo`/`Ico`/`Ioc`/`uIcc`/`closedBall`/`ball`, and `∀ x ∉ Set.Icc a b, f x = 0`. It does not see a lambda (`ContDiff ℝ ⊤ (fun x => …)`), `ContDiffOn` on a set, or analyticity stated pointwise (`∀ x, AnalyticAt ℝ f x`).
 
 On desk main b86361a08 (2026-12-01), `repo` mode flags 3 of 6088 statements, and `file` mode on the 43 desk files that write `ContDiff _ ⊤` or `ContDiff _ ω` flags 5 theorem statements. Together that is 6 distinct statements, and each was checked by hand:
 - two accepted Task proofs. `Taskc533cb9c86017c7e5b59e469` is a statement about w = 0 only. `Taskd12de998877c9b9fd69a36e0` also assumes w = 1 on [1/8, 7/8], so its premises contradict each other;

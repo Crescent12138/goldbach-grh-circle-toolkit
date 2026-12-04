@@ -20,8 +20,8 @@ value, e.g. `∃ x1, ∀ x2, x1 ≤ x2 → x2 ≤ 1000 → …` (take x1 = 1001)
 `10^15 ≤ x → x ≤ 10^10 → …`. Such a statement holds vacuously.
 Rule V3 catches a function class with one member: `ContDiff ℝ ⊤ f` means analytic
 in current Mathlib (smooth is `ContDiff ℝ ∞ f`), and an analytic function with
-compact support is 0, so `∀ f, ContDiff ℝ ⊤ f → HasCompactSupport f → …` is a
-statement about f = 0 only.
+compact support on ℝ is 0, so `∀ f : ℝ → ℝ, ContDiff ℝ ⊤ f → HasCompactSupport f → …`
+is a statement about f = 0 only.
 
 Usage:
   audit_statements.py text 'STATEMENT'          scan one statement
@@ -76,8 +76,10 @@ RULES = {
     "V2": "Contradictory constant bounds on a quantified variable (`10^15 ≤ x → x ≤ 10^10 → …`): "
           "the range is empty, so the statement holds vacuously.",
     "V3": "Analytic function with compact support: in current Mathlib `ContDiff 𝕜 ⊤ f` (or `ω`) means "
-          "analytic, and an analytic or entire function with compact support is 0, so the statement "
-          "is only about f = 0. Smooth is `ContDiff 𝕜 ∞ f`.",
+          "analytic, and on ℝ or ℂ no nonzero analytic or entire function has compact support. A statement "
+          "that assumes both is only about f = 0; one that asserts both of a nonzero f is false. HIGH when f "
+          "is declared on ℝ or ℂ, MEDIUM for another domain (on a one-point type both can hold). "
+          "Smooth is `ContDiff 𝕜 ∞ f`.",
     "P1": "A proof closes its statement by refuting one of the statement's own premises "
           "(vacuous closure): check whether the contradiction is mathematical or a junk value.",
 }
@@ -404,8 +406,8 @@ def scan_statement(stmt):
         add("J12", LOW, m.start())
     for m in re.finditer(r"\bClassical\.(?:choose|epsilon)\b", flat):
         add("J13", LOW, m.start())
-    for pos, _name in scan_analytic_support(flat):
-        add("V3", HIGH, pos, 120)
+    for pos, _name, sev in scan_analytic_support(flat):
+        add("V3", sev, pos, 120)
     findings += scan_ranges(flat)
     return findings
 
@@ -794,26 +796,182 @@ _V3_SUPPORT = (
 )
 
 
+# V3 counts a pair only when both conditions hold together. Each bracket group is
+# split at its top-level separators: `→`, `↔`, `,`, `;`, `:` and `=>`/`↦`. A quantifier's
+# binder list (`∀ f : ℝ → ℝ,`) and a `let … ;` prefix are one piece each. A comma that
+# closes a `∀` list acts like `→`, one that closes an `∃` list like `∧`.
+_V3_QUANT = re.compile(r"(?:∀|∃!?|∑|∏|⋃|⋂|⨆|⨅|λ|fun\b)")
+_V3_LET = re.compile(r"(?:letI?|haveI?)\b")
+_V3_DOMAINS = ("ℝ", "ℂ")
+_V3_MAX_SITES = 16
+
+
+def _v3_brackets(flat):
+    """owner[i]: index of the innermost open bracket around i (-1 at top level); close: open -> close."""
+    owner, close, stack = [-1] * len(flat), {}, []
+    for i, c in enumerate(flat):
+        owner[i] = stack[-1] if stack else -1
+        if c in OPEN:
+            stack.append(i)
+        elif c in CLOSE and stack:
+            close[stack.pop()] = i
+    return owner, close
+
+
+def _v3_segments(flat, lo, hi, close):
+    """Top-level pieces of flat[lo:hi] as (start, end, separator before it, top-level text)."""
+    def mode_at(k):
+        while k < hi and flat[k].isspace():
+            k += 1
+        q = _V3_QUANT.match(flat, k)
+        if q:
+            return "binder", "∀" if q.group(0) == "∀" else "∃" if q.group(0).startswith("∃") else "q"
+        return ("let", None) if _V3_LET.match(flat, k) else (None, None)
+
+    segs, top, start, before = [], [], lo, None
+    mode, quant = mode_at(lo)
+    i = lo
+    while i < hi:
+        c = flat[i]
+        if c in OPEN and i in close:
+            top.append(" " * (min(close[i], hi - 1) + 1 - i))
+            i = close[i] + 1
+            continue
+        arrow = flat.startswith("=>", i) or c == "↦"
+        sep = None
+        if mode == "binder":
+            sep = quant + "," if c == "," else "fun" if arrow else None
+        elif mode == "let":
+            sep = ";" if c == ";" else None
+        elif c in "→↔;,":
+            sep = c
+        elif arrow:
+            sep = "fun"
+        elif c == ":" and flat[i + 1:i + 2] not in ("=", ":") and flat[i - 1:i] != ":":
+            sep = ":"
+        if sep is None:
+            top.append(c)
+            i += 1
+            continue
+        segs.append((start, i, before, "".join(top)))
+        width = 2 if flat.startswith("=>", i) else 1
+        top, start, before = [], i + width, sep
+        i += width
+        mode, quant = mode_at(start)
+    segs.append((start, hi, before, "".join(top)))
+    return segs
+
+
+def _v3_jointly(flat, a, b, owner, close, cache):
+    """True if the conditions at positions a < b are assumed (or asserted) together: neither
+    is negated or in a disjunct, and the later one is not the conclusion of an implication
+    whose premise holds the earlier one."""
+    def chain(p):
+        out, g = [], owner[p]
+        while g != -1:
+            out.append(g)
+            g = owner[g]
+        return out + [-1]
+
+    def segments(g):
+        if g not in cache:
+            lo, hi = (0, len(flat)) if g == -1 else (g + 1, close.get(g, len(flat)))
+            cache[g] = _v3_segments(flat, lo, hi, close)
+        return cache[g]
+
+    def locate(g, q):
+        segs = segments(g)
+        k = next((k for k, seg in enumerate(segs) if seg[0] <= q <= seg[1]), len(segs) - 1)
+        return segs, k
+
+    def blocked(g, q, claim_ok):
+        segs, k = locate(g, q)
+        lo, _, before, top = segs[k]
+        nxt = segs[k + 1] if k + 1 < len(segs) else None
+        pre = top[:q - lo]
+        neg = pre.rfind("¬")
+        if "∨" in top or before == "↔" or (nxt and nxt[2] == "↔"):
+            return True
+        if neg >= 0 and "∧" not in pre[neg:]:
+            return True
+        if nxt and nxt[2] == "→" and flat[nxt[0]:nxt[1]].strip() == "False":
+            return True
+        # the conclusion of an implication inside this group
+        last = k == len(segs) - 1 and k > 0
+        return not claim_ok and last and (before == "→" or (g == -1 and before == ":"))
+
+    ca, cb = chain(a), chain(b)
+    common = next(g for g in ca if g in cb)
+    for path, p in ((ca, a), (cb, b)):
+        q = p
+        for g in path[:path.index(common)]:
+            if blocked(g, q, False):
+                return False
+            q = g
+    qa = a if ca[0] == common else ca[ca.index(common) - 1]
+    qb = b if cb[0] == common else cb[cb.index(common) - 1]
+    if blocked(common, qa, True) or blocked(common, qb, True):
+        return False
+    segs, ka = locate(common, qa)
+    _, kb = locate(common, qb)
+    if ka != kb and max(ka, kb) == len(segs) - 1:
+        impl = {"→", "∀,"} | ({":"} if common == -1 else set())
+        if any(segs[k][2] in impl for k in range(min(ka, kb) + 1, max(ka, kb) + 1)):
+            return False
+    # Groups around the common one: both conditions sit in the same piece there, so a
+    # conclusion (`P → (A ∧ B)`, `: (∀ w, A → B → …)`) still holds them together.
+    q = common
+    for g in chain(common) if common != -1 else []:
+        if blocked(g, q, True):
+            return False
+        q = g
+    return True
+
+
+def _v3_domain(flat, name, pos):
+    """The domain in the nearest binder `name : D → …` before pos, or None."""
+    pat = re.compile(r"(?:[∀∃({⦃]|\bfun\b|λ)\s*\(?\s*(?:[^\s:(),]+\s+)*%s(?:\s+[^\s:(),]+)*\s*:"
+                     r"\s*(?P<dom>[^,()→:]+?)\s*→" % re.escape(name))
+    found = None
+    for m in pat.finditer(flat, 0, pos):
+        found = m
+    return found.group("dom").strip() if found else None
+
+
 def scan_analytic_support(flat):
-    """V3: the same function is analytic (or complex differentiable on the whole
-    space) and compactly supported, so it is 0. Returns (position, name) pairs."""
-    analytic = {}
-
-    def note(name, pos):
-        analytic[name] = min(pos, analytic.get(name, pos))
-
+    """V3: the same function is analytic (or complex differentiable on the whole space) and
+    compactly supported, with both conditions holding together. Returns (position, name,
+    severity): HIGH when the function is declared on ℝ or ℂ, where only 0 qualifies, and
+    MEDIUM when its domain is not recognized (on a one-point type both can hold)."""
+    analytic = defaultdict(list)
     for m in _V3_CONTDIFF.finditer(flat):
         order = m.group("order").strip()
         if _V3_ANALYTIC_ORDER.fullmatch(order) or (
                 m.group("field") == "ℂ" and _V3_COMPLEX_ORDER.fullmatch(order)):
-            note(m.group("name"), m.start())
+            analytic[m.group("name")].append(m.start())
     for pat in _V3_ANALYTIC:
         for m in pat.finditer(flat):
-            note(m.group("name"), m.start())
+            analytic[m.group("name")].append(m.start())
     if not analytic:
         return []
-    supported = {m.group("name") for pat in _V3_SUPPORT for m in pat.finditer(flat)}
-    return sorted((pos, name) for name, pos in analytic.items() if name in supported)
+    supported = defaultdict(list)
+    for pat in _V3_SUPPORT:
+        for m in pat.finditer(flat):
+            if m.group("name") in analytic:
+                supported[m.group("name")].append(m.start())
+    if not supported:
+        return []
+    owner, close = _v3_brackets(flat)
+    cache, out = {}, []
+    for name in sorted(supported):
+        # A real statement names a function a few times; the cap keeps the pair check bounded.
+        hits = [a for a in sorted(analytic[name])[:_V3_MAX_SITES]
+                if any(_v3_jointly(flat, min(a, b), max(a, b), owner, close, cache)
+                       for b in sorted(supported[name])[:_V3_MAX_SITES])]
+        if hits:
+            sev = HIGH if _v3_domain(flat, name, hits[0]) in _V3_DOMAINS else MEDIUM
+            out.append((hits[0], name, sev))
+    return sorted(out)
 
 
 # column 0 only (statement_end stops at the next column-0 line); attributes and
