@@ -21,7 +21,6 @@
 | 2026-12-02 | `L-goldbach-cut-70ad4bb0ba5d935d28a8b871`（多项式三元组非对角碰撞，1587 pt） | 未领未交；已编译 94 行充要归约（闭合 `deg=3` 与稀疏 `deg≥4`），余 `DenseBound` | [2026-12-02-cut-70ad4bb0.md](./2026-12-02-cut-70ad4bb0.md) |
 | 2026-12-02 | `L-goldbach-cut-7c2f4dd8c39fb126e1b53829`（平方根壳层弧带积分，2000 pt，`cut_inactive`） | 2026-11-29 `missing_lemma` 归还；共轭反射、`O(n^(63/64))` 混合特征与本原系数 `q√q/φ(q)²` 已验 | [2026-12-02-cut-7c2f4dd8.md](./2026-12-02-cut-7c2f4dd8.md) |
 | 2026-12-03 | `L-goldbach-red-team-b-geometry-inverse-window`（逆元窗粗筛，262 pt） | 未领未交；L1–L3 已过核、条件归约零 `sorry`，余 `RoughLower`（筛水平需 `n^0.2134`，Weil 只到 `n^(1/6)`） | [2026-12-03-red-team-b-inverse-window.md](./2026-12-03-red-team-b-inverse-window.md) |
-| 2026-12-03 | `L-goldbach-cut-319c8c9ce11f69a667b147b6`（`[10^12,10^13]` 上 `ψ(x)-x ≤ 0.94√x`，2131 pt） | 未领未交；命题为真（Büthe 2018）。任务已切分：前提 1（`[10^12,10^12·√10]`）最省密度 2.83 MiB（1.42×）、压缩下限 1.74–2.41 MiB（0.87–1.20×，已有领取）；前提 2（`[10^12·√10,10^13]`）8.97 MiB（4.48×）、5.5–7.6 MiB（2.75–3.8×，无领取） | [2026-12-03-psi-capacity-1e12.md](./2026-12-03-psi-capacity-1e12.md) |
 
 ### #10 的一个短区间特例
 
