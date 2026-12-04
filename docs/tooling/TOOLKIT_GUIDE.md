@@ -100,7 +100,7 @@ flowchart TD
 推荐的标准工程工作流（结合 `goldbach-proof-teams` + 本仓 `scripts/` + `WESSELL0` 预算守则）：
 
 1. **立项与防撞车**：
-   - 用本仓 [`scripts/scan_open_gaps.py`](../../scripts/scan_open_gaps.py) 扫出真实开放题并提前算清拟复用主干模块的传递 `comm_deps`（**硬红线：`comm_deps ≤ 16`**，速查表见 [`MASTER_TECHNIQUES_HANDBOOK.md`](../MASTER_TECHNIQUES_HANDBOOK.md) 工程 D）。
+   - 用本仓 [`scripts/scan_open_gaps.py`](../../scripts/scan_open_gaps.py) 找出本地 checkout 缺失的 catalogue 文件并提前算清拟复用主干模块的传递 `comm_deps`（**硬红线：`comm_deps ≤ 16`**，速查表见 [`MASTER_TECHNIQUES_HANDBOOK.md`](../MASTER_TECHNIQUES_HANDBOOK.md) 工程 D）；该脚本只报文件缺失与导入闭包，不判活，选题前再用 desk 的 `catalogue-status` / `tasks` 判活。
    - 大命题拆解与多 Agent 协作严格按平台已合并的 **`.agents/skills/goldbach-proof-teams/SKILL.md`**（`PR #7124`/`#7144`）七步流推进：**先写可编译占位骨架 → 并行证接口引理 → 签名强绑定 `assemble.py` 拼装 → 非作者独立 `validate_proof.py` 核验**。
    - 成员分时上线时，可用 **ProofMesh** 接力证明。Planner 发布闭合子引理，Prover 经 MCP 领取并保存草稿，下一班可从草稿继续。在 ProofMesh 仓库根目录用 Python 3.11+ 运行 `python3 examples/run_demo.py`，即可体验从认领到单文件拼装的流程（默认 mock 后端）。[角色接入指南](https://github.com/zhu-chen/ProofMesh/blob/main/docs/ROLE_GUIDES.md)
    - ProofMesh 的整文件预检可复用本仓 [`check_guards.py`](../../scripts/check_guards.py)。在已配置 L2 验证镜像的主机上，将 `PROOFMESH_TOOLKIT_DIR` 和 `PROOFMESH_GOLDBACH_REPO` 分别指向 toolkit 和上游 goldbach-proofs 的检出目录，并确保服务账户能运行 Node.js。[ProofMesh 预检配置](https://github.com/zhu-chen/ProofMesh/blob/main/docs/ARCHITECTURE.md)
