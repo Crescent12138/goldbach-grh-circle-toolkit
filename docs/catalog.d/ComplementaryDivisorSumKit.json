@@ -1,0 +1,11 @@
+{
+  "id": "ComplementaryDivisorSumKit",
+  "kind": "lean",
+  "stage": "sieve-linnik",
+  "summary": "任意半开区间中的加权截断除数和按余因子换序，保留严格截断与整除条件。",
+  "path": "lean/GoldbachCircleToolkit/ComplementaryDivisorSumKit.lean",
+  "symbols": ["GoldbachCircleToolkit.sum_Ico_divisorsAntidiagonal_tail"],
+  "references": ["docs/attribution.d/ComplementaryDivisorSumKit.md"],
+  "import": "GoldbachCircleToolkit.ComplementaryDivisorSumKit",
+  "imports": ["Mathlib"]
+}
