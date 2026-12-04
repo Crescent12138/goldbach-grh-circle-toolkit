@@ -52,14 +52,10 @@
       "id": "FejerSamplingKit",
       "kind": "lean",
       "stage": "harmonic",
-      "summary": "Fejér 核、有限非周期滑动窗口方差、有限测度网格采样与大筛",
+      "summary": "Fejer 核、有限测度网格采样、大筛",
       "path": "lean/GoldbachCircleToolkit/FejerSamplingKit.lean",
       "symbols": [
         "fejer_identity",
-        "fejerGram_eq_windowAverage",
-        "fejerGram_sub_mean_sq",
-        "fejerGram_sub_mean_norm_sq",
-        "fejerGram_ge_scaled_norm_sq",
         "circlePoly_measure_sampling"
       ],
       "import": "GoldbachCircleToolkit.FejerSamplingKit",
