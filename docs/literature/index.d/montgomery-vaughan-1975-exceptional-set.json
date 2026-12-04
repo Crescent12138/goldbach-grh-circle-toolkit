@@ -1,0 +1,119 @@
+{
+  "schema_version": 1,
+  "id": "montgomery-vaughan-1975-exceptional-set",
+  "track": "classic",
+  "resource_type": "journal_paper",
+  "title": "The exceptional set in Goldbach's problem",
+  "title_alt": [],
+  "authors": [
+    "Hugh L. Montgomery",
+    "Robert C. Vaughan"
+  ],
+  "year": 1975,
+  "language": "en",
+  "venue": "Acta Arithmetica 27 (1975), 353-370",
+  "identifiers": {
+    "doi": "10.4064/aa-27-1-353-370",
+    "arxiv_base": null,
+    "zbl": "0301.10043",
+    "mr": null,
+    "openalex": null,
+    "s2": null,
+    "eudml": "205349",
+    "numdam": null,
+    "zenodo_concept_doi": null,
+    "aixiv_id": null,
+    "hal_id": null,
+    "isbn": null,
+    "github_repo": null
+  },
+  "taxonomy": {
+    "domains": [
+      "goldbach-binary",
+      "circle-method",
+      "zero-density-grh"
+    ],
+    "methods": [
+      "hardy-littlewood-circle",
+      "explicit-formula-zeros",
+      "zero-density-large-values",
+      "large-sieve"
+    ],
+    "hypotheses": [
+      "unconditional"
+    ],
+    "constants_effective": true,
+    "related_barriers": [
+      "B09-grh-pointwise-single-log-gap",
+      "B12-green-tao-and-moments"
+    ],
+    "related_toolkit_modules": [
+      "FareySobolevKit",
+      "CongruenceVarianceCircleKit",
+      "MajorArcGRH"
+    ]
+  },
+  "one_line_takeaway": "首次无条件证明二元哥猜例外集具有有效幂次节省 E(X) << X^(1-delta)，并建立处理潜在 Siegel 零点（Deuring-Heilbronn 现象）的标准圆法主弧框架。",
+  "key_results": [
+    "There exists an effectively computable absolute constant delta > 0 such that E(X) << X^(1 - delta) for all X >= 2.",
+    "Explicit separation of the exceptional Siegel zero contribution on major arcs via Gallagher's prime number theorem and Deuring-Heilbronn repulsion."
+  ],
+  "digest_path": "docs/literature/digests/montgomery-vaughan-1975-exceptional-set.md",
+  "audit": {
+    "status": "VERIFIED_SOUND",
+    "provenance_tier": "PEER_REVIEWED_CLASSIC",
+    "unrefereed": false,
+    "audited_at": "2026-12-04",
+    "auditor": "phase1-pilot-audit (Antigravity + zbMATH Zbl 0301.10043 + EuDML 205349)",
+    "summary": "圆法二元哥猜例外集幂次节省的奠基经典，主弧 Siegel 零点分离、大筛法次弧 L2 控制与 Deuring-Heilbronn 排斥链路经学界半世纪广泛复用无逻辑缺陷；后续 Pintz (2018/2023) 与 Lu (2010) 改进了显式指数 delta。",
+    "caveats": [
+      "原文给出有效存在性 delta > 0 但未追求最优数值指数；需最新显式指数（如 E(X) << X^0.72）时应查阅 Pintz 后续改进。"
+    ],
+    "checklist": {
+      "quantifiers_uniformity": "PASS",
+      "log_and_boundary_terms": "PASS",
+      "sign_and_parity": "PASS",
+      "effectiveness_clarity": "PASS",
+      "circularity_hidden_assumptions": "PASS",
+      "scaling_edge_cases": "PASS",
+      "citation_and_errata": "PASS",
+      "empirical_or_formal_check": "PASS"
+    }
+  },
+  "acquisition": {
+    "access": "open_access",
+    "text_provenance": "metadata_and_secondary_verified",
+    "preferred_source": "eudml_pdf",
+    "sources": [
+      {
+        "kind": "eudml_pdf",
+        "url": "https://eudml.org/doc/205349",
+        "notes": "EuDML / Polish DML 开放获取 Acta Arithmetica 数字化原文（历史扫描版，如需精转公式须按 OCR 核对流程复核）。"
+      },
+      {
+        "kind": "publisher_doi",
+        "url": "https://doi.org/10.4064/aa-27-1-353-370",
+        "notes": "IMPAN Acta Arithmetica 官方 DOI。"
+      }
+    ],
+    "copyright_note": "Acta Arithmetica 历史开放数字档案；仓库仅索引链接与摘要，不提交扫描 PDF 文件。"
+  },
+  "lifecycle": {
+    "latest_version": "1975-published",
+    "versions": [
+      {
+        "version": "1975-published",
+        "date": "1975",
+        "note": "Acta Arithmetica 27 (1975), 353-370"
+      }
+    ],
+    "superseded_by": [],
+    "last_checked_at": "2026-12-04",
+    "watch_for_updates": false,
+    "update_cadence": "static"
+  },
+  "crawl_state": {
+    "refs_expanded": false,
+    "cited_by_watermark": "2026-12-04"
+  }
+}

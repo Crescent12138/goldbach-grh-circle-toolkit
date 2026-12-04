@@ -1,0 +1,16 @@
+{
+  "id": "LITERATURE_LIBRARY_GUIDE",
+  "kind": "document",
+  "stage": "discover",
+  "summary": "哥德巴赫精华文献与前沿数学工具库操作手册：Agent 三阶检索、多会话去重扩库、扫描 PDF OCR 核对、8 项纸笔核查门禁与非营利 MIT 许可边界",
+  "path": "docs/tooling/LITERATURE_LIBRARY_GUIDE.md",
+  "references": [
+    "docs/literature/README.md",
+    "docs/literature/SCHEMA.md",
+    "scripts/lit_index.py",
+    "scripts/check_literature.py",
+    "scripts/lit_dedup.py",
+    "scripts/lit_fetch.py",
+    "docs/attribution.d/LiteratureKnowledgeBase.md"
+  ]
+}

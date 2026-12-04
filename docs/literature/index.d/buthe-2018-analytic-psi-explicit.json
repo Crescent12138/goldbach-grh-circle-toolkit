@@ -1,0 +1,128 @@
+{
+  "schema_version": 1,
+  "id": "buthe-2018-analytic-psi-explicit",
+  "track": "classic",
+  "resource_type": "journal_paper",
+  "title": "An analytic method for bounding psi(x)",
+  "title_alt": [
+    "An analytic method for bounding ψ(x)"
+  ],
+  "authors": [
+    "Jan Büthe"
+  ],
+  "year": 2018,
+  "language": "en",
+  "venue": "Mathematics of Computation 87 (2018), no. 312, 1991-2009",
+  "identifiers": {
+    "doi": "10.1090/mcom/3264",
+    "arxiv_base": "1511.02032",
+    "zbl": null,
+    "mr": null,
+    "openalex": null,
+    "s2": null,
+    "eudml": null,
+    "numdam": null,
+    "zenodo_concept_doi": null,
+    "aixiv_id": null,
+    "hal_id": null,
+    "isbn": null,
+    "github_repo": null
+  },
+  "taxonomy": {
+    "domains": [
+      "prime-distribution-explicit",
+      "zero-density-grh",
+      "computational-verification"
+    ],
+    "methods": [
+      "explicit-formula-zeros",
+      "interval-arithmetic-cert"
+    ],
+    "hypotheses": [
+      "unconditional",
+      "finite-rh"
+    ],
+    "constants_effective": true,
+    "related_barriers": [],
+    "related_toolkit_modules": [
+      "ExplicitChebyshevMertensKit",
+      "ChebyshevKernelSieveKit",
+      "WindowCorrectionKit"
+    ]
+  },
+  "one_line_takeaway": "以 O(x^(1/2+eps)) 解析算法与零点显式公式给出 11 < t <= 10^19 上显式界 |psi(t) - t| <= 0.94 sqrt(t) 及 31 行分段常数表 Table 1。",
+  "key_results": [
+    "Theorem 1: |psi(t) - t| <= 0.94 * sqrt(t) for all 11 < t <= 10^19 (unconditional, using Platt's finite RH verification).",
+    "Table 1: 31 dyadic rows [x, 2x] covering x in [10^10, 5.12*10^18] with two-decimal bounds M^- <= (t - psi(t))/sqrt(t) <= M^+."
+  ],
+  "digest_path": "docs/literature/digests/buthe-2018-analytic-psi-explicit.md",
+  "audit": {
+    "status": "VERIFIED_WITH_CAVEATS",
+    "provenance_tier": "PEER_REVIEWED_CLASSIC",
+    "unrefereed": false,
+    "audited_at": "2026-12-04",
+    "auditor": "phase1-pilot-audit (Antigravity + arXiv:1511.02032v2 + goldbach-proofs-resources/buthe-table1-audit + Python numerical check)",
+    "summary": "解析界算法与 |psi(t)-t| <= 0.94 sqrt(t) 结论严谨可靠；但形式化抄录 Table 1 时存在两个极易踩坑的符号与行切片陷阱，必须严格对照组织仓 buthe-table1-audit 核验。",
+    "caveats": [
+      "Table 1 归一化口径为 (t - psi(t))/sqrt(t) 而非 (psi(t) - t)/sqrt(t)，符号取反会导致上下界 M^- 与 M^+ 对调出错。",
+      "Table 1 共 31 行覆盖至 2x = 1.024 * 10^19；截取 x >= 10^12 的 24 行尾段时须 drop 7 而非 drop 6（drop 6 会多带入 6.4 * 10^11 一行）。",
+      "区间 (10^10, 10^19] 的数值验证依赖有限高度 RH 计算证书（Platt 零点验证）与论文配套计算日志。"
+    ],
+    "checklist": {
+      "quantifiers_uniformity": "PASS",
+      "log_and_boundary_terms": "PASS",
+      "sign_and_parity": "CAVEAT",
+      "effectiveness_clarity": "PASS",
+      "circularity_hidden_assumptions": "PASS",
+      "scaling_edge_cases": "PASS",
+      "citation_and_errata": "CAVEAT",
+      "empirical_or_formal_check": "PASS"
+    }
+  },
+  "acquisition": {
+    "access": "open_access",
+    "text_provenance": "latex_src",
+    "preferred_source": "latex_src",
+    "sources": [
+      {
+        "kind": "latex_src",
+        "url": "https://arxiv.org/e-print/1511.02032",
+        "notes": "arXiv 终稿 LaTeX 源码（1511.02032v2，17 页，to appear in Math. Comp.）。"
+      },
+      {
+        "kind": "oa_pdf",
+        "url": "https://arxiv.org/pdf/1511.02032.pdf",
+        "notes": "arXiv 官方 PDF。"
+      },
+      {
+        "kind": "publisher_doi",
+        "url": "https://doi.org/10.1090/mcom/3264",
+        "notes": "AMS Mathematics of Computation 正式发表版 DOI。"
+      }
+    ],
+    "copyright_note": "arXiv 开放预印本终稿 + 组织仓 buthe-table1-audit 独立转写审计；仓库不镜像原 PDF。"
+  },
+  "lifecycle": {
+    "latest_version": "Math.Comp.2018-arXiv:1511.02032v2",
+    "versions": [
+      {
+        "version": "arXiv:1511.02032v1",
+        "date": "2015-11-06",
+        "note": "Initial preprint"
+      },
+      {
+        "version": "arXiv:1511.02032v2",
+        "date": "2017-10-22",
+        "note": "Final Math. Comp. version"
+      }
+    ],
+    "superseded_by": [],
+    "last_checked_at": "2026-12-04",
+    "watch_for_updates": false,
+    "update_cadence": "static"
+  },
+  "crawl_state": {
+    "refs_expanded": false,
+    "cited_by_watermark": "2026-12-04"
+  }
+}

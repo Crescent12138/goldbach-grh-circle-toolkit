@@ -1,0 +1,203 @@
+{
+  "schema_version": 1,
+  "description": "Controlled vocabularies, multilingual query synonyms, and author transliteration map for the Goldbach Literature & Frontier Tool Knowledge Base.",
+  "tracks": [
+    "classic",
+    "frontier"
+  ],
+  "resource_types": [
+    "journal_paper",
+    "monograph",
+    "book_chapter",
+    "phd_thesis",
+    "survey",
+    "preprint",
+    "lean4_toolkit",
+    "isabelle_toolkit",
+    "python_verifier",
+    "dataset_table",
+    "blog_notes"
+  ],
+  "domains": [
+    "goldbach-binary",
+    "goldbach-ternary",
+    "circle-method",
+    "sieve-theory",
+    "parity-barrier",
+    "prime-distribution-explicit",
+    "zero-density-grh",
+    "exponential-sums-dispersion",
+    "linnik-binary-shifts",
+    "additive-combinatorics-moments",
+    "computational-verification",
+    "formalization-lean4"
+  ],
+  "methods": [
+    "hardy-littlewood-circle",
+    "farey-sobolev",
+    "linear-sieve",
+    "selberg-sieve",
+    "weighted-sieve",
+    "chen-switching",
+    "vaughan-identity",
+    "heath-brown-identity",
+    "bombieri-vinogradov",
+    "large-sieve",
+    "kloosterman-dispersion",
+    "bilinear-type-ii",
+    "weighted-dilation-graph",
+    "explicit-formula-zeros",
+    "zero-density-large-values",
+    "mellin-plancherel",
+    "van-der-corput",
+    "weyl-hua-differencing",
+    "interval-arithmetic-cert",
+    "lean4-formalization"
+  ],
+  "hypotheses": [
+    "unconditional",
+    "rh",
+    "grh",
+    "finite-rh",
+    "elliott-halberstam",
+    "generalized-eh",
+    "pair-correlation",
+    "conditional-other"
+  ],
+  "provenance_tiers": [
+    "PEER_REVIEWED_CLASSIC",
+    "PEER_REVIEWED_RECENT",
+    "ARXIV_PREPRINT",
+    "HIGH_RISK_PREPRINT_OR_AI",
+    "FORMAL_CODE_TOOL"
+  ],
+  "audit_statuses_accepted": [
+    "VERIFIED_SOUND",
+    "VERIFIED_WITH_CAVEATS",
+    "PARTIAL_TOOL_ONLY",
+    "SUPERSEDED"
+  ],
+  "audit_statuses_rejected": [
+    "QUARANTINED_ERRONEOUS"
+  ],
+  "checklist_keys": [
+    "quantifiers_uniformity",
+    "log_and_boundary_terms",
+    "sign_and_parity",
+    "effectiveness_clarity",
+    "circularity_hidden_assumptions",
+    "scaling_edge_cases",
+    "citation_and_errata",
+    "empirical_or_formal_check"
+  ],
+  "checklist_values": [
+    "PASS",
+    "CAVEAT",
+    "FAIL",
+    "N/A"
+  ],
+  "access_levels": [
+    "open_access",
+    "mixed",
+    "closed_bibliographic_only",
+    "public_domain"
+  ],
+  "text_provenance_values": [
+    "latex_src",
+    "born_digital",
+    "html_verified",
+    "ocr_mineru_spot_checked",
+    "ocr_vlm_spot_checked",
+    "ocr_dual_verified",
+    "git_source",
+    "metadata_and_secondary_verified"
+  ],
+  "msc_2020_targets": [
+    "11P32",
+    "11P55",
+    "11N36",
+    "11N05",
+    "11N13",
+    "11L07",
+    "11L20",
+    "11M06",
+    "11M26",
+    "11B30"
+  ],
+  "multilingual_synonyms": {
+    "goldbach": [
+      "Goldbach",
+      "哥德巴赫",
+      "проблема Гольдбаха",
+      "conjecture de Goldbach",
+      "Goldbachsche Vermutung"
+    ],
+    "circle_method": [
+      "circle method",
+      "Hardy-Littlewood",
+      "圆法",
+      "метод круга",
+      "méthode du cercle",
+      "Kreismethode"
+    ],
+    "sieve": [
+      "sieve method",
+      "parity barrier",
+      "筛法",
+      "奇偶性问题",
+      "решето",
+      "crible",
+      "Siebmethode"
+    ],
+    "exponential_sums": [
+      "exponential sums over primes",
+      "Kloosterman",
+      "指数和",
+      "тригонометрические суммы",
+      "sommes exponentielles"
+    ],
+    "explicit_bounds": [
+      "explicit bounds for primes",
+      "Chebyshev psi",
+      "显式界",
+      "явные оценки",
+      "bornes explicites"
+    ]
+  },
+  "author_transliteration_map": {
+    "陈景润": "chen",
+    "j-r chen": "chen",
+    "jingrun chen": "chen",
+    "jing-run chen": "chen",
+    "潘承洞": "pan",
+    "chengdong pan": "pan",
+    "c d pan": "pan",
+    "潘承彪": "pan",
+    "华罗庚": "hua",
+    "loo-keng hua": "hua",
+    "王元": "wang",
+    "yuan wang": "wang",
+    "吕广世": "lu",
+    "guangshi lu": "lu",
+    "guangshi lü": "lu",
+    "吴杰": "wu",
+    "jie wu": "wu",
+    "刘建亚": "liu",
+    "jianya liu": "liu",
+    "展涛": "zhan",
+    "виноградов": "vinogradov",
+    "и м виноградов": "vinogradov",
+    "линник": "linnik",
+    "чудаков": "chudakov",
+    "tchudakoff": "chudakov",
+    "карацуба": "karatsuba",
+    "büthe": "buthe",
+    "ramaré": "ramare",
+    "erdős": "erdos",
+    "sárközy": "sarkozy",
+    "matomäki": "matomaki",
+    "radziwiłł": "radziwill",
+    "teräväinen": "teravainen",
+    "pintz": "pintz"
+  }
+}
