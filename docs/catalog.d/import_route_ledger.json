@@ -1,0 +1,21 @@
+{
+  "id": "import_route_ledger",
+  "kind": "cli",
+  "stage": "discover",
+  "summary": "把外部项目的失败路线台账（如 goldbach-frontier 的 LEDGER-FAILED-ROUTES.md，394 条）转为钉住提交的检索分片 docs/route_barriers.d/*.json；route_barriers.py 随之同时检索本仓路线表与这些分片（--source/--brief），外部条目标注未经审稿，只作认领前的指引",
+  "path": "scripts/import_route_ledger.py",
+  "argv": [
+    "python",
+    "scripts/import_route_ledger.py",
+    "check",
+    "LEDGER-FAILED-ROUTES.md",
+    "docs/route_barriers.d/goldbach-frontier.json"
+  ],
+  "requires": "Python 3.9+（纯标准库，离线）；台账文件需先按钉住的提交下载到本地，见 docs/route_barriers.d/README.md",
+  "output": "convert 写出分片并报告条目数与索引不一致警告；check 校验分片与台账 sha256 及重新生成结果一致",
+  "references": [
+    "docs/route_barriers.d/README.md",
+    "docs/attribution.d/import_route_ledger.md",
+    "scripts/route_barriers.py"
+  ]
+}

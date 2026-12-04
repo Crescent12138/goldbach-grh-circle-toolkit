@@ -47,3 +47,11 @@ def lake_lean_path(
         cache.parent.mkdir(parents=True, exist_ok=True)
         cache.write_text(lean_path, encoding="utf-8")
     return lean_path
+
+
+if __name__ == "__main__":
+    import argparse
+
+    ap = argparse.ArgumentParser(description="Shared Lean environment setup helper module (`import lean_project`).")
+    ap.parse_args()
+    print("lean_project helper module OK")
