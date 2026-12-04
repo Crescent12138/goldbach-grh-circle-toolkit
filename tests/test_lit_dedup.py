@@ -100,12 +100,53 @@ class LitDedupTest(unittest.TestCase):
             self._build_env(root)
             idx = lit_dedup.DedupIndex(root)
 
-            # 1. arXiv v2 detected as version update of existing v1
+            # 1. arXiv v2 detected as version update of existing v1; older/same versions never downgrade
             v2 = idx.classify_candidate(
                 {"title": "On the Hardy-Littlewood-Chowla conjecture", "arxiv": "https://arxiv.org/abs/2610.20242v2"}
             )
             self.assertEqual(v2["decision"], "VERSION_UPDATE_CANDIDATE")
             self.assertEqual(v2["matched_id"], "lu-2026-hl-chowla")
+
+            # Older v1 against an existing v2 must be treated as duplicate, NOT an update
+            _write_json(
+                root / "docs/literature/index.d/helfgott-2013-ternary-goldbach.json",
+                {
+                    "schema_version": 1,
+                    "id": "helfgott-2013-ternary-goldbach",
+                    "title": "The ternary Goldbach conjecture is true",
+                    "authors": ["H. A. Helfgott"],
+                    "year": 2013,
+                    "identifiers": {"arxiv_base": "1312.7748"},
+                    "lifecycle": {"latest_version": "arXiv:1312.7748v2"},
+                },
+            )
+            _write_json(
+                root / "docs/literature/index.d/pnt-plus.json",
+                {
+                    "schema_version": 1,
+                    "id": "pnt-plus",
+                    "title": "PrimeNumberTheoremAnd",
+                    "authors": ["A. Kontorovich"],
+                    "year": 2024,
+                    "identifiers": {"github_repo": "AlexKontorovich/PrimeNumberTheoremAnd"},
+                    "lifecycle": {"latest_version": "commit:471f10c8164d59ed782680c5cd5d884e632e43c9"},
+                },
+            )
+            idx2 = lit_dedup.DedupIndex(root)
+            older_v1 = idx2.classify_candidate({"title": "The ternary Goldbach conjecture is true", "arxiv": "1312.7748v1"})
+            self.assertEqual(older_v1["decision"], "EXACT_IDENTIFIER_DUPLICATE")
+            same_v2 = idx2.classify_candidate({"title": "The ternary Goldbach conjecture is true", "arxiv": "1312.7748v2"})
+            self.assertEqual(same_v2["decision"], "EXACT_IDENTIFIER_DUPLICATE")
+            newer_v3 = idx2.classify_candidate({"title": "The ternary Goldbach conjecture is true", "arxiv": "1312.7748v3"})
+            self.assertEqual(newer_v3["decision"], "VERSION_UPDATE_CANDIDATE")
+            same_commit = idx2.classify_candidate(
+                {"title": "PNT+", "github_repo": "https://github.com/AlexKontorovich/PrimeNumberTheoremAnd", "pinned_commit": "471f10c8164d59ed782680c5cd5d884e632e43c9"}
+            )
+            self.assertEqual(same_commit["decision"], "EXACT_IDENTIFIER_DUPLICATE")
+            other_commit = idx2.classify_candidate(
+                {"title": "PNT+", "github_repo": "AlexKontorovich/PrimeNumberTheoremAnd", "pinned_commit": "deadbeef1234567890"}
+            )
+            self.assertEqual(other_commit["decision"], "VERSION_REVIEW_NEEDED")
 
             # 2. Rejected paper intercepted before re-audit
             rej = idx.classify_candidate({"title": "Re-scraped withdrawn paper", "arxiv_id": "0712.2381v11"})
@@ -145,6 +186,13 @@ class LitDedupTest(unittest.TestCase):
             self.assertTrue(covered["already_covered"])
             uncovered = lit_dedup.check_query_ledger(root, "arxiv", "ti:Goldbach AND cat:math.NT", "2026-12-01", "2026-12-10")
             self.assertFalse(uncovered["already_covered"])
+            # Omitted endpoints mean unbounded (-inf / +inf) and are NOT covered by a bounded historical window
+            open_upper = lit_dedup.check_query_ledger(root, "arxiv", "ti:Goldbach AND cat:math.NT", "2026-12-01", None)
+            self.assertFalse(open_upper["already_covered"])
+            open_lower = lit_dedup.check_query_ledger(root, "arxiv", "ti:Goldbach AND cat:math.NT", None, "2026-12-01")
+            self.assertFalse(open_lower["already_covered"])
+            open_both = lit_dedup.check_query_ledger(root, "arxiv", "ti:Goldbach AND cat:math.NT", None, None)
+            self.assertFalse(open_both["already_covered"])
 
 
 if __name__ == "__main__":

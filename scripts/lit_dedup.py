@@ -243,6 +243,79 @@ def extract_canonical_identifiers(record: dict[str, Any]) -> tuple[dict[str, str
     return out, arxiv_ver
 
 
+_VER_NUM_RE = re.compile(r"(?:^|[^a-z0-9])v(\d+)\b|(?:\d)v(\d+)\b", re.IGNORECASE)
+_ZENODO_VER_RE = re.compile(r"^zenodo:(\d+)$", re.IGNORECASE)
+
+
+def _extract_v_number(raw: str) -> int | None:
+    matches = _VER_NUM_RE.findall(raw)
+    if not matches:
+        return None
+    g1, g2 = matches[-1]
+    return int(g1 or g2)
+
+
+def _compare_versions(
+    key: str,
+    val: str,
+    cand_ver: str,
+    existing_ver: str,
+    arxiv_ver: str | None,
+) -> tuple[str, str]:
+    """Compare candidate vs existing version strings without downgrading older revisions.
+
+    Returns ``(decision, match_reason)`` where decision is one of:
+      - ``EXACT_IDENTIFIER_DUPLICATE`` (same or older numeric revision, or missing version)
+      - ``VERSION_UPDATE_CANDIDATE`` (strictly newer numeric revision, e.g. arXiv v2 -> v3)
+      - ``VERSION_REVIEW_NEEDED`` (non-equal versions that cannot be ordered offline)
+    """
+    if not cand_ver or not existing_ver:
+        return "EXACT_IDENTIFIER_DUPLICATE", f"{key}={val}"
+
+    c_norm = cand_ver.strip().lower().removeprefix("commit:")
+    e_norm = existing_ver.strip().lower().removeprefix("commit:")
+    if c_norm == e_norm:
+        return "EXACT_IDENTIFIER_DUPLICATE", f"{key}={val}"
+
+    # Ordered numeric comparison for arXiv / vN revisions
+    c_vnum = int(arxiv_ver[1:]) if arxiv_ver and arxiv_ver[1:].isdigit() else _extract_v_number(cand_ver)
+    e_vnum = _extract_v_number(existing_ver)
+    if c_vnum is not None and e_vnum is not None:
+        if c_vnum > e_vnum:
+            return "VERSION_UPDATE_CANDIDATE", f"{key}={val} (v{c_vnum} > existing v{e_vnum})"
+        return "EXACT_IDENTIFIER_DUPLICATE", f"{key}={val} (v{c_vnum} <= existing v{e_vnum})"
+
+    # Ordered numeric comparison for Zenodo record IDs
+    c_zen = _ZENODO_VER_RE.match(cand_ver.strip())
+    e_zen = _ZENODO_VER_RE.match(existing_ver.strip())
+    if c_zen and e_zen:
+        c_num, e_num = int(c_zen.group(1)), int(e_zen.group(1))
+        if c_num > e_num:
+            return "VERSION_UPDATE_CANDIDATE", f"{key}={val} (zenodo:{c_num} > existing zenodo:{e_num})"
+        return "EXACT_IDENTIFIER_DUPLICATE", f"{key}={val} (zenodo:{c_num} <= existing zenodo:{e_num})"
+
+    return (
+        "VERSION_REVIEW_NEEDED",
+        f"{key}={val} (unorderable version diff: candidate={cand_ver!r} vs existing={existing_ver!r})",
+    )
+
+
+def _window_contains(
+    prior_from: str,
+    prior_to: str,
+    req_from: str | None,
+    req_to: str | None,
+) -> bool:
+    """Return True iff closed/open interval [prior_from, prior_to] covers [req_from, req_to].
+
+    Empty/None endpoints are treated as unbounded (-inf for start, +inf for end):
+    a bounded historical window never covers an unbounded query side.
+    """
+    lower_covered = (not prior_from) or (bool(req_from) and prior_from <= req_from)
+    upper_covered = (not prior_to) or (bool(req_to) and prior_to >= req_to)
+    return lower_covered and upper_covered
+
+
 class DedupIndex:
     """In-memory multi-pool index built dynamically from all sharded JSON files."""
 
@@ -303,13 +376,18 @@ class DedupIndex:
         for k, v in ext_ids.items():
             hit = self.ext_lookup.get((k, v))
             if hit is not None:
-                cand_ver = str(cand.get("version") or (f"arXiv:{ext_ids['arxiv_base']}{arxiv_ver}" if arxiv_ver else "") or cand.get("pinned_commit") or "")
-                version_update = bool(cand_ver and hit["latest_version"] and cand_ver.lower() != hit["latest_version"].lower())
+                cand_ver = str(
+                    cand.get("version")
+                    or (f"arXiv:{ext_ids['arxiv_base']}{arxiv_ver}" if arxiv_ver else "")
+                    or cand.get("pinned_commit")
+                    or ""
+                )
+                decision, reason = _compare_versions(k, v, cand_ver, hit["latest_version"], arxiv_ver)
                 return {
-                    "decision": "VERSION_UPDATE_CANDIDATE" if version_update else "EXACT_IDENTIFIER_DUPLICATE",
+                    "decision": decision,
                     "matched_id": hit["id"],
                     "matched_pool": hit["pool"],
-                    "match_reason": f"{k}={v}",
+                    "match_reason": reason,
                     "similarity": 1.0,
                 }
 
@@ -391,12 +469,11 @@ def check_query_ledger(
                     continue
                 if " ".join(str(item.get("query", "")).casefold().split()) != norm_q:
                     continue
-                prior_from = str(item.get("date_from") or "")
-                prior_to = str(item.get("date_to") or "")
+                prior_from = str(item.get("date_from") or "").strip()
+                prior_to = str(item.get("date_to") or "").strip()
                 covered = bool(
                     item.get("exhausted")
-                    and (not date_from or (prior_from and prior_from <= date_from))
-                    and (not date_to or (prior_to and prior_to >= date_to))
+                    and _window_contains(prior_from, prior_to, date_from, date_to)
                 )
                 overlaps.append(
                     {

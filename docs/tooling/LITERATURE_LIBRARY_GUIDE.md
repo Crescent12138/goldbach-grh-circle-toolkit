@@ -44,8 +44,9 @@ python scripts/lit_index.py --stats
    ```bash
    python scripts/lit_dedup.py --candidates work/raw.json --out-new work/new.json --out-matches work/matches.json
    ```
-   - `VERSION_UPDATE_CANDIDATE`：更新原 `<canonical_id>.json` 的 `lifecycle.versions[]` 与 `latest_version`，切勿新建重复条目；
-   - `EXACT_IDENTIFIER_DUPLICATE`（命中 `rejected` 池）：直接跳过，避免重复审核已知错误论文；
+   - `VERSION_UPDATE_CANDIDATE`（检测到更高数字版号，如 `arXiv v2 -> v3` 或更新 Zenodo 记录号）：更新原 `<canonical_id>.json` 的 `lifecycle.versions[]` 与 `latest_version`，切勿新建重复条目；
+   - `VERSION_REVIEW_NEEDED`（存在离线无法排序的版本差异，如不同 Git commit SHA 或预印本与期刊版名差异）：人工确认新旧方向后再决定是否更新，避免误回退；
+   - `EXACT_IDENTIFIER_DUPLICATE`（含同版/更旧版如 `v1 <= v2`，或命中 `rejected` 池）：直接跳过，避免重复审核或版本回退；
    - `FUZZY_HIGH_DUPLICATE` / `FUZZY_REVIEW_NEEDED`：人工核对中俄英法德音译与预印本转期刊合并。
 4. **图片扫描版 PDF 处理**：
    - 先核查是否存在 arXiv TeX、ar5iv、EuDML/Numdam 干净版；
