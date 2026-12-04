@@ -9,11 +9,13 @@ set_option maxHeartbeats 1000000
 This file records the cusp parameters and admissible residue classes in
 Lemma 2.5 (equations (2.14)--(2.16) of Deshouillers--Iwaniec). The first
 inverse is canonical in `ZMod`; the selector structure supplies the
-paper-specific second residue and its compatibility with the first. It does
-not prove the arithmetic that constructs those data from (2.15)--(2.16), whose
-second residue contains modular inverses requiring explicit modulus and
-representative bookkeeping. Once a selector is supplied, the resulting finite
-complex sum and its elementary cardinality bound are proved.
+paper-specific second residue and its compatibility with the first. The
+common-factor reduction for the second congruence is proved: with
+`g = gcd(γ, |u|)`, it identifies `γ/g`, `u/g`, and the factorization of
+`γ + uδ`. It does not yet construct the second residue from (2.15)--(2.16),
+which contains modular inverses requiring explicit modulus and representative
+bookkeeping. Once a selector is supplied, the resulting finite complex sum and
+its elementary cardinality bound are proved.
 
 The sharper Lemma 2.6 estimate and the three estimates of Proposition 3 are
 not asserted here.  They require the arithmetic proof that the paper gives
@@ -198,6 +200,67 @@ theorem deltaInverse_spec (P : CuspParameters) (δ : ℕ)
     (hδ : P.deltaAdmissible δ) :
     (δ : ZMod P.modulusOne) * P.deltaInverse δ = 1 := by
   exact ZMod.coe_mul_inv_eq_one δ hδ.1
+
+/-- The common factor removed from `γ` and `u` in the second congruence of
+(2.16). -/
+def cuspGcd (P : CuspParameters) : ℕ := Nat.gcd P.γ P.u.natAbs
+
+/-- The reduced positive `γ` parameter after removing `cuspGcd`. -/
+def reducedGamma (P : CuspParameters) : ℕ := P.γ / P.cuspGcd
+
+/-- The reduced signed numerator after removing `cuspGcd`. -/
+def reducedU (P : CuspParameters) : ℤ := P.u / (P.cuspGcd : ℤ)
+
+/-- The reduced linear expression `γ/cuspGcd + (u/cuspGcd) * δ`. -/
+def reducedCuspLinear (P : CuspParameters) (δ : ℕ) : ℤ :=
+  (P.reducedGamma : ℤ) + P.reducedU * δ
+
+theorem cuspGcd_pos (P : CuspParameters) : 0 < P.cuspGcd := by
+  exact Nat.gcd_pos_of_pos_left _ P.hγ
+
+theorem cuspGcd_dvd_gamma (P : CuspParameters) : P.cuspGcd ∣ P.γ := by
+  exact Nat.gcd_dvd_left _ _
+
+theorem cuspGcd_dvd_u (P : CuspParameters) : (P.cuspGcd : ℤ) ∣ P.u := by
+  rw [Int.natCast_dvd]
+  exact Nat.gcd_dvd_right _ _
+
+theorem cuspGcd_coprime_w (P : CuspParameters) : P.cuspGcd.Coprime P.w := by
+  have hcop : IsCoprime (P.cuspGcd : ℤ) (P.w : ℤ) :=
+    IsCoprime.of_isCoprime_of_dvd_left P.huw P.cuspGcd_dvd_u
+  simpa [Int.isCoprime_iff_nat_coprime] using hcop
+
+theorem gamma_eq_cuspGcd_mul_reducedGamma (P : CuspParameters) :
+    P.γ = P.cuspGcd * P.reducedGamma := by
+  change P.γ = Nat.gcd P.γ P.u.natAbs * (P.γ / Nat.gcd P.γ P.u.natAbs)
+  exact (Nat.mul_div_cancel' (Nat.gcd_dvd_left P.γ P.u.natAbs)).symm
+
+theorem reducedGamma_pos (P : CuspParameters) : 0 < P.reducedGamma := by
+  exact Nat.div_pos (Nat.le_of_dvd P.hγ P.cuspGcd_dvd_gamma) P.cuspGcd_pos
+
+theorem modulusTwo_eq_reducedGamma_mul_w (P : CuspParameters) :
+    P.modulusTwo = P.reducedGamma * P.w := by
+  rw [modulusTwo]
+  have hnum : P.γ * P.w = P.cuspGcd * (P.reducedGamma * P.w) := by
+    rw [P.gamma_eq_cuspGcd_mul_reducedGamma]
+    ring
+  rw [hnum]
+  exact Nat.mul_div_right _ P.cuspGcd_pos
+
+theorem reducedU_factorization (P : CuspParameters) :
+    P.u = (P.cuspGcd : ℤ) * P.reducedU := by
+  calc
+    P.u = P.reducedU * (P.cuspGcd : ℤ) :=
+      (Int.ediv_mul_cancel P.cuspGcd_dvd_u).symm
+    _ = (P.cuspGcd : ℤ) * P.reducedU := by ring
+
+theorem reducedCuspLinear_factorization (P : CuspParameters) (δ : ℕ) :
+    (P.γ : ℤ) + P.u * δ = (P.cuspGcd : ℤ) * P.reducedCuspLinear δ := by
+  have hγ : (P.γ : ℤ) = (P.cuspGcd : ℤ) * (P.reducedGamma : ℤ) := by
+    exact_mod_cast P.gamma_eq_cuspGcd_mul_reducedGamma
+  rw [hγ, P.reducedU_factorization]
+  simp only [reducedCuspLinear]
+  ring
 
 end CuspParameters
 
