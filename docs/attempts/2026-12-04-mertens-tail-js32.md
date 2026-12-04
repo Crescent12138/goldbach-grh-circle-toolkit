@@ -122,10 +122,46 @@ h16 → h17 → h4 → Frozen
 
 ## 6. 状态与声明
 
-- 未提交、未推送、未发 PR、未领取新租约；条件归约不作为原题提交。
+- 条件归约未作为原题提交、未领取新租约；本记录作为文档随 PR #250 公开（不含证明正文）。
 - 当前平台 cut 通道为关闭（surplus）状态；讨论区帖中的 cut 拆分建议仅为留档，不是提交。
 - PNT+ 现状（2026-11-26 HEAD `471f10c8`）：`BKLNW.lean` 单文件只剩 `thm_1b_table`（Table 15 行界，
   含 `8.6315e-7` 行）；但同目录 `BKLNW_app.lean` 另有 6 处附录 `sorry`（其中 `theorem_2` 被
   `Pre_inputs.default` 使用，属载重）；`Buthe.lean` 的 Theorem 2 (a)–(f) 全为 `by sorry`。
   上游对应 issue #1761 / PR #1768（未合并）。详见 Discussion #7156 第三帖与补充评论。
 - 本文与配套文件不含任何未验收任务的证明正文；只有接口陈述、数值与负结果。
+
+## 7. 依赖路径实测（上游 coverage table 补注，2026-12-04）
+
+> 背景：Discussion #7156 的 review 指出，12-03 帖中的“已验覆盖”表（区间 × 下界/上界模块）未体现
+> 证明路径是否经过 `Main`（`ResearchSupport/GRHSource`，RH 开发）。本节按该建议补一列 `path`，
+> 并给出实测口径；不改变任何形式状态，也不改变本记录第 0–6 节的结论。
+
+实测方法：在本仓库 `lean/**.lean` 上解析 import 图，`Main` 解析为
+`Migrated/lsernau/grh-lean/grh_show_term/src/Main.lean`，计算各模块到 `Main` 的最短传递链。
+
+| 区间 | 下界 | 上界 | path |
+| --- | --- | --- | --- |
+| `2 ≤ x ≤ exp 10` | `MertensSmallRangeCert` | `MertensSmallRangeCert` | bare |
+| `exp 10 < x ≤ 10^12` | `MertensMidRangeLower` / `Bjv16` / `Task3e06bb4c` | `MertensMidRangeUpper` / `Bjv16` / `Task3e06bb4c` | Main |
+| `10^12 < x ≤ 10^13` | 缺 | 缺 | — |
+| `10^13 < x ≤ 10^14` | 缺 | `Task7beeddf` | Main |
+| `[10^14, 10^15]` | `Task647b6b0f` | `Task8c9bd3bf` / `Task7beeddf` | Main |
+| `x > 10^15` | `Task19b04fac` | `Task19b04fac` | Main |
+
+逐项证据：
+
+- `Task19b04fac…` 第 1 行 `import Main`，根定理直接应用 `riemannHypothesis`；
+  本地 `#print axioms Conjectures.Cuts.Task19b04fac…` = `[propext, Classical.choice, Quot.sound]`。
+- `MertensMidRangeUpper` / `MertensMidRangeLower` / `MertensMidRangeBjv16` 均 `import Main`，
+  并在证明中使用 `riemannHypothesis`。
+- `Task7beeddf`、`Task647b6b0f`、`Task8c9bd3bf` 均直接 `import Main`。
+- `Task3e06bb4c` 为传递依赖：其 import 的 `Taskab70c3fc` 有 `import Main` 且使用 `riemannHypothesis`。
+- `RhSchoenfeldPsi` 本身为 bare（只 import Mathlib），把非零性假设作为显式参数接收，RH 实体只经
+  `Main` 进入；`MertensSmallRangeCert` 的闭包只含自身，为 bare。
+
+边界：本表描述的是 12-03 帖的**上游已验资产清单**。本轮 12-04 条件归约已去掉
+`Task19b04fac` / `Task7beeddf` / `Task647`；其本地构建 trace 的 imports 只有 `Mathlib`、
+`Conjectures.Goldbach.MertensAbelBridge`、`Conjectures.Cuts.Task6a8e3533`，闭包不含 `Main`；
+公开的 `interface.lean` 只 import Mathlib。故本轮条件归约的路径为 bare，不继承上述 RH 基线。
+平台逻辑内 `Main` 的定理仍只依赖标准三公理，因此该补注只影响表格可读性，不影响任何已验证
+或未验证状态。
