@@ -1,0 +1,121 @@
+{
+  "schema_version": 1,
+  "id": "li-liu-2026-conditional-goldbach-spectral",
+  "track": "frontier",
+  "resource_type": "preprint",
+  "title": "A Conditional Proof of the Goldbach Conjecture",
+  "title_alt": [
+    "哥德巴赫猜想的一个条件证明（山东大学谱方法路线）"
+  ],
+  "authors": [
+    "Jiamin Li",
+    "Jianya Liu"
+  ],
+  "year": 2026,
+  "language": "en",
+  "venue": "Shandong University Mathematical Research Center Preprint (2026-11-13, unrefereed)",
+  "identifiers": {
+    "doi": null,
+    "arxiv_base": null,
+    "zbl": null,
+    "mr": null,
+    "openalex": null,
+    "s2": null,
+    "eudml": null,
+    "numdam": null,
+    "zenodo_concept_doi": null,
+    "aixiv_id": null,
+    "hal_id": null,
+    "isbn": null,
+    "github_repo": null
+  },
+  "taxonomy": {
+    "domains": [
+      "goldbach-binary",
+      "zero-density-grh",
+      "formalization-lean4"
+    ],
+    "methods": [
+      "explicit-formula-zeros",
+      "mellin-plancherel"
+    ],
+    "hypotheses": [
+      "grh",
+      "conditional-other"
+    ],
+    "constants_effective": false,
+    "related_barriers": [
+      "B10-even-odd-character-covariance",
+      "B11-beyond-grh-zero-conjectures"
+    ],
+    "related_toolkit_modules": [
+      "PositiveSpectralExcessKit",
+      "WeightedCovarianceKit",
+      "DirichletMomentParityReductionKit",
+      "RamareParityIdentityKit",
+      "JunkValueKit",
+      "JUNK_VALUES"
+    ]
+  },
+  "one_line_takeaway": "山东大学奇 Dirichlet 特征谱方法路线：由无条件恒等式 G(N)=D(N)-P(N) 构造 Hardy 空间紧自伴算子 T_N，在 GRH（现已由 lsernau/grh-lean 证毕）与仍完全开放的谱零点假设 Hypothesis S（或 R）下推出二元哥猜渐近公式。",
+  "key_results": [
+    "Unconditional finite odd-character orthogonality identity (Lemma 3.1): G_coprime(N) = D(N) - P(N), where P(N) = (2/phi(N)) sum_{chi odd} |S(chi)|^2.",
+    "Under LocalGRH(N), subtracts diagonal and Euler Beta model terms to isolate an arithmetic residual defining a compact self-adjoint Hilbert-Schmidt operator T_N on Hardy space H^2(S_N) with spectral determinant X_N(q) = prod_j (1 - (4*mu_j(N)^2 / delta_N^2) * q*(1-q)).",
+    "Conditional binary Goldbach asymptotic under GRH + Spectral Hypothesis S (zero-free region Re(q) > 1 - eta_N with eta_N = h(N)^2 (log N)^3 / (N * S(N)), equivalently |mu_j(N)| <= delta_N / (2*sqrt(eta_N*(1-eta_N)))) or stronger Hypothesis R (all zeros on Re(q) = 1/2, equivalently |mu_j(N)| <= delta_N)."
+  ],
+  "digest_path": "docs/literature/digests/li-liu-2026-conditional-goldbach-spectral.md",
+  "audit": {
+    "status": "VERIFIED_WITH_CAVEATS",
+    "provenance_tier": "HIGH_RISK_PREPRINT_OR_AI",
+    "unrefereed": true,
+    "audited_at": "2026-12-04",
+    "auditor": "wave2-batch-b-audit (Antigravity + SDU MRC primary landing page + Python exact finite orthogonality & zero-norm check + repo docs/JUNK_VALUES.md audit)",
+    "summary": "Lemma 3.1 无条件有限特征正交恒等式与单因子零点-谱范数字典已通过笔算与 Python 数值精确复核；但本文为未审机构预印本（无 arXiv/DOI），Hypothesis S/R 完全开放且实质承载了 B10 单点奇偶特征对消核心困难；随着 lsernau/grh-lean 证毕 GRH，Hypothesis S/R 已成为该路线的唯一剩余瓶颈，且须警惕 Lean 形式化中的 J1D/J3 垃圾值编码陷阱。",
+    "caveats": [
+      "2026-11-13 发布于山东大学数学研究中心官网的未评审预印本（尚无 arXiv/DOI）；谱假设 Hypothesis S 与更强的 Hypothesis R 均完全开放，绝非 GRH 的已知推论。",
+      "尽管 sernau-alpoge-2026-grh-lean 已机器证毕全模 GRH（使 LocalGRH(N) 前提自动满足），但 Hypothesis S/R 本质上要求将 D(N)-P(N) 中 O(N log N) 级主项精密抵消至 o(N) 误差（直面 B10 屏障），目前仍是未破的唯一瓶颈。",
+      "上游 goldbach-proofs 平台在将本文编码为 PR #6142/#7206/#7212 时，3 个纯 Mathlib 骨架命题已证毕，但 L-goldbach-li-liu-spectral-norm-region 在提交 96a5ffa5c 因 Mathlib 垃圾值缺陷（Sser 在 Re w <= 1 发散被赋 0 及缺少 MemLp 2 守卫使 t^(-1/2) 击穿 L^2 界）被空真反驳；该反驳仅否定编码而不否定数学上的 Hypothesis S（见 docs/JUNK_VALUES.md 与 JunkValueKit.lean）。"
+    ],
+    "checklist": {
+      "quantifiers_uniformity": "CAVEAT",
+      "log_and_boundary_terms": "PASS",
+      "sign_and_parity": "CAVEAT",
+      "effectiveness_clarity": "CAVEAT",
+      "circularity_hidden_assumptions": "CAVEAT",
+      "scaling_edge_cases": "PASS",
+      "citation_and_errata": "CAVEAT",
+      "empirical_or_formal_check": "PASS"
+    }
+  },
+  "acquisition": {
+    "access": "open_access",
+    "text_provenance": "html_verified",
+    "preferred_source": "oa_pdf",
+    "sources": [
+      {
+        "kind": "oa_pdf",
+        "url": "https://mrc.sdu.edu.cn/english/info/1018/1514.htm",
+        "notes": "山东大学数学研究中心（MRC SDU）2026-11-13 官方发布页面与预印本入口。"
+      }
+    ],
+    "copyright_note": "山东大学数学研究中心公开发布的未审预印本信息页；本仓遵循严格非营利 MIT/Apache-2.0 兼容边界，不镜像原文 PDF，仅保存官方页面链接与独立纸笔核查摘要。"
+  },
+  "lifecycle": {
+    "latest_version": "SDU-MRC-2026-11-13",
+    "versions": [
+      {
+        "version": "SDU-MRC-2026-11-13",
+        "date": "2026-11-13",
+        "note": "Initial Shandong University MRC preprint release; upstream goldbach-proofs PR #6142/#7206/#7212 integration"
+      }
+    ],
+    "superseded_by": [],
+    "last_checked_at": "2026-12-04",
+    "watch_for_updates": true,
+    "update_cadence": "weekly"
+  },
+  "crawl_state": {
+    "refs_expanded": false,
+    "cited_by_watermark": "2026-12-04"
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "id": "desk_capacity",
+  "kind": "cli",
+  "stage": "verify",
+  "summary": "离线测算显式区间证书的提交字节预算：由实测密度（B/单位跨度）推出目标区间在单文件 2 MiB 上限下的可行性与超限倍数",
+  "path": "scripts/desk_capacity.py",
+  "argv": [
+    "python",
+    "scripts/desk_capacity.py",
+    "budget",
+    "--density",
+    "1.3748e-6",
+    "--target",
+    "1e12",
+    "1e13"
+  ],
+  "requires": "Python 3.10+（仅标准库）",
+  "output": "文本报告输出到 stdout；加 --json 输出 JSON 对象"
+}

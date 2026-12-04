@@ -2,10 +2,12 @@
 import contextlib
 import io
 import json
+import os
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
@@ -67,6 +69,118 @@ def make_checkout(d):
     (root / ".git" / "refs" / "heads").mkdir(parents=True)
     (root / ".git" / "refs" / "heads" / "main").write_text(COMMIT + "\n")
     return root
+
+
+class GitCommitTests(unittest.TestCase):
+    def test_relative_gitdir_and_shared_branch(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d) / "linked"
+            root.mkdir()
+            common = Path(d) / "repo/.git"
+            gitdir = common / "worktrees/linked"
+            gitdir.mkdir(parents=True)
+            (root / ".git").write_bytes(b"gitdir: ../repo/.git/worktrees/linked\n")
+            (gitdir / "commondir").write_bytes(b"../..\n")
+            ref = "refs/heads/中".encode("utf-8")
+            (gitdir / "HEAD").write_bytes(b"ref: " + ref + b"\n")
+            loose = common / os.fsdecode(ref)
+            loose.parent.mkdir(parents=True)
+            loose.write_text(COMMIT + "\n", encoding="ascii")
+            self.assertEqual(L.build(root)["commit"], COMMIT)
+
+    def test_per_worktree_ref_storage(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            common = root / "common"
+            gitdir = common / "worktrees/linked"
+            gitdir.mkdir(parents=True)
+            (root / ".git").write_bytes(b"gitdir: common/worktrees/linked\n")
+            (gitdir / "commondir").write_bytes(b"../..\n")
+            (gitdir / "HEAD").write_bytes(b"ref: refs/heads/alias\n")
+            alias = common / "refs/heads/alias"
+            alias.parent.mkdir(parents=True)
+            packed = common / "packed-refs"
+            for namespace in ("worktree", "bisect", "rewritten"):
+                ref = f"refs/{namespace}/fixture"
+                alias.write_text(f"ref: {ref}\n", encoding="ascii")
+                (common / ref).parent.mkdir(parents=True)
+                (common / ref).write_text("b" * 40, encoding="ascii")
+                with self.subTest(namespace=namespace, storage="main loose only"):
+                    self.assertIsNone(L.git_commit(root))
+                packed.write_text(f"{COMMIT} {ref}\n", encoding="ascii")
+                with self.subTest(namespace=namespace, storage="packed"):
+                    self.assertEqual(L.git_commit(root), COMMIT)
+                (gitdir / ref).parent.mkdir(parents=True)
+                (gitdir / ref).write_text("c" * 40, encoding="ascii")
+                with self.subTest(namespace=namespace, storage="linked loose"):
+                    self.assertEqual(L.git_commit(root), "c" * 40)
+                packed.unlink()
+
+    def test_symbolic_branch_target_loose_or_packed(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = make_checkout(d)
+            gitdir = root / ".git"
+            target = "refs/heads/中".encode("utf-8")
+            (gitdir / "refs/heads/main").write_bytes(b"ref: " + target + b"\n")
+            (gitdir / "packed-refs").write_bytes(COMMIT.encode("ascii") + b" " + target + b"\n")
+            with self.subTest(storage="packed"):
+                self.assertEqual(L.build(root)["commit"], COMMIT)
+            loose_oid = "a" * 40
+            (gitdir / os.fsdecode(target)).write_text(loose_oid + "\n", encoding="ascii")
+            with self.subTest(storage="loose"):
+                self.assertEqual(L.build(root)["commit"], loose_oid)
+
+    @unittest.skipUnless(os.name == "nt" or sys.getfilesystemencoding() == "utf-8",
+                         "fixture needs Unicode filenames")
+    def test_windows_legacy_ref_loose_and_packed(self):
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(L, "sys", platform="win32"):
+            gitdir = Path(d) / ".git"
+            heads = gitdir / "refs/heads"
+            heads.mkdir(parents=True)
+            loose_oid = "a" * 40
+            # These are the loose filenames Git for Windows creates for the raw names.
+            for raw, filename in [(b"prefix-\xc3\xa9-\xd6\xd0\xce\xc4", "prefix-é-ÖÐÎÄ"),
+                                  (b"topic-\x81@", "topic-81@")]:
+                ref = b"refs/heads/" + raw
+                (gitdir / "HEAD").write_bytes(b"ref: " + ref + b"\n")
+                (gitdir / "packed-refs").write_bytes(COMMIT.encode("ascii") + b" " + ref + b"\n")
+                with self.subTest(filename=filename, storage="packed"):
+                    self.assertEqual(L.git_commit(Path(d)), COMMIT)
+                (heads / filename).write_text(loose_oid + "\n", encoding="ascii")
+                with self.subTest(filename=filename, storage="loose"):
+                    self.assertEqual(L.git_commit(Path(d)), loose_oid)
+
+    def test_unresolved_symbolic_branch(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = make_checkout(d)
+            heads = root / ".git/refs/heads"
+            (heads / "main").write_bytes(b"ref: refs/heads/alias\n")
+            with self.subTest(target="missing"):
+                self.assertIsNone(L.git_commit(root))
+            for content in (b"ref: refs/heads/main\n", b"not-an-object-id\n"):
+                with self.subTest(target=content):
+                    (heads / "alias").write_bytes(content)
+                    self.assertIsNone(L.git_commit(root))
+
+    def test_gitdir_preserves_filename_bytes(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            # The final non-breaking space is part of the directory name.
+            gitdir = root / os.fsdecode("中\u00a0".encode("utf-8"))
+            gitdir.mkdir()
+            (root / ".git").write_bytes(b"gitdir: " + os.fsencode(gitdir.as_posix()) + b"\n")
+            (gitdir / "HEAD").write_text(COMMIT + "\n", encoding="ascii")
+            self.assertEqual(L.build(root)["commit"], COMMIT)
+
+    def test_packed_refs_with_non_utf8_name(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            gitdir = root / ".git"
+            gitdir.mkdir()
+            (gitdir / "HEAD").write_bytes(b"ref: refs/heads/topic\n")
+            (gitdir / "packed-refs").write_bytes(
+                b"f" * 40 + b" refs/heads/old-\xff\n" + COMMIT.encode("ascii") + b" refs/heads/topic\n")
+            self.assertEqual(L.build(root)["commit"], COMMIT)
 
 
 class LemmaIndexTests(unittest.TestCase):

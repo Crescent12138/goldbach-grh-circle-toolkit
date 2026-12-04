@@ -1,0 +1,127 @@
+{
+  "schema_version": 1,
+  "id": "chen-1973-large-even-integer",
+  "track": "classic",
+  "resource_type": "journal_paper",
+  "title": "On the representation of a larger even integer as the sum of a prime and the product of at most two primes",
+  "title_alt": [
+    "大偶数表为一个素数及一个不超过二个素数的乘积之和"
+  ],
+  "authors": [
+    "Jingrun Chen"
+  ],
+  "year": 1973,
+  "language": "en",
+  "venue": "Scientia Sinica 16 (1973), 157-176",
+  "identifiers": {
+    "doi": null,
+    "arxiv_base": null,
+    "zbl": "0319.10056",
+    "mr": null,
+    "openalex": null,
+    "s2": null,
+    "eudml": null,
+    "numdam": null,
+    "zenodo_concept_doi": null,
+    "aixiv_id": null,
+    "hal_id": null,
+    "isbn": null,
+    "github_repo": null
+  },
+  "taxonomy": {
+    "domains": [
+      "goldbach-binary",
+      "sieve-theory",
+      "parity-barrier"
+    ],
+    "methods": [
+      "linear-sieve",
+      "weighted-sieve",
+      "chen-switching",
+      "bombieri-vinogradov"
+    ],
+    "hypotheses": [
+      "unconditional"
+    ],
+    "constants_effective": false,
+    "related_barriers": [
+      "B01-rough-pigeonhole",
+      "B04-eh-parity-shrink"
+    ],
+    "related_toolkit_modules": [
+      "SelbergSieveWheelKit",
+      "BuchstabLevelKit",
+      "RamareParityIdentityKit"
+    ]
+  },
+  "one_line_takeaway": "无条件证明充分大偶数可表为 p + P_2（陈氏定理 1+2），以加权线性筛与转换原则成为二元哥猜最接近的经典无条件里程碑。",
+  "key_results": [
+    "Every sufficiently large even integer N is representable as N = p + P_2 (p prime, Omega(P_2) <= 2).",
+    "Quantitative lower bound P_x(1,2) >= c * C_x * x / (log x)^2 (1973 stated c = 0.67, corrected by Chen 1978 to c = 0.3354)."
+  ],
+  "digest_path": "docs/literature/digests/chen-1973-large-even-integer.md",
+  "audit": {
+    "status": "VERIFIED_WITH_CAVEATS",
+    "provenance_tier": "PEER_REVIEWED_CLASSIC",
+    "unrefereed": false,
+    "audited_at": "2026-12-04",
+    "auditor": "phase1-pilot-audit (Antigravity + zbMATH Zbl 0319.10056 + Python sanity check)",
+    "summary": "陈氏定理主体与转换原则（switching principle）在 Halberstam-Richert Ch.11 复核下完全成立；但 1973 原文下界常数 0.67 经 Chen (1978) 勘误修正为 0.3354，且阈值 N_0 因依赖 Bombieri-Vinogradov 为非有效常数。",
+    "caveats": [
+      "1973 原文下界常数 0.67 存在误差，作者本人于 Scientia Sinica 21 (1978), 421-430 修正为 0.3354（后续 Wu 2004/2008 进一步改进至 > 0.899）。",
+      "无条件版本依赖 Bombieri-Vinogradov 定理（Siegel-Walfisz 常数非有效），因而阈值 N_0 非有效；若需显式有效下界须查阅后续有效化文献（如 Yamada 2015 / Bordignon-Johnston-Starichkova）。",
+      "1973 原文多为历史扫描件，形式化复用时建议对照 Halberstam-Richert《Sieve Methods》Ch.11 或潘承洞&潘承彪《哥德巴赫猜想》现代精简版。"
+    ],
+    "checklist": {
+      "quantifiers_uniformity": "PASS",
+      "log_and_boundary_terms": "PASS",
+      "sign_and_parity": "PASS",
+      "effectiveness_clarity": "CAVEAT",
+      "circularity_hidden_assumptions": "PASS",
+      "scaling_edge_cases": "PASS",
+      "citation_and_errata": "CAVEAT",
+      "empirical_or_formal_check": "PASS"
+    }
+  },
+  "acquisition": {
+    "access": "closed_bibliographic_only",
+    "text_provenance": "metadata_and_secondary_verified",
+    "preferred_source": "publisher_doi",
+    "sources": [
+      {
+        "kind": "publisher_doi",
+        "url": "https://zbmath.org/0319.10056",
+        "notes": "zbMATH 权威书目索引（Zbl 0319.10056）；扫描版原文需机构库获取，推荐对照 Halberstam-Richert Ch.11 现代重证。"
+      }
+    ],
+    "copyright_note": "经典期刊版权论文，本仓仅收录合法合理使用的结构化数学摘要、勘误说明与书目指针，不镜像原始 PDF。"
+  },
+  "lifecycle": {
+    "latest_version": "1978-corrected",
+    "versions": [
+      {
+        "version": "1966-announcement",
+        "date": "1966",
+        "note": "Kexue Tongbao 17 (1966), 385-386 简报"
+      },
+      {
+        "version": "1973-published",
+        "date": "1973",
+        "note": "Scientia Sinica 16 (1973), 157-176 完整证明"
+      },
+      {
+        "version": "1978-corrigendum",
+        "date": "1978",
+        "note": "Scientia Sinica 21 (1978), 421-430 下界常数由 0.67 修正为 0.3354"
+      }
+    ],
+    "superseded_by": [],
+    "last_checked_at": "2026-12-04",
+    "watch_for_updates": false,
+    "update_cadence": "static"
+  },
+  "crawl_state": {
+    "refs_expanded": false,
+    "cited_by_watermark": "2026-12-04"
+  }
+}

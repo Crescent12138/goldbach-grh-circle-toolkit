@@ -1,0 +1,18 @@
+{
+  "id": "MonicQuadraticSpacingKit",
+  "kind": "lean",
+  "stage": "residue",
+  "summary": "首一二次式模 q 在 x < y < z 处同值时，给出尖锐的间距界 4q ≤ (z − x)³。",
+  "path": "lean/GoldbachCircleToolkit/MonicQuadraticSpacingKit.lean",
+  "symbols": [
+    "GoldbachCircleToolkit.MonicQuadraticSpacing.four_mul_modulus_le_span_cube"
+  ],
+  "references": [
+    "docs/attribution.d/MonicQuadraticSpacingKit.md",
+    "lean/Examples/MonicQuadraticSpacingKitDemo.lean"
+  ],
+  "import": "GoldbachCircleToolkit.MonicQuadraticSpacingKit",
+  "imports": [
+    "Mathlib"
+  ]
+}

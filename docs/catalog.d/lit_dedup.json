@@ -1,0 +1,20 @@
+{
+  "id": "lit_dedup",
+  "kind": "cli",
+  "stage": "discover",
+  "summary": "离线双层文献防重与规范化工具：检索账本防重 + 同步扫描已收/已拒/待审三池（权威标识、arXiv 版本演进、Zenodo Concept DOI、多语种音译与 3-gram 近似碰撞）",
+  "path": "scripts/lit_dedup.py",
+  "argv": [
+    "python",
+    "scripts/lit_dedup.py",
+    "--help"
+  ],
+  "requires": "Python 3.10+",
+  "output": "stdout 去重判定报告 JSON，退出码 0/2",
+  "references": [
+    "docs/literature/SCHEMA.md",
+    "docs/literature/TAXONOMY.json",
+    "docs/tooling/LITERATURE_LIBRARY_GUIDE.md",
+    "docs/attribution.d/LiteratureKnowledgeBase.md"
+  ]
+}

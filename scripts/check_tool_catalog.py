@@ -310,6 +310,48 @@ def check_catalog(root: Path | str) -> list[str]:
                     )
                 )
             _check_entry(root, rel_shard, shard_obj, seen, problems)
+
+    # Reverse completeness check (#164): ensure every file in tracked catalog scopes
+    # (`scripts/*.py`, `docs/tooling/*.md`, `lean/GoldbachCircleToolkit/*.lean`,
+    # `lean/TwistedPrimeSumGRH/*.lean` excluding `Examples.lean`) is registered.
+    registered_paths: set[str] = set()
+    for entry in entries:
+        if isinstance(entry, dict) and _is_nonempty_str(entry.get("path")):
+            registered_paths.add(str(_posix_path(entry["path"].strip())))
+    if shard_dir.is_dir():
+        for shard_path in sorted(shard_dir.glob("*.json")):
+            if not shard_path.is_file():
+                continue
+            try:
+                shard_obj = json.loads(shard_path.read_text(encoding="utf-8"))
+            except (OSError, UnicodeDecodeError, json.JSONDecodeError):
+                continue
+            if isinstance(shard_obj, dict) and _is_nonempty_str(shard_obj.get("path")):
+                registered_paths.add(str(_posix_path(shard_obj["path"].strip())))
+
+    tracked_scopes = (
+        ("scripts", "*.py", {"__init__.py"}),
+        ("docs/tooling", "*.md", set()),
+        ("lean/GoldbachCircleToolkit", "*.lean", {"Examples.lean"}),
+        ("lean/TwistedPrimeSumGRH", "*.lean", {"Examples.lean"}),
+    )
+    for sub_dir, pattern, excluded_names in tracked_scopes:
+        scope_path = root / sub_dir
+        if not scope_path.is_dir():
+            continue
+        for disk_file in sorted(scope_path.glob(pattern)):
+            if not disk_file.is_file() or disk_file.name in excluded_names:
+                continue
+            rel_posix = disk_file.relative_to(root).as_posix()
+            if rel_posix not in registered_paths:
+                problems.append(
+                    _problem(
+                        "unregistered-path",
+                        "<catalog>",
+                        "path",
+                        f"{rel_posix!r} exists on disk but is missing a catalog entry in {CATALOG_RELPATH} or {CATALOG_SHARDS_DIR}/",
+                    )
+                )
     return problems
 
 

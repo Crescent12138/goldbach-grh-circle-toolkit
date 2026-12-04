@@ -54,6 +54,7 @@ import math
 import re
 import sys
 from collections import Counter, defaultdict
+from os import fsdecode
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -147,27 +148,63 @@ def resolve_include(spec, root):
     return "custom", roots
 
 
+def _git_ref_path(ref):
+    if sys.platform != "win32":
+        return fsdecode(ref)
+    # Git for Windows' xutftowcsn preserves UTF-8 (including UTF-16 surrogates).
+    # Invalid bytes 80..9f become two hex digits; a0..ff map to the same code point.
+    parts = []
+    while ref:
+        try:
+            parts.append(ref.decode("utf-8", "surrogatepass"))
+            break
+        except UnicodeDecodeError as err:
+            parts.append(ref[:err.start].decode("utf-8", "surrogatepass"))
+            for byte in ref[err.start:err.end]:
+                parts.append(chr(byte) if byte >= 0xa0 else f"{byte:02x}")
+            ref = ref[err.end:]
+    return "".join(parts)
+
+
 def git_commit(root):
     """HEAD commit of a checkout, read from .git without running git; None if unknown."""
     g = root / ".git"
     try:
-        gitdir = g if g.is_dir() else Path(g.read_text().split("gitdir:", 1)[1].strip())
-        head = (gitdir / "HEAD").read_text().strip()
-        if not head.startswith("ref:"):
-            return head
-        ref = head.split(None, 1)[1]
+        gitdir = g
+        if g.is_file():
+            pointer = g.read_bytes().rstrip(b"\r\n")
+            prefix = b"gitdir: "
+            if not pointer.startswith(prefix):
+                return None
+            gitdir = root / fsdecode(pointer[len(prefix):])
+        head = (gitdir / "HEAD").read_bytes().strip()
         common = gitdir
-        if (gitdir / "commondir").is_file():
-            common = (gitdir / (gitdir / "commondir").read_text().strip()).resolve()
-        for d in (gitdir, common):
-            if (d / ref).is_file():
-                return (d / ref).read_text().strip()
-        packed = common / "packed-refs"
-        if packed.is_file():
-            for line in packed.read_text().splitlines():
-                if line.endswith(" " + ref):
-                    return line.split()[0]
-    except (OSError, IndexError):
+        commondir = gitdir / "commondir"
+        if head.startswith(b"ref:") and commondir.is_file():
+            common = gitdir / fsdecode(commondir.read_bytes().rstrip(b"\r\n"))
+
+        seen = set()
+        while head.startswith(b"ref:"):
+            ref = head.removeprefix(b"ref:").strip()
+            if not ref or ref in seen:
+                return None
+            seen.add(ref)
+            name = _git_ref_path(ref)
+            per_worktree = ref.startswith((b"refs/worktree/", b"refs/bisect/", b"refs/rewritten/"))
+            loose = (gitdir if per_worktree else common) / name
+            if loose.is_file():
+                head = loose.read_bytes().strip()
+                continue
+            for line in (common / "packed-refs").read_bytes().splitlines():
+                oid, _, packed_ref = line.partition(b" ")
+                if packed_ref == ref:
+                    head = oid
+                    break
+            else:
+                return None
+        if len(head) in (40, 64) and re.fullmatch(rb"[0-9a-fA-F]+", head):
+            return head.decode("ascii")
+    except OSError:
         pass
     return None
 

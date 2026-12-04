@@ -1,0 +1,30 @@
+{
+  "id": "TriangularMobiusCancellationKit",
+  "kind": "lean",
+  "stage": "sieve-linnik",
+  "summary": "Half-boundary triangular alternating subset cancellation, singleton-edge removal, two-by-three telescoping sign barrier, and squarefree divisor-logarithm transport",
+  "path": "lean/GoldbachCircleToolkit/TriangularMobiusCancellationKit.lean",
+  "symbols": [
+    "TriangularMobiusCancellation.halfCut_add_reflect",
+    "TriangularMobiusCancellation.signedTriangle_complement_eq",
+    "TriangularMobiusCancellation.signedTriangle_quadratic_even",
+    "TriangularMobiusCancellation.signedTriangle_quadratic_singleton_left",
+    "TriangularMobiusCancellation.signedTriangle_quadratic_odd",
+    "TriangularMobiusCancellation.twoThree_triangle_eq_response",
+    "TriangularMobiusCancellation.sum_twoThree_grid_eq",
+    "TriangularMobiusCancellation.exists_positive_twoThree_grid",
+    "TriangularMobiusCancellation.squarefree_mobius_triangle_eq",
+    "TriangularMobiusCancellation.exists_positive_twoThree_grid_linear_edge",
+    "TriangularMobiusCancellation.signedTriangle_quadratic_singleton_right",
+    "TriangularMobiusCancellation.profileSum_log_div_eq_one"
+  ],
+  "references": [
+    "docs/attribution.d/TriangularMobiusCancellationKit.md",
+    "docs/tooling/TRIANGULAR_MOBIUS_PROFILES.md"
+  ],
+  "import": "GoldbachCircleToolkit.TriangularMobiusCancellationKit",
+  "imports": [
+    "Mathlib",
+    "GoldbachCircleToolkit.DepthConservationKit"
+  ]
+}

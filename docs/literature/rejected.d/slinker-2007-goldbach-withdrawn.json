@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "id": "slinker-2007-goldbach-withdrawn",
+  "track": "frontier",
+  "title": "A proof of Goldbach's conjecture that all even numbers greater than four are the sum of two primes",
+  "authors": [
+    "Kent Slinker"
+  ],
+  "year": 2007,
+  "venue": "arXiv:0712.2381 (withdrawn by author at v11)",
+  "identifiers": {
+    "doi": null,
+    "arxiv_base": "0712.2381",
+    "zbl": null,
+    "mr": null,
+    "openalex": null,
+    "s2": null,
+    "eudml": null,
+    "numdam": null,
+    "zenodo_concept_doi": null,
+    "aixiv_id": null,
+    "hal_id": null,
+    "isbn": null,
+    "github_repo": null
+  },
+  "audit": {
+    "status": "QUARANTINED_ERRONEOUS",
+    "provenance_tier": "HIGH_RISK_PREPRINT_OR_AI",
+    "audited_at": "2026-12-04",
+    "auditor": "phase1-pilot-audit (Antigravity + arXiv API 0712.2381v11 withdrawal verification)",
+    "rejection_reasons": [
+      "Author explicitly withdrew the preprint at v11 (arXiv comment: 'This paper is withdrawn').",
+      "Relies on an elementary inverted mirror-image sieve/counting heuristic for primes up to 2N that cannot overcome the sieve parity barrier (B01-rough-pigeonhole) without bilinear oscillation."
+    ],
+    "related_barriers": [
+      "B01-rough-pigeonhole"
+    ],
+    "checklist": {
+      "quantifiers_uniformity": "FAIL",
+      "log_and_boundary_terms": "FAIL",
+      "sign_and_parity": "FAIL",
+      "effectiveness_clarity": "N/A",
+      "circularity_hidden_assumptions": "FAIL",
+      "scaling_edge_cases": "FAIL",
+      "citation_and_errata": "FAIL",
+      "empirical_or_formal_check": "FAIL"
+    }
+  },
+  "re_audit_trigger": "Do not re-audit unless replaced by a peer-reviewed journal publication explicitly resolving the parity barrier."
+}

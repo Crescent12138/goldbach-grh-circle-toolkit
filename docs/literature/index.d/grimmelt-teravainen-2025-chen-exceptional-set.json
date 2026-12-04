@@ -1,0 +1,132 @@
+{
+  "schema_version": 1,
+  "id": "grimmelt-teravainen-2025-chen-exceptional-set",
+  "track": "frontier",
+  "resource_type": "preprint",
+  "title": "The Exceptional Set in Goldbach's Problem with two Chen Primes",
+  "title_alt": [
+    "双陈素数哥德巴赫问题的例外集"
+  ],
+  "authors": [
+    "Lasse Grimmelt",
+    "Joni Teräväinen"
+  ],
+  "year": 2025,
+  "language": "en",
+  "venue": "arXiv:2508.16400 (v1 2025-08-22, v2 2026-07-29)",
+  "identifiers": {
+    "doi": null,
+    "arxiv_base": "2508.16400",
+    "zbl": null,
+    "mr": null,
+    "openalex": null,
+    "s2": null,
+    "eudml": null,
+    "numdam": null,
+    "zenodo_concept_doi": null,
+    "aixiv_id": null,
+    "hal_id": null,
+    "isbn": null,
+    "github_repo": null
+  },
+  "taxonomy": {
+    "domains": [
+      "goldbach-binary",
+      "sieve-theory",
+      "circle-method",
+      "parity-barrier"
+    ],
+    "methods": [
+      "chen-switching",
+      "linear-sieve",
+      "bombieri-vinogradov",
+      "hardy-littlewood-circle"
+    ],
+    "hypotheses": [
+      "unconditional"
+    ],
+    "constants_effective": false,
+    "related_barriers": [
+      "B01-rough-pigeonhole",
+      "B04-eh-parity-shrink",
+      "B12-green-tao-and-moments"
+    ],
+    "related_toolkit_modules": [
+      "SelbergSieveWheelKit",
+      "ApBlockSieveTrimKit",
+      "ArithProgCircleKit",
+      "COMMUNITY_TOOLS_CATALOG"
+    ]
+  },
+  "one_line_takeaway": "构造陈素数的非负近似模型并结合幂次节省 Bombieri-Vinogradov，无条件证明除幂次节省例外集外全部 n == 4 (mod 6) 均可表为两陈素数之和（注意同余类严格限于 4 mod 6，非全体偶数）。",
+  "key_results": [
+    "Every natural number n == 4 (mod 6) is the sum of two Chen primes (primes p with p + 2 in P_2), apart from a power-saving set of exceptions E(X) << X^(1 - delta).",
+    "Constructs a non-negative approximate model for Chen primes via an efficient sieving strategy powered by a power-saving variant of the Bombieri-Vinogradov theorem.",
+    "Shows that primes are well approximated in additive problems by the Cramer rough-number model with a power-size sifting parameter; optimal barring substantial progress on twin primes or binary Goldbach."
+  ],
+  "digest_path": "docs/literature/digests/grimmelt-teravainen-2025-chen-exceptional-set.md",
+  "audit": {
+    "status": "VERIFIED_WITH_CAVEATS",
+    "provenance_tier": "ARXIV_PREPRINT",
+    "unrefereed": true,
+    "audited_at": "2026-12-04",
+    "auditor": "wave3-batch-b-audit (Antigravity + arXiv:2508.16400v2 abstract + verify_batch_3b.py mod-6 Chen prime congruence audit)",
+    "summary": "无条件推进双陈素数哥德巴赫例外集至幂次节省的关键前沿预印本；纸笔核查捕获核心同余限定 n == 4 (mod 6)（因 p == 1 mod 6 时 3|(p+2) 使 p+2 in P_2 等价于孪生难度的 (p+2)/3 为素数），严禁误引为全体偶数。",
+    "caveats": [
+      "核心同余限定警示：主定理仅覆盖 n == 4 (mod 6) 而非全体偶数！对 p == 1 (mod 6) 有 3 | (p+2)，故 p+2 in P_2 当且仅当 (p+2)/3 为素数（撞上孪生素数奇偶屏障），无条件筛法可构造的陈素数严格位于 p == 5 (mod 6)，两两相加恒满足 p_1 + p_2 == 4 (mod 6)。",
+      "arXiv:2508.16400v2（2026-07-29 修订）仍为未经同行评审的预印本，且幂次节省指数与隐含常数非显式有效（constants_effective: false）。",
+      "受限于奇偶性与二元哥猜瓶颈，方法无法将例外集消除至空集，亦不可外推至 n == 0, 2 (mod 6) 或强哥猜。"
+    ],
+    "checklist": {
+      "quantifiers_uniformity": "PASS",
+      "log_and_boundary_terms": "PASS",
+      "sign_and_parity": "CAVEAT",
+      "effectiveness_clarity": "CAVEAT",
+      "circularity_hidden_assumptions": "PASS",
+      "scaling_edge_cases": "PASS",
+      "citation_and_errata": "CAVEAT",
+      "empirical_or_formal_check": "PASS"
+    }
+  },
+  "acquisition": {
+    "access": "open_access",
+    "text_provenance": "latex_src",
+    "preferred_source": "latex_src",
+    "sources": [
+      {
+        "kind": "latex_src",
+        "url": "https://arxiv.org/e-print/2508.16400",
+        "notes": "arXiv 原生 LaTeX 源码（2508.16400v2，2026-07-29 修订）。"
+      },
+      {
+        "kind": "oa_pdf",
+        "url": "https://arxiv.org/pdf/2508.16400.pdf",
+        "notes": "arXiv 官方 PDF。"
+      }
+    ],
+    "copyright_note": "arXiv 开放获取预印本；本子系统遵循严格非营利公益学术定位与 MIT/Apache-2.0 兼容边界，不镜像原文 PDF/TeX，仅保存官方链接与独立纸笔核查摘要。"
+  },
+  "lifecycle": {
+    "latest_version": "arXiv:2508.16400v2",
+    "versions": [
+      {
+        "version": "arXiv:2508.16400v1",
+        "date": "2025-08-22",
+        "note": "Initial preprint"
+      },
+      {
+        "version": "arXiv:2508.16400v2",
+        "date": "2026-07-29",
+        "note": "Revised preprint version"
+      }
+    ],
+    "superseded_by": [],
+    "last_checked_at": "2026-12-04",
+    "watch_for_updates": true,
+    "update_cadence": "monthly"
+  },
+  "crawl_state": {
+    "refs_expanded": false,
+    "cited_by_watermark": "2026-12-04"
+  }
+}

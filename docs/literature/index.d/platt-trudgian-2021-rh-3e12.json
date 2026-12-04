@@ -1,0 +1,125 @@
+{
+  "schema_version": 1,
+  "id": "platt-trudgian-2021-rh-3e12",
+  "track": "classic",
+  "resource_type": "journal_paper",
+  "title": "The Riemann hypothesis is true up to 3*10^12",
+  "authors": [
+    "Dave Platt",
+    "Tim Trudgian"
+  ],
+  "year": 2021,
+  "language": "en",
+  "venue": "Bulletin of the London Mathematical Society 53 (2021), no. 3, 792-797 (arXiv:2004.09765)",
+  "identifiers": {
+    "doi": "10.1112/blms.12460",
+    "arxiv_base": "2004.09765",
+    "zbl": null,
+    "mr": null,
+    "openalex": null,
+    "s2": null,
+    "eudml": null,
+    "numdam": null,
+    "zenodo_concept_doi": null,
+    "aixiv_id": null,
+    "hal_id": null,
+    "isbn": null,
+    "github_repo": null
+  },
+  "taxonomy": {
+    "domains": [
+      "zero-density-grh",
+      "prime-distribution-explicit",
+      "computational-verification"
+    ],
+    "methods": [
+      "explicit-formula-zeros",
+      "interval-arithmetic-cert"
+    ],
+    "hypotheses": [
+      "unconditional",
+      "finite-rh"
+    ],
+    "constants_effective": true,
+    "related_barriers": [],
+    "related_toolkit_modules": [
+      "ExplicitChebyshevMertensKit",
+      "ChebyshevKernelSieveKit",
+      "GRH_EXPLICIT_BOUNDS"
+    ]
+  },
+  "one_line_takeaway": "以严格区间算术与 Turing 方法验证黎曼 zeta 函数在高度 H_0 = 3,000,175,332,800 (> 3*10^12) 以下全部 12,363,153,437,138 个非平凡零点均在临界线上且为单零点，供给现代无条件显式素数界。",
+  "key_results": [
+    "Theorem 1: All 12,363,153,437,138 non-trivial zeros of the Riemann zeta function with 0 < Im(rho) <= H_0 = 3,000,175,332,800 (> 3 * 10^12) lie on the critical line Re(s) = 1/2 and are simple.",
+    "Rigorous interval-arithmetic certification using Turing's method, serving as the modern unconditional finite-RH height anchor for explicit psi/theta/pi bounds (BKLNW 2021, Fiori-Kadiri-Swidinsky 2023)."
+  ],
+  "digest_path": "docs/literature/digests/platt-trudgian-2021-rh-3e12.md",
+  "audit": {
+    "status": "VERIFIED_WITH_CAVEATS",
+    "provenance_tier": "PEER_REVIEWED_RECENT",
+    "unrefereed": false,
+    "audited_at": "2026-12-04",
+    "auditor": "wave2-batch-a-audit (Antigravity + DOI 10.1112/blms.12460 / arXiv:2004.09765 + 50-digit Decimal Riemann-von Mangoldt zero-count consistency check)",
+    "summary": "同行评审的严格区间算术有限 RH 标杆，50 位精度 Riemann-von Mangoldt 复算给出 S(H_0) = +0.900672，完全落于 Trudgian 显式界 |S(H_0)| <= 6.661 内；注意事项在于仅覆盖 zeta(s)（不含一般 Dirichlet L 函数）且属外部 HPC 区间算术证书而非 Lean 内核证明。",
+    "caveats": [
+      "仅覆盖黎曼 zeta(s) 零点（模 q = 1）：本论文不验证 q > 1 的一般 Dirichlet L(s, chi) 零点；需要有限 GRH 高度证书时须查阅 Platt 的专门 Dirichlet L-函数计算论文，或在 2026 Lean 生态中对接 lsernau/grh-lean（New.Main）。",
+      "严格区间算术 HPC 证书而非形式化内核证明：计算本身在 C++/ARB 严格区间算术框架下消除浮点误差，但尚未在 Lean 4 内核重放；在 2026 年 GRH 形式化背景下，该结果仍为全部无条件显式素数分布文献提供不可或缺的独立有限数值锚点。"
+    ],
+    "checklist": {
+      "quantifiers_uniformity": "PASS",
+      "log_and_boundary_terms": "PASS",
+      "sign_and_parity": "PASS",
+      "effectiveness_clarity": "PASS",
+      "circularity_hidden_assumptions": "PASS",
+      "scaling_edge_cases": "PASS",
+      "citation_and_errata": "PASS",
+      "empirical_or_formal_check": "CAVEAT"
+    }
+  },
+  "acquisition": {
+    "access": "open_access",
+    "text_provenance": "latex_src",
+    "preferred_source": "latex_src",
+    "sources": [
+      {
+        "kind": "latex_src",
+        "url": "https://arxiv.org/e-print/2004.09765",
+        "notes": "arXiv 原生 LaTeX 源码包（arXiv:2004.09765），零 OCR 误差。"
+      },
+      {
+        "kind": "oa_pdf",
+        "url": "https://arxiv.org/pdf/2004.09765.pdf",
+        "notes": "arXiv 官方开放 PDF。"
+      },
+      {
+        "kind": "publisher_doi",
+        "url": "https://doi.org/10.1112/blms.12460",
+        "notes": "Bulletin of the London Mathematical Society 53 (2021), 792-797 官方 DOI 落地页。"
+      }
+    ],
+    "copyright_note": "arXiv 开放获取论文（正式发表于 Bull. LMS 53 (2021), 792-797）；本仓坚持非营利公益学术定位，仅收录以 MIT/Apache-2.0 兼容方式独立撰写的数学摘要与核查记录，不镜像原 PDF。"
+  },
+  "lifecycle": {
+    "latest_version": "Bull.LMS.2021-arXiv:2004.09765",
+    "versions": [
+      {
+        "version": "arXiv:2004.09765",
+        "date": "2020-04",
+        "note": "Initial arXiv preprint"
+      },
+      {
+        "version": "Bull.LMS.2021",
+        "date": "2021",
+        "note": "Bulletin of the London Mathematical Society 53 (2021), no. 3, 792-797 正式出版版"
+      }
+    ],
+    "superseded_by": [],
+    "last_checked_at": "2026-12-04",
+    "watch_for_updates": false,
+    "update_cadence": "static"
+  },
+  "crawl_state": {
+    "refs_expanded": false,
+    "cited_by_watermark": "2026-12-04"
+  }
+}
