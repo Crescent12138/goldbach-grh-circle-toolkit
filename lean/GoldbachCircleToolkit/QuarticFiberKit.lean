@@ -127,6 +127,10 @@ theorem anchor_reconstruction (a b c d : ℤ) :
   unfold linearGap quadraticGap
   ring
 
+/-- A nonzero linear difference makes the four invariants determine the quadruple.
+The nonzero hypothesis is necessary: `(1, 4, 2, 3)` and `(2, 5, 3, 4)` both have
+`(linearGap, quadraticGap, a - c, a - d) = (0, 4, -1, -2)`.
+-/
 theorem quadruple_eq_of_invariants (a b c d a' b' c' d' : ℤ)
     (hh : linearGap a b c d = linearGap a' b' c' d')
     (hD : quadraticGap a b c d = quadraticGap a' b' c' d')

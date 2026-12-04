@@ -8,13 +8,15 @@ namespace GoldbachCircleToolkitExamples
 
 open GoldbachCircleToolkit.QuarticFiber
 
-/-- A zero-resultant fiber with nonzero linear and quadratic differences. -/
-theorem quarticResonantDivisorDemo :
-    ((1 - 9 : ℤ) - (5 - 6)) * ((1 - 9 : ℤ) + (5 - 6)) = 3 * 21 := by
-  have h := resonant_divisor_product 1 9 5 6
-    (by norm_num [resultant, quarticGap, linearGap, quadraticGap])
-    (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-  simpa [quadraticGap] using h
+/-- A zero-resultant fiber with quadratic difference 21 gives a product of 63. -/
+theorem quarticResonantDivisorDemo (a b c d : ℤ)
+    (hR : resultant a b c d = 0)
+    (hac : a ≠ c) (had : a ≠ d) (hbc : b ≠ c) (hbd : b ≠ d)
+    (hD : quadraticGap a b c d = 21) :
+    ((a - b) - (c - d)) * ((a - b) + (c - d)) = 63 := by
+  calc
+    _ = 3 * quadraticGap a b c d := resonant_divisor_product a b c d hR hac had hbc hbd
+    _ = 63 := by norm_num [hD]
 
 /-- The same invariants and cross differences identify an integer quadruple. -/
 theorem quarticReconstructionDemo (a b c d : ℤ)
