@@ -797,22 +797,75 @@ def statement_end(s, start):
     return first
 
 
-def cut_children(src):
-    """For a Cut file: [(k, english plain statement or None, binder statement)]."""
+# `theorem Conjectures.Cuts.CutX`, or `theorem CutX` inside `namespace Conjectures.Cuts`
+_CUT_THEOREM = re.compile(r"(?m)^theorem\s+(?:Conjectures\.Cuts\.[^\s:(\[{⦃]+|Cut[0-9a-f]+\b)")
+_CUT_BINDER = re.compile(r"\s*((?:[^\s:()\[\]{}⦃⦄]+\s+)*[^\s:()\[\]{}⦃⦄]+)\s*:(?!=)")
+_ARROW_BINDER = re.compile(r"\s*([^\s:()\[\]{}⦃⦄]+)\s*:(?!=)")
+_SUBSCRIPT = str.maketrans("0123456789", "₀₁₂₃₄₅₆₇₈₉")
+
+
+def cut_premises(src):
+    """For a Cut file: [(k, binder name, English plain statement or None, binder statement)]
+    for every explicit `(name : statement)` binder of the cut theorem's signature, whatever
+    the name (`h₁`, `h1`, `hUpper`, `hsmooth`, ...). The k-th binder is child k, matched to
+    the `-- child k en:` comment. Implicit and instance binders are skipped.
+
+    Some cuts state their premises after the colon instead: `theorem X : (P₁) → (P₂) → goal`
+    or `theorem X : (h₁ : P₁) → … → goal`. Leading parenthesized groups followed by `→` are
+    read as premises too, but only up to the number of `-- child k en:` comments, so an
+    implication inside the goal is never taken for a premise. The proof is never read.
+    An unnamed premise has name None."""
     plain = {}
     for m in re.finditer(r"(?m)^--\s*child\s+(\d+)\s+en:\s*(.*)$", src):
         plain[int(m.group(1))] = m.group(2).strip()
     s = strip_comments(src)
-    t = s.find("theorem Conjectures.Cuts.")
-    if t < 0:
+    m = _CUT_THEOREM.search(s)
+    if m is None:
         return []
-    out = []
-    for m in re.finditer(r"\(h([₀-₉]+)\s*:", s[t:]):
-        k = int(m.group(1).translate(str.maketrans("₀₁₂₃₄₅₆₇₈₉", "0123456789")))
-        a = t + m.start()
-        b = balanced_from(s, a)
-        out.append((k, plain.get(k), s[a + len(m.group(0)):b].strip()))
+    out, i = [], m.end()
+    while True:
+        while i < len(s) and s[i].isspace():
+            i += 1
+        if i >= len(s) or s[i] not in "([{⦃":
+            break
+        j = _close_of(s, i)
+        b = _CUT_BINDER.match(s, i + 1) if s[i] == "(" else None
+        if b is not None and b.end() <= j:
+            stmt = s[b.end():j].strip()
+            for name in b.group(1).split():
+                k = len(out) + 1
+                out.append((k, name, plain.get(k), stmt))
+        i = j + 1
+    if i < len(s) and s[i] == ":" and len(out) < len(plain):
+        i += 1
+        while len(out) < len(plain):
+            while i < len(s) and s[i].isspace():
+                i += 1
+            if i >= len(s) or s[i] != "(":
+                break
+            j = _close_of(s, i)
+            k = j + 1
+            while k < len(s) and s[k].isspace():
+                k += 1
+            if s[k:k + 1] != "→":
+                break
+            b = _ARROW_BINDER.match(s, i + 1)
+            name, stmt = (b.group(1), s[b.end():j]) if b is not None and b.end() <= j else (None, s[i + 1:j])
+            n = len(out) + 1
+            out.append((n, name, plain.get(n), stmt.strip()))
+            i = k + 1
     return out
+
+
+def cut_children(src):
+    """For a Cut file: [(k, English plain statement or None, binder statement)]; see `cut_premises`."""
+    return [(k, plain, stmt) for k, _name, plain, stmt in cut_premises(src)]
+
+
+def premise_tag(k, name):
+    """`h{k}` for an unnamed premise or a binder named `h{k}` (ASCII or subscript digits, the
+    form used before other names were read), otherwise the binder's own name."""
+    return f"h{k}" if name in (None, f"h{k}", f"h{k}".translate(_SUBSCRIPT)) else name
 
 
 VACUOUS_NAME = re.compile(r"(premise|frozen|hypothes|assumption)\w*_(false|absurd|contra)|"
@@ -1032,13 +1085,13 @@ def cmd_repo(args):
     for p in sorted(cuts_dir.glob("*.lean")):
         if p.name.startswith("Cut"):
             src = p.read_text(encoding="utf-8", errors="replace")
-            for k, plain, stmt in cut_children(src):
-                children.append((p.relative_to(root).as_posix(), k, plain, stmt))
+            for k, name, plain, stmt in cut_premises(src):
+                children.append((p.relative_to(root).as_posix(), premise_tag(k, name), plain, stmt))
     # A cut premise is matched to an open task through its English wording only when
     # that wording is unique among premises and among open tasks: generic wordings
     # ("Large range: for every x1 above 1, ...") are reused by many cuts.
     premise_text = Counter(" ".join(pl.split()) for _, _, pl, _ in children if pl)
-    for rel, k, plain, stmt in children:
+    for rel, tag, plain, stmt in children:
         key = " ".join(plain.split()) if plain else None
         cands = plain_to_ids.get(key, []) if key else []
         tid = cands[0] if len(cands) == 1 and premise_text[key] == 1 else None
@@ -1048,7 +1101,7 @@ def cmd_repo(args):
             is_open = None
         else:
             is_open = True if tid else (None if cands else False)
-        records.append({"kind": "child", "id": tid, "source": f"{rel}#h{k}", "plain": plain,
+        records.append({"kind": "child", "id": tid, "source": f"{rel}#{tag}", "plain": plain,
                         "candidates": cands if not tid else [], "open": is_open,
                         "proved": proved.get(tid) if tid else None, "findings": scan_statement(stmt)})
     for p in sorted(cuts_dir.glob("*.lean")):

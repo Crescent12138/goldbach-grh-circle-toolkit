@@ -129,6 +129,85 @@ class TestProofs(unittest.TestCase):
         self.assertIn("∑'", ch[0][2])
 
 
+class CutPremiseTests(unittest.TestCase):
+    CHILDREN = "-- child 1 en: Small range.\n-- child 2 en: Large range.\n"
+
+    def premises(self, src):
+        return [(k, name, plain, stmt) for k, name, plain, stmt in A.cut_premises(src)]
+
+    def test_every_binder_name_is_read(self):
+        for h1, h2 in (("h₁", "h₂"), ("h1", "h2"), ("hLower", "hUpper"), ("hsmooth", "hsharp")):
+            with self.subTest(names=(h1, h2)):
+                src = (self.CHILDREN + f"theorem Conjectures.Cuts.CutA\n    ({h1} : ∀ x : ℝ, x ≤ 5 → P x)\n"
+                       f"    ({h2} : ∀ x : ℝ, 5 ≤ x → P x) :\n    ∀ x : ℝ, P x := by\n"
+                       f"  intro x\n  rcases le_total x 5 with h | h\n  · exact {h1} x h\n  · exact {h2} x h\n")
+                self.assertEqual(self.premises(src), [
+                    (1, h1, "Small range.", "∀ x : ℝ, x ≤ 5 → P x"),
+                    (2, h2, "Large range.", "∀ x : ℝ, 5 ≤ x → P x")])
+                self.assertEqual(A.cut_children(src), [
+                    (1, "Small range.", "∀ x : ℝ, x ≤ 5 → P x"),
+                    (2, "Large range.", "∀ x : ℝ, 5 ≤ x → P x")])
+
+    def test_children_follow_binder_order_not_digits(self):
+        src = (self.CHILDREN + "theorem Conjectures.Cuts.CutB (h₀ : A) (h₂ : B) (h₄ : C) : D := by\n  sorry\n")
+        self.assertEqual([(k, n, p) for k, n, p, _ in self.premises(src)],
+                         [(1, "h₀", "Small range."), (2, "h₂", "Large range."), (3, "h₄", None)])
+
+    def test_binders_in_the_proof_are_not_premises(self):
+        src = (self.CHILDREN + "theorem Conjectures.Cuts.CutC (hLeft : A) (hRight : B) : C := by\n"
+               "  have key := fun (h₁ : 0 ≤ D₁) (h₂ : 0 ≤ D₂) => h₁\n  exact foo (fun (h₃ : E) => h₃)\n")
+        self.assertEqual([(n, st) for _, n, _, st in self.premises(src)], [("hLeft", "A"), ("hRight", "B")])
+
+    def test_implicit_and_instance_binders_are_skipped(self):
+        src = (self.CHILDREN + "theorem Conjectures.Cuts.CutD {N : ℕ} [NeZero N] (hFirst : 1 ≤ N)\n"
+               "    (hSecond : N ≤ 9) : P N := by\n  sorry\n")
+        self.assertEqual([(k, n) for k, n, _, _ in self.premises(src)], [(1, "hFirst"), (2, "hSecond")])
+
+    def test_premises_after_the_colon(self):
+        named = (self.CHILDREN + "theorem Conjectures.Cuts.CutE : (h₁ : ∀ n : ℕ, n ≤ 9 → P n) →\n"
+                 "    (h₂ : ∀ n : ℕ, 9 ≤ n → P n) → ∀ n : ℕ, P n := by\n  intro h1 h2 n\n  sorry\n")
+        self.assertEqual([(k, n, st) for k, n, _, st in self.premises(named)],
+                         [(1, "h₁", "∀ n : ℕ, n ≤ 9 → P n"), (2, "h₂", "∀ n : ℕ, 9 ≤ n → P n")])
+        unnamed = (self.CHILDREN + "theorem Conjectures.Cuts.CutF :\n    ((∀ x : ℝ, x ≤ 5 → P x)) →\n"
+                   "    (let c := 5; ∀ x : ℝ, c ≤ x → P x) →\n    (∀ x : ℝ, P x) → Q := by\n  sorry\n")
+        got = self.premises(unnamed)
+        # Only as many as there are child comments: `(∀ x, P x) → Q` is the goal, not a premise.
+        self.assertEqual([(k, n, p) for k, n, p, _ in got], [(1, None, "Small range."), (2, None, "Large range.")])
+        self.assertEqual(got[1][3], "let c := 5; ∀ x : ℝ, c ≤ x → P x")
+        self.assertEqual(A.cut_premises(unnamed.replace(self.CHILDREN, "")), [])
+
+    def test_theorem_inside_the_namespace(self):
+        src = ("namespace Conjectures.Cuts\n\n" + self.CHILDREN +
+               "theorem Cut0123abcd (hA : A) (hB : B) : C := by\n  sorry\n\nend Conjectures.Cuts\n")
+        self.assertEqual([n for _, n, _, _ in self.premises(src)], ["hA", "hB"])
+
+    def test_premise_tag_keeps_the_old_source_names(self):
+        self.assertEqual([A.premise_tag(k, n) for k, n in ((1, "h₁"), (2, "h2"), (1, None), (2, "hsharp"),
+                                                            (1, "h₀"))],
+                         ["h1", "h2", "h1", "hsharp", "h₀"])
+
+    def test_repo_mode_scans_every_named_premise(self):
+        from tempfile import TemporaryDirectory
+
+        with TemporaryDirectory() as tmp:
+            cuts = Path(tmp) / "lean" / "Conjectures" / "Cuts"
+            cuts.mkdir(parents=True)
+            (cuts / "CutA.lean").write_text(
+                self.CHILDREN + "theorem Conjectures.Cuts.CutA\n"
+                "    (hsmall : ∃ x1, ∀ x2, x1 ≤ x2 → x2 ≤ (1000 : ℕ) → P x2)\n"
+                "    (hlarge : ∀ (x : ℝ), (10 : ℝ) ^ (15 : ℕ) ≤ x → x ≤ (10 : ℝ) ^ (10 : ℕ) → P x) :\n"
+                "    Q := by\n  sorry\n", encoding="utf-8")
+            out = Path(tmp) / "audit.json"
+            with contextlib.redirect_stdout(io.StringIO()):
+                A.main(["repo", tmp, "--json", str(out)])
+            import json
+            report = json.loads(out.read_text(encoding="utf-8"))
+            self.assertEqual(report["statements_by_kind"].get("child"), 2)
+            sources = {f["source"]: {x["rule"] for x in f["findings"]} for f in report["high"]}
+            self.assertIn("V1", sources["lean/Conjectures/Cuts/CutA.lean#hsmall"])
+            self.assertIn("V2", sources["lean/Conjectures/Cuts/CutA.lean#hlarge"])
+
+
 DESK_THRESHOLD = ("∃ (x1 : ℕ), ∀ (x2 : ℕ), x1 ≤ x2 → x2 ≤ (1000 : ℕ) → Even x2 → "
                   "(∃ (x6 : ℕ), Nat.Prime x6 ∧ x6 ≤ x2) → ∃ (x7 : ℕ), Nat.Prime x7 ∧ x7 ≤ x2 ∧ x1 ≤ x2")
 
