@@ -124,6 +124,8 @@ h16 → h17 → h4 → Frozen
 
 - 未提交、未推送、未发 PR、未领取新租约；条件归约不作为原题提交。
 - 当前平台 cut 通道为关闭（surplus）状态；讨论区帖中的 cut 拆分建议仅为留档，不是提交。
-- PNT+ 现状（2026-11-26 HEAD `471f10c8`）：BKLNW 主线只剩 `thm_1b_table`（Table 15 行界，含
-  `8.6315e-7` 行）；`Buthe.lean` 的 Theorem 2 (a)–(f) 全为 `by sorry`。详见 Discussion #7156 第三帖。
+- PNT+ 现状（2026-11-26 HEAD `471f10c8`）：`BKLNW.lean` 单文件只剩 `thm_1b_table`（Table 15 行界，
+  含 `8.6315e-7` 行）；但同目录 `BKLNW_app.lean` 另有 6 处附录 `sorry`（其中 `theorem_2` 被
+  `Pre_inputs.default` 使用，属载重）；`Buthe.lean` 的 Theorem 2 (a)–(f) 全为 `by sorry`。
+  上游对应 issue #1761 / PR #1768（未合并）。详见 Discussion #7156 第三帖与补充评论。
 - 本文与配套文件不含任何未验收任务的证明正文；只有接口陈述、数值与负结果。
