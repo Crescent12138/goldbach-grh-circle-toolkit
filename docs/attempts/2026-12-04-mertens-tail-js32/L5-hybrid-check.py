@@ -35,6 +35,9 @@ below the margins discussed.  This is an estimate, not a proof (C level).
 
 import json
 import math
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
 
 # ---------------------------------------------------------------- Ei / li
 def e1_simpson(x: float) -> float:
@@ -208,5 +211,5 @@ res = dict(
 )
 
 print(json.dumps(res, indent=1))
-with open("artifacts/L5-hybrid-check.json", "w") as f:
+with (HERE / "L5-hybrid-check.json").open("w", encoding="utf-8") as f:
     json.dump(res, f, indent=1)

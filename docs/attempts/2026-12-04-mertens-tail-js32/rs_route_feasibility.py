@@ -10,11 +10,27 @@ Formulas are copied from Conjectures/Cuts/Task7beeddf...lean:
                                           - (L+0.3)*|coeffAt lam c_j|*delta_j)
 with lam = 798001, H_scale = 1e9 (height c_j = ord_j / H_scale), delta_j = (rad_j+1)/H_scale.
 Zero data: bit-packed in Task7beeddf part 5 (ordTLit 44 bits/zero, radTLit 24 bits/zero).
-"""
-import re, math, cmath, json, sys
 
-SRC = "goldbach-work/lean/Conjectures/Cuts/Task7beeddf299b6c1a134d9ee3f.lean"
-txt = open(SRC, encoding="utf-8").read()
+Usage:
+    python rs_route_feasibility.py --repo /path/to/goldbach-proofs
+
+Writes rs_route_feasibility.json next to this script.
+"""
+import argparse
+import re, math, cmath, json, sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+
+ap = argparse.ArgumentParser(description="Feasibility probe for extending Task7beeddf's RS certificate to 1e12")
+ap.add_argument("--repo", required=True, type=Path,
+                help="Path to local goldbach-proofs checkout containing lean/Conjectures/Cuts/Task7beeddf...lean")
+args = ap.parse_args()
+SRC = args.repo / "lean/Conjectures/Cuts/Task7beeddf299b6c1a134d9ee3f.lean"
+if not SRC.is_file():
+    print(f"ERROR: missing Lean source: {SRC}; pass --repo <goldbach-proofs checkout>", file=sys.stderr)
+    raise SystemExit(1)
+txt = SRC.read_text(encoding="utf-8")
 
 def hexlit(name):
     m = re.search(r"def %s : ℕ := 0x([0-9a-fA-F]+)" % name, txt)
@@ -99,4 +115,6 @@ print(f"kernel-check time scaling: current 10,142 zeros took ~749 s (Task7beeddf
 # also: absolute maximum gain (all cos = 1) at current max height 1e4
 sum4 = sum(2*2*coeff_abs(g) for g in gamma)   # 4|a| per zero * ... wait gainModel max = 2|a|, term=2*gainModel => 4|a|
 print(f"\nabsolute theoretical max prefix sum with current {N} zeros = {sum(2*2*coeff_abs(g) for g in gamma):.4f} (req at 27.63 = {req0:.4f})")
-json.dump(dict(rows=rows, T_need=T_need, N_need=cnt), open("artifacts/rs_route_feasibility.json","w"), indent=1)
+OUT = HERE / "rs_route_feasibility.json"
+with OUT.open("w", encoding="utf-8") as fh:
+    json.dump(dict(rows=rows, T_need=T_need, N_need=cnt), fh, indent=1)

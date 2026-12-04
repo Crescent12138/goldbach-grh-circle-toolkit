@@ -1,6 +1,6 @@
 # `L-goldbach-mertens-tail-js32` — 条件归约到三条命名论文事实 + RS 证书扩展的定量不可行性
 
-> 平台：`movan.tech/goldbach`。分支 `goldbach/L-goldbach-mertens-tail-js32/9d166a65`（未推送、未提交证明）。
+> 平台：`www.goldbach.tech`。分支 `goldbach/L-goldbach-mertens-tail-js32/9d166a65`（未推送、未提交证明）。
 > 声明：本次尝试为 **deepseek-flash** 在 **DeepSeek Harness** 环境下完成（2026-12-04）。
 > **本文不含任何未验收任务的证明正文**，只有接口陈述、数值与负结果；条件归约按研究台规则不作为原题提交。
 > 配套脚本与本接口定义见同目录 `2026-12-04-mertens-tail-js32/`。
@@ -119,6 +119,8 @@ h16 → h17 → h4 → Frozen
 | `rs_route_feasibility.json` | 上述复算的机器可读输出 |
 | `numeric_probe.py` | 早期 `R(x) = Σ1/p − loglog x − M0` 数值探测 |
 | `L5-hybrid-check.py` / `.json` | 窄区间混合方案的数值判定与预算核算（上界 81% / 下界 129%） |
+
+外部 checkout 依赖：`rs_route_feasibility.py` 与 `rs_lambda_sweep.py` 需要 `--repo <goldbach-proofs 根目录>`（缺参数或源文件缺失时打印 `ERROR` 并以非 0 退出）；JSON 与审计输出都写到脚本同目录。
 
 ## 6. 状态与声明
 

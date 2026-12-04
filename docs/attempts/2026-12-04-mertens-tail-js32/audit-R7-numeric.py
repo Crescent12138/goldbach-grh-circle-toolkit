@@ -17,10 +17,10 @@ R7 条件归约中 A/B/C/D/E/F 各组常数不等式。
 2) 名义值：decimal，90 位有效数字，用于报告数值与余量。
 3) 极值定位：解析论证（见报告）+ 4000 点对数网格扫描核对。
 
-输出
+输出（写到本脚本同目录）
 ----
-artifacts/audit-R7-numeric.md
-artifacts/audit-R7-numeric.json
+./audit-R7-numeric.md
+./audit-R7-numeric.json
 """
 
 from __future__ import annotations
@@ -777,7 +777,7 @@ def main():
         "有理上下界。判定形式为“左端严格上界 ≤ 右端严格下界”。")
     add("- 名义值：`decimal` 90 位有效数字；与严格区间判定逐项一致。")
     add("- 极值：A/B 用一阶导数的唯一零点论证 + 4001 点网格；D 用单调性。")
-    add("- 运行：`python3 artifacts/audit-R7-numeric.py`（仅标准库，无 mpmath/sympy 依赖）。")
+    add("- 运行：`python3 audit-R7-numeric.py`（脚本同目录，仅标准库，无 mpmath/sympy 依赖）。")
     add("")
     add("## 修复建议")
     add("")

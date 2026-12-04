@@ -22,7 +22,6 @@
 | 2026-12-02 | `L-goldbach-cut-7c2f4dd8c39fb126e1b53829`（平方根壳层弧带积分，2000 pt，`cut_inactive`） | 2026-11-29 `missing_lemma` 归还；共轭反射、`O(n^(63/64))` 混合特征与本原系数 `q√q/φ(q)²` 已验 | [2026-12-02-cut-7c2f4dd8.md](./2026-12-02-cut-7c2f4dd8.md) |
 | 2026-12-03 | `L-goldbach-red-team-b-geometry-inverse-window`（逆元窗粗筛，262 pt） | 未领未交；L1–L3 已过核、条件归约零 `sorry`，余 `RoughLower`（筛水平需 `n^0.2134`，Weil 只到 `n^(1/6)`） | [2026-12-03-red-team-b-inverse-window.md](./2026-12-03-red-team-b-inverse-window.md) |
 | 2026-12-03 | `L-goldbach-dyn-short-restricted-power-saving`（受限加数超短窗 `13/225`，2901 pt） | 未完成，`missing_lemma` 已释放；零占位符条件归约已编译（但其前提以 `M` 为中心，按数值均值 `3.6M` 很可能为假）；论文所检模式无受限加数与二阶矩；现有资产窗口下限 `X^(3/4)`，差 `X^0.69`；"拆成上下界"已证否 | [2026-12-03-dyn-short-restricted-power-saving.md](./2026-12-03-dyn-short-restricted-power-saving.md) |
-| 2026-12-04 | `L-goldbach-mertens-tail-js32`（Mertens 尾定理，2509 pt） | 条件归约：剩余缺口精确归约为三条命名论文事实（Büthe 1.6/1.7 + BKLNW 尾行）；RS 证书下推与三条事实整体形式化均定量不可行；未提交（cut 通道关闭） | [2026-12-04-mertens-tail-js32.md](./2026-12-04-mertens-tail-js32.md) |
 
 ### #10 的一个短区间特例
 

@@ -1,6 +1,23 @@
-import re, math, cmath, json
-SRC = "goldbach-work/lean/Conjectures/Cuts/Task7beeddf299b6c1a134d9ee3f.lean"
-txt = open(SRC, encoding="utf-8").read()
+#!/usr/bin/env python3
+"""Lambda sweep for the RS zero-box certificate extension (quantitative negative result).
+
+Usage:
+    python rs_lambda_sweep.py --repo /path/to/goldbach-proofs
+"""
+import argparse
+import math, cmath, re
+import sys
+from pathlib import Path
+
+ap = argparse.ArgumentParser(description="Lambda sweep for Task7beeddf RS certificate extension")
+ap.add_argument("--repo", required=True, type=Path,
+                help="Path to local goldbach-proofs checkout containing lean/Conjectures/Cuts/Task7beeddf...lean")
+args = ap.parse_args()
+SRC = args.repo / "lean/Conjectures/Cuts/Task7beeddf299b6c1a134d9ee3f.lean"
+if not SRC.is_file():
+    print(f"ERROR: missing Lean source: {SRC}; pass --repo <goldbach-proofs checkout>", file=sys.stderr)
+    raise SystemExit(1)
+txt = SRC.read_text(encoding="utf-8")
 def hexlit(name):
     m = re.search(r"def %s : ℕ := 0x([0-9a-fA-F]+)" % name, txt); return int(m.group(1),16)
 N=10142; H=10**9
