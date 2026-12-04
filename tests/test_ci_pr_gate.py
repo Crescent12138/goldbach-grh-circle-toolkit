@@ -73,7 +73,24 @@ def _make_minimal_repo(root: Path) -> None:
                 "path": "lean/GoldbachCircleToolkit/BaseSampleKit.lean",
                 "import": "GoldbachCircleToolkit.BaseSampleKit",
                 "imports": ["Mathlib"],
-            }
+            },
+            *[
+                {
+                    "id": sid,
+                    "kind": "cli",
+                    "stage": "verify",
+                    "summary": f"Synthetic helper {sid}",
+                    "path": f"scripts/{sid}.py",
+                    "argv": ["python", f"scripts/{sid}.py", "--help"],
+                }
+                for sid in (
+                    "check_tool_catalog",
+                    "check_links",
+                    "audit_statements",
+                    "lemma_index",
+                    "decentralized_verifier",
+                )
+            ],
         ],
     }
     (root / "docs" / "tool_catalog.json").write_text(
@@ -131,10 +148,248 @@ class CiPrGateTest(unittest.TestCase):
                 encoding="utf-8",
                 newline="\n",
             )
+            (pr / "docs" / "catalog.d" / "helper_tool.json").write_text(
+                json.dumps(
+                    {
+                        "id": "helper_tool",
+                        "kind": "cli",
+                        "stage": "verify",
+                        "summary": "Helper CLI",
+                        "path": "scripts/helper_tool.py",
+                        "argv": ["python", "scripts/helper_tool.py"],
+                    },
+                    indent=2,
+                )
+                + "\n",
+                encoding="utf-8",
+                newline="\n",
+            )
             rep = G.evaluate_pr_trees(base, pr, skip_tests=True)
             self.assertEqual(rep["lane"], G.LANE_INFRA)
             self.assertEqual(rep["final_decision"], G.VERDICT_ESCALATE)
             self.assertFalse(rep["weak_model_can_approve_and_merge"])
+
+    def test_blocks_cross_module_declaration_name_collision(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            base = Path(td) / "base"
+            pr = Path(td) / "pr"
+            _make_minimal_repo(base)
+            shutil.copytree(base, pr)
+
+            # Collides with `GoldbachCircleToolkit.BaseSample.sum_sq_nonneg_demo` (with distinct statement)
+            colliding = (
+                "import Mathlib\n\n"
+                "namespace GoldbachCircleToolkit.BaseSample\n\n"
+                "theorem sum_sq_nonneg_demo (k : ℕ) : k ≤ k + 1 := Nat.le_succ k\n\n"
+                "end GoldbachCircleToolkit.BaseSample\n"
+            )
+            (pr / "lean" / "GoldbachCircleToolkit" / "CollidingKit.lean").write_text(
+                colliding, encoding="utf-8", newline="\n"
+            )
+            (pr / "lean" / "Examples" / "CollidingDemo.lean").write_text(
+                "import GoldbachCircleToolkit.CollidingKit\n"
+                "theorem c_demo : 1 ≤ 2 := GoldbachCircleToolkit.BaseSample.sum_sq_nonneg_demo 1\n",
+                encoding="utf-8",
+                newline="\n",
+            )
+            (pr / "docs" / "catalog.d" / "CollidingKit.json").write_text(
+                json.dumps(
+                    {
+                        "id": "CollidingKit",
+                        "kind": "lean",
+                        "stage": "prove",
+                        "summary": "Colliding declaration test",
+                        "path": "lean/GoldbachCircleToolkit/CollidingKit.lean",
+                        "import": "GoldbachCircleToolkit.CollidingKit",
+                        "imports": ["Mathlib"],
+                    },
+                    indent=2,
+                )
+                + "\n",
+                encoding="utf-8",
+                newline="\n",
+            )
+            rep = G.evaluate_pr_trees(base, pr, skip_tests=True)
+            self.assertEqual(rep["final_decision"], G.VERDICT_BLOCKED)
+            self.assertIn("[CROSS_MODULE_NAME_COLLISION]", "\n".join(rep["problems"]))
+
+    def test_scan_public_decl_names_handles_mutual_section_attributes_and_examples(self) -> None:
+        import lemma_index as L
+
+        tricky_lean = (
+            "namespace GoldbachCircleToolkit.Outer.Inner\n"
+            "noncomputable section\n"
+            "mutual\n"
+            "  def mut_a (n : ℕ) : ℕ := n\n"
+            "  def mut_b (n : ℕ) : ℕ := mut_a n\n"
+            "end\n"
+            "section SubSec\n"
+            "@[simp]\n"
+            "noncomputable def attr_multiline : ℕ := 1\n"
+            "protected theorem prot_thm : 1 = 1 := rfl\n"
+            "@[simps! private_tag] def not_actually_private : ℕ := 2\n"
+            "private lemma hidden_helper : True := trivial\n"
+            "end SubSec\n"
+            "end\n"
+            "theorem after_mutual_and_sections (x : ℝ) : 0 ≤ x ^ 2 := sq_nonneg x\n"
+            "end Inner\n"
+            "theorem in_outer_only : True := trivial\n"
+            "end GoldbachCircleToolkit.Outer\n"
+            "theorem root_top : True := trivial\n"
+        )
+        names = [q for q, _ in G.scan_public_decl_names(tricky_lean, L)]
+        self.assertEqual(
+            names,
+            [
+                "GoldbachCircleToolkit.Outer.Inner.mut_a",
+                "GoldbachCircleToolkit.Outer.Inner.mut_b",
+                "GoldbachCircleToolkit.Outer.Inner.attr_multiline",
+                "GoldbachCircleToolkit.Outer.Inner.prot_thm",
+                "GoldbachCircleToolkit.Outer.Inner.not_actually_private",
+                "GoldbachCircleToolkit.Outer.Inner.after_mutual_and_sections",
+                "GoldbachCircleToolkit.Outer.in_outer_only",
+                "root_top",
+            ],
+        )
+
+        # Distinct namespaces sharing the same short name must NOT collide, whereas
+        # two `lean/Examples/*.lean` shards colliding in `GoldbachCircleToolkitExamples` MUST block.
+        with tempfile.TemporaryDirectory() as td:
+            base = Path(td) / "base"
+            pr = Path(td) / "pr"
+            _make_minimal_repo(base)
+            (base / "lean" / "Examples").mkdir(parents=True, exist_ok=True)
+            (base / "lean" / "Examples" / "ExistingDemo.lean").write_text(
+                "import GoldbachCircleToolkit.BaseSampleKit\n"
+                "namespace GoldbachCircleToolkitExamples\n"
+                "theorem shared_demo : 0 ≤ (1 : ℝ) ^ 2 + (2 : ℝ) ^ 2 :=\n"
+                "  GoldbachCircleToolkit.BaseSample.sum_sq_nonneg_demo 1 2 (by norm_num)\n"
+                "end GoldbachCircleToolkitExamples\n",
+                encoding="utf-8",
+                newline="\n",
+            )
+            shutil.copytree(base, pr)
+
+            # Different namespace (`OtherNs.sum_sq_nonneg_demo`) does NOT collide with `BaseSample.sum_sq_nonneg_demo`
+            (pr / "lean" / "GoldbachCircleToolkit" / "OtherNsKit.lean").write_text(
+                "import Mathlib\n"
+                "namespace GoldbachCircleToolkit.OtherNs\n"
+                "theorem sum_sq_nonneg_demo (z : ℝ) (hz : 0 ≤ z) : 0 ≤ z * (z + 1) := by positivity\n"
+                "end GoldbachCircleToolkit.OtherNs\n",
+                encoding="utf-8",
+                newline="\n",
+            )
+            (pr / "docs" / "catalog.d" / "OtherNsKit.json").write_text(
+                json.dumps(
+                    {
+                        "id": "OtherNsKit",
+                        "kind": "lean",
+                        "stage": "explicit-bounds",
+                        "summary": "Distinct namespace check",
+                        "path": "lean/GoldbachCircleToolkit/OtherNsKit.lean",
+                        "import": "GoldbachCircleToolkit.OtherNsKit",
+                        "imports": ["Mathlib"],
+                    },
+                    indent=2,
+                )
+                + "\n",
+                encoding="utf-8",
+                newline="\n",
+            )
+            # Colliding `GoldbachCircleToolkitExamples.shared_demo` in a second drop-in Examples shard
+            (pr / "lean" / "Examples" / "OtherNsDemo.lean").write_text(
+                "import GoldbachCircleToolkit.OtherNsKit\n"
+                "namespace GoldbachCircleToolkitExamples\n"
+                "theorem shared_demo : 0 ≤ (3 : ℝ) * ((3 : ℝ) + 1) :=\n"
+                "  GoldbachCircleToolkit.OtherNs.sum_sq_nonneg_demo 3 (by norm_num)\n"
+                "end GoldbachCircleToolkitExamples\n",
+                encoding="utf-8",
+                newline="\n",
+            )
+            rep = G.evaluate_pr_trees(base, pr, skip_tests=True)
+            problems = "\n".join(rep["problems"])
+            self.assertNotIn("OtherNs.sum_sq_nonneg_demo", problems)
+            self.assertIn("[CROSS_MODULE_NAME_COLLISION]", problems)
+            self.assertIn("GoldbachCircleToolkitExamples.shared_demo", problems)
+
+    def test_verify_py_creates_examples_olean_parent_and_exposes_coexistence_flag(self) -> None:
+        import importlib.util
+        import subprocess
+        import sys
+        from unittest import mock
+
+        help_out = subprocess.check_output(
+            [sys.executable, str(REPO_ROOT / "verify.py"), "--help"], text=True
+        )
+        self.assertIn("--coexistence-check", help_out)
+
+        # Behavioral fixture test: execute `verify.main()` against a synthetic repo containing
+        # `lean/GoldbachCircleToolkit/FixtureKit.lean` AND `lean/Examples/FixtureDemo.lean`,
+        # asserting `out_olean.parent` (`build_dir/Examples`) exists BEFORE `lean -o` runs.
+        with tempfile.TemporaryDirectory() as td:
+            fake_repo = Path(td) / "repo"
+            fake_proj = Path(td) / "lean_proj"
+            (fake_repo / "lean" / "GoldbachCircleToolkit").mkdir(parents=True)
+            (fake_repo / "lean" / "Examples").mkdir(parents=True)
+            fake_proj.mkdir(parents=True)
+            (fake_proj / "lean-toolchain").write_text("leanprover/lean4:v4.36.0\n", encoding="utf-8", newline="\n")
+            (fake_repo / "verify.py").write_bytes((REPO_ROOT / "verify.py").read_bytes())
+            (fake_repo / "lean" / "GoldbachCircleToolkit" / "FixtureKit.lean").write_text(
+                "import Mathlib\ntheorem fk : True := trivial\n", encoding="utf-8", newline="\n"
+            )
+            (fake_repo / "lean" / "Examples" / "FixtureDemo.lean").write_text(
+                "import GoldbachCircleToolkit.FixtureKit\ntheorem fd : True := fk\n",
+                encoding="utf-8",
+                newline="\n",
+            )
+
+            spec = importlib.util.spec_from_file_location("_fake_verify", fake_repo / "verify.py")
+            assert spec and spec.loader
+            mod = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(mod)
+
+            for extra_args, expect_coexist in (([], False), (["--coexistence-check"], True)):
+                seen_coexist = False
+                built_oleans: list[Path] = []
+
+                def fake_run(cmd: list[str], **kwargs: object) -> subprocess.CompletedProcess[str]:
+                    nonlocal seen_coexist
+                    if "-o" in cmd:
+                        out_o = Path(cmd[cmd.index("-o") + 1])
+                        self.assertTrue(
+                            out_o.parent.is_dir(),
+                            f"olean parent directory must exist before lean -o runs: {out_o}",
+                        )
+                        out_o.write_bytes(b"olean")
+                        built_oleans.append(out_o)
+                        return subprocess.CompletedProcess(cmd, 0, "", "")
+                    target = str(cmd[-1])
+                    if target.endswith("_AllToolkitCoexistence.lean"):
+                        seen_coexist = True
+                        co_txt = Path(target).read_text(encoding="utf-8")
+                        self.assertIn("import Examples.FixtureDemo", co_txt)
+                        return subprocess.CompletedProcess(cmd, 0, "", "")
+                    if target.endswith("_AxiomAudit.lean"):
+                        return subprocess.CompletedProcess(
+                            cmd,
+                            0,
+                            "AXIOMS\tGoldbachCircleToolkit.FixtureKit\tpublic\tfk\tpropext\n"
+                            "AXIOMS\tExamples.FixtureDemo\tpublic\tfd\tpropext\n"
+                            "AUDIT\tdeclarations=2\tmodules=2\n",
+                            "",
+                        )
+                    raise AssertionError(f"Unexpected subprocess.run call: {cmd}")
+
+                argv = ["verify.py", "--project", str(fake_proj), *extra_args]
+                with (
+                    mock.patch.object(sys, "argv", argv),
+                    mock.patch.object(mod.subprocess, "check_output", return_value="fake_lean_path\n"),
+                    mock.patch.object(mod.subprocess, "run", side_effect=fake_run),
+                ):
+                    rc = mod.main()
+                self.assertEqual(rc, 0)
+                self.assertEqual(seen_coexist, expect_coexist)
+                self.assertTrue(any(p.parent.name == "Examples" for p in built_oleans))
 
     def test_blocks_trojan_unicode_and_command_elab_spoofing(self) -> None:
         with tempfile.TemporaryDirectory() as td:
@@ -289,6 +544,22 @@ class CiPrGateTest(unittest.TestCase):
             # Meanwhile main advances with a new privileged script
             subprocess.run([git_exe, "-C", str(repo), "checkout", "main"], check=True, env=env, capture_output=True)
             (repo / "scripts" / "later_infra.py").write_text("print(1)\n", encoding="utf-8", newline="\n")
+            (repo / "docs" / "catalog.d" / "later_infra.json").write_text(
+                json.dumps(
+                    {
+                        "id": "later_infra",
+                        "kind": "cli",
+                        "stage": "verify",
+                        "summary": "Later infra script",
+                        "path": "scripts/later_infra.py",
+                        "argv": ["python", "scripts/later_infra.py"],
+                    },
+                    indent=2,
+                )
+                + "\n",
+                encoding="utf-8",
+                newline="\n",
+            )
             subprocess.run([git_exe, "-C", str(repo), "add", "."], check=True, env=env)
             subprocess.run([git_exe, "-C", str(repo), "commit", "-m", "infra"], check=True, env=env, capture_output=True)
             main_head = subprocess.check_output([git_exe, "-C", str(repo), "rev-parse", "HEAD"], text=True, env=env).strip()
