@@ -161,7 +161,7 @@ theorem offdiag_sum_rearrange_by_shift (N : ℕ) (a : ℕ → ℝ) (K : ℕ → 
     omega
   · intro p hp
     simp only [Finset.mem_filter, Finset.mem_product, Finset.mem_Icc] at hp
-    ext <;> (dsimp; omega)
+    exact Prod.ext rfl (by dsimp; omega)
   · intro q hq
     simp only [Finset.mem_sigma, Finset.mem_Icc] at hq
     refine Sigma.ext (by dsimp; omega) (heq_of_eq (by dsimp))

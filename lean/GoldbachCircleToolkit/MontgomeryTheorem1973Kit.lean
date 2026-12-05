@@ -383,7 +383,7 @@ theorem dirichlet_gaussian_montgomery_vaughan_dyadic {T : ℝ} (hT : 0 < T) {N :
           refine Finset.sum_congr rfl fun m _ => Finset.sum_congr rfl fun n _ => ?_
           by_cases h : m ≠ n
           · have hcomm : ndist m n = ndist n m := by simp only [ndist]; omega
-            simp only [if_pos h, if_pos h.symm, hcomm]
+            simp [h, h.symm, hcomm]
           · have hnm : m = n := not_not.mp h
             subst hnm; simp
         rw [hswap, ← Finset.sum_add_distrib]
