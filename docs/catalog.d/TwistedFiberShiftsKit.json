@@ -1,0 +1,44 @@
+{
+  "id": "TwistedFiberShiftsKit",
+  "kind": "lean",
+  "stage": "residue",
+  "summary": "Control twisted fibers, geometric residue hits, row and column pairing charges, and weighted Bessel and sixth-power energy.",
+  "path": "lean/GoldbachCircleToolkit/TwistedFiberShiftsKit.lean",
+  "symbols": [
+    "GoldbachCircleToolkit.TwistedFiberShiftsKit.TranslatedGateEnergy.sum_setLIntegral_comp_le_of_image_overlap",
+    "GoldbachCircleToolkit.TwistedFiberShiftsKit.MersenneSlotMoments.quotient_modEq_slot_moments",
+    "GoldbachCircleToolkit.TwistedFiberShiftsKit.GeometricResidueHitCount.card_affine_two_hits_le",
+    "GoldbachCircleToolkit.TwistedFiberShiftsKit.CrossLeafDivisorCharge.sum_mul_le_of_row_col_caps",
+    "GoldbachCircleToolkit.TwistedFiberShiftsKit.TripleBoxCorrelation.bessel_of_weighted_symmetric_row_cap",
+    "GoldbachCircleToolkit.TwistedFiberShiftsKit.TripleBoxCorrelation.sum_abs_pow_six_le_of_weighted_energy"
+  ],
+  "references": [
+    "docs/attribution.d/TwistedFiberShiftsKit.md",
+    "lean/Examples/TwistedFiberShiftsKitDemo.lean"
+  ],
+  "imports": [
+    "Mathlib.Algebra.Order.BigOperators.Ring.Finset",
+    "Mathlib.Analysis.Normed.Ring.Basic",
+    "Mathlib.MeasureTheory.Integral.Lebesgue.Map",
+    "Mathlib.Analysis.InnerProductSpace.Basic",
+    "Mathlib.Data.Fintype.BigOperators",
+    "Mathlib.Tactic.FieldSimp",
+    "Mathlib.Tactic.NormNum",
+    "Mathlib.Tactic.Ring",
+    "Mathlib.Analysis.Complex.Basic",
+    "Mathlib.Algebra.Group.Units.Equiv",
+    "Mathlib.Algebra.BigOperators.Ring.Finset",
+    "Mathlib.Data.Int.ModEq",
+    "Mathlib.Data.Nat.Choose.Basic",
+    "Mathlib.Algebra.Group.Units.Basic",
+    "Mathlib.Data.Nat.Prime.Basic",
+    "Mathlib.Data.ZMod.Basic",
+    "Mathlib.GroupTheory.OrderOfElement",
+    "Mathlib.Basic.Real.Basic",
+    "Mathlib.Algebra.BigOperators.Expect",
+    "Mathlib.Algebra.Order.Chebyshev",
+    "Mathlib.Tactic.Linarith",
+    "Mathlib.Algebra.Group.Fin.Basic"
+  ],
+  "import": "GoldbachCircleToolkit.TwistedFiberShiftsKit"
+}
