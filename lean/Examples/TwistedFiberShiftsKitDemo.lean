@@ -5,7 +5,7 @@ section
 open scoped BigOperators ComplexConjugate ENNReal
 open Finset MeasureTheory
 
-namespace DigitalAdditiveJointTwistExamples
+namespace FiberShiftExamples
 
 private def entry (a i : Fin 2) : ℂ := if a = i then Complex.I else -Complex.I
 
@@ -49,13 +49,6 @@ theorem disjoint_translated_gates {α : Type*} [MeasurableSpace α] (μ : Measur
     Finset.univ μ C hC shifts E 1 hemb hmeasure hE hoverlap
   simpa [Fintype.sum_bool, shifts, add_comm] using h
 
-/-- The two residue values are `i` and `3i`. Their centered squared energy times
-the number of residues is four. -/
-theorem two_residue_scaled_energy :
-    let A : Fin 2 → ℂ := fun u => if u = 0 then Complex.I else 3 * Complex.I
-    (2 : ℝ) * (∑ u : Fin 2, ‖A u - (∑ v : Fin 2, A v) / 2‖ ^ 2) = 4 :=
-  ResidueVariance.two_residue_example
-
 /-- The singleton model values are `i` and `i`, and the actual values are
 `2i` and `3i`. The two linear errors and the mixed error cost `1 + 2 + 2`. -/
 theorem singleton_pairing_error :
@@ -93,16 +86,16 @@ theorem two_shift_pair_budget (z : Fin 2 → ℂ) :
   norm_num at h ⊢
   exact h
 
-end DigitalAdditiveJointTwistExamples
+end FiberShiftExamples
 end
 
 section
-namespace MersenneSlotMomentsAudit
+namespace SlotMomentExamples
 
 open MersenneSlotMoments
 
 /-- Four positive slots `(3,0,0,0)` and four negative slots `(1,0,0,0)` at base eight. -/
-theorem TwistedFiberShiftsKitDemo : (72 : ℤ) ≡ 23 [ZMOD 49] := by
+theorem baseEightSlotCongruence : (72 : ℤ) ≡ 23 [ZMOD 49] := by
   let rows := Finset.range 4
   let a : ℕ → ℕ := fun i => if i = 0 then 3 else 0
   let e : ℕ → ℕ := fun i => if i = 0 then 1 else 0
@@ -116,6 +109,76 @@ theorem TwistedFiberShiftsKitDemo : (72 : ℤ) ≡ 23 [ZMOD 49] := by
   rw [hp, hn, h₁, h₂] at h
   exact h
 
-end MersenneSlotMomentsAudit
+end SlotMomentExamples
 end
+
+namespace ResidueVarianceExamples
+
+open ResidueVariance
+open scoped BigOperators
+
+/-- The vector `(i, 3i)` has mean `2i` and scaled centered energy `4` at `p = 3`. -/
+theorem two_residue_scaled_energy :
+    let A : Fin 2 → ℂ := fun u => if u = 0 then Complex.I else 3 * Complex.I
+    (2 : ℝ) * (∑ u : Fin 2, ‖A u - (∑ v : Fin 2, A v) / 2‖ ^ 2) = 4 := by
+  intro A
+  have hS : (∑ u : Fin 2, A u) = 4 * Complex.I := by
+    norm_num [Fin.sum_univ_two, A]
+    ring
+  have hE : (∑ u : Fin 2, ‖A u‖ ^ 2) = 10 := by
+    norm_num [Fin.sum_univ_two, A, Complex.norm_mul, Complex.norm_I]
+  have h := scaled_centered_energy Finset.univ A Finset.univ_nonempty 3 (by simp)
+  norm_num [hS, hE, Complex.norm_mul, Complex.norm_I] at h
+  simpa [hS] using h
+
+end ResidueVarianceExamples
+
+section
+open Finset
+open scoped BigOperators
+
+/-- Powers of two hit the residue 2 three times in the first eight exponents modulo 7. -/
+theorem geometricHitsModSeven :
+    let hits := (range 8).filter (fun r => (2 : ZMod 7) ^ r = 2)
+    hits = {1, 4, 7} ∧
+      hits.card ≤ 8 / orderOf (ZMod.unitOfCoprime 2 (by decide : Nat.Coprime 2 7)) + 1 := by
+  refine ⟨by decide, ?_⟩
+  simpa using GeometricResidueHitCount.card_affine_two_hits_le
+    (d := 7) (by decide) 8 (1 : (ZMod 7)ˣ) 0 2
+
+private def pairingWeight (i j : Fin 2) : ℝ := if i = j then 2 else 1
+
+/-- The positive two-by-two pairing matrix has row and column cap three. -/
+theorem twoByTwoPairingCaps (u v : Fin 2 → ℝ) :
+    (∑ i : Fin 2, ∑ j : Fin 2, pairingWeight i j * u i * v j) ≤
+      (3 * (∑ i : Fin 2, u i ^ 2) + 3 * ∑ j : Fin 2, v j ^ 2) / 2 := by
+  apply CrossLeafDivisorCharge.sum_mul_le_of_row_col_caps
+  · intro i _ j _
+    by_cases h : i = j <;> norm_num [pairingWeight, h]
+  · intro i _
+    fin_cases i <;> norm_num [pairingWeight, Fin.sum_univ_two]
+  · intro j _
+    fin_cases j <;> norm_num [pairingWeight, Fin.sum_univ_two]
+
+private def gram (i j : Fin 2) : ℝ := if i = j then 1 else 0
+private def response (i : Fin 2) : ℝ := if i = 0 then 1 else -1
+
+/-- Opposite responses saturate the Bessel estimate for a two-point diagonal Gram matrix. -/
+theorem TwistedFiberShiftsKitDemo :
+    (∑ i : Fin 2, response i ^ 2 / (1 : ℝ)) ≤ 2 := by
+  have h := TripleBoxCorrelation.bessel_of_weighted_symmetric_row_cap
+    (univ : Finset (Fin 2)) gram (fun _ => 1) response (T := 2) (M := 1)
+    (by norm_num) (by norm_num)
+    (by intro i _; norm_num)
+    (by intro i _ j _; by_cases hij : i = j <;> norm_num [gram, hij])
+    (by intro i _ j _; by_cases hij : i = j <;> simp [gram, hij, Ne.symm])
+    (by intro i _; fin_cases i <;> norm_num [gram, Fin.sum_univ_two])
+    (by
+      intro a
+      norm_num [gram, response, Fin.sum_univ_two]
+      nlinarith only [sq_nonneg (a 0 + a 1)])
+  simpa using h
+
+end
+
 end GoldbachCircleToolkit.TwistedFiberShiftsKit

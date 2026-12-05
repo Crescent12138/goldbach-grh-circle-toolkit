@@ -160,20 +160,6 @@ theorem scaled_centered_energy (s : Finset U) (A : U → ℂ) (hs : s.Nonempty)
   field_simp
   ring
 
-/-- The vector `(i, 3i)` has mean `2i` and scaled centered energy `4` at `p = 3`. -/
-theorem two_residue_example :
-    let A : Fin 2 → ℂ := fun u => if u = 0 then Complex.I else 3 * Complex.I
-    (2 : ℝ) * (∑ u : Fin 2, ‖A u - (∑ v : Fin 2, A v) / 2‖ ^ 2) = 4 := by
-  intro A
-  have hS : (∑ u : Fin 2, A u) = 4 * Complex.I := by
-    norm_num [Fin.sum_univ_two, A]
-    ring
-  have hE : (∑ u : Fin 2, ‖A u‖ ^ 2) = 10 := by
-    norm_num [Fin.sum_univ_two, A, Complex.norm_mul, Complex.norm_I]
-  have h := scaled_centered_energy Finset.univ A Finset.univ_nonempty 3 (by simp)
-  norm_num [hS, hE, Complex.norm_mul, Complex.norm_I] at h
-  simpa [hS] using h
-
 end ResidueVariance
 end
 
