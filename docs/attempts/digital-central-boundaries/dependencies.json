@@ -1,0 +1,17 @@
+{
+  "project": "https://github.com/CGandGameEngineLearner/goldbach-proofs",
+  "revision": "58d2255e0715e949bd4a13926ec3f7542e18c8de",
+  "lean": "leanprover/lean4:v4.36.0",
+  "leanCommit": "611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9",
+  "mathlibCommit": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+  "projectFiles": {
+    "lean-toolchain": "00f848359b1cdaf7c12cd6b7acc5b4364752e154",
+    "lake-manifest.json": "360c779fcbc7fed07d3e937bd85a4959bc79d2d8"
+  },
+  "modules": {
+    "Conjectures.Goldbach.QuarticSquareSlice": "6e01af602f5c3697bbcba8ca831919a719ea23b1",
+    "Conjectures.Cuts.Task4d7b04832d9857dba5e25f27": "ff20602df26a3ee6b3d689e360f9a9c7364b085f",
+    "Conjectures.Goldbach.FrontierSkirtPolylogModuli": "24dec6905e09680a0d720a671f47ad485123cb55",
+    "Conjectures.Goldbach.ShortProgressionsMeanTheta": "730b67d991772b55aa34d95abe06c42c9bb739a1"
+  }
+}
