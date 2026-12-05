@@ -1,0 +1,25 @@
+{
+  "id": "DigitGateMomentsKit",
+  "kind": "lean",
+  "stage": "harmonic",
+  "summary": "从给定格密度、测试能量或逐壳预算控制门内积分、删区费用和剩余能量。",
+  "path": "lean/GoldbachCircleToolkit/DigitGateMomentsKit.lean",
+  "symbols": [
+    "GoldbachCircleToolkit.DigitGateMomentsKit.CircleGate.setIntegral_le_of_equidistant_average",
+    "GoldbachCircleToolkit.DigitGateMomentsKit.CircleGate.setIntegral_translate_le_of_equidistant_cover",
+    "GoldbachCircleToolkit.DigitGateMomentsKit.JointExtraction.exists_fixed_pair_of_pointwise",
+    "GoldbachCircleToolkit.DigitGateMomentsKit.StencilAverage.abs_meanStencil_approx_sub_model_le",
+    "GoldbachCircleToolkit.DigitGateMomentsKit.SingularRatio.ratio_eq_one_add_sum_nonempty",
+    "GoldbachCircleToolkit.DigitGateMomentsKit.SingularRatio.classes_in_dyadic_row",
+    "GoldbachCircleToolkit.DigitGateMomentsKit.BlockExcess.signed_threshold",
+    "GoldbachCircleToolkit.DigitGateMomentsKit.BlockTilt.transfer_kernel"
+  ],
+  "references": [
+    "docs/attribution.d/DigitGateMomentsKit.md",
+    "lean/Examples/DigitGateMomentsKitDemo.lean"
+  ],
+  "imports": [
+    "Mathlib"
+  ],
+  "import": "GoldbachCircleToolkit.DigitGateMomentsKit"
+}
