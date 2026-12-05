@@ -1,0 +1,19 @@
+{
+  "id": "SparseFourierSpacingKit",
+  "kind": "lean",
+  "stage": "harmonic",
+  "summary": "互异整数频率的 Haar Parseval，以及整除行列式导出的有理间距。",
+  "path": "lean/GoldbachCircleToolkit/SparseFourierSpacingKit.lean",
+  "symbols": [
+    "GoldbachCircleToolkit.SparseFourierSpacingKit.SparseRowParseval.haar_finset",
+    "GoldbachCircleToolkit.SparseFourierSpacingKit.RationalRatioSpacing.fraction_spacing"
+  ],
+  "references": [
+    "docs/attribution.d/SparseFourierSpacingKit.md",
+    "lean/Examples/SparseFourierSpacingKitDemo.lean"
+  ],
+  "import": "GoldbachCircleToolkit.SparseFourierSpacingKit",
+  "imports": [
+    "Mathlib"
+  ]
+}
