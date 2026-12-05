@@ -1,0 +1,33 @@
+{
+  "id": "ZetaMultiplicityHadamardKit",
+  "kind": "lean",
+  "stage": "residue",
+  "summary": "带重数非平凡零点集 NontrivialZetaZeroMult、重数精确匹配 riemannXi 的 Hadamard 乘积 hadamardProductMult、最小模圆周界，以及无条件 riemannXi_hadamard_factorization 与无条件 -ζ'/ζ 展开 neg_riemannZeta_logDeriv_hadamard_unconditional",
+  "path": "lean/GoldbachCircleToolkit/ZetaMultiplicityHadamardKit.lean",
+  "import": "GoldbachCircleToolkit.ZetaMultiplicityHadamardKit",
+  "imports": [
+    "GoldbachCircleToolkit.ZetaGlobalZerosGrowthKit",
+    "GoldbachCircleToolkit.ZetaHadamardClosureKit"
+  ],
+  "symbols": [
+    "ZetaZeroDensityFoundation.riemannXiZeroMult_pos",
+    "ZetaZeroDensityFoundation.analyticOrderAt_riemannXi_eq_riemannZeta",
+    "ZetaZeroDensityFoundation.riemann_von_mangoldt_strip_mult_unconditional",
+    "ZetaZeroDensityFoundation.summable_nontrivialZetaZerosMult_inv_rpow_five_quarters",
+    "ZetaZeroDensityFoundation.summable_nontrivialZetaZerosMult_inv_rpow_three_halves",
+    "ZetaZeroDensityFoundation.summable_nontrivialZetaZerosMult_inv_norm_sq",
+    "ZetaZeroDensityFoundation.summable_hadamard_partial_fraction_mult",
+    "ZetaZeroDensityFoundation.differentiable_hadamardProductMult",
+    "ZetaZeroDensityFoundation.hadamardProductMult_eq_zero_iff",
+    "ZetaZeroDensityFoundation.hadamardProductMult_logDeriv",
+    "ZetaZeroDensityFoundation.analyticOrderAt_hadamardProductMult_eq_riemannXi",
+    "ZetaZeroDensityFoundation.hadamardProductMult_min_modulus_circle",
+    "ZetaZeroDensityFoundation.riemannXi_hadamard_factorization",
+    "ZetaZeroDensityFoundation.riemannXi_logDeriv_hadamard_unconditional",
+    "ZetaZeroDensityFoundation.neg_riemannZeta_logDeriv_hadamard_unconditional"
+  ],
+  "references": [
+    "lean/Examples/ZetaHadamardFoundationDemo.lean",
+    "docs/attribution.d/ZetaMultiplicityHadamardKit.md"
+  ]
+}

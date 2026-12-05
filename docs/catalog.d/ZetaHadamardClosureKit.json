@@ -1,0 +1,22 @@
+{
+  "id": "ZetaHadamardClosureKit",
+  "kind": "lean",
+  "stage": "residue",
+  "summary": "整函数原函数、无零点指数提升、Borel–Carathéodory 圆盘界及阶 <2 整函数线性闭包定理 hadamard_quotient_eq_exp_linear",
+  "path": "lean/GoldbachCircleToolkit/ZetaHadamardClosureKit.lean",
+  "import": "GoldbachCircleToolkit.ZetaHadamardClosureKit",
+  "imports": [
+    "GoldbachCircleToolkit.ZetaGlobalZerosGrowthKit"
+  ],
+  "symbols": [
+    "ZetaZeroDensityFoundation.entire_exists_antideriv",
+    "ZetaZeroDensityFoundation.entire_ne_zero_exists_cexp_eq",
+    "ZetaZeroDensityFoundation.borel_caratheodory_ball",
+    "ZetaZeroDensityFoundation.entire_eq_linear_of_re_le_order_three_halves",
+    "ZetaZeroDensityFoundation.hadamard_quotient_eq_exp_linear"
+  ],
+  "references": [
+    "lean/Examples/ZetaHadamardFoundationDemo.lean",
+    "docs/attribution.d/ZetaHadamardClosureKit.md"
+  ]
+}

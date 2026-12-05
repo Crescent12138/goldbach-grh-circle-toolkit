@@ -1,0 +1,22 @@
+{
+  "id": "ZetaSelbergMeanValueKit",
+  "kind": "lean",
+  "stage": "harmonic",
+  "summary": "Selberg (1943) 短窗系数界、高斯加权指数和 L² 上界、局部零点聚集界及 selberg_short_window_zero_sum_l2_le",
+  "path": "lean/GoldbachCircleToolkit/ZetaSelbergMeanValueKit.lean",
+  "import": "GoldbachCircleToolkit.ZetaSelbergMeanValueKit",
+  "imports": [
+    "GoldbachCircleToolkit.ZetaZeroDensityKit"
+  ],
+  "symbols": [
+    "ZetaZeroDensityFoundation.selberg_window_coeff_norm_le_two_mul",
+    "ZetaZeroDensityFoundation.selberg_window_coeff_norm_le_three_div",
+    "ZetaZeroDensityFoundation.gaussian_weighted_exponential_sum_l2_le",
+    "ZetaZeroDensityFoundation.criticalLineZeros_gaussian_cluster_le",
+    "ZetaZeroDensityFoundation.selberg_short_window_zero_sum_l2_le"
+  ],
+  "references": [
+    "lean/Examples/ZetaPerronMontgomeryExplicitDemo.lean",
+    "docs/attribution.d/ZetaSelbergMeanValueKit.md"
+  ]
+}

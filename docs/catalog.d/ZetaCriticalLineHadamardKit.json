@@ -1,0 +1,27 @@
+{
+  "id": "ZetaCriticalLineHadamardKit",
+  "kind": "lean",
+  "stage": "residue",
+  "summary": "临界线零点（仅索引 γ ≥ 4 的临界线零点）平方倒数级数收敛性、Weierstrass 亏格 1 因子 E₁(z) 及其临界线正则乘积（仅覆盖 γ ≥ 4 临界线零点）与对数导数部分分式全纯性",
+  "path": "lean/GoldbachCircleToolkit/ZetaCriticalLineHadamardKit.lean",
+  "import": "GoldbachCircleToolkit.ZetaCriticalLineHadamardKit",
+  "imports": [
+    "GoldbachCircleToolkit.ZetaZeroDensityKit"
+  ],
+  "symbols": [
+    "ZetaZeroDensityFoundation.summable_criticalLineZeros_inv_norm_sq",
+    "ZetaZeroDensityFoundation.weierstrassE1_norm_sub_one_le",
+    "ZetaZeroDensityFoundation.weierstrassE1_logDeriv",
+    "ZetaZeroDensityFoundation.summable_hadamard_partial_fraction_criticalLine",
+    "ZetaZeroDensityFoundation.multipliable_hadamardProduct_criticalLine",
+    "ZetaZeroDensityFoundation.differentiable_hadamardProduct_criticalLine",
+    "ZetaZeroDensityFoundation.hadamardProduct_criticalLine_eq_zero_iff",
+    "ZetaZeroDensityFoundation.hadamardProduct_criticalLine_logDeriv",
+    "ZetaZeroDensityFoundation.hasDerivAt_hadamardPartialFractionSum",
+    "ZetaZeroDensityFoundation.differentiableOn_hadamardPartialFractionSum"
+  ],
+  "references": [
+    "lean/Examples/ZetaHadamardFoundationDemo.lean",
+    "docs/attribution.d/ZetaCriticalLineHadamardKit.md"
+  ]
+}

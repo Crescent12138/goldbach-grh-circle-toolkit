@@ -1,0 +1,26 @@
+{
+  "id": "MontgomeryContourKit",
+  "kind": "lean",
+  "stage": "residue",
+  "summary": "Montgomery 零点求和可加性、无条件与 RH 下的 Montgomery 显式公式（montgomery_explicit_formula_unconditional / montgomery_explicit_formula_rh）",
+  "path": "lean/GoldbachCircleToolkit/MontgomeryContourKit.lean",
+  "import": "GoldbachCircleToolkit.MontgomeryContourKit",
+  "imports": [
+    "GoldbachCircleToolkit.MontgomeryFormulaProofKit",
+    "Mathlib.Analysis.Complex.RemovableSingularity"
+  ],
+  "symbols": [
+    "ZetaZeroDensityFoundation.riemannZeta_ne_zero_of_re_eq_zero",
+    "ZetaZeroDensityFoundation.riemannZeta_zero_in_strip_iff",
+    "ZetaZeroDensityFoundation.neg_logDeriv_riemannZeta_sub_zero_pole_tendsto",
+    "ZetaZeroDensityFoundation.neg_riemannZeta_logDeriv_horizontal_strip_zero_free",
+    "ZetaZeroDensityFoundation.meromorphic_rect_integral_eq_two_pi_I_sum_res",
+    "ZetaZeroDensityFoundation.montgomery_zero_sum_summable",
+    "ZetaZeroDensityFoundation.montgomery_explicit_formula_unconditional",
+    "ZetaZeroDensityFoundation.montgomery_explicit_formula_rh"
+  ],
+  "references": [
+    "lean/Examples/ZetaPerronMontgomeryExplicitDemo.lean",
+    "docs/attribution.d/MontgomeryContourKit.md"
+  ]
+}
