@@ -2,7 +2,7 @@
   "id": "DICuspKloostermanKit",
   "kind": "lean",
   "stage": "harmonic",
-  "summary": "DI Lemma 2.5 cusp 有限和模型；从行列式同余构造 (2.16) 的第二余数，证明两个余数相容且唯一确定模 c 的代表元；Lemma 2.6 仍待证明",
+  "summary": "DI Lemma 2.5 cusp 有限和模型；构造 (2.16) 的 CRT 选择器，证明选择器的单射性及配对和的全剩余类能量界；Lemma 2.6 仍待证明",
   "path": "lean/GoldbachCircleToolkit/DICuspKloostermanKit.lean",
   "symbols": [
     "CuspParameters",
@@ -18,6 +18,9 @@
     "CuspParameters.lcm_cusp_crt_moduli_eq_modulusC",
     "CuspParameters.paperSelector",
     "CuspParameters.existsUnique_alpha_of_determinant",
+    "CuspParameters.paperSelector_alpha_injOn",
+    "CuspParameters.paperSelector_alpha_zmod_injOn",
+    "norm_cuspResiduePairing_le",
     "exists_nat_crt_below_of_dvd",
     "AlphaSelector",
     "AlphaSelector.alpha_spec",

@@ -112,17 +112,21 @@ residue classes represented explicitly. It constructs both residues of (2.16)
 from the determinant congruences, proves CRT compatibility from (2.15),
 and proves uniqueness of the representative in `[0,c)`.
 `cuspProposition3BPaper` uses this construction without an external selector.
-The trivial cardinality
-estimate is not Lemma 2.6. For the first Proposition 3 estimate, the positive
+The selector is also injective in its input residue, even after casting its
+output to `ZMod c`. Thus `norm_cuspResiduePairing_le` bounds the sum pairing
+the two cusp coordinates by the geometric mean of their full residue energies,
+with no multiplicity factor. The trivial cardinality estimate is not Lemma 2.6.
+For the first Proposition 3 estimate, the positive
 gcd-kernel summation step is now proved in `DIHybridLargeSieveKit`: a divisor
 decomposition, a row-sum bound on the real dyadic interval, and a symmetric
 Schur estimate reduce a pointwise Weil-type kernel bound to the stated
 `τ(c)^2 c^(1/2) N` energy shape. Lemma 2.6 itself and the identification of
 the recorded cusp residue sum with its paper-specific arithmetic hypotheses
 remain unproved. The conditional reduction is `DIProposition3.norm_proposition3B_le_weil_gcd_energy`.
-The second estimate still needs the connection to equation (5.1), and the third
-needs the oscillatory/Poisson summation argument. No opaque assumption is used
-in place of those missing results.
+The second estimate still needs the separated oscillatory kernel estimates
+and their integration with equation (5.1), and the third needs the
+oscillatory/Poisson summation argument. No opaque assumption is used in place
+of those missing results.
 
 `DIProposition3Kit` defines the finite DI-shaped bilinear form with the phase
 `e(2θ√(mn)/c)` and proves its elementary energy bound under an explicit

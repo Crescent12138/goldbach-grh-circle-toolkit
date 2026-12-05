@@ -747,6 +747,102 @@ theorem CuspParameters.existsUnique_alpha_of_determinant (P : CuspParameters)
     · simpa only [Int.cast_natCast, CuspParameters.paperSelector] using
         (P.determinant_modEq_iff_residueTwo δ x hδ).mp h₂
 
+/-- Distinct admissible delta classes give distinct alpha classes for the
+canonical selector in (2.16). Both coordinates are needed: the first inverse
+alone distinguishes delta classes only modulo `modulusOne`. -/
+theorem CuspParameters.paperSelector_alpha_injOn (P : CuspParameters) :
+    Set.InjOn (P.paperSelector.alpha P) (↑P.deltaSet : Set ℕ) := by
+  intro δ₁ hδ₁ δ₂ hδ₂ hα
+  classical
+  obtain ⟨hδ₁range, hδ₁adm⟩ := Finset.mem_filter.mp (Finset.mem_coe.mp hδ₁)
+  obtain ⟨hδ₂range, hδ₂adm⟩ := Finset.mem_filter.mp (Finset.mem_coe.mp hδ₂)
+  have hspec₁ := P.paperSelector.alpha_spec P δ₁ hδ₁adm
+  have hspec₂ := P.paperSelector.alpha_spec P δ₂ hδ₂adm
+  have hfirst : P.deltaInverse δ₁ = P.deltaInverse δ₂ := by
+    calc
+      P.deltaInverse δ₁ = (P.paperSelector.alpha P δ₁ : ZMod P.modulusOne) :=
+        hspec₁.1.symm
+      _ = (P.paperSelector.alpha P δ₂ : ZMod P.modulusOne) := by rw [hα]
+      _ = P.deltaInverse δ₂ := hspec₂.1
+  have hsecond : P.residueTwo δ₁ = P.residueTwo δ₂ := by
+    calc
+      P.residueTwo δ₁ = (P.paperSelector.alpha P δ₁ : ZMod P.modulusTwo) :=
+        hspec₁.2.symm
+      _ = (P.paperSelector.alpha P δ₂ : ZMod P.modulusTwo) := by rw [hα]
+      _ = P.residueTwo δ₂ := hspec₂.2
+  have hmod₁ : Nat.ModEq P.modulusOne δ₁ δ₂ := by
+    apply (ZMod.natCast_eq_natCast_iff _ _ _).mp
+    have hleft : (δ₁ : ZMod P.modulusOne) * P.deltaInverse δ₂ = 1 :=
+      hfirst ▸ P.deltaInverse_spec δ₁ hδ₁adm
+    calc
+      (δ₁ : ZMod P.modulusOne) =
+          (δ₁ : ZMod P.modulusOne) * (P.deltaInverse δ₂ * δ₂) := by
+        rw [mul_comm (P.deltaInverse δ₂), P.deltaInverse_spec δ₂ hδ₂adm, mul_one]
+      _ = δ₂ := by rw [← mul_assoc, hleft, one_mul]
+  let R := ZMod P.modulusTwo
+  let U : R := P.reducedU
+  let G : R := P.reducedGamma
+  let V₁ : R := P.reducedCuspLinear δ₁
+  let V₂ : R := P.reducedCuspLinear δ₂
+  have hU : IsUnit U := P.reducedU_isUnit_modulusTwo
+  have hV₁ : IsUnit V₁ := P.reducedCuspLinear_isUnit_modulusTwo δ₁ hδ₁adm
+  have hV₂ : IsUnit V₂ := P.reducedCuspLinear_isUnit_modulusTwo δ₂ hδ₂adm
+  change G * U⁻¹ + U * V₁⁻¹ = G * U⁻¹ + U * V₂⁻¹ at hsecond
+  have hinv : V₁⁻¹ = V₂⁻¹ := hU.mul_left_cancel (add_left_cancel hsecond)
+  have hV : V₁ = V₂ := by
+    calc
+      V₁ = V₁ * (V₂⁻¹ * V₂) := by rw [ZMod.inv_mul_of_unit _ hV₂, mul_one]
+      _ = V₂ := by rw [← hinv, ← mul_assoc, ZMod.mul_inv_of_unit _ hV₁, one_mul]
+  have hlinear (δ : ℕ) : (P.reducedCuspLinear δ : R) = G + U * (δ : R) := by
+    simp only [CuspParameters.reducedCuspLinear, Int.cast_add, Int.cast_natCast, Int.cast_mul]
+    rfl
+  have hmod₂ : Nat.ModEq P.modulusTwo δ₁ δ₂ := by
+    apply (ZMod.natCast_eq_natCast_iff _ _ _).mp
+    change (P.reducedCuspLinear δ₁ : R) = (P.reducedCuspLinear δ₂ : R) at hV
+    rw [hlinear, hlinear] at hV
+    exact hU.mul_left_cancel (add_left_cancel hV)
+  have hmod := Nat.modEq_and_modEq_iff_modEq_lcm.mp ⟨hmod₁, hmod₂⟩
+  rw [P.lcm_cusp_crt_moduli_eq_modulusC] at hmod
+  exact hmod.eq_of_lt_of_lt (Finset.mem_range.mp hδ₁range) (Finset.mem_range.mp hδ₂range)
+
+/-- The alpha coordinate remains injective after reduction modulo `c`. -/
+theorem CuspParameters.paperSelector_alpha_zmod_injOn (P : CuspParameters) :
+    Set.InjOn (fun δ ↦ (P.paperSelector.alpha P δ : ZMod P.modulusC))
+      (↑P.deltaSet : Set ℕ) := by
+  intro δ₁ hδ₁ δ₂ hδ₂ hα
+  classical
+  apply P.paperSelector_alpha_injOn hδ₁ hδ₂
+  have hadm₁ := (Finset.mem_filter.mp (Finset.mem_coe.mp hδ₁)).2
+  have hadm₂ := (Finset.mem_filter.mp (Finset.mem_coe.mp hδ₂)).2
+  exact ((ZMod.natCast_eq_natCast_iff _ _ _).mp hα).eq_of_lt_of_lt
+    (P.paperSelector.alpha_lt_modulusC P δ₁ hadm₁)
+    (P.paperSelector.alpha_lt_modulusC P δ₂ hadm₂)
+
+private theorem CuspParameters.delta_zmod_injOn (P : CuspParameters) :
+    Set.InjOn (fun δ : ℕ ↦ (δ : ZMod P.modulusC)) (↑P.deltaSet : Set ℕ) := by
+  intro δ₁ hδ₁ δ₂ hδ₂ h
+  exact ((ZMod.natCast_eq_natCast_iff _ _ _).mp h).eq_of_lt_of_lt
+    (Finset.mem_range.mp (P.deltaSet_subset_range (Finset.mem_coe.mp hδ₁)))
+    (Finset.mem_range.mp (P.deltaSet_subset_range (Finset.mem_coe.mp hδ₂)))
+
+/-- Cauchy--Schwarz for the paired alpha and delta residue classes in (2.14):
+each coordinate is counted at most once in the corresponding full energy. -/
+theorem norm_cuspResiduePairing_le (P : CuspParameters) [NeZero P.modulusC]
+    (F G : ZMod P.modulusC → ℂ) :
+    ‖∑ δ ∈ P.deltaSet, F (P.paperSelector.alpha P δ) * G δ‖ ≤
+      Real.sqrt (∑ d : ZMod P.modulusC, ‖F d‖ ^ 2) *
+      Real.sqrt (∑ d : ZMod P.modulusC, ‖G d‖ ^ 2) := by
+  classical
+  apply MixedLargeSieve.mixed_cauchy_of_energy
+  · unfold MixedLargeSieve.energy
+    exact Finset.sum_le_sum_of_injOn (fun δ ↦ (P.paperSelector.alpha P δ : ZMod P.modulusC))
+      P.paperSelector_alpha_zmod_injOn (Finset.subset_univ _) (fun _ _ ↦ le_rfl)
+      (fun _ _ _ ↦ sq_nonneg _)
+  · unfold MixedLargeSieve.energy
+    exact Finset.sum_le_sum_of_injOn (fun δ : ℕ ↦ (δ : ZMod P.modulusC))
+      P.delta_zmod_injOn (Finset.subset_univ _) (fun _ _ ↦ le_rfl)
+      (fun _ _ _ ↦ sq_nonneg _)
+
 /-! ## The finite sum in (2.14) -/
 
 /-- The scalar phase in (2.14), with denominator `u*q` as printed in DI. -/
