@@ -1,0 +1,39 @@
+{
+  "id": "TwistedFiberShiftsKit",
+  "kind": "lean",
+  "stage": "residue",
+  "summary": "扭转纤维均值、平移重叠预算、剩余类方差与等长幂和的槽矩同余。",
+  "path": "lean/GoldbachCircleToolkit/TwistedFiberShiftsKit.lean",
+  "symbols": [
+    "GoldbachCircleToolkit.TwistedFiberShiftsKit.SparseRows.sum_norm_sq_le_card_mul_card_mul_sq"
+  ],
+  "references": [
+    "docs/attribution.d/TwistedFiberShiftsKit.md",
+    "lean/Examples/TwistedFiberShiftsKitDemo.lean"
+  ],
+  "imports": [
+    "Mathlib.Algebra.Order.BigOperators.Ring.Finset",
+    "Mathlib.Analysis.Normed.Ring.Basic",
+    "Mathlib.MeasureTheory.Integral.Lebesgue.Map",
+    "Mathlib.Analysis.InnerProductSpace.Basic",
+    "Mathlib.Data.Fintype.BigOperators",
+    "Mathlib.Tactic.FieldSimp",
+    "Mathlib.Tactic.NormNum",
+    "Mathlib.Tactic.Ring",
+    "Mathlib.Analysis.Complex.Basic",
+    "Mathlib.Algebra.Group.Units.Equiv",
+    "Mathlib.Algebra.BigOperators.Ring.Finset",
+    "Mathlib.Data.Int.ModEq",
+    "Mathlib.Data.Nat.Choose.Basic",
+    "Mathlib.Algebra.Group.Units.Basic",
+    "Mathlib.Data.Nat.Prime.Basic",
+    "Mathlib.Data.ZMod.Basic",
+    "Mathlib.GroupTheory.OrderOfElement",
+    "Mathlib.Basic.Real.Basic",
+    "Mathlib.Algebra.BigOperators.Expect",
+    "Mathlib.Algebra.Order.Chebyshev",
+    "Mathlib.Tactic.Linarith",
+    "Mathlib.Algebra.Group.Fin.Basic"
+  ],
+  "import": "GoldbachCircleToolkit.TwistedFiberShiftsKit"
+}
