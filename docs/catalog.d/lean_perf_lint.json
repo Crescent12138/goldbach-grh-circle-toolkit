@@ -1,0 +1,21 @@
+{
+  "id": "lean_perf_lint",
+  "kind": "cli",
+  "stage": "verify",
+  "summary": "Lean 4 编译与内存炸弹毫秒级静态诊断 CLI：剥离嵌套注释/字符串后检测大位移与幂塔展开（P1）、裸 decide 缺 +kernel（P2）、阻碍 Elab.async 的超长单体证明（P3）、全量 Mathlib 无界 simp（P4）、重型 GRH 导入（P5）与 maxHeartbeats 膨胀（P6）",
+  "path": "scripts/lean_perf_lint.py",
+  "argv": [
+    "python",
+    "scripts/lean_perf_lint.py",
+    "lean",
+    "--fail-on",
+    "high"
+  ],
+  "requires": "Python 3.10+（仅标准库）",
+  "output": "stdout 输出人类可读修复建议报告或确定性 JSON（--json）；按 --fail-on {high,medium,none} 返回退出码 0/1",
+  "references": [
+    "docs/tooling/MULTI_FILE_BUNDLE_GUIDE.md",
+    "docs/attribution.d/lean_perf_lint.md",
+    "tests/test_lean_perf_lint.py"
+  ]
+}

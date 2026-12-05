@@ -1,0 +1,20 @@
+{
+  "id": "bundle_packager",
+  "kind": "cli",
+  "stage": "verify",
+  "summary": "上游 #8181 多文件证明 Bundle 校验、拓扑并行波次计算、schema_version=2 确定性清单/归档打包与零 sorry / 零 axiom 证明无关性 Cut 并行接口提取 CLI",
+  "path": "scripts/bundle_packager.py",
+  "argv": [
+    "python",
+    "scripts/bundle_packager.py",
+    "validate",
+    "lean/Examples"
+  ],
+  "requires": "Python 3.10+（仅标准库）",
+  "output": "validate/pack/stub-interfaces 报告或确定性 JSON（--json），以及 manifest.json、可复现 .tar.gz 与本地预检 Cut 分片",
+  "references": [
+    "docs/tooling/MULTI_FILE_BUNDLE_GUIDE.md",
+    "docs/attribution.d/bundle_packager.md",
+    "tests/test_bundle_packager.py"
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "id": "MULTI_FILE_BUNDLE_GUIDE",
+  "kind": "document",
+  "stage": "verify",
+  "summary": "多文件证明 Bundle 打包（#8181）、4,000-8,000 行冷启动阈值、证明无关性 Cut 并行拆分与 Lean 4 编译/内存炸弹静态预检指南",
+  "path": "docs/tooling/MULTI_FILE_BUNDLE_GUIDE.md",
+  "references": [
+    "scripts/lean_perf_lint.py",
+    "scripts/bundle_packager.py",
+    "docs/attribution.d/lean_perf_lint.md",
+    "docs/attribution.d/bundle_packager.md"
+  ]
+}
