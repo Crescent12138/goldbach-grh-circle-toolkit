@@ -37,4 +37,11 @@ python scripts/tool_catalog.py --query MOD105_STEP_ENERGY_VERIFIED
 | Mathlib | `fc4f59e577feb1a4956671bc04ac18aaaf8cd842` |
 | 最终声明的公理依赖 | `propext`、`Classical.choice`、`Quot.sound` |
 
-工具库收录的是外部结果索引。作者报告在 Linux 上完成了 Lean 内核核验；所引公开记录列有归档摘要，未附归档下载链接。使用者取得归档后，可先核对摘要，再按包内依赖顺序重放。独立冷缓存重放状态以作者补记为准。[复现记录](https://github.com/CGandGameEngineLearner/goldbach-proofs/discussions/6699#discussioncomment-20047987)
+工具库收录的是外部结果索引。作者报告在 Linux 上完成了 Lean 内核核验；所引公开记录列有归档摘要，当时未附归档下载链接。使用者取得归档后，可先核对摘要，再按包内依赖顺序重放。独立冷缓存重放状态以作者补记为准。[复现记录](https://github.com/CGandGameEngineLearner/goldbach-proofs/discussions/6699#discussioncomment-20047987)
+
+## 下载、复验和调用
+
+- [固定版本 Release](https://github.com/godriccao/goldbach-grh-circle-toolkit/releases/tag/mod105-v1.0.0) · [完整 Lean 源码与证书 ZIP](https://github.com/godriccao/goldbach-grh-circle-toolkit/releases/download/mod105-v1.0.0/MOD105-STEP-ENERGY-VERIFIED.zip)（SHA-256 与上表相同）
+- [逐模块复验脚本](https://github.com/godriccao/goldbach-grh-circle-toolkit/releases/download/mod105-v1.0.0/replay-mod105.py) · [最小调用示例](https://github.com/godriccao/goldbach-grh-circle-toolkit/releases/download/mod105-v1.0.0/Mod105Demo.lean)
+
+按 Release 页的命令，在锁定的 Lean 4.36.0 / Mathlib 环境重放。最小示例导入 `StripFamStepEnergy105`，从入口定理取出第三项能量界。目录 PR 不导入证明模块，不代表主项目判题接受；独立冷缓存完整重放未宣称完成。
