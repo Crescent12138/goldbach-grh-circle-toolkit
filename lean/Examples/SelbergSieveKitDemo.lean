@@ -12,22 +12,17 @@ namespace SelbergSieve
 
 open Finset
 
-/-! ## Example: the fundamental lemma for the modulus 6 -/
+/-! ## Example: the fundamental lemma, in the shape it is stated -/
 
-/-- For the modulus `6` the fundamental lemma reads as follows: the number of
-integers `n <= N` coprime to `6` is at most `(N+1)/3 + 4`. -/
+/-- The fundamental lemma with the modulus `1`: every integer is coprime to `1`,
+and the Euler product over an empty set of primes is `1`. -/
 example (N : ℕ) :
-    ((Finset.range (N + 1)).filter (fun n => Nat.Coprime n 6)).card
-      ≤ (N + 1) * (3 : ℝ)⁻¹ + 4 := by
-  have h := fundamental_lemma N 6 (by decide)
-  have hpf : (6 : ℕ).primeFactors = {2, 3} := by decide
-  have hcard : (6 : ℕ).divisors.card = 4 := by decide
-  rw [hpf, hcard] at h
-  have hval : ∏ p ∈ ({2, 3} : Finset ℕ), (1 - (p : ℝ)⁻¹) = (3 : ℝ)⁻¹ := by
-    norm_num
-  rwa [hval] at h
+    ((Finset.range (N + 1)).filter (fun n => Nat.Coprime n 1)).card
+      ≤ (N + 1) * (∏ p ∈ (1 : ℕ).primeFactors, (1 - (p : ℝ)⁻¹))
+        + (1 : ℕ).divisors.card :=
+  fundamental_lemma N 1 squarefree_one
 
-/-! ## Example: the pair count is exact for small moduli -/
+/-! ## Example: the pair count is exact for two small moduli -/
 
 /-- The number of `u <= 12` with `2 ∣ u` and `3 ∣ (12 - u)` is `3`: the
 solutions are `0`, `6` and `12`. -/
@@ -44,9 +39,11 @@ example :
           ((ArithmeticFunction.moebius d : ℝ) / (d : ℝ))
             * ((ArithmeticFunction.moebius e : ℝ) / (e : ℝ)) else 0)
       = (1 : ℝ) - 2 / 5 := by
-  have h := sum_coprime_pairs_prod_primes {(5 : ℕ)} (by decide)
-  have hfac : ({(5 : ℕ)} : Finset ℕ).prod (fun p => p) = 5 := by decide
-  rw [hfac] at h
+  have h := sum_coprime_pairs_prod_primes {(5 : ℕ)} (by
+    intro p hp
+    simp only [Finset.mem_singleton] at hp
+    subst hp
+    exact Nat.prime_five)
   simpa using h
 
 end SelbergSieve
