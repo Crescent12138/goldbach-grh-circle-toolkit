@@ -22,7 +22,7 @@
     "related_barriers": [],
     "related_toolkit_modules": []
   },
-  "one_line_takeaway": "独立核查了从倍增区间到累计例外集的计数引理。0.129 是 θ>29/225 所覆盖的一个指数。配套 Lean 仓引用内置的 Dirichlet 零点定理，完整发布版证明待独立重放。",
+  "one_line_takeaway": "倍增区间到累计例外集的计数引理已独立通过纸笔核查及 Lean 新内核重放（16,472 个声明）。0.129 是 θ>29/225 所覆盖的一个指数。主定理完整发布版仍在独立构建。",
   "key_results": [
     "已核查的独立工具：固定 θ>0 时，闭倍增区间 [Y, 2Y] 的 CY^θ 型界可转为累计区间 [4, X] 的同指数界，常数至多放大 1/(1−2^(−θ))。",
     "预印本 Theorem 1.1 和发布版 Lean 声明的门槛均为 θ>29/225。发布版用 vendored LFunction_eq_zero_re 兑现条件版的 DirichletLZerosOnLine。完整依赖闭包未由本次核查重放。",
@@ -33,9 +33,9 @@
     "status": "PARTIAL_TOOL_ONLY",
     "provenance_tier": "HIGH_RISK_PREPRINT_OR_AI",
     "unrefereed": true,
-    "audited_at": "2026-12-05",
-    "auditor": "DeepSeek Harness model-assisted audit (paper and pinned Lean source review, independent paper-and-pencil counting proof)",
-    "summary": "根据固定版本核对引理、主结论量词与假设来源。独立重证累计计数转换。作者记录了发布版构建与公理审计及开发树重放，本次核查仅采用源码检查。",
+    "audited_at": "2026-12-06",
+    "auditor": "DeepSeek Harness model-assisted audit (paper and pinned Lean source review, independent counting proof and fresh-kernel replay of the transfer lemma)",
+    "summary": "根据固定版本核对引理、主结论量词与假设来源。累计计数转换已独立纸笔重证、Lean 编译和新内核重放，依赖闭包含 16,472 个声明且仅依赖三条标准公理。主定理发布版构建仍在进行。",
     "caveats": [
       "预印本披露了 AI 参与。PARTIAL_TOOL_ONLY 表示本库准入范围，完整主证明待独立重放。",
       "DirichletLZerosOnLine 在核心推导中显式传入，由发布版 vendored GRH 定理兑现。19/150 仍要求 PublishedKloostermanBoundWith (1 / 2)。",
@@ -86,7 +86,7 @@
       }
     ],
     "superseded_by": [],
-    "last_checked_at": "2026-12-05",
+    "last_checked_at": "2026-12-06",
     "watch_for_updates": true,
     "update_cadence": "weekly"
   },

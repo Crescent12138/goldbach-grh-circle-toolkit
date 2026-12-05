@@ -37,6 +37,16 @@ Andrew D. Droll，2026 年 11 月 29 日版本。作者披露 AI 系统参与数
 - 独立复现已启动。2026-12-05 在 Windows x86-64 下校验了官方 Lean 4.33.1 工具链归档 SHA-256 `f63029c0e1e6daed0f4807481b6fcd8f8b77fbce6d63f205c7f9191072387a7a`，`lean --version` 返回提交 `819816b2e0a3bf405af45ae5c7af2491d8f5bee6`。核对发布版 Git 提交、`lake-manifest.json` 中全部九个依赖的 Git 提交，以及原 GRH 库清单中的全部 481 个文件 SHA-256。Mathlib 缓存使用固定版本的 `lake env lean --run .lake/packages/mathlib/Cache/Main.lean get`，命令退出码为 0，报告 `Already decompressed 8690 file(s)`。依赖缓存来自 Mathlib 官方缓存；发布版项目模块从源码构建。
 - Windows 构建适配只调整上游 `scripts/build.sh` 内嵌 Python 的路径分隔符、文件锁、进程等待及内存统计接口。上游 `scripts/ReplayRoots.lean` 原样运行，小型测试声明的闭包 31 个声明通过新内核重放，另一个带额外测试公理的声明被拒绝（退出码 1）。主定理闭包构建计划包含 4,878 个模块，随后按上游默认范围完成全部 6,675 个模块。当前仍在构建，主定理公理报告和闭包重放结果待补。Mathlib 固定提交为 `0df444a360eaa60ab8c11dca51a86af692955474`。[复现说明](https://github.com/2batsloverandomartifactromps-dotcom/goldbach-frontier/blob/4e22ecafd8d92998c7f9fc4814cdd9794acfa7e5/scripts/verify.md#L89-L142)
 
+- 2026-12-06 已独立完成计数转换引理的 Lean 复核。源码构建 `Goldbach.Defs` 和 `Goldbach.ClassicalForm` 成功。使用官方 Lean 4.33.1、同一 Mathlib 缓存及上述独立构建产物运行 `#print axioms Goldbach.classical_bound_of_dyadic_bound`，退出码 0，报告 `[propext, Classical.choice, Quot.sound]`。随后执行 `lean --run scripts/ReplayRoots.lean Goldbach.ClassicalForm Goldbach.classical_bound_of_dyadic_bound`，退出码 0，完整输出如下。
+
+  ```text
+  Replaying 1 named declarations and their closure (16472 declarations).
+  Axioms in closure: [propext, Classical.choice, Quot.sound]
+  All requested declarations passed fresh kernel replay.
+  ```
+
+  这项重放覆盖 §3 的独立计数工具。`Goldbach.Unconditional.DoubleSieve` 两个主定理入口的构建、公理报告与独立新内核重放仍待完成。
+
 ## 纸笔核查记录
 
 **独立计数推导。** `X ≤ 4` 时计数为零，因为 4 有表示 `2+2`。`X ≥ 5` 时取 `Y = ⌊(X+1)/2⌋`，则 `3 ≤ Y < X`、`X ≤ 2Y`，且 `Y−1 ≤ (X−1)/2`。按 `n ≤ Y` 与 `n > Y` 划分，同一谓词在两个区间中分别给出上界 `E(Y)` 与 `E_dyad(Y)`。强归纳时用较强目标 `E(X) ≤ D(X−1)^θ`，得到 `E(X) ≤ D(Y−1)^θ + C Y^θ ≤ (D·2^(−θ)+C)(X−1)^θ = D(X−1)^θ`。闭区间交于 `Y` 只会让计数上界多计一次。最小递归输入 `X=5` 时得到合规尺度 `Y=3`。`θ>0` 确保几何常数有限。
@@ -48,7 +58,7 @@ Andrew D. Droll，2026 年 11 月 29 日版本。作者披露 AI 系统参与数
 - `circularity_hidden_assumptions` · CAVEAT。两个已识别的外部输入见 §3–4；主证依赖闭包尚待独立重放。
 - `scaling_edge_cases` · PASS。此结论限计数转换及其整数取整。
 - `citation_and_errata` · CAVEAT。固定正文及代码版本，调制一致性的引用仅随正文论证提纲记录。
-- `empirical_or_formal_check` · CAVEAT。独立检查为计数推导及源码对读。构建与重放数据来自作者记录。
+- `empirical_or_formal_check` · CAVEAT。计数引理已通过独立 Lean 编译、公理报告及新内核重放（16,472 个依赖声明）。主定理完整依赖闭包仍在构建。
 
 ## 7. L3 正文与源码获取指引
 
