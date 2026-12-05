@@ -1,4 +1,5 @@
 import Mathlib
+import GoldbachCircleToolkit.FiberGaussCircleKit
 /-! 单位相位的字符能量、截幅与归一化重构。 ZanyDReam 工作区的 Lean 实现；来源见归属卡。 -/
 
 namespace GoldbachCircleToolkit
@@ -38,20 +39,16 @@ variable {q : ℕ} [NeZero q]
 noncomputable def coeff (z : (ZMod q)ˣ → ℂ) (χ : DirichletCharacter ℂ q) : ℂ :=
   ∑ a, z a * χ (a : ZMod q)
 
-/-- Plancherel on the unit group, summed over all Dirichlet characters. -/
-theorem coeff_energy (z : (ZMod q)ˣ → ℂ) :
+/-- Relate positive-phase coefficients to the toolkit's conjugate-phase Plancherel. -/
+private theorem coeff_energy (z : (ZMod q)ˣ → ℂ) :
     ∑ χ, ‖coeff z χ‖ ^ 2 = (q.totient : ℝ) * ∑ a, ‖z a‖ ^ 2 := by
   classical
-  apply moment_of_gram univ (fun (a : (ZMod q)ˣ) (χ : DirichletCharacter ℂ q) =>
-    χ (a : ZMod q)) z q.totient
-  intro a b
-  have step (χ : DirichletCharacter ℂ q) :
-      χ (a : ZMod q) * conj (χ (b : ZMod q)) = χ (b : ZMod q)⁻¹ * χ (a : ZMod q) := by
-    change χ _ * star (χ _) = _
-    rw [MulChar.star_apply', MulChar.inv_apply, Ring.inverse_unit, ZMod.inv_coe_unit, mul_comm]
-  simp_rw [step]
-  rw [DirichletCharacter.sum_char_inv_mul_char_eq ℂ b.isUnit]
-  simp [eq_comm, Units.val_inj]
+  have hnorm (χ : DirichletCharacter ℂ q) :
+      ‖coeff z χ‖ = ‖∑ a : (ZMod q)ˣ, star (χ (a : ZMod q)) * star (z a)‖ := by
+    rw [← norm_star (coeff z χ)]
+    simp only [coeff, star_sum, star_mul]
+  simpa only [hnorm, norm_star] using
+    (dirichletChar_plancherel (univ : Finset (ZMod q)ˣ) (fun a => star (z a)))
 
 /-- Every choice of unit phases gives the same total squared coefficient mass. -/
 theorem phase_energy (z : (ZMod q)ˣ → ℂ) (hz : ∀ a, ‖z a‖ = 1) :
@@ -66,7 +63,7 @@ private theorem nonprincipal_sum {χ : DirichletCharacter ℂ q} (h : χ ≠ 1) 
   simpa only [Equiv.coe_mulLeft, mul_sum, ← map_mul, ← Units.val_mul] using
     Equiv.sum_comp (Equiv.mulLeft b) (fun a : (ZMod q)ˣ => χ (a : ZMod q))
 
-/-- Synthesis from any selected characters, including imprimitive ones. -/
+/-- The subset version of dual Plancherel, including imprimitive characters. -/
 theorem synthesis_energy (S : Finset (DirichletCharacter ℂ q)) (c : DirichletCharacter ℂ q → ℂ) :
     ∑ a : (ZMod q)ˣ, ‖∑ χ ∈ S, c χ * χ (a : ZMod q)‖ ^ 2 =
       (q.totient : ℝ) * ∑ χ ∈ S, ‖c χ‖ ^ 2 := by
