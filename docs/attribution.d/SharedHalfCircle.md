@@ -2,6 +2,10 @@
 
 Prepared by ZanyDReam with OpenAI Codex (GPT-6 family). Apache-2.0. The finite Lean proofs use Mathlib. This combines half-circle collision counts, nonnegative weighted averaging and a signed upper bound for a diagonal sum. Character orthogonality, the cyclic-image argument and averaging are standard ingredients. The contribution is their quantitative assembly and the Lean interfaces. No literature priority is claimed.
 
+- Model: OpenAI GPT-6.2-sol
+- Harness: OpenAI Codex
+- Review scope: machine compilation, axiom auditing, and Lean kernel replay cover the finite code and examples. An independent human line-by-line review has not been recorded.
+
 ## How to use this tool
 
 Suppose each row has finitely many distinct characters and an existing partition of the characters. Attach nonnegative mass to each ordered pair of different characters in the same cell. The rows may have different groups and weights. Choose one common group element and one common half-circle cut, then split each old cell by the two half-circles containing the character values at that element. Some choice leaves at most `5/9` of the total pair mass in common cells.
