@@ -1,3 +1,4 @@
+import GoldbachCircleToolkit.LinnikMechanism2Mod3Kit
 import Mathlib
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 import Mathlib.Tactic.Ring
@@ -780,41 +781,6 @@ section
 
 namespace DyadicPairEnergy
 
-private theorem sum_lt_of_max_lt {a b c d : ℕ} (hab : a ≤ b) (hbd : b < d) :
-    2 ^ a + 2 ^ b < 2 ^ c + 2 ^ d := by
-  calc
-    2 ^ a + 2 ^ b ≤ 2 ^ b + 2 ^ b :=
-      Nat.add_le_add_right (Nat.pow_le_pow_right (by decide) hab) _
-    _ = 2 ^ (b + 1) := by rw [pow_succ]; omega
-    _ ≤ 2 ^ d := Nat.pow_le_pow_right (by decide) hbd
-    _ < 2 ^ c + 2 ^ d := by
-      have : 0 < 2 ^ c := by positivity
-      omega
-
-private theorem eq_of_sorted {a b c d : ℕ} (hab : a ≤ b) (hcd : c ≤ d)
-    (h : 2 ^ a + 2 ^ b = 2 ^ c + 2 ^ d) : a = c ∧ b = d := by
-  have hbd : b = d := by
-    rcases lt_trichotomy b d with hlt | heq | hgt
-    · exact False.elim ((sum_lt_of_max_lt (c := c) hab hlt).ne h)
-    · exact heq
-    · exact False.elim ((sum_lt_of_max_lt (c := a) hcd hgt).ne h.symm)
-  subst d
-  exact ⟨Nat.pow_right_injective (by decide : 2 ≤ 2) (Nat.add_right_cancel h), rfl⟩
-
-/-- The two unordered multisets of exponents agree, including repeated exponents. -/
-theorem pair_sum_eq_iff (a b c d : ℕ) :
-    2 ^ a + 2 ^ b = 2 ^ c + 2 ^ d ↔ (a = c ∧ b = d) ∨ (a = d ∧ b = c) := by
-  constructor
-  · intro h
-    rcases le_total a b with hab | hba <;> rcases le_total c d with hcd | hdc
-    · exact Or.inl (eq_of_sorted hab hcd h)
-    · exact Or.inr (eq_of_sorted hab hdc (by simpa [add_comm] using h))
-    · exact Or.inr (eq_of_sorted hba hcd (by simpa [add_comm] using h)).symm
-    · exact Or.inl (eq_of_sorted hba hdc (by simpa [add_comm] using h)).symm
-  · rintro (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩)
-    · rfl
-    · exact add_comm _ _
-
 /-- All candidate ordered pairs from a finite set of exponents at a fixed sum. -/
 def pairFiber (s : Finset ℕ) (a b : ℕ) : Finset (ℕ × ℕ) :=
   (s ×ˢ s).filter fun p => 2 ^ a + 2 ^ b = 2 ^ p.1 + 2 ^ p.2
@@ -823,7 +789,7 @@ private theorem pairFiber_subset (s : Finset ℕ) (a b : ℕ) :
     pairFiber s a b ⊆ {(a,b), (b,a)} := by
   rintro ⟨c,d⟩ h
   obtain ⟨_, he⟩ := Finset.mem_filter.mp h
-  rcases (pair_sum_eq_iff a b c d).mp he with ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩ <;> simp
+  rcases (GoldbachCircleToolkit.two_pow_add_eq_iff a b c d).mp he with ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩ <;> simp
 
 /-- An arbitrary fixed ordered pair has at most two ordered matches. -/
 theorem card_pairFiber_le_two (s : Finset ℕ) (a b : ℕ) :

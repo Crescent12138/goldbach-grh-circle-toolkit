@@ -13,6 +13,7 @@
   ],
   "import": "GoldbachCircleToolkit.DigitalAdditiveWindowsKit",
   "imports": [
+    "GoldbachCircleToolkit.LinnikMechanism2Mod3Kit",
     "Mathlib",
     "Mathlib.Algebra.BigOperators.Group.Finset.Basic",
     "Mathlib.Tactic.Ring",
