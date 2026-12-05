@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "batch_id": "2026-12-05-goldbach-exceptional-set",
+  "executed_at_utc": "2026-12-05T07:32:00Z",
+  "queries": [
+    {
+      "source": "arxiv",
+      "query": "id_list:2511.05631,2607.27282,2610.15559",
+      "date_from": "2025-11-07",
+      "date_to": "2026-12-05",
+      "exhausted": true,
+      "raw_hits": 3,
+      "promoted_ids": [
+        "zhao-2025-goldbach-exceptional-set",
+        "bhowmik-grimmelt-2026-goldbach-exceptional-set",
+        "pintz-althoefer-2026-goldbach-seven-twelfths"
+      ],
+      "notes": "Targeted direct record and version lookup, not a broad source crawl."
+    },
+    {
+      "source": "zenodo",
+      "query": "DOI 10.5281/zenodo.24664004 and linked Hexagon preprint, identified through an exceptional-set literature search",
+      "date_to": "2026-12-05",
+      "exhausted": false,
+      "deferred_to_next_batch": [
+        "droll-2026-goldbach-exceptional-0129"
+      ]
+    }
+  ]
+}
