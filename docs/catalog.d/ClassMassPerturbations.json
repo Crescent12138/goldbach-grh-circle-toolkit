@@ -1,0 +1,23 @@
+{
+  "id": "ClassMassPerturbations",
+  "kind": "lean",
+  "stage": "assemble",
+  "summary": "Clip and center finite weighted perturbations, or exchange mass within a class and compute the change in all complex tests.",
+  "path": "lean/GoldbachCircleToolkit/ClassMassPerturbations.lean",
+  "symbols": [
+    "GoldbachCircleToolkit.ClassMassPerturbations.sum_centeredClip_eq_zero",
+    "GoldbachCircleToolkit.ClassMassPerturbations.abs_centeredClip_le",
+    "GoldbachCircleToolkit.ClassMassPerturbations.exists_exchange"
+  ],
+  "references": [
+    "docs/attribution.d/ClassMassPerturbations.md",
+    "lean/Examples/ClassMassPerturbationsDemo.lean"
+  ],
+  "import": "GoldbachCircleToolkit.ClassMassPerturbations",
+  "imports": [
+    "Mathlib.Algebra.Order.BigOperators.Ring.Finset",
+    "Mathlib.Analysis.Complex.Basic",
+    "Mathlib.Tactic.Linarith",
+    "Mathlib.Tactic.Ring"
+  ]
+}
