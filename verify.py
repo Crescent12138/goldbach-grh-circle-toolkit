@@ -215,7 +215,7 @@ def main() -> int:
                 cwd=project_dir,
                 env=env,
                 capture_output=True,
-                text=True,
+                text=True, encoding="utf-8", errors="replace",
             )
             if res.stdout:
                 print(res.stdout, end="")
@@ -260,7 +260,7 @@ def main() -> int:
             cwd=project_dir,
             env=audit_env,
             capture_output=True,
-            text=True,
+            text=True, encoding="utf-8", errors="replace",
         )
 
         found_map: dict[str, tuple[str, str, set[str]]] = {}

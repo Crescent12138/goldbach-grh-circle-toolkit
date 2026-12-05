@@ -22,6 +22,9 @@ import re
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from utf8_stdio import configure_stdio  # noqa: E402
+
 IMPORT_RE = re.compile(r"^\s*import\s+([A-Za-z0-9_.]+)", re.MULTILINE)
 
 # A real cut task id looks like L-goldbach-cut-<24 lowercase hex>. Matching the
@@ -87,22 +90,6 @@ def community_closure(lean_dir: Path, root_mod: str, cache: dict[str, set[str]])
     return seen
 
 
-def _configure_stdio() -> None:
-    """Make Unicode gap statements printable on legacy Windows consoles (cp936/cp1252).
-
-    When stdout is a pipe, Python picks the locale codec; some statements contain
-    characters that codec cannot encode. Prefer UTF-8 and never crash on output.
-    """
-    for stream in (sys.stdout, sys.stderr):
-        reconfigure = getattr(stream, "reconfigure", None)
-        if reconfigure is None:
-            continue
-        try:
-            reconfigure(encoding="utf-8", errors="replace")
-        except (ValueError, OSError):
-            pass
-
-
 def find_gaps_path(repo: Path, explicit: Path | None = None) -> tuple[Path | None, list[Path]]:
     """Return the gaps metadata file to read and every candidate that was tried.
 
@@ -162,7 +149,7 @@ def main() -> int:
     )
     args = ap.parse_args()
 
-    _configure_stdio()
+    configure_stdio()
     repo = args.repo.resolve()
     lean_dir = repo / "lean"
 

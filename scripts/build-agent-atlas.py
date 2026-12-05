@@ -159,4 +159,10 @@ def main():
 
 
 if __name__ == "__main__":
+    if __package__:  # python -m scripts.<name>
+        from .utf8_stdio import configure_stdio
+    else:  # python scripts/<name>.py
+        from utf8_stdio import configure_stdio
+
+    configure_stdio()
     main()

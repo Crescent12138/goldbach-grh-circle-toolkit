@@ -116,9 +116,10 @@ class CompileAndStubCliTest(unittest.TestCase):
 
             captured: dict[str, object] = {}
 
-            def fake_run(cmd, cwd=None, env=None, capture_output=True, text=True):
+            def fake_run(cmd, cwd=None, env=None, capture_output=True, text=True, encoding=None, errors=None):
                 captured["cmd"] = cmd
                 captured["env"] = env
+                captured["encoding"] = encoding  # Lean writes UTF-8 whatever the locale
                 return subprocess.CompletedProcess(cmd, 0, stdout="ok\n", stderr="")
 
             argv = [
@@ -146,6 +147,7 @@ class CompileAndStubCliTest(unittest.TestCase):
 
             self.assertEqual(rc, 0)
             self.assertTrue(olean_out.parent.is_dir())
+            self.assertEqual(captured["encoding"], "utf-8")
             cmd = captured["cmd"]
             assert isinstance(cmd, list)
             self.assertEqual(cmd[1:3], ["-R", str(pkg_root.resolve())])
