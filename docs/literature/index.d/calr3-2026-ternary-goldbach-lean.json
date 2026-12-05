@@ -1,0 +1,125 @@
+{
+  "schema_version": 1,
+  "id": "calr3-2026-ternary-goldbach-lean",
+  "track": "frontier",
+  "resource_type": "lean4_toolkit",
+  "title": "calr3/ternary-goldbach: Complete Lean 4 Formalization of Helfgott's Proof of the Ternary Goldbach Conjecture",
+  "title_alt": [
+    "Helfgott 三素数弱哥德巴赫猜想证明的 Lean 4 完整形式化（仅含 PlattGRH 与 BinaryGoldbachInput 两项显式假设）"
+  ],
+  "authors": [
+    "calr3"
+  ],
+  "year": 2026,
+  "language": "en",
+  "venue": "GitHub (calr3/ternary-goldbach, Apache-2.0, Lean v4.35.0)",
+  "identifiers": {
+    "doi": null,
+    "arxiv_base": null,
+    "zbl": null,
+    "mr": null,
+    "openalex": null,
+    "s2": null,
+    "eudml": null,
+    "numdam": null,
+    "zenodo_concept_doi": null,
+    "aixiv_id": null,
+    "hal_id": null,
+    "isbn": null,
+    "github_repo": "calr3/ternary-goldbach"
+  },
+  "taxonomy": {
+    "domains": [
+      "goldbach-ternary",
+      "circle-method",
+      "prime-distribution-explicit",
+      "computational-verification",
+      "formalization-lean4"
+    ],
+    "methods": [
+      "hardy-littlewood-circle",
+      "vaughan-identity",
+      "large-sieve",
+      "explicit-formula-zeros",
+      "interval-arithmetic-cert",
+      "lean4-formalization"
+    ],
+    "hypotheses": [
+      "finite-rh",
+      "conditional-other"
+    ],
+    "constants_effective": true,
+    "related_barriers": [],
+    "related_toolkit_modules": [
+      "ExplicitChebyshevMertensKit",
+      "ChebyshevKernelSieveKit",
+      "FareySobolevKit",
+      "VinogradovReciprocalKit",
+      "OscillatoryIntegralSmoothingKit",
+      "COMMUNITY_TOOLS_CATALOG",
+      "GRH_EXPLICIT_BOUNDS"
+    ]
+  },
+  "one_line_takeaway": "Helfgott 三素数定理（arXiv:1501.05438v2）的零 sorry、仅标准三公理 Lean 4.35.0 完整形式化（459 文件，Apache-2.0，经 Steve Hubbard 独立 Comparator 核验）：仅保留 PlattGRH 与 BinaryGoldbachInput 两项公开计算前提，内核验真至 10^27 素数阶梯并修复了 Helfgott 与 Ramaré 原文 6 处真实错误。",
+  "key_results": [
+    "Main theorems (TernaryGoldbach/MainTheorems.lean, 0 sorry, only propext/Classical.choice/Quot.sound, independently accepted by Comparator at commit 2301f04): ternary_goldbach_of_hypotheses (hGRH : PlattGRH) (hBG : BinaryGoldbachInput) : Statement, and ternary_goldbach_large_of_hypotheses (hGRH : PlattGRH) : TernaryGoldbachFrom (10 ^ 27).",
+    "Eliminates Helfgott's external citations of RS62/RS75/RR96/Ramaré (2.21) by proving them in Lean from PlattGRH (at q=1, RH up to 10^8) + Garald1/RSBounds (pinned at 82d7a55, 2439 used modules) + kernel-checked tables via decide +kernel (no native_decide), including the 254,640,128-prime Proth ladder up to 10^27.",
+    "Documents and repairs 6 concrete mathematical errors in published sources (HYPOTHESES.md): including [H, (5.32)] false for v=2, [H, (9.94)] dropped factor of 2, [H, Prop 12.2.4] two slips, [Ram95, (3.9)] false Euler product <= 8, and [H, p. 38] off-by-one at x = 7727068587."
+  ],
+  "digest_path": "docs/literature/digests/calr3-2026-ternary-goldbach-lean.md",
+  "audit": {
+    "status": "VERIFIED_WITH_CAVEATS",
+    "provenance_tier": "FORMAL_CODE_TOOL",
+    "unrefereed": true,
+    "audited_at": "2026-12-04",
+    "auditor": "wave4-batch-b-audit (Antigravity + GitHub API commit 393d56d4bc45 inspection of Statement/MainTheorems/HYPOTHESES/BLUEPRINT/lakefile + Python checks of Findings 1 & 5 and Ramaré Möbius peak)",
+    "summary": "极具里程碑意义的 Lean 4 形式化工程：经 GitHub API 核实了锁定提交 393d56d4bc4502a2e613e06cf8e13cc28d2a819c、Apache-2.0 许可、459 个 .lean 文件与仅两项显式假设（PlattGRH、BinaryGoldbachInput）的精确契约，并独立用 Python 复现了 HYPOTHESES.md 中 Finding 1 与 Finding 5；注意事项在于工具链为 v4.35.0（本仓为 v4.36.0）、仍带两项大规模外部数值验证前提，且本次离线核查未在本地编译全部 459 个文件。",
+    "caveats": [
+      "两项未形式化的外部大规模计算前提：主定理并非无条件纯内核证明，而是显式以 Prop 假设接收 PlattGRH（Platt arXiv:1305.3087 有限 GRH 验证）与 BinaryGoldbachInput（Oliveira e Silva–Herzog–Pardi 2014 二元哥猜至 4*10^18）；其中大数定理 n >= 10^27 仅依赖 PlattGRH（上游 goldbach-proofs 已通过 Migrated/Adapter/GRH.lean 将全 GRH 桥接至 PlattGRH）。",
+      "工具链版本差与构建规模：本仓库锁定 leanprover/lean4:v4.35.0 并依赖 Garald1/RSBounds@82d7a55（共牵动 2,439 个 RSBounds 模块与 ~5 小时单核 Proth 阶梯内核检验），而本仓使用 leanprover/lean4:v4.36.0，直接跨版本复用需经迁移适配层（如上游 Migrated/calr3/）。",
+      "核查范围限制：本次仅通过 GitHub API 核实了锁定提交、Apache-2.0 许可、lean-toolchain、lakefile.lean、Statement.lean、MainTheorems.lean、HYPOTHESES.md 与 BLUEPRINT.md，并独立用 Python 验证了 Finding 1/5 及 Ramaré Möbius 峰值，未在本地克隆编译全部 459 个 .lean 文件或重跑 Comparator。"
+    ],
+    "checklist": {
+      "quantifiers_uniformity": "PASS",
+      "log_and_boundary_terms": "PASS",
+      "sign_and_parity": "PASS",
+      "effectiveness_clarity": "PASS",
+      "circularity_hidden_assumptions": "PASS",
+      "scaling_edge_cases": "PASS",
+      "citation_and_errata": "CAVEAT",
+      "empirical_or_formal_check": "CAVEAT"
+    }
+  },
+  "acquisition": {
+    "access": "open_access",
+    "text_provenance": "git_source",
+    "preferred_source": "github_repo",
+    "sources": [
+      {
+        "kind": "github_repo",
+        "url": "https://github.com/calr3/ternary-goldbach",
+        "pinned_commit": "393d56d4bc4502a2e613e06cf8e13cc28d2a819c",
+        "notes": "Apache-2.0，Lean v4.35.0，459 个 .lean 文件，锁定提交记录 Steve Hubbard 于 commit 2301f04 的 Comparator 通过结果；依赖 Garald1/RSBounds@82d7a55f02e52cd071cd8ed800cc889a23ad3e61。"
+      }
+    ],
+    "copyright_note": "Apache-2.0 开源仓库（含 NOTICE 文件），完全兼容本仓 Apache-2.0 / MIT 边界；遵循 CONTRIBUTING.md 仅维护独立索引与范围审校摘要，不镜像第三方 .lean 源码。"
+  },
+  "lifecycle": {
+    "latest_version": "commit:393d56d4bc4502a2e613e06cf8e13cc28d2a819c",
+    "versions": [
+      {
+        "version": "commit:393d56d4bc4502a2e613e06cf8e13cc28d2a819c",
+        "date": "2026-11-28",
+        "note": "Docs: record Steve Hubbard's Comparator pass of main at 2301f04 (459 .lean files, Lean v4.35.0)"
+      }
+    ],
+    "superseded_by": [],
+    "last_checked_at": "2026-12-04",
+    "watch_for_updates": true,
+    "update_cadence": "monthly"
+  },
+  "crawl_state": {
+    "refs_expanded": false,
+    "cited_by_watermark": "2026-12-04"
+  }
+}

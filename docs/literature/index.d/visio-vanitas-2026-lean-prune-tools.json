@@ -1,0 +1,112 @@
+{
+  "schema_version": 1,
+  "id": "visio-vanitas-2026-lean-prune-tools",
+  "track": "frontier",
+  "resource_type": "lean4_toolkit",
+  "title": "Visio-Vanitas/lean-prune-tools: Compiled .olean Dead-Module Pruner & SQLite Import-Graph Tools",
+  "title_alt": [
+    "大型 Lean 4 仓库 .olean 死模块剪枝器与 SQLite 导入图工具箱"
+  ],
+  "authors": [
+    "Visio-Vanitas"
+  ],
+  "year": 2026,
+  "language": "en",
+  "venue": "GitHub (Visio-Vanitas/lean-prune-tools, Apache-2.0)",
+  "identifiers": {
+    "doi": null,
+    "arxiv_base": null,
+    "zbl": null,
+    "mr": null,
+    "openalex": null,
+    "s2": null,
+    "eudml": null,
+    "numdam": null,
+    "zenodo_concept_doi": null,
+    "aixiv_id": null,
+    "hal_id": null,
+    "isbn": null,
+    "github_repo": "Visio-Vanitas/lean-prune-tools"
+  },
+  "taxonomy": {
+    "domains": [
+      "formalization-lean4"
+    ],
+    "methods": [
+      "lean4-formalization"
+    ],
+    "hypotheses": [
+      "unconditional"
+    ],
+    "constants_effective": null,
+    "related_barriers": [],
+    "related_toolkit_modules": [
+      "prune_decls",
+      "inline_imports",
+      "minify_lean",
+      "COMMUNITY_TOOLS_CATALOG"
+    ]
+  },
+  "one_line_takeaway": "零第三方依赖 Python 3.9+ 标准库 + Init-only 零 sorry Lean 4 正确性证明的 .olean 常量图死模块剪枝与毫秒级 SQLite 导入图审计工具（Apache-2.0）。",
+  "key_results": [
+    "olean-prune extracts compiled .olean/.olean.private declaration constant graphs, computes dependency-closed fixpoints across hard edges, text-ref, open/export/scoped clauses, splices transitive public imports, and ships machine-checked Init-only zero-sorry soundness proofs (olean-prune/Soundness.lean).",
+    "import-index streams tens of thousands of Lean source files (~61k files in seconds, <0.5s incremental sync) via git cat-file --batch into SQLite for millisecond reverse-cone, cycle, orphan cascade, and PR branch diff audits.",
+    "Licensed under Apache-2.0 with zero external Python dependencies (Python 3.9+ stdlib only) and full unittest suites for both packages."
+  ],
+  "digest_path": "docs/literature/digests/visio-vanitas-2026-lean-prune-tools.md",
+  "audit": {
+    "status": "VERIFIED_WITH_CAVEATS",
+    "provenance_tier": "FORMAL_CODE_TOOL",
+    "unrefereed": true,
+    "audited_at": "2026-12-04",
+    "auditor": "wave3-batch-b-audit (Antigravity + GitHub API commit a694df355bd3 + Apache-2.0 license & package structure check)",
+    "summary": "已通过 GitHub API 实测核查 2026-11-25 锁定提交 a694df355bd35c3fe4c03363df04bc904a71d767、Apache-2.0 许可证与双包目录结构（与本仓 prune_decls/inline_imports/minify_lean 互补）；注意属未评审工程工具仓，本次离线元数据核查未在本地编译运行 Soundness.lean 或执行 unittest，启用前须本地跑通回归测试。",
+    "caveats": [
+      "属于开源工程工具仓（非同行评审期刊论文）；本次核查通过 GitHub API 与 README 核实了锁定提交、Apache-2.0 许可及目录结构，未在本地克隆并编译 Soundness.lean 或运行仓库自带 unittest，实际引入工作流前须先本地执行验证。",
+      "olean-prune 依赖编译产物 .olean/.olean.private 与 Lean 4 语法细节，跨 Lean 大版本升级时须先运行仓库自带 unittest 与 Soundness.lean 回归检查。",
+      "遵循本仓 CONTRIBUTING.md §7，仅作为外部工具索引与工作流互补参考，不将第三方脚本或 Lean 源码直接镜像入本仓。"
+    ],
+    "checklist": {
+      "quantifiers_uniformity": "PASS",
+      "log_and_boundary_terms": "N/A",
+      "sign_and_parity": "N/A",
+      "effectiveness_clarity": "PASS",
+      "circularity_hidden_assumptions": "PASS",
+      "scaling_edge_cases": "PASS",
+      "citation_and_errata": "CAVEAT",
+      "empirical_or_formal_check": "CAVEAT"
+    }
+  },
+  "acquisition": {
+    "access": "open_access",
+    "text_provenance": "git_source",
+    "preferred_source": "github_repo",
+    "sources": [
+      {
+        "kind": "github_repo",
+        "url": "https://github.com/Visio-Vanitas/lean-prune-tools",
+        "pinned_commit": "a694df355bd35c3fe4c03363df04bc904a71d767",
+        "notes": "Apache-2.0；2026-11-25 锁定快照（含 olean-prune/ 与 import-index/ 两套零依赖包及 Soundness.lean）。"
+      }
+    ],
+    "copyright_note": "Apache-2.0 开源仓库，完全兼容本子系统严格非营利 MIT/Apache-2.0 边界；遵循 CONTRIBUTING.md §7 仅存索引与核查摘要，不镜像第三方源码。"
+  },
+  "lifecycle": {
+    "latest_version": "commit:a694df355bd35c3fe4c03363df04bc904a71d767",
+    "versions": [
+      {
+        "version": "commit:a694df355bd35c3fe4c03363df04bc904a71d767",
+        "date": "2026-11-25",
+        "note": "fix: check remote ancestor direction in import-index and filter out-of-tree lakefile roots"
+      }
+    ],
+    "superseded_by": [],
+    "last_checked_at": "2026-12-04",
+    "watch_for_updates": true,
+    "update_cadence": "monthly"
+  },
+  "crawl_state": {
+    "refs_expanded": false,
+    "cited_by_watermark": "2026-12-04"
+  }
+}

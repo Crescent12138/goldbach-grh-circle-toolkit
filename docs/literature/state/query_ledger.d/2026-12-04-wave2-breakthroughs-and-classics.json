@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "batch_id": "2026-12-04-wave2-breakthroughs-and-classics",
+  "executed_at_utc": "2026-12-04T08:15:00Z",
+  "queries": [
+    {
+      "source": "zbmath",
+      "query": "wave2-classics:hardy-littlewood-1923,vinogradov-1937,bombieri-1965,rosser-schoenfeld-1962,schoenfeld-1976,vaughan-1977,pan-1982,oliveira-e-silva-2014",
+      "date_from": "1923-01-01",
+      "date_to": "2014-12-31",
+      "exhausted": true,
+      "raw_hits": 8,
+      "promoted_ids": [
+        "hardy-littlewood-1923-partitio-iii",
+        "vinogradov-1937-three-primes",
+        "bombieri-1965-large-sieve",
+        "rosser-schoenfeld-1962-prime-formulas",
+        "schoenfeld-1976-chebyshev-bounds",
+        "vaughan-1977-trigonometric-sums",
+        "pan-1982-new-attempt-goldbach",
+        "oliveira-e-silva-2014-goldbach-4e18"
+      ]
+    },
+    {
+      "source": "arxiv",
+      "query": "wave2-abs:1201.6656,1205.5252,2004.09765,2606.05224,2610.15784,2610.20242,2611.37492,2612.03144",
+      "date_from": "2012-01-01",
+      "date_to": "2026-12-04",
+      "exhausted": true,
+      "raw_hits": 8,
+      "promoted_ids": [
+        "tao-2014-five-primes",
+        "helfgott-2012-minor-arcs",
+        "platt-trudgian-2021-rh-3e12",
+        "li-liu-2026-goldbach-1-plus-1-9",
+        "li-liu-2026-linnik-six-powers",
+        "lu-wang-wu-2026-hl-chowla",
+        "schiller-2026-alpoge-lean-audit",
+        "holtz-2026-rh-for-humans"
+      ]
+    },
+    {
+      "source": "github",
+      "query": "repo:lsernau/grh-lean + upstream PR #6142/#7206/#7212",
+      "date_from": "2026-11-20",
+      "date_to": "2026-12-04",
+      "exhausted": true,
+      "raw_hits": 2,
+      "promoted_ids": [
+        "sernau-alpoge-2026-grh-lean",
+        "li-liu-2026-conditional-goldbach-spectral"
+      ]
+    },
+    {
+      "source": "author_homepage",
+      "query": "https://www.math.uwaterloo.ca/~mrubinst/alpoge_claude_grh/",
+      "date_from": "2026-11-20",
+      "date_to": "2026-12-04",
+      "exhausted": true,
+      "raw_hits": 1,
+      "promoted_ids": [
+        "rubinstein-2026-alpoge-grh-exposition"
+      ]
+    }
+  ]
+}

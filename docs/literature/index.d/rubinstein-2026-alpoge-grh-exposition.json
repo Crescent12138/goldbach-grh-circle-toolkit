@@ -1,0 +1,147 @@
+{
+  "schema_version": 1,
+  "id": "rubinstein-2026-alpoge-grh-exposition",
+  "track": "frontier",
+  "resource_type": "preprint",
+  "title": "The Alpoge-Claude proof of the Riemann hypothesis explained for the Riemann zeta function (265 pp., v2) & An outline of the shortened proof (45 pp., v1.5)",
+  "title_alt": [
+    "Alpöge–Claude 黎曼猜想形式化证明导读（265 页 v2 详解与 45 页 v1.5 精简大纲）"
+  ],
+  "authors": [
+    "Michael Rubinstein"
+  ],
+  "year": 2026,
+  "language": "en",
+  "venue": "University of Waterloo working expository drafts (2026-11-22 / 2026-11-27)",
+  "identifiers": {
+    "doi": null,
+    "arxiv_base": null,
+    "zbl": null,
+    "mr": null,
+    "openalex": null,
+    "s2": null,
+    "eudml": null,
+    "numdam": null,
+    "zenodo_concept_doi": null,
+    "aixiv_id": null,
+    "hal_id": null,
+    "isbn": null,
+    "github_repo": null
+  },
+  "taxonomy": {
+    "domains": [
+      "zero-density-grh",
+      "formalization-lean4"
+    ],
+    "methods": [
+      "explicit-formula-zeros",
+      "mellin-plancherel",
+      "large-sieve",
+      "lean4-formalization"
+    ],
+    "hypotheses": [
+      "unconditional"
+    ],
+    "constants_effective": null,
+    "related_barriers": [
+      "B09-grh-pointwise-single-log-gap",
+      "B11-beyond-grh-zero-conjectures"
+    ],
+    "related_toolkit_modules": [
+      "GRH_EXPLICIT_BOUNDS",
+      "DirichletLRightHalfPlaneKit",
+      "PlancherelMellinPrimeKit"
+    ]
+  },
+  "one_line_takeaway": "Michael Rubinstein 编写的 Alpöge–Claude / lsernau RH 形式化证明双版本人类导读（265 页 v2 详解与 45 页 v1.5 精简大纲，附开放 LaTeX 源码），属 AI 辅助未审在研草稿，最终证明效力依托 Lean 内核。",
+  "key_results": [
+    "zeta-paper_v2 (265 pp., expanded from 164-page v1 on 2026-11-21) translates the Riemann zeta specialization of the Alpoge-Claude proof into human mathematical prose, reducing Main Inequality (M) to 13 numbered hypotheses.",
+    "rh-outline v1.5 (45 pp., 2026-11-27) gives a condensed roadmap of the shortened proof in lsernau/grh-lean, proving Steps 1-3 and 5-10 in prose while outlining Steps 4 and 11-14.",
+    "Companion independent verification hub documents the 2026-11-26 lake comparator --paranoid check of lsernau/grh-lean across 6 independent checkers."
+  ],
+  "digest_path": "docs/literature/digests/rubinstein-2026-alpoge-grh-exposition.md",
+  "audit": {
+    "status": "VERIFIED_WITH_CAVEATS",
+    "provenance_tier": "HIGH_RISK_PREPRINT_OR_AI",
+    "unrefereed": true,
+    "audited_at": "2026-12-04",
+    "auditor": "wave2-batch-b-audit (Antigravity + UWaterloo open LaTeX/PDF hub primary metadata cross-check)",
+    "summary": "具有重要数学导读价值的双版本开放 LaTeX 草稿，帮助人类研究者拆解 lsernau/grh-lean 内部结构；但作者明示其为 AI 辅助在研学习指南（work-in-progress），正文尚未独立证毕全部 13 条假设及 Steps 4, 11-14，不可脱离 Lean 内核归档单独作为已审自洽纸面证明引用。",
+    "caveats": [
+      "未经同行评审且由作者明示为 AI 辅助在研导读草稿（work-in-progress study guide），正高频更新（v1 164 页 -> v2 265 页，短纲 v1.5 45 页）。",
+      "zeta-paper_v2 仅将主不等式 (M) 归约至 13 条编号假设而未在散文正文逐条证毕；rh-outline v1.5 仅证毕 Steps 1-3 与 5-10，Steps 4 与 11-14 仍为大纲，最终逻辑闭环依赖 sernau-alpoge-2026-grh-lean。",
+      "内容聚焦于黎曼 zeta 函数（RH）情形；对一般模 N 的 Dirichlet L-函数（GRH）须直接回溯 lsernau/grh-lean。"
+    ],
+    "checklist": {
+      "quantifiers_uniformity": "CAVEAT",
+      "log_and_boundary_terms": "CAVEAT",
+      "sign_and_parity": "N/A",
+      "effectiveness_clarity": "PASS",
+      "circularity_hidden_assumptions": "PASS",
+      "scaling_edge_cases": "CAVEAT",
+      "citation_and_errata": "CAVEAT",
+      "empirical_or_formal_check": "PASS"
+    }
+  },
+  "acquisition": {
+    "access": "open_access",
+    "text_provenance": "latex_src",
+    "preferred_source": "latex_src",
+    "sources": [
+      {
+        "kind": "latex_src",
+        "url": "https://www.math.uwaterloo.ca/~mrubinst/alpoge_claude_grh/zeta-paper_v2.tex",
+        "notes": "265 页 v2 详解 LaTeX 源码（2026-11-22）。"
+      },
+      {
+        "kind": "latex_src",
+        "url": "https://www.math.uwaterloo.ca/~mrubinst/alpoge_claude_grh/rh-outline.tex",
+        "notes": "45 页精简证明大纲 v1.5 LaTeX 源码（2026-11-27）。"
+      },
+      {
+        "kind": "oa_pdf",
+        "url": "https://www.math.uwaterloo.ca/~mrubinst/alpoge_claude_grh/zeta-paper_v2.pdf",
+        "notes": "265 页 v2 详解 PDF。"
+      },
+      {
+        "kind": "oa_pdf",
+        "url": "https://www.math.uwaterloo.ca/~mrubinst/alpoge_claude_grh/rh-outline.pdf",
+        "notes": "45 页精简证明大纲 v1.5 PDF。"
+      },
+      {
+        "kind": "oa_pdf",
+        "url": "https://www.math.uwaterloo.ca/~mrubinst/alpoge_claude_grh/",
+        "notes": "滑铁卢大学官方项目主页与独立内核复验日志。"
+      }
+    ],
+    "copyright_note": "作者滑铁卢大学主页公开发布的开放获取工作草稿与 LaTeX 源码；本仓遵循严格非营利 MIT/Apache-2.0 兼容原则，不存储第三方 PDF/TeX 全文，仅保留官方链接与独立核查摘要。"
+  },
+  "lifecycle": {
+    "latest_version": "zeta-paper_v2 (2026-11-22) & rh-outline v1.5 (2026-11-27)",
+    "versions": [
+      {
+        "version": "zeta-paper v1 (164 pp.)",
+        "date": "2026-11-21",
+        "note": "Initial 164-page expository draft"
+      },
+      {
+        "version": "zeta-paper_v2 (265 pp.)",
+        "date": "2026-11-22",
+        "note": "Expanded 265-page draft reducing Main Inequality (M) to 13 hypotheses"
+      },
+      {
+        "version": "rh-outline v1.5 (45 pp.)",
+        "date": "2026-11-27",
+        "note": "Condensed 45-page outline of shortened proof (Steps 1-3, 5-10 proved; Steps 4, 11-14 outlined)"
+      }
+    ],
+    "superseded_by": [],
+    "last_checked_at": "2026-12-04",
+    "watch_for_updates": true,
+    "update_cadence": "weekly"
+  },
+  "crawl_state": {
+    "refs_expanded": false,
+    "cited_by_watermark": "2026-12-04"
+  }
+}

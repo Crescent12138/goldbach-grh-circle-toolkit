@@ -107,6 +107,26 @@ class CiPrGateTest(unittest.TestCase):
         c2 = G.alpha_canonical_type(s2, L)
         self.assertEqual(c1, c2)
 
+    def test_alpha_canonical_type_distinguishes_numeric_literals_and_binder_types(self) -> None:
+        # Distinct explicit numeric constants must not collide (regression for #210 5/4 vs 3/2, #241 0 1 vs 0 2)
+        c_54 = G.alpha_canonical_type("(x : ℝ) (hx : 1 ≤ x) : x ^ (5 / 4 : ℝ) ≤ x ^ 2", L)
+        c_32 = G.alpha_canonical_type("(x : ℝ) (hx : 1 ≤ x) : x ^ (3 / 2 : ℝ) ≤ x ^ 2", L)
+        self.assertNotEqual(c_54, c_32)
+
+        c_o1 = G.alpha_canonical_type("(z : ℂ) : regularizedHGFun 0 1 z = z", L)
+        c_o2 = G.alpha_canonical_type("(z : ℂ) : regularizedHGFun 0 2 z = z", L)
+        self.assertNotEqual(c_o1, c_o2)
+
+        # Distinct data-binder types (ℕ vs ℤ) must not collide (regression for #241 besselJ_nat_ode vs besselJ_int_ode)
+        c_nat = G.alpha_canonical_type("(n : ℕ) (z : ℂ) : besselJ n z = besselJ n z", L)
+        c_int = G.alpha_canonical_type("(n : ℤ) (z : ℂ) : besselJ n z = besselJ n z", L)
+        self.assertNotEqual(c_nat, c_int)
+
+        # Polymorphic type-variable renaming stays invariant
+        c_a = G.alpha_canonical_type("{α : Type*} (x : α) : x = x", L)
+        c_b = G.alpha_canonical_type("{β : Type*} (y : β) : y = y", L)
+        self.assertEqual(c_a, c_b)
+
     def test_safe_doc_shard_reaches_ready_to_confirm_merge(self) -> None:
         with tempfile.TemporaryDirectory() as td:
             base = Path(td) / "base"
@@ -923,6 +943,70 @@ class CiPrGateTest(unittest.TestCase):
             )
             g4_moved = G.run_gate4_math_quality_and_dedup(base, pr_moved, G.diff_trees(base, pr_moved))
             self.assertEqual(g4_moved["status"], "PASS", g4_moved["problems"])
+
+    def test_gate5_orders_pr_modules_before_examples_logs_oom_and_catches_timeouts(self) -> None:
+        import subprocess
+        from unittest import mock
+
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td) / "pr"
+            lean_proj = Path(td) / "lean_proj"
+            _make_minimal_repo(root)
+            lean_proj.mkdir(parents=True, exist_ok=True)
+            (lean_proj / "lean-toolchain").write_text("leanprover/lean4:v4.36.0\n", encoding="utf-8", newline="\n")
+
+            changes = [{"path": "lean/GoldbachCircleToolkit/BaseSampleKit.lean", "status": "M"}]
+
+            # Scenario 1: PR module passes leanchecker, legacy Examples fails with -9 (SIGKILL/OOM) and empty output
+            replay_order: list[str] = []
+
+            def fake_run_oom(cmd, **kwargs):
+                exe = Path(cmd[0]).name.lower()
+                if "leanchecker" in exe:
+                    mod = cmd[-1]
+                    replay_order.append(mod)
+                    if mod == "Examples":
+                        return subprocess.CompletedProcess(cmd, -9, stdout="", stderr="")
+                    return subprocess.CompletedProcess(cmd, 0, stdout=f"replaying {mod}\n", stderr="")
+                if len(cmd) >= 2 and str(cmd[1]).endswith("_PureKernelAxiomGate.lean"):
+                    return subprocess.CompletedProcess(cmd, 0, stdout="PURE_KERNEL_VERIFIED_CONSTS=5\n", stderr="")
+                return subprocess.CompletedProcess(cmd, 0, stdout="", stderr="")
+
+            with (
+                mock.patch.object(G.subprocess, "check_output", return_value=""),
+                mock.patch.object(G.subprocess, "run", side_effect=fake_run_oom),
+            ):
+                g5 = G.run_gate5_lean_kernel_replay(root, changes, lean_proj)
+
+            self.assertEqual(g5["status"], "FAIL")
+            self.assertEqual(replay_order, ["GoldbachCircleToolkit.BaseSampleKit", "Examples"])
+            self.assertEqual(g5["audited_modules"], ["GoldbachCircleToolkit.BaseSampleKit"])
+            self.assertEqual(g5["verified_constants"], 10)
+            self.assertTrue(
+                any(
+                    "[LEANCHECKER_REPLAY_FAIL] Examples (exit=-9 (likely OOM / SIGKILL))" in p
+                    for p in g5["problems"]
+                ),
+                g5["problems"],
+            )
+
+            # Scenario 2: _PureKernelAxiomGate timeout returns structured FAIL instead of crashing
+            def fake_run_timeout(cmd, **kwargs):
+                if len(cmd) >= 2 and str(cmd[1]).endswith("_PureKernelAxiomGate.lean"):
+                    raise subprocess.TimeoutExpired(cmd=cmd, timeout=300)
+                return subprocess.CompletedProcess(cmd, 0, stdout="", stderr="")
+
+            with (
+                mock.patch.object(G.subprocess, "check_output", return_value=""),
+                mock.patch.object(G.subprocess, "run", side_effect=fake_run_timeout),
+            ):
+                g5_to = G.run_gate5_lean_kernel_replay(root, changes, lean_proj)
+
+            self.assertEqual(g5_to["status"], "FAIL")
+            self.assertTrue(
+                any("[PURE_KERNEL_AXIOM_AUDIT_TIMEOUT]" in p for p in g5_to["problems"]),
+                g5_to["problems"],
+            )
 
 
 if __name__ == "__main__":

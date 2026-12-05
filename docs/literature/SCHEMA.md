@@ -11,9 +11,10 @@
 | `docs/literature/index.d/<canonical_id>.json` | **L1 轻量索引分片**（一文献一文件，供 Agent 快速检索，仅含已通过纸笔核查的条目） | `SAFE_DOC_SHARD` |
 | `docs/literature/digests/<canonical_id>.md` | **L2 结构化精华摘要 + 纸笔核查单**（与 `index.d/` 严格 1:1 对应） | `SAFE_DOC_SHARD` |
 | `docs/literature/rejected.d/<canonical_id>.json` | **隔离排雷台账**（未通过纸笔核查的错误/伪证/撤稿文献，防重复搜集与误用） | `SAFE_DOC_SHARD` |
-| `docs/literature/state/watermarks.d/<source>.json` | 各数据源（arXiv / Zenodo / aiXiv / GitHub / zbMATH 等）增量同步水位线 | `SAFE_DOC_SHARD` |
+| `docs/literature/state/watermarks.d/<source-or-batch>.json` | 各数据源基线配置（`<source>.json`）及按轮次追加的零冲突水位线分片（`<batch>.json`，含 `sources` 映射，`lit_index.py` 按最新 UTC 时间戳胜出合并） | `SAFE_DOC_SHARD` |
 | `docs/literature/state/query_ledger.d/<batch>.json` | 历史已执行检索式账本（防多会话重复搜索同一检索空间） | `SAFE_DOC_SHARD` |
 | `docs/literature/state/crawl_queue.d/<batch>.json` | 候选待审核队列（未核查，对下游证明 Agent 默认不可见） | `SAFE_DOC_SHARD` |
+| `docs/literature/checks/verify_batch_*.py` | 对应各轮次 L2 摘要中 `## 纸笔核查记录` 的独立可复跑纯标准库 Python 数值/代数验算脚本 | 独立可复跑检查脚本 |
 
 **规范 ID 命名规则（`<canonical_id>`）**：
 - 仅允许小写 ASCII 字母、数字与连字符：`^[a-z0-9][a-z0-9-]{2,80}$`；

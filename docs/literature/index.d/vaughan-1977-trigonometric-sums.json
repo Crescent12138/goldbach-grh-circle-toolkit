@@ -1,0 +1,117 @@
+{
+  "schema_version": 1,
+  "id": "vaughan-1977-trigonometric-sums",
+  "track": "classic",
+  "resource_type": "journal_paper",
+  "title": "Sommes trigonometriques sur les nombres premiers",
+  "title_alt": [
+    "Sommes trigonométriques sur les nombres premiers",
+    "素数上的三角和（Vaughan 恒等式）"
+  ],
+  "authors": [
+    "R. C. Vaughan"
+  ],
+  "year": 1977,
+  "language": "fr",
+  "venue": "C. R. Acad. Sci. Paris Ser. A-B 285 (1977), A981-A983",
+  "identifiers": {
+    "doi": null,
+    "arxiv_base": null,
+    "zbl": "0374.10025",
+    "mr": null,
+    "openalex": null,
+    "s2": null,
+    "eudml": null,
+    "numdam": null,
+    "zenodo_concept_doi": null,
+    "aixiv_id": null,
+    "hal_id": null,
+    "isbn": null,
+    "github_repo": null
+  },
+  "taxonomy": {
+    "domains": [
+      "circle-method",
+      "exponential-sums-dispersion",
+      "goldbach-ternary",
+      "sieve-theory"
+    ],
+    "methods": [
+      "vaughan-identity",
+      "bilinear-type-ii",
+      "hardy-littlewood-circle"
+    ],
+    "hypotheses": [
+      "unconditional"
+    ],
+    "constants_effective": true,
+    "related_barriers": [
+      "C01-cofactor-prime-shifted-and-goldbach"
+    ],
+    "related_toolkit_modules": [
+      "PrescribedResiduePacketsAC",
+      "ArithProgCircleKit",
+      "VinogradovReciprocalKit",
+      "OscillatoryIntegralSmoothingKit"
+    ]
+  },
+  "one_line_takeaway": "以极简 Dirichlet 卷积代数建立 Vaughan 恒等式，将 n > V 上的 Lambda(n) 精确拆分为 Type-I 与 Type-II 双线性素数和，彻底简化 Vinogradov 次弧与 Bombieri-Vinogradov 的证明。",
+  "key_results": [
+    "Exact pointwise Vaughan identity in the Dirichlet convolution ring: for U >= 1, V >= 1 and k > V, Lambda(k) = (mu_{<=U} * log)(k) - ((mu_{<=U} * Lambda_{<=V}) * zeta)(k) - sum_{mn=k, m>U, n>V} a_U(m) Lambda(n).",
+    "Short unconditional proof of Vinogradov-type minor-arc prime exponential sum bounds sum_{n <= N} Lambda(n) e(alpha * n) << (N * q^(-1/2) + N^(4/5) + N^(1/2) * q^(1/2)) * (log N)^4."
+  ],
+  "digest_path": "docs/literature/digests/vaughan-1977-trigonometric-sums.md",
+  "audit": {
+    "status": "VERIFIED_SOUND",
+    "provenance_tier": "PEER_REVIEWED_CLASSIC",
+    "unrefereed": false,
+    "audited_at": "2026-12-04",
+    "auditor": "wave2-batch-a-audit (Antigravity + zbMATH Zbl 0374.10025 + Lean 4 PrescribedResiduePacketsAC cross-check + Python N=5000, U=20, V=30 verification)",
+    "summary": "Vaughan 恒等式为精确 Dirichlet 卷积环恒等式，已在 Python (N=5000, U=20, V=30) 验证至机器精度 7.1e-15，并已在本仓纯 Mathlib 模块 PrescribedResiduePacketsAC.vaughan_identity_pointwise 完成 Lean 4 形式化证明。",
+    "caveats": [
+      "点态恒等式仅在 k > V 上精确成立；对 1 <= k <= V 必须单独保留头段和 sum_{k <= V} Lambda(k) e(alpha k)（实测若在 U=20, V=30 时误漏头段，1 <= k <= V 上最大点误差达 3.3673）。",
+      "1977 年 Comptes Rendus 短报仅 3 页，具体参数优化（U, V 平衡）与显式常数细节建议对照 Vaughan 专著 The Hardy-Littlewood Method 及 Davenport Ch. 24-25。"
+    ],
+    "checklist": {
+      "quantifiers_uniformity": "PASS",
+      "log_and_boundary_terms": "PASS",
+      "sign_and_parity": "PASS",
+      "effectiveness_clarity": "PASS",
+      "circularity_hidden_assumptions": "PASS",
+      "scaling_edge_cases": "PASS",
+      "citation_and_errata": "PASS",
+      "empirical_or_formal_check": "PASS"
+    }
+  },
+  "acquisition": {
+    "access": "closed_bibliographic_only",
+    "text_provenance": "metadata_and_secondary_verified",
+    "preferred_source": "publisher_doi",
+    "sources": [
+      {
+        "kind": "publisher_doi",
+        "url": "https://zbmath.org/0374.10025",
+        "notes": "zbMATH 权威书目索引（Zbl 0374.10025），C. R. Acad. Sci. Paris Ser. A-B 285 (1977), A981-A983。"
+      }
+    ],
+    "copyright_note": "经典期刊版权论文，本仓坚持非营利公益学术定位，仅收录以 MIT/Apache-2.0 兼容方式独立撰写的数学摘要、核查记录与官方书目指针，不镜像或托管原始 PDF。"
+  },
+  "lifecycle": {
+    "latest_version": "1977-published",
+    "versions": [
+      {
+        "version": "1977-published",
+        "date": "1977",
+        "note": "C. R. Acad. Sci. Paris Ser. A-B 285 (1977), A981-A983 正式发表版"
+      }
+    ],
+    "superseded_by": [],
+    "last_checked_at": "2026-12-04",
+    "watch_for_updates": false,
+    "update_cadence": "static"
+  },
+  "crawl_state": {
+    "refs_expanded": false,
+    "cited_by_watermark": "2026-12-04"
+  }
+}
