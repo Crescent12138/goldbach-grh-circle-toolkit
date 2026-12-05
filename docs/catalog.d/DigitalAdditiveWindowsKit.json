@@ -1,0 +1,31 @@
+{
+  "id": "DigitalAdditiveWindowsKit",
+  "kind": "lean",
+  "stage": "harmonic",
+  "summary": "数字受限加法的碰撞计数、频率投影及倍增窗口。",
+  "path": "lean/GoldbachCircleToolkit/DigitalAdditiveWindowsKit.lean",
+  "symbols": [
+    "GoldbachCircleToolkit.DyadicPairEnergy.zeroShiftCount"
+  ],
+  "references": [
+    "docs/attribution.d/DigitalAdditiveWindowsKit.md",
+    "lean/Examples/DigitalAdditiveWindowsKitDemo.lean"
+  ],
+  "import": "GoldbachCircleToolkit.DigitalAdditiveWindowsKit",
+  "imports": [
+    "GoldbachCircleToolkit.LinnikMechanism2Mod3Kit",
+    "Mathlib",
+    "Mathlib.Algebra.BigOperators.Group.Finset.Basic",
+    "Mathlib.Tactic.Ring",
+    "Mathlib.Algebra.BigOperators.Ring.Finset",
+    "Mathlib.Analysis.SpecialFunctions.Trigonometric.Series",
+    "Mathlib.Tactic.Linarith",
+    "Mathlib.Analysis.SpecialFunctions.Complex.CircleAddChar",
+    "Mathlib.Tactic.NormNum",
+    "Mathlib.Data.Nat.Factorization.Basic",
+    "Mathlib.Data.Rat.Lemmas",
+    "Mathlib.Basic.Real.Basic",
+    "Mathlib.Tactic.FieldSimp",
+    "Mathlib.Tactic.Positivity"
+  ]
+}
