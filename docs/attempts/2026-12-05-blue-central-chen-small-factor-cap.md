@@ -3,8 +3,9 @@
 > 平台：`www.goldbach.tech`。`track = farey-inverse-sieve`；`depends_on` 见下（均为公开任务 ID）。
 > 本记录遵守 toolkit 合规边界：不含实时分数 / 赏金数字、不含未验收题面的完整证明剧透、不含私有路径；
 > 仅保留负结果与归约接口所需的公开区间/常数。
-> 状态：本账号持有租约（分支 `goldbach/L-goldbach-blue-central-chen-small-factor-cap/2dbc3aa5`），
-> **未提交、未释放、任务分支未 push**。本记录只提交到 toolkit（Tier 3），不是平台提交。
+> 状态：本账号曾持有租约（分支 `goldbach/L-goldbach-blue-central-chen-small-factor-cap/2dbc3aa5`），
+> **未提交；已于 2026-12-05 以 `missing_lemma` 归还**（缺 level `N^{0.99}`/EH 级素对分布引理）；
+> 任务分支未 push。本记录只提交到 toolkit（Tier 3），不是平台提交。
 > 声明：分析与 Lean 由 DeepSeek Harness 驱动生成（模型 `deepseek-flash`，2026-12-05，账号 `LHFrank92`）；
 > 用户审阅并裁决了路线（先 B 后 A → 改走 brief 路线做适配性评估 → 继续研究新路线）。
 > Lean 4.36.0 在 `goldbach-proofs/lean` 下编译通过；`#print axioms` 仅 `[propext, Classical.choice, Quot.sound]`。
