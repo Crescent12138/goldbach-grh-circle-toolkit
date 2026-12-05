@@ -107,6 +107,26 @@ class CiPrGateTest(unittest.TestCase):
         c2 = G.alpha_canonical_type(s2, L)
         self.assertEqual(c1, c2)
 
+    def test_alpha_canonical_type_distinguishes_numeric_literals_and_binder_types(self) -> None:
+        # Distinct explicit numeric constants must not collide (regression for #210 5/4 vs 3/2, #241 0 1 vs 0 2)
+        c_54 = G.alpha_canonical_type("(x : ℝ) (hx : 1 ≤ x) : x ^ (5 / 4 : ℝ) ≤ x ^ 2", L)
+        c_32 = G.alpha_canonical_type("(x : ℝ) (hx : 1 ≤ x) : x ^ (3 / 2 : ℝ) ≤ x ^ 2", L)
+        self.assertNotEqual(c_54, c_32)
+
+        c_o1 = G.alpha_canonical_type("(z : ℂ) : regularizedHGFun 0 1 z = z", L)
+        c_o2 = G.alpha_canonical_type("(z : ℂ) : regularizedHGFun 0 2 z = z", L)
+        self.assertNotEqual(c_o1, c_o2)
+
+        # Distinct data-binder types (ℕ vs ℤ) must not collide (regression for #241 besselJ_nat_ode vs besselJ_int_ode)
+        c_nat = G.alpha_canonical_type("(n : ℕ) (z : ℂ) : besselJ n z = besselJ n z", L)
+        c_int = G.alpha_canonical_type("(n : ℤ) (z : ℂ) : besselJ n z = besselJ n z", L)
+        self.assertNotEqual(c_nat, c_int)
+
+        # Polymorphic type-variable renaming stays invariant
+        c_a = G.alpha_canonical_type("{α : Type*} (x : α) : x = x", L)
+        c_b = G.alpha_canonical_type("{β : Type*} (y : β) : y = y", L)
+        self.assertEqual(c_a, c_b)
+
     def test_safe_doc_shard_reaches_ready_to_confirm_merge(self) -> None:
         with tempfile.TemporaryDirectory() as td:
             base = Path(td) / "base"
@@ -720,6 +740,273 @@ class CiPrGateTest(unittest.TestCase):
             self.assertIn("[CASE_COLLISION]", joined)
             self.assertIn("docs/Foo", joined)
             self.assertIn("docs/foo/bar.md", joined)
+
+    def test_hotspot_monolith_blocks_new_module_editing_examples_and_warns_legacy_indices(self) -> None:
+        # 1) Adding a new kit + modifying lean/Examples.lean is a hard block
+        probs, warns = G.check_shared_hotspot_coupling([
+            {"path": "lean/GoldbachCircleToolkit/NewDemoKit.lean", "status": "A"},
+            {"path": "lean/Examples.lean", "status": "M"},
+            {"path": "docs/tool_catalog.json", "status": "M"},
+            {"path": "ATTRIBUTION.md", "status": "M"},
+        ])
+        self.assertTrue(any("[HOTSPOT_MONOLITH]" in p and "lean/Examples.lean" in p for p in probs))
+        self.assertTrue(any("[HOTSPOT_WARNING]" in w and "docs/tool_catalog.json" in w for w in warns))
+        self.assertTrue(any("[HOTSPOT_WARNING]" in w and "ATTRIBUTION.md" in w for w in warns))
+
+        # 2) Standalone maintenance edit to lean/Examples.lean (no added kit) is allowed
+        probs2, warns2 = G.check_shared_hotspot_coupling([
+            {"path": "lean/Examples.lean", "status": "M"},
+        ])
+        self.assertEqual(probs2, [])
+        self.assertEqual(warns2, [])
+
+        # 3) Adding a new attempt note + editing docs/attempts/README.md emits warning only
+        probs3, warns3 = G.check_shared_hotspot_coupling([
+            {"path": "docs/attempts/2026-12-04-sample-attempt.md", "status": "A"},
+            {"path": "docs/attempts/README.md", "status": "M"},
+        ])
+        self.assertEqual(probs3, [])
+        self.assertTrue(any("[HOTSPOT_WARNING]" in w and "docs/attempts/README.md" in w for w in warns3))
+
+        # 4) End-to-end Gate 3 enforces [HOTSPOT_MONOLITH]
+        with tempfile.TemporaryDirectory() as td:
+            base = Path(td) / "base"
+            pr = Path(td) / "pr"
+            _make_minimal_repo(base)
+            shutil.copytree(base, pr)
+
+            (pr / "lean" / "GoldbachCircleToolkit" / "FreshKit.lean").write_text(
+                "import Mathlib\n\n"
+                "namespace GoldbachCircleToolkit.FreshKit\n\n"
+                "theorem fresh_sq_nonneg (x : ℝ) : 0 ≤ x ^ 2 := by positivity\n\n"
+                "end GoldbachCircleToolkit.FreshKit\n",
+                encoding="utf-8",
+                newline="\n",
+            )
+            (pr / "lean" / "Examples.lean").write_text(
+                "import GoldbachCircleToolkit.BaseSampleKit\n"
+                "import GoldbachCircleToolkit.FreshKit\n\n"
+                "theorem base_example : 0 ≤ (1 : ℝ) ^ 2 + (2 : ℝ) ^ 2 := by positivity\n",
+                encoding="utf-8",
+                newline="\n",
+            )
+            changes = G.diff_trees(base, pr)
+            g3 = G.run_gate3_governance_and_tests(base, pr, skip_tests=True, changes=changes)
+            self.assertEqual(g3["status"], "FAIL")
+            self.assertTrue(any("[HOTSPOT_MONOLITH]" in p for p in g3["problems"]))
+
+    def test_gate4_blocks_cross_module_duplicate_public_symbol_and_allows_subnamespace(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            base = Path(td) / "base"
+            pr_bad = Path(td) / "pr_bad"
+            pr_good = Path(td) / "pr_good"
+            pr_intra = Path(td) / "pr_intra"
+            _make_minimal_repo(base)
+
+            # Seed a root-namespace public `def` in base_root (mirrors real `omega3` clashes)
+            (base / "lean" / "GoldbachCircleToolkit" / "RootSeedKit.lean").write_text(
+                "import Mathlib\n\n"
+                "namespace GoldbachCircleToolkit\n\n"
+                "def sharedHelper (n : ℕ) : ℕ := n + 1\n\n"
+                "theorem sharedHelper_pos (n : ℕ) : 0 < sharedHelper n := by\n"
+                "  unfold sharedHelper; omega\n\n"
+                "end GoldbachCircleToolkit\n",
+                encoding="utf-8",
+                newline="\n",
+            )
+            (base / "docs" / "catalog.d" / "RootSeedKit.json").write_text(
+                json.dumps({
+                    "id": "RootSeedKit",
+                    "kind": "lean",
+                    "stage": "prove",
+                    "summary": "Synthetic root-namespace seed kit",
+                    "path": "lean/GoldbachCircleToolkit/RootSeedKit.lean",
+                    "import": "GoldbachCircleToolkit.RootSeedKit",
+                    "imports": ["Mathlib"],
+                }, indent=2) + "\n",
+                encoding="utf-8",
+                newline="\n",
+            )
+
+            # 1) New module defining the same root-namespace `def sharedHelper` must FAIL G4
+            shutil.copytree(base, pr_bad)
+            (pr_bad / "lean" / "GoldbachCircleToolkit" / "ClashingKit.lean").write_text(
+                "import Mathlib\n\n"
+                "namespace GoldbachCircleToolkit\n\n"
+                "def sharedHelper (n : ℕ) : ℕ := n + 2\n\n"
+                "theorem clashing_bound (a b : ℕ) : a + b = b + a := by omega\n\n"
+                "end GoldbachCircleToolkit\n",
+                encoding="utf-8",
+                newline="\n",
+            )
+            g4_bad = G.run_gate4_math_quality_and_dedup(base, pr_bad, G.diff_trees(base, pr_bad))
+            self.assertEqual(g4_bad["status"], "FAIL")
+            joined_bad = "\n".join(g4_bad["problems"])
+            self.assertIn("[CROSS_MODULE_NAME_COLLISION]", joined_bad)
+            self.assertIn("GoldbachCircleToolkit.sharedHelper", joined_bad)
+            # Single unified check from pr_root — never double-report the same collision
+            self.assertEqual(joined_bad.count("GoldbachCircleToolkit.sharedHelper"), 1)
+
+            # 2) Wrapping the helper in a dedicated module sub-namespace + drop-in catalog/demo passes cleanly
+            shutil.copytree(base, pr_good)
+            (pr_good / "lean" / "GoldbachCircleToolkit" / "ScopedKit.lean").write_text(
+                "import Mathlib\n\n"
+                "namespace GoldbachCircleToolkit.ScopedKit\n\n"
+                "def sharedHelper (n : ℕ) : ℕ := n + 2\n\n"
+                "theorem scoped_helper_ge_two (n : ℕ) : 2 ≤ sharedHelper n := by\n"
+                "  unfold sharedHelper; omega\n\n"
+                "end GoldbachCircleToolkit.ScopedKit\n",
+                encoding="utf-8",
+                newline="\n",
+            )
+            (pr_good / "lean" / "Examples" / "ScopedKitDemo.lean").write_text(
+                "import GoldbachCircleToolkit.ScopedKit\n\n"
+                "theorem scoped_demo : 2 ≤ GoldbachCircleToolkit.ScopedKit.sharedHelper 0 := by\n"
+                "  exact GoldbachCircleToolkit.ScopedKit.scoped_helper_ge_two 0\n",
+                encoding="utf-8",
+                newline="\n",
+            )
+            (pr_good / "docs" / "catalog.d" / "ScopedKit.json").write_text(
+                json.dumps({
+                    "id": "ScopedKit",
+                    "kind": "lean",
+                    "stage": "prove",
+                    "summary": "Sub-namespaced kit for collision test",
+                    "path": "lean/GoldbachCircleToolkit/ScopedKit.lean",
+                    "import": "GoldbachCircleToolkit.ScopedKit",
+                    "imports": ["Mathlib"],
+                }, indent=2) + "\n",
+                encoding="utf-8",
+                newline="\n",
+            )
+            changes_good = G.diff_trees(base, pr_good)
+            g3_good = G.run_gate3_governance_and_tests(base, pr_good, skip_tests=True, changes=changes_good)
+            self.assertEqual(g3_good["status"], "PASS", g3_good["problems"])
+            g4_good = G.run_gate4_math_quality_and_dedup(base, pr_good, changes_good)
+            self.assertEqual(g4_good["status"], "PASS", g4_good["problems"])
+
+            # 3) Intra-PR collision between two newly added modules is also caught
+            shutil.copytree(base, pr_intra)
+            for mod_file, thm_name in (("IntraAKit.lean", "intra_a_thm"), ("IntraBKit.lean", "intra_b_thm")):
+                (pr_intra / "lean" / "GoldbachCircleToolkit" / mod_file).write_text(
+                    "import Mathlib\n\n"
+                    "namespace GoldbachCircleToolkit\n\n"
+                    "def sameRootSymbol (n : ℕ) : ℕ := n * 3\n\n"
+                    f"theorem {thm_name} (n : ℕ) : 0 ≤ sameRootSymbol n := by omega\n\n"
+                    "end GoldbachCircleToolkit\n",
+                    encoding="utf-8",
+                    newline="\n",
+                )
+            g4_intra = G.run_gate4_math_quality_and_dedup(base, pr_intra, G.diff_trees(base, pr_intra))
+            self.assertEqual(g4_intra["status"], "FAIL")
+            self.assertTrue(
+                any(
+                    "[CROSS_MODULE_NAME_COLLISION]" in p and "GoldbachCircleToolkit.sameRootSymbol" in p
+                    for p in g4_intra["problems"]
+                )
+            )
+
+            # 4) Deleting an old module and migrating its public declaration (same fqname) to a new module passes G4
+            pr_moved = Path(td) / "pr_moved"
+            shutil.copytree(base, pr_moved)
+            (pr_moved / "lean" / "GoldbachCircleToolkit" / "RootSeedKit.lean").unlink()
+            (pr_moved / "docs" / "catalog.d" / "RootSeedKit.json").unlink()
+            (pr_moved / "lean" / "GoldbachCircleToolkit" / "MovedRootSeedKit.lean").write_text(
+                "import Mathlib\n\n"
+                "namespace GoldbachCircleToolkit\n\n"
+                "def sharedHelper (n : ℕ) : ℕ := n + 1\n\n"
+                "theorem sharedHelper_pos (n : ℕ) : 0 < sharedHelper n := by\n"
+                "  unfold sharedHelper; omega\n\n"
+                "end GoldbachCircleToolkit\n",
+                encoding="utf-8",
+                newline="\n",
+            )
+            (pr_moved / "lean" / "Examples" / "MovedRootSeedKitDemo.lean").write_text(
+                "import GoldbachCircleToolkit.MovedRootSeedKit\n\n"
+                "theorem moved_demo : 0 < GoldbachCircleToolkit.sharedHelper 0 := by\n"
+                "  exact GoldbachCircleToolkit.sharedHelper_pos 0\n",
+                encoding="utf-8",
+                newline="\n",
+            )
+            (pr_moved / "docs" / "catalog.d" / "MovedRootSeedKit.json").write_text(
+                json.dumps({
+                    "id": "MovedRootSeedKit",
+                    "kind": "lean",
+                    "stage": "prove",
+                    "summary": "Migrated module preserving original symbol name",
+                    "path": "lean/GoldbachCircleToolkit/MovedRootSeedKit.lean",
+                    "import": "GoldbachCircleToolkit.MovedRootSeedKit",
+                    "imports": ["Mathlib"],
+                }, indent=2) + "\n",
+                encoding="utf-8",
+                newline="\n",
+            )
+            g4_moved = G.run_gate4_math_quality_and_dedup(base, pr_moved, G.diff_trees(base, pr_moved))
+            self.assertEqual(g4_moved["status"], "PASS", g4_moved["problems"])
+
+    def test_gate5_orders_pr_modules_before_examples_logs_oom_and_catches_timeouts(self) -> None:
+        import subprocess
+        from unittest import mock
+
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td) / "pr"
+            lean_proj = Path(td) / "lean_proj"
+            _make_minimal_repo(root)
+            lean_proj.mkdir(parents=True, exist_ok=True)
+            (lean_proj / "lean-toolchain").write_text("leanprover/lean4:v4.36.0\n", encoding="utf-8", newline="\n")
+
+            changes = [{"path": "lean/GoldbachCircleToolkit/BaseSampleKit.lean", "status": "M"}]
+
+            # Scenario 1: PR module passes leanchecker, legacy Examples fails with -9 (SIGKILL/OOM) and empty output
+            replay_order: list[str] = []
+
+            def fake_run_oom(cmd, **kwargs):
+                exe = Path(cmd[0]).name.lower()
+                if "leanchecker" in exe:
+                    mod = cmd[-1]
+                    replay_order.append(mod)
+                    if mod == "Examples":
+                        return subprocess.CompletedProcess(cmd, -9, stdout="", stderr="")
+                    return subprocess.CompletedProcess(cmd, 0, stdout=f"replaying {mod}\n", stderr="")
+                if len(cmd) >= 2 and str(cmd[1]).endswith("_PureKernelAxiomGate.lean"):
+                    return subprocess.CompletedProcess(cmd, 0, stdout="PURE_KERNEL_VERIFIED_CONSTS=5\n", stderr="")
+                return subprocess.CompletedProcess(cmd, 0, stdout="", stderr="")
+
+            with (
+                mock.patch.object(G.subprocess, "check_output", return_value=""),
+                mock.patch.object(G.subprocess, "run", side_effect=fake_run_oom),
+            ):
+                g5 = G.run_gate5_lean_kernel_replay(root, changes, lean_proj)
+
+            self.assertEqual(g5["status"], "FAIL")
+            self.assertEqual(replay_order, ["GoldbachCircleToolkit.BaseSampleKit", "Examples"])
+            self.assertEqual(g5["audited_modules"], ["GoldbachCircleToolkit.BaseSampleKit"])
+            self.assertEqual(g5["verified_constants"], 10)
+            self.assertTrue(
+                any(
+                    "[LEANCHECKER_REPLAY_FAIL] Examples (exit=-9 (likely OOM / SIGKILL))" in p
+                    for p in g5["problems"]
+                ),
+                g5["problems"],
+            )
+
+            # Scenario 2: _PureKernelAxiomGate timeout returns structured FAIL instead of crashing
+            def fake_run_timeout(cmd, **kwargs):
+                if len(cmd) >= 2 and str(cmd[1]).endswith("_PureKernelAxiomGate.lean"):
+                    raise subprocess.TimeoutExpired(cmd=cmd, timeout=300)
+                return subprocess.CompletedProcess(cmd, 0, stdout="", stderr="")
+
+            with (
+                mock.patch.object(G.subprocess, "check_output", return_value=""),
+                mock.patch.object(G.subprocess, "run", side_effect=fake_run_timeout),
+            ):
+                g5_to = G.run_gate5_lean_kernel_replay(root, changes, lean_proj)
+
+            self.assertEqual(g5_to["status"], "FAIL")
+            self.assertTrue(
+                any("[PURE_KERNEL_AXIOM_AUDIT_TIMEOUT]" in p for p in g5_to["problems"]),
+                g5_to["problems"],
+            )
 
 
 if __name__ == "__main__":

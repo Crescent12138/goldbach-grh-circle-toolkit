@@ -1,0 +1,143 @@
+{
+  "schema_version": 1,
+  "id": "deepmind-2025-formal-conjectures",
+  "track": "frontier",
+  "resource_type": "lean4_toolkit",
+  "title": "Formal Conjectures: An Open and Evolving Benchmark for Verified Discovery in Mathematics",
+  "title_alt": [
+    "Google DeepMind Formal Conjectures：Lean 4 开放数学猜想形式化基准库"
+  ],
+  "authors": [
+    "Moritz Firsching",
+    "Paul Lezeau",
+    "Salvatore Mercuri",
+    "Miklós Z. Horváth",
+    "Yaël Dillies",
+    "Calle Sönne",
+    "Eric Wieser",
+    "Fred Zhang",
+    "Thomas Hubert",
+    "Blaise Agüera y Arcas",
+    "Pushmeet Kohli"
+  ],
+  "year": 2026,
+  "language": "en",
+  "venue": "GitHub (google-deepmind/formal-conjectures, Apache-2.0) & arXiv:2605.13171v2 (NeurIPS 2026 Datasets and Benchmarks Track)",
+  "identifiers": {
+    "doi": null,
+    "arxiv_base": "2605.13171",
+    "zbl": null,
+    "mr": null,
+    "openalex": null,
+    "s2": null,
+    "eudml": null,
+    "numdam": null,
+    "zenodo_concept_doi": null,
+    "aixiv_id": null,
+    "hal_id": null,
+    "isbn": null,
+    "github_repo": "google-deepmind/formal-conjectures"
+  },
+  "taxonomy": {
+    "domains": [
+      "formalization-lean4",
+      "goldbach-binary",
+      "prime-distribution-explicit"
+    ],
+    "methods": [
+      "lean4-formalization"
+    ],
+    "hypotheses": [
+      "unconditional"
+    ],
+    "constants_effective": null,
+    "related_barriers": [],
+    "related_toolkit_modules": [
+      "audit_statements",
+      "COMMUNITY_TOOLS_CATALOG",
+      "TASK_VERDICT_CHECKLIST"
+    ]
+  },
+  "one_line_takeaway": "Google DeepMind 发起的 Apache-2.0 Lean 4 数学猜想陈述基准库（7,559 条陈述，含 1,642 条开放猜想，NeurIPS 2026 录用）；注意陈述有意带 sorry（绝非已证定理）且工具链为 v4.33.1（落后本仓 v4.36.0）。",
+  "key_results": [
+    "Open and evolving Lean 4 + Mathlib benchmark of 7,559 formalized mathematical statements: 1,642 open research conjectures, 2,923 solved problems for proof auto-formalization, and 2,994 supporting statements (1642 + 2923 + 2994 = 7559).",
+    "Companion paper arXiv:2605.13171v2 (24 pages, 2026-11-11) accepted at NeurIPS 2026 Datasets and Benchmarks Track; repository licensed Apache-2.0.",
+    "Provides standardized Mathlib statement formalization patterns and frozen evaluation subsets for automated theorem provers and conjecture discovery."
+  ],
+  "digest_path": "docs/literature/digests/deepmind-2025-formal-conjectures.md",
+  "audit": {
+    "status": "VERIFIED_WITH_CAVEATS",
+    "provenance_tier": "FORMAL_CODE_TOOL",
+    "unrefereed": false,
+    "audited_at": "2026-12-04",
+    "auditor": "wave3-batch-b-audit (Antigravity + GitHub API commit 9eff2f0c9a99 + lean-toolchain check + arXiv:2605.13171v2 abstract check)",
+    "summary": "已实测核查 2026-12-04 锁定提交 9eff2f0c9a99a20a3509096edee655025c1c44f1、Apache-2.0 许可、lean-toolchain = v4.33.1 及 NeurIPS 2026 录用论文 arXiv:2605.13171v2；作为开放猜想陈述库有意包含 sorry 且与本仓 v4.36.0 存在工具链版本差，严禁误当作已证定理库调用。",
+    "caveats": [
+      "仅含形式化陈述、有意带有 sorry：本库是开放/待证数学命题的评测基准，并非已证定理库；Agent 绝不可将库内任何带 sorry 的声明当作已证引理或公理导入。",
+      "工具链版本差：锁定提交 9eff2f0c9a99a20a3509096edee655025c1c44f1 使用 leanprover/lean4:v4.33.1，而本仓与上游 goldbach-proofs 锁定 leanprover/lean4:v4.36.0，直接 import 会因 Mathlib API 变更不兼容。",
+      "陈述忠实度风险：仓库 README 明确警示「无证明地形式化猜想极易引入微妙表述偏差（misformalizations）」；攻关任何题目陈述前必须对照原始文献并以本仓 scripts/audit_statements.py 核验是否存在空真或类型陷阱。"
+    ],
+    "checklist": {
+      "quantifiers_uniformity": "CAVEAT",
+      "log_and_boundary_terms": "PASS",
+      "sign_and_parity": "N/A",
+      "effectiveness_clarity": "N/A",
+      "circularity_hidden_assumptions": "CAVEAT",
+      "scaling_edge_cases": "CAVEAT",
+      "citation_and_errata": "PASS",
+      "empirical_or_formal_check": "PASS"
+    }
+  },
+  "acquisition": {
+    "access": "open_access",
+    "text_provenance": "git_source",
+    "preferred_source": "github_repo",
+    "sources": [
+      {
+        "kind": "github_repo",
+        "url": "https://github.com/google-deepmind/formal-conjectures",
+        "pinned_commit": "9eff2f0c9a99a20a3509096edee655025c1c44f1",
+        "notes": "Apache-2.0；2026-12-04 锁定快照；已实测 lean-toolchain = leanprover/lean4:v4.33.1。"
+      },
+      {
+        "kind": "latex_src",
+        "url": "https://arxiv.org/e-print/2605.13171",
+        "notes": "arXiv 原生 LaTeX 源码（2605.13171v2，2026-11-11，24 页，NeurIPS 2026 Datasets and Benchmarks Track 录用）。"
+      },
+      {
+        "kind": "oa_pdf",
+        "url": "https://arxiv.org/pdf/2605.13171.pdf",
+        "notes": "arXiv 官方 PDF。"
+      }
+    ],
+    "copyright_note": "Apache-2.0 开源仓库 + arXiv 开放获取论文；本子系统遵循严格非营利 MIT/Apache-2.0 兼容边界与 CONTRIBUTING.md §7，不镜像第三方 .lean 文件或 PDF。"
+  },
+  "lifecycle": {
+    "latest_version": "commit:9eff2f0c9a99a20a3509096edee655025c1c44f1",
+    "versions": [
+      {
+        "version": "arXiv:2605.13171v1",
+        "date": "2026-05-13",
+        "note": "Initial arXiv benchmark paper"
+      },
+      {
+        "version": "arXiv:2605.13171v2",
+        "date": "2026-11-11",
+        "note": "24-page NeurIPS 2026 Datasets and Benchmarks Track accepted version (7,559 statements)"
+      },
+      {
+        "version": "commit:9eff2f0c9a99a20a3509096edee655025c1c44f1",
+        "date": "2026-12-04",
+        "note": "Verified leanprover/lean4:v4.33.1 repository snapshot"
+      }
+    ],
+    "superseded_by": [],
+    "last_checked_at": "2026-12-04",
+    "watch_for_updates": true,
+    "update_cadence": "weekly"
+  },
+  "crawl_state": {
+    "refs_expanded": false,
+    "cited_by_watermark": "2026-12-04"
+  }
+}

@@ -1,0 +1,127 @@
+{
+  "schema_version": 1,
+  "id": "alsetri-shao-2024-density-binary-goldbach",
+  "track": "frontier",
+  "resource_type": "journal_paper",
+  "title": "Density versions of the binary Goldbach problem",
+  "title_alt": [
+    "二元哥德巴赫问题的素数子集密度版本"
+  ],
+  "authors": [
+    "Ali Alsetri",
+    "Xuancheng Shao"
+  ],
+  "year": 2024,
+  "language": "en",
+  "venue": "Acta Arithmetica (to appear; arXiv:2405.18576v2, 9 pages, 2024-09-19)",
+  "identifiers": {
+    "doi": null,
+    "arxiv_base": "2405.18576",
+    "zbl": null,
+    "mr": null,
+    "openalex": null,
+    "s2": null,
+    "eudml": null,
+    "numdam": null,
+    "zenodo_concept_doi": null,
+    "aixiv_id": null,
+    "hal_id": null,
+    "isbn": null,
+    "github_repo": null
+  },
+  "taxonomy": {
+    "domains": [
+      "goldbach-binary",
+      "additive-combinatorics-moments",
+      "circle-method"
+    ],
+    "methods": [
+      "hardy-littlewood-circle",
+      "selberg-sieve"
+    ],
+    "hypotheses": [
+      "unconditional"
+    ],
+    "constants_effective": false,
+    "related_barriers": [
+      "B12-green-tao-and-moments"
+    ],
+    "related_toolkit_modules": [
+      "FiniteCoverageKit",
+      "ResidueCapacityMatchingKit",
+      "ResidueSecondMomentKit",
+      "COMMUNITY_TOOLS_CATALOG"
+    ]
+  },
+  "one_line_takeaway": "证明素数子集 A 在全部既约剩余类中一致下相对密度 > 1/2 蕴含几乎所有偶数属于 A+A，阈值 1/2 精确不可改进，且仅靠全局密度 >= 1-eps 不足以免去正比例例外偶数。",
+  "key_results": [
+    "Theorem 1.2: If A is a subset of primes with inf_{W,b} lower_density(A; W, b) > 1/2 uniformly over all reduced residue classes b (mod W), then almost all even positive integers belong to A + A.",
+    "Remark 1.3: The constant 1/2 is sharp even under uniform local density across every reduced residue class (dyadic gap construction with alpha > 2 gives local density 1/alpha and misses a positive proportion of even integers).",
+    "Theorem 1.1 & Theorem 2.1: For every eps > 0 there exists A subset of primes with global relative lower density > 1 - eps such that A + A misses a positive proportion of even integers (via sharp odd squarefree local sumset threshold |A|+|B| > phi(m)(2 - prod_{p|m}(p-2)/(p-1)))."
+  ],
+  "digest_path": "docs/literature/digests/alsetri-shao-2024-density-binary-goldbach.md",
+  "audit": {
+    "status": "VERIFIED_WITH_CAVEATS",
+    "provenance_tier": "PEER_REVIEWED_RECENT",
+    "unrefereed": false,
+    "audited_at": "2026-12-04",
+    "auditor": "wave3-batch-b-audit (Antigravity + arXiv:2405.18576v2 HTML §1-2 + verify_batch_3b.py brute-force & N<=10000 checks)",
+    "summary": "论文 9 页结构紧凑，Theorem 1.1、1.2、Remark 1.3 与 Theorem 2.1 的局部构造、一致下确界量词及 1/2 尖锐性经纸笔与 Python 复算完全吻合；保留非显式转移常数、无幂次节省例外集界与待正式刊出卷期 DOI 提醒。",
+    "caveats": [
+      "Theorem 1.2 的假设为对全部模 W 与既约类 b 取一致下确界 inf_{W,b} lower_density(A; W, b) > 1/2，不可弱化为仅全局密度 > 1 - eps（Theorem 1.1 给出直接反例）。",
+      "结论属于几乎所有偶数的密度零例外集定理（无幂次节省速率，constants_effective: false），无法排除固定单点偶数或直接推出强哥猜（关联 B12）。",
+      "arXiv:2405.18576v2（2024-09-19）已纳入审稿意见并标注 to appear in Acta Arithmetica，但正式出版卷期与 DOI 尚未在 arXiv 元数据更新；§2 正文首行含一处无关数学正确性的拼写小误 'Theroem 1.1'。"
+    ],
+    "checklist": {
+      "quantifiers_uniformity": "PASS",
+      "log_and_boundary_terms": "PASS",
+      "sign_and_parity": "PASS",
+      "effectiveness_clarity": "CAVEAT",
+      "circularity_hidden_assumptions": "PASS",
+      "scaling_edge_cases": "PASS",
+      "citation_and_errata": "CAVEAT",
+      "empirical_or_formal_check": "PASS"
+    }
+  },
+  "acquisition": {
+    "access": "open_access",
+    "text_provenance": "html_verified",
+    "preferred_source": "latex_src",
+    "sources": [
+      {
+        "kind": "latex_src",
+        "url": "https://arxiv.org/e-print/2405.18576",
+        "notes": "arXiv 原生 LaTeX 源码（2405.18576v2，2024-09-19，9 页，Acta Arith. 录用定稿）。"
+      },
+      {
+        "kind": "oa_pdf",
+        "url": "https://arxiv.org/pdf/2405.18576.pdf",
+        "notes": "arXiv 官方 PDF。"
+      }
+    ],
+    "copyright_note": "arXiv 开放获取预印本；本子系统遵循严格非营利公益学术定位与 MIT/Apache-2.0 兼容边界，不镜像原文 PDF/TeX，仅保存官方链接与独立纸笔核查摘要。"
+  },
+  "lifecycle": {
+    "latest_version": "arXiv:2405.18576v2",
+    "versions": [
+      {
+        "version": "arXiv:2405.18576v1",
+        "date": "2024-05-28",
+        "note": "Initial preprint"
+      },
+      {
+        "version": "arXiv:2405.18576v2",
+        "date": "2024-09-19",
+        "note": "9 pages, referee's comments incorporated, to appear in Acta Arith."
+      }
+    ],
+    "superseded_by": [],
+    "last_checked_at": "2026-12-04",
+    "watch_for_updates": true,
+    "update_cadence": "monthly"
+  },
+  "crawl_state": {
+    "refs_expanded": false,
+    "cited_by_watermark": "2026-12-04"
+  }
+}

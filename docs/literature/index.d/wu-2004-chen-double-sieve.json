@@ -1,0 +1,139 @@
+{
+  "schema_version": 1,
+  "id": "wu-2004-chen-double-sieve",
+  "track": "classic",
+  "resource_type": "journal_paper",
+  "title": "Chen's double sieve, Goldbach's conjecture and the twin prime problem",
+  "title_alt": [
+    "陈氏双筛法、哥德巴赫猜想与孪生素数问题"
+  ],
+  "authors": [
+    "Jie Wu"
+  ],
+  "year": 2004,
+  "language": "en",
+  "venue": "Acta Arithmetica 114 (2004), no. 3, 215-273 (arXiv:0705.1652)",
+  "identifiers": {
+    "doi": "10.4064/aa114-3-2",
+    "arxiv_base": "0705.1652",
+    "zbl": "1049.11107",
+    "mr": null,
+    "openalex": null,
+    "s2": null,
+    "eudml": null,
+    "numdam": null,
+    "zenodo_concept_doi": null,
+    "aixiv_id": null,
+    "hal_id": null,
+    "isbn": null,
+    "github_repo": null
+  },
+  "taxonomy": {
+    "domains": [
+      "goldbach-binary",
+      "sieve-theory",
+      "parity-barrier"
+    ],
+    "methods": [
+      "linear-sieve",
+      "weighted-sieve",
+      "chen-switching",
+      "bombieri-vinogradov"
+    ],
+    "hypotheses": [
+      "unconditional"
+    ],
+    "constants_effective": false,
+    "related_barriers": [
+      "B01-rough-pigeonhole",
+      "B04-eh-parity-shrink"
+    ],
+    "related_toolkit_modules": [
+      "BuchstabLevelKit",
+      "SelbergSieveWheelKit",
+      "RamareParityIdentityKit"
+    ]
+  },
+  "one_line_takeaway": "系统重构并简化强化陈景润 1978 双筛法（联用 Rosser-Iwaniec 线性筛与 21 项新加权不等式），给出二元哥猜上界 D(N) <= 7.8209 Theta(N)、陈氏下界 D_{1,2}(N) >= 0.836 Theta(N) 及孪生素数/短区间最优常数；严格澄清 Theta(N) 因子 2 归一化与续篇 arXiv:0709.3764 (2008, 0.899) 的区别。",
+  "key_results": [
+    "Theorem 1 (Binary Goldbach upper bound, breaking Chen's 26-year record 7.8342): D(N) <= 7.8209 * Theta(N) for sufficiently large even N, where Theta(N) = C_N N / (log N)^2 with C_N = prod_{p|N, p>2}((p-1)/(p-2)) * prod_{p>2}(1 - 1/(p-1)^2) (note Hardy-Littlewood predicts D(N) ~ 2 * Theta(N), so 7.8209 Theta(N) = 3.91045 * 2 Theta(N)).",
+    "Theorem 2 (Chen 1+2 lower bound): D_{1,2}(N) >= 0.836 * Theta(N) (= 0.418 * 2 Theta(N)) for sufficiently large even N, improving Chen (1973: 0.67), Halberstam-Richert (1974: 0.689), Chen (1978: 0.7544 -> 0.81), and Cai-Lu (0.8285).",
+    "Theorems 3 & 4 (Twin primes upper bound & twin Chen lower bound, with Pi(x) = 2 C_2 x / (log x)^2): pi_2(x) <= 3.3996 * Pi(x) and pi_{1,2}(x) >= 1.104 * Pi(x) for sufficiently large x.",
+    "Theorem 5 (Short-interval Chen theorem): for every theta >= 0.971 and sufficiently large N, x, proves D_{1,2}(N, theta) >= 0.012 * Xi(N, theta) and pi_{1,2}(x, theta) >= 0.006 * Pi(x, theta)."
+  ],
+  "digest_path": "docs/literature/digests/wu-2004-chen-double-sieve.md",
+  "audit": {
+    "status": "VERIFIED_WITH_CAVEATS",
+    "provenance_tier": "PEER_REVIEWED_CLASSIC",
+    "unrefereed": false,
+    "audited_at": "2026-12-04",
+    "auditor": "wave4-batch-a-audit (Antigravity + DOI 10.4064/aa114-3-2 / Zbl 1049.11107 / arXiv:0705.1652 & arXiv:0709.3764 TeX sources + verify_batch_4a.py)",
+    "summary": "Acta Arithmetica 114 (2004) 经典双筛法总成，原生 TeX 与 zbMATH 核查抓出两项极高价值排雷点：(1) Theta(N) 不含因子 2（D(N) ~ 2 Theta(N)），而孪生素数 Pi(x) 含因子 2，跨文献对比极易差两倍；(2) zbMATH 1049.11107 误将续篇 arXiv:0709.3764 (Acta Arith. 131, 2008, Zbl 1137.11067, 常数 0.899) 挂接至本篇。",
+    "caveats": [
+      "极易踩坑的因子 2 归一化差异：本文定义 Theta(N) = C_N N / (log N)^2，其中 C_N = prod_{p|N,p>2}((p-1)/(p-2)) * C_2 不含因子 2（故 Hardy-Littlewood 渐近为 D(N) ~ 2 Theta(N)）！因此本文 D_{1,2}(N) >= 0.836 Theta(N) 等价于 0.418 * (2 Theta(N))，D(N) <= 7.8209 Theta(N) 等价于 3.91045 * (2 Theta(N))；而同文孪生素数标准 Pi(x) = 2 C_2 x / (log x)^2 却包含因子 2！引用或对比 chen-1973-large-even-integer（该摘要以含因子 2 的 2 C_2 记法写作 0.3354）时必须先对齐分母。",
+      "zbMATH 链接混挂勘误（arXiv:0709.3764 实为 2008 续篇）：zbMATH 1049.11107 同时列出了 arXiv:0705.1652 与 arXiv:0709.3764；经原生 arXiv 源码核实，0705.1652 才是本篇（Acta Arith. 114, 2004, 常数 0.836），而 0709.3764 是吴杰的续篇 Part II（Acta Arith. 131 (2008), no. 4, 367-387, DOI 10.4064/aa131-4-5, Zbl 1137.11067），后者进一步将 D_{1,2}(N) 下界刷新至 0.899 Theta(N)。",
+      "非有效阈值与奇偶屏障：底层依赖 Bombieri-Vinogradov 及 Pan-Ding / Fouvry 均值定理，起始阈值 N_0 非有效（constants_effective: false）；且双筛法仅微幅压低线性筛上界（8 -> 7.8209）并提高 1+2 常数，无法跨越 1+1 奇偶性屏障（B01/B04）。"
+    ],
+    "checklist": {
+      "quantifiers_uniformity": "PASS",
+      "log_and_boundary_terms": "CAVEAT",
+      "sign_and_parity": "PASS",
+      "effectiveness_clarity": "CAVEAT",
+      "circularity_hidden_assumptions": "PASS",
+      "scaling_edge_cases": "PASS",
+      "citation_and_errata": "CAVEAT",
+      "empirical_or_formal_check": "PASS"
+    }
+  },
+  "acquisition": {
+    "access": "open_access",
+    "text_provenance": "latex_src",
+    "preferred_source": "latex_src",
+    "sources": [
+      {
+        "kind": "latex_src",
+        "url": "https://arxiv.org/e-print/0705.1652",
+        "notes": "arXiv 原生 TeX 源码（arXiv:0705.1652v1, 2007-05-11，对应 Acta Arith. 114 (2004), 215-273）。"
+      },
+      {
+        "kind": "oa_pdf",
+        "url": "https://arxiv.org/pdf/0705.1652.pdf",
+        "notes": "arXiv 官方开放 PDF。"
+      },
+      {
+        "kind": "publisher_doi",
+        "url": "https://doi.org/10.4064/aa114-3-2",
+        "notes": "Acta Arithmetica 114 (2004), no. 3, 215-273 官方 DOI。"
+      },
+      {
+        "kind": "publisher_doi",
+        "url": "https://zbmath.org/1049.11107",
+        "notes": "zbMATH 完整书评与书目索引（Zbl 1049.11107；注意该页误混挂续篇 0709.3764）。"
+      }
+    ],
+    "copyright_note": "arXiv 开放获取版本（正式发表于 Acta Arith. 114 (2004), 215-273）；本仓坚持严格非营利公益学术定位，仅收录原创中文摘要、独立核查记录与官方指针，不镜像原 PDF 或源码。"
+  },
+  "lifecycle": {
+    "latest_version": "AA.2004-arXiv:0705.1652",
+    "versions": [
+      {
+        "version": "AA.2004",
+        "date": "2004",
+        "note": "Published in Acta Arithmetica 114 (2004), no. 3, 215-273"
+      },
+      {
+        "version": "arXiv:0705.1652v1",
+        "date": "2007-05-11",
+        "note": "Author arXiv deposit matching Acta Arith. 114 (2004); sequel Part II deposited separately as arXiv:0709.3764 (Acta Arith. 131, 2008)"
+      }
+    ],
+    "superseded_by": [],
+    "last_checked_at": "2026-12-04",
+    "watch_for_updates": false,
+    "update_cadence": "static"
+  },
+  "crawl_state": {
+    "refs_expanded": false,
+    "cited_by_watermark": "2026-12-04"
+  }
+}

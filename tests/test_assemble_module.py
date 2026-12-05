@@ -39,23 +39,99 @@ class HeaderScannerTest(unittest.TestCase):
             "import Mathlib\nimport Foo.Bar\n\n"
             "namespace Demo\ndef x : Nat := 1\nend Demo\n"
         )
-        imports, body_start = _scan_header(text)
+        imports, _, body = _scan_header(text)
         self.assertEqual(imports, ["import Mathlib", "import Foo.Bar"])
-        self.assertEqual(text.lstrip("\ufeff").splitlines()[body_start], "namespace Demo")
+        self.assertEqual(body.splitlines()[0], "namespace Demo")
 
     def test_nested_block_comments_are_consumed(self) -> None:
         text = "/- outer /- inner -/ still outer -/\nimport Mathlib\n\ndef y : Nat := 2\n"
-        imports, body_start = _scan_header(text)
+        imports, _, body = _scan_header(text)
         self.assertEqual(imports, ["import Mathlib"])
-        self.assertEqual(text.splitlines()[body_start], "def y : Nat := 2")
+        self.assertEqual(body, "def y : Nat := 2")
 
     def test_strip_leading_imports_drops_header_only(self) -> None:
         text = "/- header -/\nimport Mathlib\n\nlemma z : True := trivial\n"
         self.assertEqual(strip_leading_imports(text), "lemma z : True := trivial")
 
+    def test_code_after_a_block_comment_is_preserved(self) -> None:
+        body = "theorem keep_me : True := trivial"
+        for comment in ("/- header -/", "/- header\n-/",
+                        "/- outer /- nested -/ still outer -/",
+                        "/- first -/ /- second -/", "/-- docs -/"):
+            with self.subTest(comment=comment):
+                self.assertEqual(strip_leading_imports(comment + " " + body + "\n"), body)
+                for base, layers in ((comment + " " + body, []),
+                                     ("import Mathlib\n", [comment + " " + body])):
+                    self.assertIn(body, assemble(base, layers))
+
+    def test_body_after_header_is_not_scanned_for_comment_delimiters(self) -> None:
+        body = 'def text : String := "/- literal -/"\n-- body comment\ndef n : Nat := 1'
+        self.assertEqual(strip_leading_imports("/- header -/ " + body + "\n"), body)
+
+    def test_body_indentation_is_preserved(self) -> None:
+        body = "  theorem keep_me : True := by\n    trivial"
+        for header in ("", "import Mathlib\n", "/- header -/\n"):
+            with self.subTest(header=header):
+                self.assertEqual(strip_leading_imports(header + body + "\n"), body)
+
+    def test_unterminated_block_comment_is_rejected(self) -> None:
+        for text in ("/- unfinished", "/- outer /- inner -/", "import Mathlib\n/- unfinished"):
+            with self.subTest(text=text):
+                with self.assertRaisesRegex(ValueError, "Unterminated block comment"):
+                    strip_leading_imports(text)
+
 
 class AssembleTest(unittest.TestCase):
     """Assembly behaviour for realistic layer headers."""
+
+    def test_import_after_comment_on_the_same_line_is_hoisted(self) -> None:
+        for comment in ("/- header -/", "/- header\n-/", "/- outer /- inner -/ -/"):
+            with self.subTest(comment=comment):
+                merged = assemble(
+                    "/- base -/ import Mathlib\ntheorem base_fact : True := trivial\n",
+                    [comment + " import Foo\ntheorem layer_fact : True := trivial\n"],
+                )
+                self.assertEqual(merged.splitlines()[:2], ["import Mathlib", "import Foo"])
+                self.assertIn("theorem base_fact : True := trivial", merged)
+                self.assertIn("theorem layer_fact : True := trivial", merged)
+
+    def test_import_spelling_inside_base_comment_is_filtered(self) -> None:
+        for spelling in ("import Mathlib", "  import    Mathlib  ", "\timport\tMathlib\t"):
+            comment = "/- Example:\n" + spelling + "\n-/"
+            for header in (comment + "\nimport Mathlib\n", "import Mathlib\n" + comment + "\n"):
+                with self.subTest(spelling=spelling, header=header):
+                    body = "theorem keep_me : True := trivial"
+                    merged = assemble(header + body + "\n", [])
+                    self.assertIn("/- Example:\n-/", merged)
+                    self.assertTrue(merged.startswith("import Mathlib\n\n"))
+                    self.assertIn(body, merged)
+                    # Match the upstream guard's raw-text rule, including comments.
+                    self.assertNotRegex(
+                        merged.split("\n", 1)[1],
+                        r"(?:^|[^A-Za-z0-9_])import(?:[^A-Za-z0-9_]|$)",
+                    )
+
+    def test_comment_filter_only_removes_exact_base_import_duplicates(self) -> None:
+        comment = (
+            "/- Example:\nimport Mathlib\nimport Mathlib.Data.Nat.Basic\n"
+            "-- import Mathlib\nordinary text\n-/"
+        )
+        merged = assemble(
+            comment + "\nimport Mathlib\ntheorem base_fact : True := trivial\n",
+            ["import Mathlib.Data.Nat.Basic\ntheorem layer_fact : True := trivial\n"],
+        )
+        self.assertIn(
+            "/- Example:\nimport Mathlib.Data.Nat.Basic\n-- import Mathlib\nordinary text\n-/",
+            merged,
+        )
+        self.assertEqual(merged.splitlines()[:2], ["import Mathlib", "import Mathlib.Data.Nat.Basic"])
+
+    def test_line_comment_delimiters_do_not_open_block_comments(self) -> None:
+        merged = assemble("-- /- only a line comment\nimport Mathlib\n", [
+            "/- header -/ -- /- still a line comment\nimport Foo\ndef x : Nat := 0\n",
+        ])
+        self.assertEqual(merged.splitlines()[:2], ["import Mathlib", "import Foo"])
+        self.assertIn("def x : Nat := 0", merged)
 
     def test_layer_imports_are_hoisted_to_the_base_header(self) -> None:
         base = "import Mathlib\n\ndef baseDef : Nat := 1\n"
@@ -141,8 +217,8 @@ class AssembleTest(unittest.TestCase):
                 module_name_from_path(layer_path),
             },
         )
-        imports, body_start = _scan_header(merged)
-        body_lines = merged.splitlines()[body_start:]
+        imports, _, body = _scan_header(merged)
+        body_lines = body.splitlines()
         self.assertGreater(len(imports), 0)
         self.assertFalse(
             [line for line in body_lines if line.strip().startswith("import ")],
@@ -189,6 +265,52 @@ class CliTest(unittest.TestCase):
             self.assertEqual(text.count("import Mathlib"), 1)
             self.assertIn("import Foo", text)
             self.assertTrue(text.rstrip().endswith("theorem done : True := trivial"))
+
+    def test_cli_preserves_inline_header_code_and_imports(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            base = root / "Base.lean"
+            layer = root / "Layer.lean"
+            out = root / "Final.lean"
+            base.write_bytes(b"/- base\r\n-/ import Mathlib\r\n/- docs -/ theorem base_fact : True := trivial\r\n")
+            layer.write_bytes(b"\xef\xbb\xbf/- layer -/ import Foo\r\n/- docs\r\n-/ theorem layer_fact : True := trivial\r\n")
+            proc = self.run_cli("--base", str(base), "--layers", str(layer), "--out", str(out), cwd=root)
+            self.assertEqual(proc.returncode, 0, proc.stderr)
+            raw = out.read_bytes()
+            self.assertNotIn(b"\r", raw)
+            text = raw.decode("utf-8")
+            self.assertEqual(text.splitlines()[:2], ["import Mathlib", "import Foo"])
+            self.assertEqual(text.count("theorem base_fact"), 1)
+            self.assertEqual(text.count("theorem layer_fact"), 1)
+
+    def test_cli_rejects_unterminated_header_without_overwriting_output(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            base = root / "Base.lean"
+            base.write_bytes(b"import Mathlib\n/- unfinished\n")
+            out = root / "Final.lean"
+            out.write_bytes(b"keep existing output\n")
+            proc = self.run_cli("--base", str(base), "--out", str(out), cwd=root)
+            self.assertEqual(proc.returncode, 2, proc.stderr)
+            self.assertIn("Unterminated block comment", proc.stderr)
+            self.assertNotIn("Traceback", proc.stderr)
+            self.assertEqual(out.read_bytes(), b"keep existing output\n")
+
+    def test_cli_filters_base_import_example_and_keeps_inline_body(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            base = root / "Base.lean"
+            out = root / "Final.lean"
+            base.write_bytes(
+                b"\xef\xbb\xbfimport Mathlib\r\n/- Example:\r\n  import   Mathlib  \r\n"
+                b"-/ theorem keep_me : True := trivial\r\n"
+            )
+            proc = self.run_cli("--base", str(base), "--out", str(out), cwd=root)
+            self.assertEqual(proc.returncode, 0, proc.stderr)
+            self.assertEqual(
+                out.read_bytes(),
+                b"import Mathlib\n\n/- Example:\n-/\n\ntheorem keep_me : True := trivial\n",
+            )
 
     def test_cli_rejects_an_unpaired_statement_hash_option(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

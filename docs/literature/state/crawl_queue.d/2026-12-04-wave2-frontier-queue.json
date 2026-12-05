@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "batch_id": "2026-12-04-wave2-frontier-queue",
+  "created_at_utc": "2026-12-04T07:28:00Z",
+  "processed_at_utc": "2026-12-04T08:15:00Z",
+  "notes": "Both queued frontier candidates completed pen-and-paper audit in Wave 2 and were promoted to docs/literature/index.d/ and docs/literature/digests/.",
+  "candidates": [
+    {
+      "id": "lu-wang-wu-2026-hl-chowla",
+      "status": "processed",
+      "track": "frontier",
+      "title": "On the Hardy--Littlewood--Chowla conjecture",
+      "authors": ["Guangshi Lü", "Zhiwei Wang", "Jie Wu"],
+      "year": 2026,
+      "identifiers": {
+        "arxiv_base": "2610.20242"
+      },
+      "version": "arXiv:2610.20242v2",
+      "notes": "Promoted to index.d/lu-wang-wu-2026-hl-chowla.json (VERIFIED_WITH_CAVEATS)."
+    },
+    {
+      "id": "li-liu-2026-linnik-six-powers",
+      "status": "processed",
+      "track": "frontier",
+      "title": "6 powers of 2 in the Linnik--Goldbach problem",
+      "authors": ["Huixi Li", "Zhixin Liu"],
+      "year": 2026,
+      "identifiers": {
+        "arxiv_base": "2610.15784"
+      },
+      "version": "arXiv:2610.15784v1",
+      "notes": "Promoted to index.d/li-liu-2026-linnik-six-powers.json (VERIFIED_WITH_CAVEATS)."
+    }
+  ]
+}

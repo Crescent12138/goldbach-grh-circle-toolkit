@@ -1,0 +1,125 @@
+{
+  "schema_version": 1,
+  "id": "hardy-littlewood-1923-partitio-iii",
+  "track": "classic",
+  "resource_type": "journal_paper",
+  "title": "Some problems of 'Partitio numerorum'. III: On the expression of a number as a sum of primes",
+  "authors": [
+    "G. H. Hardy",
+    "J. E. Littlewood"
+  ],
+  "year": 1923,
+  "language": "en",
+  "venue": "Acta Mathematica 44 (1923), 1-70",
+  "identifiers": {
+    "doi": "10.1007/bf02403921",
+    "arxiv_base": null,
+    "zbl": "48.0143.04",
+    "mr": null,
+    "openalex": null,
+    "s2": null,
+    "eudml": null,
+    "numdam": null,
+    "zenodo_concept_doi": null,
+    "aixiv_id": null,
+    "hal_id": null,
+    "isbn": null,
+    "github_repo": null
+  },
+  "taxonomy": {
+    "domains": [
+      "goldbach-binary",
+      "goldbach-ternary",
+      "circle-method",
+      "zero-density-grh"
+    ],
+    "methods": [
+      "hardy-littlewood-circle",
+      "farey-sobolev",
+      "explicit-formula-zeros",
+      "mellin-plancherel"
+    ],
+    "hypotheses": [
+      "grh",
+      "conditional-other"
+    ],
+    "constants_effective": false,
+    "related_barriers": [
+      "B09-grh-pointwise-single-log-gap",
+      "B10-even-odd-character-covariance"
+    ],
+    "related_toolkit_modules": [
+      "FareySobolevKit",
+      "MajorArcGRH",
+      "MajorArcSingular",
+      "PrescribedResiduePacketsAC",
+      "ArithmeticDivisorConstantsKit"
+    ]
+  },
+  "one_line_takeaway": "圆法与哥德巴赫奇异级数的奠基之作：在 GRH（实则拟 GRH Theta < 3/4）下证明充分大奇数可表为三素数之和，并提出二元哥德巴赫渐近公式（Conjecture A）。",
+  "key_results": [
+    "Conditional ternary Goldbach theorem (under GRH, and in fact quasi-GRH Theta < 3/4): every sufficiently large odd integer n is a sum of three primes with asymptotic count R_3(n) ~ (1/2) * S_3(n) * n^2.",
+    "Formulation of the Hardy-Littlewood binary and ternary singular series S_2(n) = 2 * C_2 * prod_{p|n, p>2} ((p-1)/(p-2)) and S_3(n) = prod_{p|n}(1 - 1/(p-1)^2) * prod_{p nmid n}(1 + 1/(p-1)^3).",
+    "Conjecture A (unproved heuristic asymptotic for binary Goldbach): r_2(n) ~ S_2(n) * n / (log n)^2 for even n -> infinity."
+  ],
+  "digest_path": "docs/literature/digests/hardy-littlewood-1923-partitio-iii.md",
+  "audit": {
+    "status": "VERIFIED_WITH_CAVEATS",
+    "provenance_tier": "PEER_REVIEWED_CLASSIC",
+    "unrefereed": false,
+    "audited_at": "2026-12-04",
+    "auditor": "wave2-batch-a-audit (Antigravity + DOI 10.1007/bf02403921 / Zbl 48.0143.04 + pen-and-paper quasi-RH exponent & Python singular-series verification)",
+    "summary": "三素数圆法证明在拟 GRH (Theta < 3/4) 下逻辑严密，奇异级数 S_2(n), S_3(n) 经 Python 独立复算与真实卷积高度吻合；但二元哥猜渐近式仅为启发式猜想，原始阈值非显式，且二元情形即使在 GRH 下仍卡死于单对数缺口 B09。",
+    "caveats": [
+      "本文三素数主定理在 1923 原文中严格依赖于 GRH（实际只需全体 Dirichlet L 函数零点实部上确界 Theta < 3/4）；即便 2026 年 goldbach-proofs 生态已引入 lsernau/grh-lean（New.Main），本条目的原始假设标签仍须准确标注为 grh / conditional-other。",
+      "二元哥德巴赫渐近公式（Conjecture A：r_2(n) ~ S_2(n) n / (log n)^2）在本文中为未证启发式猜想，严禁当作条件已证定理引用；二元圆法在 GRH 下受限于 Parseval/Cauchy-Schwarz 单对数缺口（B09-grh-pointwise-single-log-gap）。",
+      "1923 原文使用指数加权 f(z) = sum Lambda(n) z^n 与无穷 Farey 剖分，仅给出充分大渐近结论，未计算显式有效阈值 N_0（constants_effective: false）。"
+    ],
+    "checklist": {
+      "quantifiers_uniformity": "PASS",
+      "log_and_boundary_terms": "PASS",
+      "sign_and_parity": "PASS",
+      "effectiveness_clarity": "CAVEAT",
+      "circularity_hidden_assumptions": "CAVEAT",
+      "scaling_edge_cases": "PASS",
+      "citation_and_errata": "PASS",
+      "empirical_or_formal_check": "PASS"
+    }
+  },
+  "acquisition": {
+    "access": "mixed",
+    "text_provenance": "metadata_and_secondary_verified",
+    "preferred_source": "publisher_doi",
+    "sources": [
+      {
+        "kind": "publisher_doi",
+        "url": "https://doi.org/10.1007/bf02403921",
+        "notes": "Acta Mathematica 44 (1923), 1-70 官方 DOI 落地页。"
+      },
+      {
+        "kind": "publisher_doi",
+        "url": "https://zbmath.org/48.0143.04",
+        "notes": "zbMATH 权威书目索引（JFM 48.0143.04）。"
+      }
+    ],
+    "copyright_note": "经典期刊历史文献，本仓坚持非营利公益学术定位，仅收录以 MIT/Apache-2.0 兼容方式独立撰写的数学摘要、核查记录与官方书目指针，不镜像或托管原始 PDF。"
+  },
+  "lifecycle": {
+    "latest_version": "1923-published",
+    "versions": [
+      {
+        "version": "1923-published",
+        "date": "1923",
+        "note": "Acta Mathematica 44 (1923), 1-70 正式发表版"
+      }
+    ],
+    "superseded_by": [],
+    "last_checked_at": "2026-12-04",
+    "watch_for_updates": false,
+    "update_cadence": "static"
+  },
+  "crawl_state": {
+    "refs_expanded": false,
+    "cited_by_watermark": "2026-12-04"
+  }
+}

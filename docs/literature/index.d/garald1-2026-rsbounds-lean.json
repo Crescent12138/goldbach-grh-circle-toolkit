@@ -1,0 +1,124 @@
+{
+  "schema_version": 1,
+  "id": "garald1-2026-rsbounds-lean",
+  "track": "frontier",
+  "resource_type": "lean4_toolkit",
+  "title": "Garald1/RSBounds: Lean 4 Formalization of Explicit Rosser-Schoenfeld, Zero-Count, Zero-Free, and Ramaré Möbius Bounds",
+  "title_alt": [
+    "H. A. Helfgott RSBounds：显式 Rosser-Schoenfeld、零点计数、零点自由区与 Ramaré Möbius 界的 Lean 4 形式化"
+  ],
+  "authors": [
+    "Harald Andrés Helfgott"
+  ],
+  "year": 2026,
+  "language": "en",
+  "venue": "GitHub (Garald1/RSBounds, Apache-2.0 with documented MIT files, Lean v4.35.0)",
+  "identifiers": {
+    "doi": null,
+    "arxiv_base": null,
+    "zbl": null,
+    "mr": null,
+    "openalex": null,
+    "s2": null,
+    "eudml": null,
+    "numdam": null,
+    "zenodo_concept_doi": null,
+    "aixiv_id": null,
+    "hal_id": null,
+    "isbn": null,
+    "github_repo": "Garald1/RSBounds"
+  },
+  "taxonomy": {
+    "domains": [
+      "prime-distribution-explicit",
+      "zero-density-grh",
+      "goldbach-ternary",
+      "computational-verification",
+      "formalization-lean4"
+    ],
+    "methods": [
+      "explicit-formula-zeros",
+      "mellin-plancherel",
+      "interval-arithmetic-cert",
+      "lean4-formalization"
+    ],
+    "hypotheses": [
+      "unconditional",
+      "finite-rh"
+    ],
+    "constants_effective": true,
+    "related_barriers": [],
+    "related_toolkit_modules": [
+      "ExplicitChebyshevMertensKit",
+      "ChebyshevKernelSieveKit",
+      "RectangularResidueContourKit",
+      "RegularizedLSeriesMellinKit",
+      "PlancherelMellinPrimeKit",
+      "COMMUNITY_TOOLS_CATALOG",
+      "GRH_EXPLICIT_BOUNDS"
+    ]
+  },
+  "one_line_takeaway": "H. A. Helfgott 主导的 4,280 文件 Lean 4.35.0 显式解析数论重型形式化库（Apache-2.0）：无条件证毕 Rosser (1941) 定理 19 与前 29 零点表，并在 FiniteRH(1894438.5122) 下证毕 RS62 全范围欧拉/Mertens、RS75 零点自由区与 b=23 psi 界、Schoenfeld (1976) 定理 7*/11（含 PsiCert）及 Ramaré Möbius 0.03/log x 证书。",
+  "key_results": [
+    "Unconditional zero-count theorems (0 RH premise, standard 3 axioms, Comparator passed): Rosser (1941) Theorem 19 |N(T) - F(T)| < 0.137 log T + 0.443 log log T + 1.588 for every T >= 2 including zero ordinates (Rosser1941.zero_count_bounds), plus |N(T) - F(T)| < 1 on [0, 100] with certified 29-zero table (reusing teal-sea/zeta-lab) and corrected Backlund center constant 3.426 (> printed 3.425).",
+    "Under FiniteRH 1894438.5122 (first 3,502,500 zeros; separately discharged in zeta-bridge/ from smmercuri/zeta v1-1.8956e6): RS75 b=23 |psi(x)-x| < 0.00020211 x (x >= e^23), RS75 zero-free region R = 9.645908801 (unconditional for |t| >= 1894438.5122), full-range RS62 weighted Mertens & all-n >= 3 totient bound, and Schoenfeld (1976) Thm 7* & Thm 11 discharging PsiCert (|psi(x)-x| <= 0.8 sqrt(x) on [1500, 10^10]) via kernel-checked sieve RSBounds/PsiFinite/.",
+    "Supplies calr3/ternary-goldbach (2,439 used modules) with Helfgott's mobius003.tex / MoebiusCert (RSBounds.Moebius003.ramareMoebius_of_finiteRH proving |sum_{n<=x} mu(n)/n| <= 0.03/log x for x >= 11815), [H, (2.14)-(2.19)], Lemma B.1.2 (B.6) constant 31.521, and Appendix A sup norms (1.079955, 1.19073, 7.3306, 8.4029e-12)."
+  ],
+  "digest_path": "docs/literature/digests/garald1-2026-rsbounds-lean.md",
+  "audit": {
+    "status": "VERIFIED_WITH_CAVEATS",
+    "provenance_tier": "FORMAL_CODE_TOOL",
+    "unrefereed": true,
+    "audited_at": "2026-12-04",
+    "auditor": "wave4-batch-b-audit (Antigravity + GitHub API commit 82d7a55f02e5 inspection of README/RSBounds/MoebiusCert/THIRD_PARTY_NOTICES/lakefile + Python checks of Backlund center, Rosser T=100, and Ramaré Möbius peak)",
+    "summary": "当代规模最宏大的显式解析数论 Lean 4 形式化库之一（4,280 个 .lean 文件，H. A. Helfgott 主导，Apache-2.0 为主含清单化 MIT 兼容文件）；经 GitHub API 核实了锁定提交 82d7a55f02e52cd071cd8ed800cc889a23ad3e61、公开模块清单、多源许可证归属与多项 Comparator 记录，并独立用 Python 验证了 Backlund 中心常数 3.42538612 勘误与 Rosser/Ramaré 数值锚点；注意事项为锁定 v4.35.0（本仓 v4.36.0）、部分早期 Comparator 运行因 bwrap 限制未启用沙箱且全范围 RS62 联合 Comparator 尚待完成，且本次未本地编译全部 4,280 个文件。",
+    "caveats": [
+      "工具链版本与循环依赖拓扑：仓库锁定 leanprover/lean4:v4.35.0（本仓为 v4.36.0），且其 lakefile.lean 反向引用 calr3/ternary-goldbach@192ca57（而 calr3 主干又依赖 RSBounds@82d7a55），构建与移植需注意 Lake 依赖覆盖与 4,280 文件的编译体量。",
+      "混合许可与第三方归属合规：自 2026-11-14 起主许可证为 Apache-2.0，但 THIRD_PARTY_NOTICES.md 明确列明 11 个既有文件及来自 calr3/ternary-goldbach 与 teal-sea/zeta-lab 的部分移植文件仍适用 MIT 许可（均兼容本仓 Apache-2.0/MIT 边界，须保留原始版权声明）。",
+      "Comparator 沙箱与待完成状态透明记录：README 诚实披露部分历史 Comparator 回放因工作区 bwrap 挂载受限未开进程沙箱（2026-11-08 零点自由区与新高度运行已开沙箱）、全范围 RS62 联合 Comparator 尚在运行中，且消除 FiniteRH(1894438.5122) 的 zeta-bridge/ 因 smmercuri/zeta 解压达 ~34 GB 而独立存放。",
+      "核查范围限制：本次仅经 GitHub API 审查了锁定提交、README.md、RSBounds.lean、MoebiusCert.lean、THIRD_PARTY_NOTICES.md 与 lakefile.lean，并独立用 Python 核验了 Backlund 常数、Rosser T=100 与 Ramaré Möbius 峰值，未在本地克隆编译全部 4,280 个 Lean 4.35.0 文件。"
+    ],
+    "checklist": {
+      "quantifiers_uniformity": "PASS",
+      "log_and_boundary_terms": "PASS",
+      "sign_and_parity": "PASS",
+      "effectiveness_clarity": "PASS",
+      "circularity_hidden_assumptions": "PASS",
+      "scaling_edge_cases": "PASS",
+      "citation_and_errata": "CAVEAT",
+      "empirical_or_formal_check": "CAVEAT"
+    }
+  },
+  "acquisition": {
+    "access": "open_access",
+    "text_provenance": "git_source",
+    "preferred_source": "github_repo",
+    "sources": [
+      {
+        "kind": "github_repo",
+        "url": "https://github.com/Garald1/RSBounds",
+        "pinned_commit": "82d7a55f02e52cd071cd8ed800cc889a23ad3e61",
+        "notes": "Apache-2.0（部分列明文件为 MIT，见 THIRD_PARTY_NOTICES.md），Lean v4.35.0，4,280 个 .lean 文件 + 181 个 .py 文件；为 calr3/ternary-goldbach 锁定的核心显式解析依赖。"
+      }
+    ],
+    "copyright_note": "Apache-2.0 为主并含清晰列明的 MIT 兼容文件（THIRD_PARTY_NOTICES.md），完全兼容本仓非营利 Apache-2.0 / MIT 边界；遵循 CONTRIBUTING.md 仅维护独立索引与范围审校摘要，不镜像第三方 .lean 源码。"
+  },
+  "lifecycle": {
+    "latest_version": "commit:82d7a55f02e52cd071cd8ed800cc889a23ad3e61",
+    "versions": [
+      {
+        "version": "commit:82d7a55f02e52cd071cd8ed800cc889a23ad3e61",
+        "date": "2026-11-17",
+        "note": "HelfgottB6, HelfgottAppA: record the Comparator passes (2026-11-17) (4,280 .lean files, Lean v4.35.0)"
+      }
+    ],
+    "superseded_by": [],
+    "last_checked_at": "2026-12-04",
+    "watch_for_updates": true,
+    "update_cadence": "monthly"
+  },
+  "crawl_state": {
+    "refs_expanded": false,
+    "cited_by_watermark": "2026-12-04"
+  }
+}

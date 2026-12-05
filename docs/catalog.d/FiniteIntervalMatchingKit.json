@@ -1,0 +1,19 @@
+{
+  "id": "FiniteIntervalMatchingKit",
+  "kind": "lean",
+  "stage": "verify",
+  "summary": "Match strictly separated intervals with a finite set of positively weighted points and deduce unit multiplicities from the total weight bound.",
+  "path": "lean/GoldbachCircleToolkit/FiniteIntervalMatchingKit.lean",
+  "symbols": [
+    "GoldbachCircleToolkit.FiniteIntervalMatching.exists_equiv_of_disjoint_hits",
+    "GoldbachCircleToolkit.FiniteIntervalMatching.exists_equiv_of_separated_intervals"
+  ],
+  "references": [
+    "docs/attribution.d/FiniteIntervalMatchingKit.md",
+    "lean/Examples/FiniteIntervalMatchingKitDemo.lean"
+  ],
+  "import": "GoldbachCircleToolkit.FiniteIntervalMatchingKit",
+  "imports": [
+    "Mathlib"
+  ]
+}

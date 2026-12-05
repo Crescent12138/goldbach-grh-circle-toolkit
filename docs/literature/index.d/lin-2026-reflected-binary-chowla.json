@@ -1,0 +1,123 @@
+{
+  "schema_version": 1,
+  "id": "lin-2026-reflected-binary-chowla",
+  "track": "frontier",
+  "resource_type": "preprint",
+  "title": "Quantitative Reflected Binary Chowla, Prime-Mobius Correlations, and Rough Parity",
+  "title_alt": [
+    "Quantitative Reflected Binary Chowla, Prime–Möbius Correlations, and Rough Parity"
+  ],
+  "authors": [
+    "KenRui Lin"
+  ],
+  "year": 2026,
+  "language": "en",
+  "venue": "Zenodo record 24635814 (with companion Lean repo longinuslkr-collab/farey-goldbach-grh)",
+  "identifiers": {
+    "doi": "10.5281/zenodo.24635814",
+    "arxiv_base": null,
+    "zbl": null,
+    "mr": null,
+    "openalex": null,
+    "s2": null,
+    "eudml": null,
+    "numdam": null,
+    "zenodo_concept_doi": "10.5281/zenodo.24635813",
+    "aixiv_id": null,
+    "hal_id": null,
+    "isbn": null,
+    "github_repo": "longinuslkr-collab/farey-goldbach-grh"
+  },
+  "taxonomy": {
+    "domains": [
+      "parity-barrier",
+      "sieve-theory",
+      "zero-density-grh",
+      "formalization-lean4"
+    ],
+    "methods": [
+      "bilinear-type-ii",
+      "weighted-dilation-graph",
+      "lean4-formalization"
+    ],
+    "hypotheses": [
+      "grh"
+    ],
+    "constants_effective": false,
+    "related_barriers": [
+      "B06-marked-unmarked-cancellation",
+      "P04-fixed-N-moebius-and-reflected-chowla"
+    ],
+    "related_toolkit_modules": [
+      "RamareParityIdentityKit",
+      "ResidueCrossMomentKit",
+      "CenteredBilinearReflectionKit"
+    ]
+  },
+  "one_line_takeaway": "【仅限局部有限恒等式复用】Zenodo 未评审 GRH 反射奇偶预印本及配套 Lean 仓：冻结快照仅验证了有限代数/重排/条件总装接口，核心 GRH 解析估计仍为论文假设输入。",
+  "key_results": [
+    "Verified reusable finite layer (Lean snapshot 9caea502): exact reflected gcd slice reindexing, bounded-variation unweighting, and conditional assembly.",
+    "Unrefereed analytic claims (NOT verified as proved theorems here): pointwise GRH savings (log N)^(-1+eps) for reflected binary Mobius and (log N)^(-1/2+eps) for prime-Mobius."
+  ],
+  "digest_path": "docs/literature/digests/lin-2026-reflected-binary-chowla.md",
+  "audit": {
+    "status": "PARTIAL_TOOL_ONLY",
+    "provenance_tier": "HIGH_RISK_PREPRINT_OR_AI",
+    "unrefereed": true,
+    "audited_at": "2026-12-04",
+    "auditor": "phase1-pilot-audit (Antigravity + Zenodo API 24635814 + PR #240 scope audit cross-check)",
+    "summary": "示范 PARTIAL_TOOL_ONLY 分级准入：仅承认并索引配套冻结提交中已形式化的有限代数重排与精确 gcd 切片思路；论文主体声称的逐点 GRH 解析界未经同行评审且未由 Lean 证明，严禁当作已证解析定理引用。",
+    "caveats": [
+      "Zenodo 未评审预印本（HIGH_RISK_PREPRINT_OR_AI 等级），逐点 GRH 反射 Chowla 与粗素数奇偶估计尚未经过独立同行逐行审稿，不可作为解析黑盒直接引用。",
+      "配套 Lean 审计快照（commit 9caea5024290237bf6c756c28f52f0d164461557）仅检验了有限和重排、精确 gcd 切片与条件总装，将 GRH 逆 L 函数、Kloosterman/谱估计与历史算子界保留为显式前提。",
+      "仓库默认分支最新快照（2734c47df76b60a65437f5d20e2a81f1102f0594）与论文引用冻结快照存在文件差异（如姊妹篇 MidscaleLocalizedParity.lean 仅在冻结提交 827caf6a 上存在），引用必须锁定 40 位 SHA。"
+    ],
+    "checklist": {
+      "quantifiers_uniformity": "CAVEAT",
+      "log_and_boundary_terms": "CAVEAT",
+      "sign_and_parity": "CAVEAT",
+      "effectiveness_clarity": "CAVEAT",
+      "circularity_hidden_assumptions": "PASS",
+      "scaling_edge_cases": "PASS",
+      "citation_and_errata": "CAVEAT",
+      "empirical_or_formal_check": "PASS"
+    }
+  },
+  "acquisition": {
+    "access": "open_access",
+    "text_provenance": "born_digital",
+    "preferred_source": "zenodo_pdf",
+    "sources": [
+      {
+        "kind": "zenodo_pdf",
+        "url": "https://zenodo.org/records/24635814/files/QuantitativeReflectedChowla_RoughPrimeParity.pdf?download=1",
+        "notes": "Zenodo 记录 24635814（Concept DOI 10.5281/zenodo.24635813，335 KB）。"
+      },
+      {
+        "kind": "github_repo",
+        "url": "https://github.com/longinuslkr-collab/farey-goldbach-grh",
+        "pinned_commit": "9caea5024290237bf6c756c28f52f0d164461557",
+        "notes": "论文引用 Lean 冻结快照 9caea502；默认分支截至 2026-11-25 为 2734c47d。"
+      }
+    ],
+    "copyright_note": "Zenodo 公开记录与公开 GitHub 仓库；遵循 CONTRIBUTING.md 不拷贝任何第三方 PDF 或 Lean 源码，仅保留独立范围审计摘要。"
+  },
+  "lifecycle": {
+    "latest_version": "zenodo:24635814",
+    "versions": [
+      {
+        "version": "zenodo:24635814",
+        "date": "2026-11-29",
+        "note": "Paper 1 on Zenodo (Concept DOI 10.5281/zenodo.24635813)"
+      }
+    ],
+    "superseded_by": [],
+    "last_checked_at": "2026-12-04",
+    "watch_for_updates": true,
+    "update_cadence": "weekly"
+  },
+  "crawl_state": {
+    "refs_expanded": false,
+    "cited_by_watermark": "2026-12-04"
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "id": "CubicCurveThreefoldEnergyKit",
+  "kind": "lean",
+  "stage": "polynomial",
+  "summary": "三次曲线二维三重能量（双条件 Σa=Σb ∧ ΣP(a)=ΣP(b) 的 3-vs-3 计数）：对任意整系数三次 P 与 ε>0 给出 ≤ C·M^ε·|A|³，是凸曲线三重能量定理（Cushman–Demeter–Wu, arXiv:2608.12316）在三次曲线情形的独立初等证明",
+  "path": "lean/GoldbachCircleToolkit/CubicCurveThreefoldEnergyKit.lean",
+  "symbols": [
+    "GoldbachCircleToolkit.CubicCurveThreefold.cubic_curve_threefold_energy_le"
+  ],
+  "references": [
+    "lean/Examples/CubicCurveThreefoldEnergyKitDemo.lean",
+    "docs/attribution.d/CubicCurveThreefoldEnergyKit.md"
+  ],
+  "import": "GoldbachCircleToolkit.CubicCurveThreefoldEnergyKit",
+  "imports": [
+    "Mathlib",
+    "GoldbachCircleToolkit.CubicLayerDivisorKit"
+  ]
+}

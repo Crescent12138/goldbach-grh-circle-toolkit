@@ -1,0 +1,17 @@
+{
+  "id": "PolynomialSquareCongruenceKit",
+  "kind": "lean",
+  "stage": "polynomial",
+  "summary": "整系数多项式在同一剩余类上导数与 q 互素时，两族在同一有限指标集上的多项式值之和模 q² 同余，当且仅当自变量之和模 q² 同余。",
+  "path": "lean/GoldbachCircleToolkit/PolynomialSquareCongruenceKit.lean",
+  "symbols": [
+    "GoldbachCircleToolkit.PolynomialSquareCongruence.sum_eval_modEq_iff",
+    "GoldbachCircleToolkit.PolynomialSquareCongruence.sq_dvd_sum_sub_sum_of_sum_eval_eq"
+  ],
+  "references": [
+    "docs/attribution.d/PolynomialSquareCongruenceKit.md",
+    "lean/Examples/PolynomialSquareCongruenceKitDemo.lean"
+  ],
+  "import": "GoldbachCircleToolkit.PolynomialSquareCongruenceKit",
+  "imports": ["Mathlib"]
+}

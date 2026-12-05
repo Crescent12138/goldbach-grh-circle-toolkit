@@ -1,0 +1,20 @@
+{
+  "id": "QuarticSquareMod12Kit",
+  "kind": "lean",
+  "stage": "residue",
+  "summary": "对一切整数 z 有 z⁴ ≡ z² (mod 12)；三元推论：若 Σ_{i<3} zᵢ⁴ = Σ_{i<3} zᵢ′⁴ 则 12 ∣ Σzᵢ² − Σzᵢ′²；由此在 M < 12⁸ 时「大差条件 M^(1/8) < h」与「h ≠ 0」等价，即该条件不排除任何非零解",
+  "path": "lean/GoldbachCircleToolkit/QuarticSquareMod12Kit.lean",
+  "symbols": [
+    "GoldbachCircleToolkit.QuarticSquareMod12.pow_four_eq_pow_two_mod_twelve",
+    "GoldbachCircleToolkit.QuarticSquareMod12.twelve_dvd_pow_four_sub_pow_two",
+    "GoldbachCircleToolkit.QuarticSquareMod12.sum_pow_four_modEq_sum_pow_two",
+    "GoldbachCircleToolkit.QuarticSquareMod12.sum_pow_two_sub_sum_pow_two_dvd_twelve",
+    "GoldbachCircleToolkit.QuarticSquareMod12.rpow_eighth_lt_iff_ne_zero"
+  ],
+  "references": [
+    "lean/Examples/QuarticSquareMod12KitDemo.lean",
+    "docs/attribution.d/QuarticSquareMod12Kit.md"
+  ],
+  "import": "GoldbachCircleToolkit.QuarticSquareMod12Kit",
+  "imports": ["Mathlib"]
+}

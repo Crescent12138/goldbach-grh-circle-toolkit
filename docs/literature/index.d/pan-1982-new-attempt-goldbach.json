@@ -1,0 +1,116 @@
+{
+  "schema_version": 1,
+  "id": "pan-1982-new-attempt-goldbach",
+  "track": "classic",
+  "resource_type": "journal_paper",
+  "title": "A new attempt on the Goldbach conjecture",
+  "title_alt": [
+    "哥德巴赫猜想的新尝试"
+  ],
+  "authors": [
+    "Chengdong Pan"
+  ],
+  "year": 1982,
+  "language": "zh",
+  "venue": "Chinese Annals of Mathematics 3 (1982), no. 4, 555-560",
+  "identifiers": {
+    "doi": null,
+    "arxiv_base": null,
+    "zbl": "0524.10041",
+    "mr": null,
+    "openalex": null,
+    "s2": null,
+    "eudml": null,
+    "numdam": null,
+    "zenodo_concept_doi": null,
+    "aixiv_id": null,
+    "hal_id": null,
+    "isbn": null,
+    "github_repo": null
+  },
+  "taxonomy": {
+    "domains": [
+      "goldbach-binary",
+      "parity-barrier",
+      "sieve-theory"
+    ],
+    "methods": [
+      "bilinear-type-ii",
+      "bombieri-vinogradov"
+    ],
+    "hypotheses": [
+      "unconditional"
+    ],
+    "constants_effective": null,
+    "related_barriers": [
+      "B05-pan-double-moebius-region-Q",
+      "B02-chebyshev-product-log",
+      "B13-kloosterman-fractions-and-level-gt-half"
+    ],
+    "related_toolkit_modules": [
+      "RamareParityIdentityKit",
+      "MoebiusLogDivisorsKit",
+      "PARITY_BARRIERS_AND_2026_ROUTES"
+    ]
+  },
+  "one_line_takeaway": "提出双 Möbius 无素数哥德巴赫恒等式 G(N) = sum_{db+d'b'=N} mu(d)mu(d') log d log d'，将二元哥猜精确归约为双大因子困难区域 Q (R_3: d, d' > sqrt(N)) 的相消估计（障碍 B05）。",
+  "key_results": [
+    "Exact prime-free double-Moebius Goldbach identity: G(N) = sum_{1 <= n < N} Lambda(n) Lambda(N - n) = sum_{d*b + d'*b' = N, d,b,d',b' >= 1} mu(d) mu(d') log(d) log(d').",
+    "Decomposition of G(N) at divisor threshold sqrt(N) into manageable region min(d, d') <= sqrt(N) (yielding the expected main term S_2(N)*N under equidistribution/GRH) plus the parity-blocked Region Q (R_3: d > sqrt(N) and d' > sqrt(N))."
+  ],
+  "digest_path": "docs/literature/digests/pan-1982-new-attempt-goldbach.md",
+  "audit": {
+    "status": "VERIFIED_WITH_CAVEATS",
+    "provenance_tier": "PEER_REVIEWED_CLASSIC",
+    "unrefereed": false,
+    "audited_at": "2026-12-04",
+    "auditor": "wave2-batch-a-audit (Antigravity + zbMATH Zbl 0524.10041 + Lean 4 RamareParityIdentityKit cross-check + Python N<=2000 exact identity & Region Q audit)",
+    "summary": "双 Möbius 恒等式与区域拆分代数上完全精确（Python 复算误差 0.00e+00，且已在本仓 RamareParityIdentityKit 形式化）；但论文并未解决二元哥猜，其核心遗留项 R_3（区域 Q: d, d' > sqrt(N)）直撞奇偶性屏障 B05，平凡界达 N(log N)^4/16。",
+    "caveats": [
+      "区域 Q（即 R_3(N)，满足 d, d' > sqrt(N)）彻底卡死于奇偶性障碍（B05-pan-double-moebius-region-Q）：本文仅将二元哥猜归约至证明 R_3(N) = o(N)，并未证明该估计。",
+      "巨量对数相消壁垒：Python 实测 N = 2000 时 G(N) = 3422.99，而区域 Q 的绝对值平凡和已达 271,979.3（趋近 N(log N)^4 / 16 = 417,225.3），带符号真值 Q(R_3) = -954.74，证明须在全部二进分块内一致节省超 (log N)^(-4)。",
+      "边界与主项解析条件：恒等式要求 b, b' >= 1（对应 1 <= n <= N-1），两个负号 (-1)(-1) = +1 抵消且 d = 1 因 log 1 = 0 自动消零；但对 min(d, d') <= sqrt(N) 提取主项在恰好触及 sqrt(N) 边界时需超越无条件 Bombieri-Vinogradov 的对数损失（或引入 GRH / 截断平滑）。"
+    ],
+    "checklist": {
+      "quantifiers_uniformity": "PASS",
+      "log_and_boundary_terms": "PASS",
+      "sign_and_parity": "CAVEAT",
+      "effectiveness_clarity": "CAVEAT",
+      "circularity_hidden_assumptions": "PASS",
+      "scaling_edge_cases": "PASS",
+      "citation_and_errata": "PASS",
+      "empirical_or_formal_check": "PASS"
+    }
+  },
+  "acquisition": {
+    "access": "closed_bibliographic_only",
+    "text_provenance": "metadata_and_secondary_verified",
+    "preferred_source": "publisher_doi",
+    "sources": [
+      {
+        "kind": "publisher_doi",
+        "url": "https://zbmath.org/0524.10041",
+        "notes": "zbMATH 权威书目索引（Zbl 0524.10041），Chinese Annals of Mathematics（数学年刊）3 (1982), no. 4, 555-560。"
+      }
+    ],
+    "copyright_note": "经典期刊版权论文，本仓坚持非营利公益学术定位，仅收录以 MIT/Apache-2.0 兼容方式独立撰写的数学摘要、核查记录与官方书目指针，不镜像或托管原始 PDF。"
+  },
+  "lifecycle": {
+    "latest_version": "1982-published",
+    "versions": [
+      {
+        "version": "1982-published",
+        "date": "1982",
+        "note": "Chinese Annals of Mathematics 3 (1982), no. 4, 555-560 正式发表版（中文正文，英文摘要）"
+      }
+    ],
+    "superseded_by": [],
+    "last_checked_at": "2026-12-04",
+    "watch_for_updates": false,
+    "update_cadence": "static"
+  },
+  "crawl_state": {
+    "refs_expanded": false,
+    "cited_by_watermark": "2026-12-04"
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "id": "FiniteCoveringPigeonholeKit",
+  "kind": "lean",
+  "stage": "explicit-bounds",
+  "summary": "有限覆盖的加权联合界、定量逃逸计数与容量鸽巢逃逸引理",
+  "path": "lean/GoldbachCircleToolkit/FiniteCoveringPigeonholeKit.lean",
+  "symbols": [
+    "GoldbachCircleToolkit.FiniteCoveringPigeonhole.sum_biUnion_le",
+    "GoldbachCircleToolkit.FiniteCoveringPigeonhole.sum_le_sum_biUnion_of_subset",
+    "GoldbachCircleToolkit.FiniteCoveringPigeonhole.card_sdiff_biUnion_ge",
+    "GoldbachCircleToolkit.FiniteCoveringPigeonhole.exists_notMem_of_sum_lt",
+    "GoldbachCircleToolkit.FiniteCoveringPigeonhole.exists_notMem_of_sum_card_lt",
+    "GoldbachCircleToolkit.FiniteCoveringPigeonhole.exists_notMem_of_card_mul_lt"
+  ],
+  "references": [
+    "docs/attribution.d/FiniteCoveringPigeonholeKit.md"
+  ],
+  "import": "GoldbachCircleToolkit.FiniteCoveringPigeonholeKit",
+  "imports": [
+    "Mathlib"
+  ]
+}

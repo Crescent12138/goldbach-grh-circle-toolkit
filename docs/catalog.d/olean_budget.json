@@ -1,0 +1,26 @@
+{
+  "id": "olean_budget",
+  "kind": "cli",
+  "stage": "verify",
+  "summary": "离线 .olean 512 MiB 体积预算与诊断 CLI：检查已编译 .olean 与 512 MiB 上限的余量（check）、按页最大位宽对比原始/3-bit转置/稀疏原始尾页/1-bit转置体积预算（budget），以及生成 Lean 4.36.0 大常数字节审计代码片段（snippet）",
+  "path": "scripts/olean_budget.py",
+  "argv": [
+    "python",
+    "scripts/olean_budget.py",
+    "budget",
+    "--lanes",
+    "8192",
+    "--residues",
+    "98",
+    "--page-bits",
+    "6291456",
+    "--widths",
+    "6"
+  ],
+  "requires": "Python 3.10+（仅标准库）",
+  "output": "文本报告输出到 stdout；check/budget 加 --json 输出 JSON 对象；snippet 输出 Lean 审计脚本",
+  "references": [
+    "docs/attribution.d/olean_budget.md",
+    "tests/test_olean_budget.py"
+  ]
+}

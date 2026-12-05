@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "source": "zbmath",
+  "track": "classic",
+  "endpoint": "https://api.zbmath.org/v1/document/_search",
+  "msc_targets": ["11P32", "11P55", "11N36", "11N05", "11N13", "11L07", "11L20", "11M06", "11M26", "11B30"],
+  "last_synced_utc": "2026-12-04T08:15:00Z",
+  "overlap_window_days": 7,
+  "update_cadence": "monthly",
+  "notes": "Primary authority for pre-arXiv classic papers, errata reviews, MSC slicing, and EuDML/DOI crosswalks."
+}
