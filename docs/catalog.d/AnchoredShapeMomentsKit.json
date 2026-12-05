@@ -1,0 +1,24 @@
+{
+  "id": "AnchoredShapeMomentsKit",
+  "kind": "lean",
+  "stage": "assemble",
+  "summary": "按最小坐标归一化元组并精确计数平移，或从带误差的矩下界抽取阈值。",
+  "path": "lean/GoldbachCircleToolkit/AnchoredShapeMomentsKit.lean",
+  "symbols": [
+    "GoldbachCircleToolkit.AnchoredShapeMomentsKit.SeparatedMomentFloor.floor_and_half_of_max_error"
+  ],
+  "references": [
+    "docs/attribution.d/AnchoredShapeMomentsKit.md",
+    "lean/Examples/AnchoredShapeMomentsKitDemo.lean"
+  ],
+  "imports": [
+    "Mathlib.Algebra.Order.BigOperators.Ring.Finset",
+    "Mathlib.Basic.Real.Basic",
+    "Mathlib.Tactic.Linarith",
+    "Mathlib.Tactic.NormNum",
+    "Mathlib.Tactic.Ring",
+    "Mathlib.Data.Finset.Max",
+    "Mathlib.Data.Fintype.BigOperators"
+  ],
+  "import": "GoldbachCircleToolkit.AnchoredShapeMomentsKit"
+}
