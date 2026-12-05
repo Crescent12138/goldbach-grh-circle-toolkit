@@ -47,6 +47,7 @@ Worked examples for all pure-Mathlib modules in `GoldbachCircleToolkit`:
 Pure Mathlib (zero GRH or external axioms).
 -/
 import GoldbachCircleToolkit.FareySobolevKit
+import GoldbachCircleToolkit.CompactBarycentricSpanner
 import GoldbachCircleToolkit.GreedyHittingSet
 import GoldbachCircleToolkit.AnalyticTricksKit
 import GoldbachCircleToolkit.VinogradovReciprocalKit
@@ -1136,3 +1137,12 @@ theorem buchstabLevelDemo :
       = (GoldbachCircleToolkit.surv 66 4).card := by
   have h := GoldbachCircleToolkit.surv_card_split (n := 66) (by decide : (4 : Nat) <= 27)
   omega
+
+/-- A finite real vector sample containing a basis has a basis from that sample
+in which each sampled vector has coordinates bounded by one. -/
+theorem finiteBarycentricSpannerDemo {d : ℕ} (S : Finset (Fin d → ℝ))
+    (full : ∃ A : Matrix (Fin d) (Fin d) ℝ, (∀ j, A.col j ∈ S) ∧ A.det ≠ 0) :
+    ∃ B : Matrix (Fin d) (Fin d) ℝ, (∀ j, B.col j ∈ S) ∧ B.det ≠ 0 ∧
+      ∀ x ∈ S, ∃ c : Fin d → ℝ, (∀ j, |c j| ≤ 1) ∧ B.mulVec c = x :=
+  GoldbachCircleToolkit.exists_barycentric_spanner_of_isCompact
+    (S : Set (Fin d → ℝ)) S.finite_toSet.isCompact full
