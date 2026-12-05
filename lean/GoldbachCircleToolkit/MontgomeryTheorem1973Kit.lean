@@ -258,16 +258,16 @@ theorem dirichlet_gaussian_montgomery_vaughan_dyadic {T : ℝ} (hT : 0 < T) {N :
     unfold MontgomeryPairCorrelation.dirichletPoly
     have hsub : Finset.Ioc N (2 * N) ⊆ Finset.Icc 1 (2 * N) := by
       intro n hn; rw [Finset.mem_Ioc] at hn; rw [Finset.mem_Icc]; omega
-    rw [← Finset.sum_subset hsub (fun n _ hn => by simp only [b, if_neg hn, zero_mul])]
-    exact Finset.sum_congr rfl fun n hn => by simp only [b, if_pos hn]
+    rw [← Finset.sum_subset hsub (fun n _ hn => by simp only [b, ite_eq_right hn, zero_mul])]
+    exact Finset.sum_congr rfl fun n hn => by simp only [b, ite_eq_left hn]
   simp_rw [← hpoly]
   rw [dirichlet_gaussian_exact_identity hT (2 * N) b]
   -- Simplify the diagonal sum of `b`:
   have hdiag : ∑ n ∈ Finset.Icc 1 (2 * N), ‖b n‖ ^ 2 = ∑ n ∈ Finset.Ioc N (2 * N), ‖a n‖ ^ 2 := by
     have hsub : Finset.Ioc N (2 * N) ⊆ Finset.Icc 1 (2 * N) := by
       intro n hn; rw [Finset.mem_Ioc] at hn; rw [Finset.mem_Icc]; omega
-    rw [← Finset.sum_subset hsub (fun n _ hn => by simp only [b, if_neg hn, norm_zero, zero_pow two_ne_zero])]
-    exact Finset.sum_congr rfl fun n hn => by simp only [b, if_pos hn]
+    rw [← Finset.sum_subset hsub (fun n _ hn => by simp only [b, ite_eq_right hn, norm_zero, zero_pow two_ne_zero])]
+    exact Finset.sum_congr rfl fun n hn => by simp only [b, ite_eq_left hn]
   -- Bound the off-diagonal sum via AM-GM `‖b m‖ * ‖b n‖ ≤ (‖b m‖^2 + ‖b n‖^2) / 2` and `|log(m/n)| ≥ |m - n| / (2N)`:
   let ndist : ℕ → ℕ → ℕ := fun m n => (m - n) + (n - m)
   set c : ℝ := T / (4 * (N : ℝ))
@@ -348,8 +348,8 @@ theorem dirichlet_gaussian_montgomery_vaughan_dyadic {T : ℝ} (hT : 0 < T) {N :
             linarith
           have h1 := mul_le_mul_of_nonneg_right hre_le (le_of_lt (Real.exp_pos (-((T * Real.log ((m : ℝ) / (n : ℝ)) / 2) ^ 2))))
           exact le_trans h1 (mul_le_mul_of_nonneg_left hexp_le (by positivity))
-        · simp only [b, if_neg hn_in, map_zero, mul_zero, Complex.zero_re, zero_mul]; positivity
-      · simp only [b, if_neg hm_in, zero_mul, Complex.zero_re]; positivity
+        · simp only [b, ite_eq_right hn_in, map_zero, mul_zero, Complex.zero_re, zero_mul]; positivity
+      · simp only [b, ite_eq_right hm_in, zero_mul, Complex.zero_re]; positivity
     -- Sum `hstep1` over `m, n` and split into two symmetric sums:
     have hsum1 :
         (∑ m ∈ Finset.Icc 1 (2 * N), ∑ n ∈ (Finset.Icc 1 (2 * N)).filter (· ≠ m),

@@ -161,7 +161,7 @@ theorem offdiag_sum_rearrange_by_shift (N : ℕ) (a : ℕ → ℝ) (K : ℕ → 
     omega
   · intro p hp
     simp only [Finset.mem_filter, Finset.mem_product, Finset.mem_Icc] at hp
-    ext <;> dsimp <;> omega
+    ext <;> (dsimp; omega)
   · intro q hq
     simp only [Finset.mem_sigma, Finset.mem_Icc] at hq
     refine Sigma.ext (by dsimp; omega) (heq_of_eq (by dsimp))
@@ -176,7 +176,7 @@ theorem offdiag_sum_rearrange_by_shift (N : ℕ) (a : ℕ → ℝ) (K : ℕ → 
       `(∫ t : ℝ, exp(-(t/T)^2) * ‖dirichletPoly N (vonMangoldtCoeff x) t‖^2) / (√π * T)`
         `= (∑_{n=1}^N Λ(n)^2 * n / x^2)`
         `+ (2 / x^2) * ∑_{h=1}^{N-1} ∑_{n=1}^{N-h} Λ(n) Λ(n+h) √(n(n+h)) exp(-(T log((n+h)/n) / 2)^2)`. -/
-theorem dirichlet_vonMangoldt_gaussian_l2_shift_decomp {T x : ℝ} (hT : 0 < T) (hx : 0 < x) (N : ℕ) :
+theorem dirichlet_vonMangoldt_gaussian_l2_shift_decomp {T x : ℝ} (hT : 0 < T) (_hx : 0 < x) (N : ℕ) :
     (∫ t : ℝ, Real.exp (-(t / T) ^ 2) *
         ‖MontgomeryPairCorrelation.dirichletPoly N
           (MontgomeryPairCorrelation.vonMangoldtCoeff x) t‖ ^ 2) /
