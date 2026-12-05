@@ -1,0 +1,28 @@
+{
+  "id": "AnalyticDiskDivisorLogDerivKit",
+  "kind": "lean",
+  "stage": "residue",
+  "summary": "圆盘内全纯函数有限零点因子分解、Blaschke–Jensen 零点个数界、对数导数部分分式展开及 Borel–Carathéodory 圆盘与导数余项控制（沉淀自上游 26–27 次重复手证簇，Issue #175 候选包 D，L1 全 Lean 通用复分析工具）",
+  "path": "lean/GoldbachCircleToolkit/AnalyticDiskDivisorLogDerivKit.lean",
+  "import": "GoldbachCircleToolkit.AnalyticDiskDivisorLogDerivKit",
+  "imports": [
+    "Mathlib"
+  ],
+  "symbols": [
+    "GoldbachCircleToolkit.AnalyticDiskDivisor.factor_linear_zero",
+    "GoldbachCircleToolkit.AnalyticDiskDivisor.factor_inner_divisor",
+    "GoldbachCircleToolkit.AnalyticDiskDivisor.jensen_diskDivisor_product_bound",
+    "GoldbachCircleToolkit.AnalyticDiskDivisor.jensen_diskDivisor_bound",
+    "GoldbachCircleToolkit.AnalyticDiskDivisor.jensen_zeros_card_bound",
+    "GoldbachCircleToolkit.AnalyticDiskDivisor.logDeriv_divisorPoly",
+    "GoldbachCircleToolkit.AnalyticDiskDivisor.logDeriv_mul_exists_analytic_remainder",
+    "GoldbachCircleToolkit.AnalyticDiskDivisor.logDeriv_partial_fraction_disk",
+    "GoldbachCircleToolkit.AnalyticDiskDivisor.borel_caratheodory_disk",
+    "GoldbachCircleToolkit.AnalyticDiskDivisor.borel_caratheodory_deriv_disk",
+    "GoldbachCircleToolkit.AnalyticDiskDivisor.logDeriv_exp_disk_bound"
+  ],
+  "references": [
+    "lean/Examples/AnalyticDiskDivisorLogDerivDemo.lean",
+    "docs/attribution.d/AnalyticDiskDivisorLogDerivKit.md"
+  ]
+}

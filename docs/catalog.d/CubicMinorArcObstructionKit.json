@@ -1,0 +1,28 @@
+{
+  "id": "CubicMinorArcObstructionKit",
+  "kind": "lean",
+  "stage": "harmonic",
+  "summary": "三次指数和 K_A(t)=Σ_{a∈A} e(t·a³) 在固定有理点 t=8/9 的逐点下界：‖K_A(8/9)‖ ≥ cos(2π/9)·|A|，对一切有限 A⊆ℕ 成立。唯一算术输入是 n³ mod 9 ∈ {0,1,8}，于 8/9 处逐项 Re e(8a³/9) ∈ {1, cos(2π/9)}；求和后用 Re z ≤ ‖z‖。给出「次弧上确界不能被 A-一致地控制」这一路线障碍的可证内核，并附 cos(2π/9)>0 与归一化比值形式 ‖K_A‖/|A| ≥ cos(2π/9)。",
+  "path": "lean/GoldbachCircleToolkit/CubicMinorArcObstructionKit.lean",
+  "symbols": [
+    "GoldbachCircleToolkit.CubicMinorArcObstruction.cubicWeylSum",
+    "GoldbachCircleToolkit.CubicMinorArcObstruction.cube_mod_nine",
+    "GoldbachCircleToolkit.CubicMinorArcObstruction.eight_cube_mod_nine",
+    "GoldbachCircleToolkit.CubicMinorArcObstruction.cos_eight_cube_eq",
+    "GoldbachCircleToolkit.CubicMinorArcObstruction.cos_two_pi_div_nine_le_cos",
+    "GoldbachCircleToolkit.CubicMinorArcObstruction.cos_two_pi_div_nine_pos",
+    "GoldbachCircleToolkit.CubicMinorArcObstruction.re_exp_ofReal_mul_I",
+    "GoldbachCircleToolkit.CubicMinorArcObstruction.re_exp_cube",
+    "GoldbachCircleToolkit.CubicMinorArcObstruction.cos_two_pi_div_nine_le_re_exp_cube",
+    "GoldbachCircleToolkit.CubicMinorArcObstruction.norm_cubicWeylSum_eight_ninths_ge",
+    "GoldbachCircleToolkit.CubicMinorArcObstruction.cos_two_pi_div_nine_le_ratio"
+  ],
+  "references": [
+    "lean/Examples/CubicMinorArcObstructionKitDemo.lean",
+    "docs/attribution.d/CubicMinorArcObstructionKit.md"
+  ],
+  "import": "GoldbachCircleToolkit.CubicMinorArcObstructionKit",
+  "imports": [
+    "Mathlib"
+  ]
+}

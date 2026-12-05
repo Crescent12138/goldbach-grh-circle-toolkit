@@ -1,0 +1,137 @@
+{
+  "schema_version": 1,
+  "id": "wang-2002-goldbach-conjecture",
+  "track": "classic",
+  "resource_type": "monograph",
+  "title": "The Goldbach Conjecture",
+  "title_alt": [
+    "The Goldbach Conjecture (2nd ed., Series in Pure Mathematics Vol. 4)",
+    "哥德巴赫猜想经典论文选集（王元编，第 2 版）"
+  ],
+  "authors": [
+    "Yuan Wang"
+  ],
+  "year": 2002,
+  "language": "en",
+  "venue": "Series in Pure Mathematics Vol. 4, World Scientific, Singapore (2nd ed., xi + 329 pp.)",
+  "identifiers": {
+    "doi": "10.1142/5096",
+    "arxiv_base": null,
+    "zbl": "1019.11027",
+    "mr": null,
+    "openalex": null,
+    "s2": null,
+    "eudml": null,
+    "numdam": null,
+    "zenodo_concept_doi": null,
+    "aixiv_id": null,
+    "hal_id": null,
+    "isbn": "978-981-238-159-0",
+    "github_repo": null
+  },
+  "taxonomy": {
+    "domains": [
+      "goldbach-binary",
+      "goldbach-ternary",
+      "circle-method",
+      "sieve-theory",
+      "zero-density-grh"
+    ],
+    "methods": [
+      "hardy-littlewood-circle",
+      "selberg-sieve",
+      "weighted-sieve",
+      "chen-switching",
+      "bombieri-vinogradov",
+      "large-sieve"
+    ],
+    "hypotheses": [
+      "unconditional",
+      "grh"
+    ],
+    "constants_effective": null,
+    "related_barriers": [
+      "B01-rough-pigeonhole",
+      "B09-grh-pointwise-single-log-gap"
+    ],
+    "related_toolkit_modules": [
+      "FareySobolevKit",
+      "VinogradovReciprocalKit",
+      "FiniteSelbergKernelKit",
+      "SelbergSieveWheelKit",
+      "BuchstabLevelKit",
+      "MASTER_TECHNIQUES_HANDBOOK"
+    ]
+  },
+  "one_line_takeaway": "哥德巴赫猜想 20 世纪里程碑原始论文权威选集与评注第 2 版（World Scientific，21 篇论文，329 页）：收齐从 Hardy-Littlewood (1923)、Brun、Vinogradov、Linnik、Selberg、Rényi、王元、潘承洞、Bombieri、陈景润 (1973/1978) 至 Deshouillers-Effinger-te Riele-Zinoviev (1997) GRH 三素数完全证明。",
+  "key_results": [
+    "Definitive 21-paper historical anthology edited and largely translated into English by Yuan Wang (with one paper translated by K.-R. Yu): 6 foundational papers on ternary Goldbach (including Hardy-Littlewood Partitio III, Vinogradov 1937, Linnik, Vaughan, and the newly added 1997 GRH ternary proof of Deshouillers-Effinger-te Riele-Zinoviev).",
+    "15 foundational papers on binary Goldbach via sieve methods (Brun, Buchstab, Kuhn, Selberg's newly added almost-primes paper, Rényi, Wang, Barban, C. D. Pan, C. B. Pan, A. I. Vinogradov, Bombieri, and Chen's 1973/1978 1+2 proofs), accompanied by Yuan Wang's authoritative historical introduction.",
+    "Distinguishes the 2nd edition (2002, DOI 10.1142/5096, ISBN 978-981-238-159-0, Zbl 1019.11027) from the 1984 1st edition (DOI 10.1142/0069, Zbl 0534.10001) by the addition of Selberg's almost-prime paper and Deshouillers-Effinger-te Riele-Zinoviev (1997)."
+  ],
+  "digest_path": "docs/literature/digests/wang-2002-goldbach-conjecture.md",
+  "audit": {
+    "status": "VERIFIED_WITH_CAVEATS",
+    "provenance_tier": "PEER_REVIEWED_CLASSIC",
+    "unrefereed": false,
+    "audited_at": "2026-12-04",
+    "auditor": "wave4-batch-b-audit (Antigravity + zbMATH Zbl 1019.11027 + Crossref DOI 10.1142/5096 / ISBN 978-981-238-159-0 + cross-check with existing repo literature shards)",
+    "summary": "哥猜历史原始文献最权威的英译汇编与导读，已通过 Crossref 与 zbMATH 精确核实第 2 版 DOI/ISBN 及 21 篇论文编目；注意事项在于本书是原始论文选集（部分论文有明确标注的节略）且不含基础工具推导，同时截止于 2002 年未含 Helfgott (2013) 无条件三素数突破，属版权出版物仅做书目导航。",
+    "caveats": [
+      "选集性质与部分节略：本书并非自洽教材（不从头推导大筛法或 L-函数基础，系统教材请配套 Pan & Pan 1992 或 Iwaniec-Kowalski 2004），且 zbMATH 评述注明少数收录论文为带显式标记的节选版；形式化具体引理时须回到对应单篇原始期刊/本库分片核对完整条件。",
+      "历史时间截点（2002）：第 2 版收录至 Deshouillers-Effinger-te Riele-Zinoviev (1997) 的 GRH 条件三素数完全证明，不含 2002 年后的重大突破（如 Tao 2014 五素数、Helfgott 2013 无条件三素数、Pintz 2018 例外集 X^0.72 与 2026 破奇偶前沿）。",
+      "版权红线：World Scientific 版权出版物（DOI 10.1142/5096, ISBN 978-981-238-159-0）；本仓坚持严格非营利公益学术定位，仅收录书目导航、里程碑对照与官方指针，绝不镜像扫描件或原文。"
+    ],
+    "checklist": {
+      "quantifiers_uniformity": "PASS",
+      "log_and_boundary_terms": "PASS",
+      "sign_and_parity": "PASS",
+      "effectiveness_clarity": "CAVEAT",
+      "circularity_hidden_assumptions": "PASS",
+      "scaling_edge_cases": "PASS",
+      "citation_and_errata": "CAVEAT",
+      "empirical_or_formal_check": "PASS"
+    }
+  },
+  "acquisition": {
+    "access": "closed_bibliographic_only",
+    "text_provenance": "metadata_and_secondary_verified",
+    "preferred_source": "publisher_doi",
+    "sources": [
+      {
+        "kind": "publisher_doi",
+        "url": "https://doi.org/10.1142/5096",
+        "notes": "World Scientific 第 2 版官方 DOI（ISBN 978-981-238-159-0 印刷版 / 978-981-277-660-0 电子版）。"
+      },
+      {
+        "kind": "publisher_doi",
+        "url": "https://zbmath.org/1019.11027",
+        "notes": "zbMATH 第 2 版权威书目与详评（Zbl 1019.11027）。"
+      }
+    ],
+    "copyright_note": "World Scientific 版权编辑文集（ISBN 978-981-238-159-0）；本仓坚持严格非营利公益学术定位，仅收录以 MIT/Apache-2.0 兼容方式独立撰写的书目导航、历史脉络对照与官方指针，绝不镜像扫描件或原文。"
+  },
+  "lifecycle": {
+    "latest_version": "2002-2nd-edition",
+    "versions": [
+      {
+        "version": "1984-1st-edition",
+        "date": "1984",
+        "note": "World Scientific, Series in Pure Mathematics Vol. 4, 1st ed. (DOI 10.1142/0069, Zbl 0534.10001)"
+      },
+      {
+        "version": "2002-2nd-edition",
+        "date": "2002",
+        "note": "World Scientific, Series in Pure Mathematics Vol. 4, 2nd ed., xi + 329 pp. (DOI 10.1142/5096, ISBN 978-981-238-159-0, Zbl 1019.11027)"
+      }
+    ],
+    "superseded_by": [],
+    "last_checked_at": "2026-12-04",
+    "watch_for_updates": false,
+    "update_cadence": "static"
+  },
+  "crawl_state": {
+    "refs_expanded": false,
+    "cited_by_watermark": "2026-12-04"
+  }
+}

@@ -1,0 +1,121 @@
+{
+  "schema_version": 1,
+  "id": "dusart-2010-explicit-primes",
+  "track": "classic",
+  "resource_type": "preprint",
+  "title": "Estimates of Some Functions Over Primes without R.H.",
+  "title_alt": [
+    "无 RH 条件下若干素数函数的显式估计"
+  ],
+  "authors": [
+    "Pierre Dusart"
+  ],
+  "year": 2010,
+  "language": "en",
+  "venue": "arXiv:1002.0442 (2010-02-02)",
+  "identifiers": {
+    "doi": null,
+    "arxiv_base": "1002.0442",
+    "zbl": null,
+    "mr": null,
+    "openalex": null,
+    "s2": null,
+    "eudml": null,
+    "numdam": null,
+    "zenodo_concept_doi": null,
+    "aixiv_id": null,
+    "hal_id": null,
+    "isbn": null,
+    "github_repo": null
+  },
+  "taxonomy": {
+    "domains": [
+      "prime-distribution-explicit",
+      "computational-verification"
+    ],
+    "methods": [
+      "explicit-formula-zeros",
+      "interval-arithmetic-cert"
+    ],
+    "hypotheses": [
+      "unconditional",
+      "finite-rh"
+    ],
+    "constants_effective": true,
+    "related_barriers": [],
+    "related_toolkit_modules": [
+      "ExplicitChebyshevMertensKit",
+      "ChebyshevKernelSieveKit",
+      "WindowCorrectionKit"
+    ]
+  },
+  "one_line_takeaway": "无条件显式素数分布常用手册：给出 theta(x)、psi(x)、pi(x) 与 p_k 的紧致闭式界（如 |theta(x)-x| <= 0.006788 x/log x 对 x >= 10,544,111 与 pi(x) <= (x/log x)(1+1.2762/log x)）；须注意刀尖左极限端点及后续 2018/2021/2023 更紧取代。",
+  "key_results": [
+    "Unconditional Chebyshev theta bound: |theta(x) - x| <= 0.006788 * x / log x for all x >= 10,544,111 (sharp right-limit threshold: fails at left limit 10,544,111^-), and theta(x) < (1 + 1 / (2 log x)) * x for x > 1.",
+    "Explicit prime-counting lower and upper bounds: pi(x) >= (x / log x) * (1 + 1 / log x) for x >= 599 (fails at 599^-), and pi(x) <= (x / log x) * (1 + 1.2762 / log x) for all x > 1 (peak coefficient 1.276103 at x = 1,627).",
+    "Explicit unconditional bounds for the k-th prime p_k and higher-order 1/(log x)^k Chebyshev/pi(x) expansions widely used in finite-range explicit number theory."
+  ],
+  "digest_path": "docs/literature/digests/dusart-2010-explicit-primes.md",
+  "audit": {
+    "status": "VERIFIED_WITH_CAVEATS",
+    "provenance_tier": "ARXIV_PREPRINT",
+    "unrefereed": true,
+    "audited_at": "2026-12-04",
+    "auditor": "wave3-batch-a-audit (Antigravity + arXiv:1002.0442 metadata check + Python jump-point verification on [2, 200000] and extended theta scan up to 11,000,000)",
+    "summary": "全部代表性 pi(x) 与 theta(x) 显式不等式在 [2, 200000] 及扩至 11,000,000 的左右极限全扫描中均获独立验证；但本稿系未正式发表的 2010 预印本，端点 599 与 10,544,111 为极紧刀尖阈值，且其大 x 常数已被 Dusart (2018) 及 BKLNW (2021) / FKS (2023) 大幅收紧。",
+    "caveats": [
+      "未评审预印本及后续版本更新：arXiv:1002.0442 本身为预印本；作者在 Dusart (2018) Ramanujan J. 45 中更新并正式发表了改进常数，而大 x 区间 theta(x)/psi(x) 界已被 broadbent-kadiri-lumley-ng-wilk-2021-theta 与 fiori-kadiri-swidinsky-2023-psi 大幅超越。",
+      "刀尖左极限端点陷阱：Python 实测显示 pi(x) >= (x/log x)(1+1/log x) 在 x = 599^- 处失效（108 < 108.308798），在 x = 1,423^- 处紧贴 1.000536；|theta(x)-x| <= 0.006788 x/log x 在 x = 10,544,111^- 处失效（0.00679773 > 0.006788）而于 x = 10,544,111 处恰通过（0.00677293），形式化切勿用不严密的端点近似。",
+      "上界常数紧贴峰值：pi(x) <= (x/log x)(1+1.2762/log x) 在 x = 1,627 处实测系数达 1.276103（距 1.2762 仅余 9.7e-5），区间算术或 Lean 有限校验必须精细覆盖 x = 1,627 附近跳点。"
+    ],
+    "checklist": {
+      "quantifiers_uniformity": "PASS",
+      "log_and_boundary_terms": "CAVEAT",
+      "sign_and_parity": "PASS",
+      "effectiveness_clarity": "PASS",
+      "circularity_hidden_assumptions": "PASS",
+      "scaling_edge_cases": "PASS",
+      "citation_and_errata": "CAVEAT",
+      "empirical_or_formal_check": "PASS"
+    }
+  },
+  "acquisition": {
+    "access": "open_access",
+    "text_provenance": "metadata_and_secondary_verified",
+    "preferred_source": "oa_pdf",
+    "sources": [
+      {
+        "kind": "latex_src",
+        "url": "https://arxiv.org/e-print/1002.0442",
+        "notes": "arXiv 原生源码包（arXiv:1002.0442，2010-02-02）。"
+      },
+      {
+        "kind": "oa_pdf",
+        "url": "https://arxiv.org/pdf/1002.0442.pdf",
+        "notes": "arXiv 官方开放 PDF。"
+      }
+    ],
+    "copyright_note": "arXiv 开放获取预印本；本仓坚持严格非营利公益学术定位，仅收录以 MIT/Apache-2.0 兼容方式独立撰写的数学摘要、纸笔核查单与官方指针，不镜像原 PDF。"
+  },
+  "lifecycle": {
+    "latest_version": "arXiv:1002.0442v1",
+    "versions": [
+      {
+        "version": "arXiv:1002.0442v1",
+        "date": "2010-02-02",
+        "note": "Initial arXiv preprint (subsequently refined in Dusart 2018 Ramanujan J. 45)"
+      }
+    ],
+    "superseded_by": [
+      "broadbent-kadiri-lumley-ng-wilk-2021-theta",
+      "fiori-kadiri-swidinsky-2023-psi"
+    ],
+    "last_checked_at": "2026-12-04",
+    "watch_for_updates": false,
+    "update_cadence": "static"
+  },
+  "crawl_state": {
+    "refs_expanded": false,
+    "cited_by_watermark": "2026-12-04"
+  }
+}

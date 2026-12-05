@@ -1,0 +1,133 @@
+{
+  "schema_version": 1,
+  "id": "friedlander-iwaniec-2010-opera-de-cribro",
+  "track": "classic",
+  "resource_type": "monograph",
+  "title": "Opera de Cribro",
+  "title_alt": [
+    "筛法巨著（AMS 学术讨论会丛书第 57 卷）"
+  ],
+  "authors": [
+    "John Friedlander",
+    "Henryk Iwaniec"
+  ],
+  "year": 2010,
+  "language": "en",
+  "venue": "AMS Colloquium Publications Vol. 57, Providence, RI (xx + 527 pp.)",
+  "identifiers": {
+    "doi": null,
+    "arxiv_base": null,
+    "zbl": "1226.11099",
+    "mr": null,
+    "openalex": null,
+    "s2": null,
+    "eudml": null,
+    "numdam": null,
+    "zenodo_concept_doi": null,
+    "aixiv_id": null,
+    "hal_id": null,
+    "isbn": "978-0-8218-4970-5",
+    "github_repo": null
+  },
+  "taxonomy": {
+    "domains": [
+      "sieve-theory",
+      "parity-barrier",
+      "goldbach-binary",
+      "exponential-sums-dispersion"
+    ],
+    "methods": [
+      "linear-sieve",
+      "selberg-sieve",
+      "weighted-sieve",
+      "chen-switching",
+      "bilinear-type-ii",
+      "bombieri-vinogradov"
+    ],
+    "hypotheses": [
+      "unconditional"
+    ],
+    "constants_effective": false,
+    "related_barriers": [
+      "B01-rough-pigeonhole",
+      "B02-chebyshev-product-log",
+      "B04-eh-parity-shrink",
+      "B05-pan-double-moebius-region-Q",
+      "B13-kloosterman-fractions-and-level-gt-half"
+    ],
+    "related_toolkit_modules": [
+      "DWellFactorizationKit",
+      "BuchstabLevelKit",
+      "FiniteSelbergKernelKit",
+      "SelbergSieveWheelKit",
+      "RamareParityIdentityKit",
+      "PARITY_BARRIERS_AND_2026_ROUTES"
+    ]
+  },
+  "one_line_takeaway": "现代筛法权威总纲（527 页）：系统构建 beta 筛 (Ch.11)、线性筛与良因子化余项 (Ch.12)、Selberg 奇偶性屏障 1 +/- lambda(n) (Ch.16)、双线性 Type-II 破奇偶渐近筛 (Ch.17-19) 及陈氏定理现代呈现 (Ch.25 §25.6)。",
+  "key_results": [
+    "Ch. 11-12: Complete theory of the beta-sieve and the Rosser-Iwaniec linear sieve, including bilinear and well-factorable remainder structures directly linked to DWellFactorizationKit and BuchstabLevelKit.",
+    "Ch. 16: Definitive formulation of the Parity Problem via Selberg's parity sequences 1 +/- lambda(n) (which share identical congruence densities modulo squarefree d while separating primes from semiprimes), anchoring barriers B01, B02, B04.",
+    "Ch. 17-19 & Ch. 25: Combinatorial identities and the asymptotic sieve for primes (breaking parity via independent bilinear Type-II sums) plus the streamlined modern presentation of almost-prime sieves and Chen's theorem p + P_2 (Ch. 25, §25.6)."
+  ],
+  "digest_path": "docs/literature/digests/friedlander-iwaniec-2010-opera-de-cribro.md",
+  "audit": {
+    "status": "VERIFIED_WITH_CAVEATS",
+    "provenance_tier": "PEER_REVIEWED_CLASSIC",
+    "unrefereed": false,
+    "audited_at": "2026-12-04",
+    "auditor": "wave3-batch-a-audit (Antigravity + zbMATH Zbl 1226.11099 / ISBN 978-0-8218-4970-5 + verified TOC chapter map + Python numerical check of Ch. 16 Selberg parity example on n <= 50,000)",
+    "summary": "现代筛法理论的权威专著，Ch. 16 的 Selberg 奇偶反例 1 +/- lambda(n) 已在 n <= 50,000 与全部 61 个无平方因子模 d <= 100 上完成 Python 独立实测核验；注意事项在于算术应用经 BV 具有非有效阈值、Ch. 18 破奇偶不可盲目平移至单点二元哥猜，且为 AMS 版权专著仅做章节导航。",
+    "caveats": [
+      "Ch. 18 双线性破奇偶的条件边界：渐近筛（Ch. 18）之所以能在 x^2 + y^4 等多项式序列上突破奇偶屏障，是因为问题自带高自由度双线性 Type-II 结构；二元哥猜固定目标 N 缺乏该自由度，直接迁移会撞上 B05（区域 Q）与 B07（双 Type-II 耦合）。",
+      "非有效应用阈值：虽然线性筛函数 F(s)、f(s) 与良因子化组合恒等式本身完全显式，但 Ch. 12/25 与 Bombieri-Vinogradov 对接所得的算术存在性阈值均为非有效。",
+      "版权边界：AMS Colloquium Publications Vol. 57 版权专著；本仓坚持严格非营利公益学术定位，仅维护章节-障碍-模块导航与官方书目指针，绝不镜像扫描 PDF。"
+    ],
+    "checklist": {
+      "quantifiers_uniformity": "PASS",
+      "log_and_boundary_terms": "PASS",
+      "sign_and_parity": "PASS",
+      "effectiveness_clarity": "CAVEAT",
+      "circularity_hidden_assumptions": "PASS",
+      "scaling_edge_cases": "PASS",
+      "citation_and_errata": "CAVEAT",
+      "empirical_or_formal_check": "PASS"
+    }
+  },
+  "acquisition": {
+    "access": "closed_bibliographic_only",
+    "text_provenance": "metadata_and_secondary_verified",
+    "preferred_source": "publisher_doi",
+    "sources": [
+      {
+        "kind": "publisher_doi",
+        "url": "https://bookstore.ams.org/coll-57",
+        "notes": "AMS Colloquium Publications Vol. 57 官方出版商落地页（ISBN 978-0-8218-4970-5）。"
+      },
+      {
+        "kind": "publisher_doi",
+        "url": "https://zbmath.org/1226.11099",
+        "notes": "zbMATH 权威书目索引（Zbl 1226.11099）。"
+      }
+    ],
+    "copyright_note": "AMS 版权专著（ISBN 978-0-8218-4970-5）；本仓坚持严格非营利公益学术定位，仅收录以 MIT/Apache-2.0 兼容方式独立撰写的章节导航摘要、核查记录与官方书目指针，绝不镜像扫描件或原文。"
+  },
+  "lifecycle": {
+    "latest_version": "2010-published",
+    "versions": [
+      {
+        "version": "2010-published",
+        "date": "2010",
+        "note": "AMS Colloquium Publications Vol. 57 (xx + 527 pp.)"
+      }
+    ],
+    "superseded_by": [],
+    "last_checked_at": "2026-12-04",
+    "watch_for_updates": false,
+    "update_cadence": "static"
+  },
+  "crawl_state": {
+    "refs_expanded": false,
+    "cited_by_watermark": "2026-12-04"
+  }
+}

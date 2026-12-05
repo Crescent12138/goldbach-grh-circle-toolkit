@@ -1,0 +1,32 @@
+{
+  "id": "DWellFactorizationKit",
+  "kind": "lean",
+  "stage": "sieve",
+  "summary": "Combinatorial greedy 2/3-bucket well-factorable list factorization and Pascadi anatomy criteria, plus arithmetic optimization checks for explicitly written piecewise-linear exponent formulas (Lean checks the optimization arithmetic only, not the analytic derivation from Kuznetsov/Watt/primes)",
+  "path": "lean/GoldbachCircleToolkit/DWellFactorizationKit.lean",
+  "symbols": [
+    "IsDWell",
+    "IsDWellLE",
+    "greedy_two_bucket_factorization",
+    "greedy_three_bucket_factorization",
+    "pascadi_anatomy_factorization",
+    "khEnvelope_max_eq",
+    "wattOldformLoss_eval_two_thirds",
+    "wattOldformLoss_lt_iff_gt",
+    "fixed_shift_level_iff"
+  ],
+  "references": [
+    "docs/attribution.d/DWellFactorizationKit.md"
+  ],
+  "import": "GoldbachCircleToolkit.DWellFactorizationKit",
+  "imports": [
+    "Mathlib.Data.Nat.GCD.BigOperators",
+    "Mathlib.Data.Nat.Prime.Basic",
+    "Mathlib.Basic.Real.Basic",
+    "Mathlib.Tactic.Linarith",
+    "Mathlib.Tactic.Positivity",
+    "Mathlib.Tactic.Ring",
+    "Mathlib.Tactic.NormNum",
+    "Mathlib.Tactic.GCongr"
+  ]
+}

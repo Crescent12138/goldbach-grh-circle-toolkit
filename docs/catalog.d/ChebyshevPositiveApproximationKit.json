@@ -1,0 +1,30 @@
+{
+  "id": "ChebyshevPositiveApproximationKit",
+  "kind": "lean",
+  "stage": "explicit-bounds",
+  "summary": "Direct positive-part Chebyshev operator certification via CFC, non-commutative stability, even-moment Gram consumption, and finite moment error propagation.",
+  "path": "lean/GoldbachCircleToolkit/ChebyshevPositiveApproximationKit.lean",
+  "symbols": [
+    "ChebyshevPositiveApproximation.qPosOp",
+    "ChebyshevPositiveApproximation.norm_positiveOp_sub_qPosOp_le",
+    "ChebyshevPositiveApproximation.chebMoment",
+    "ChebyshevPositiveApproximation.chebPosApproxOp",
+    "ChebyshevPositiveApproximation.norm_positiveOp_sub_chebPosApproxOp_le",
+    "ChebyshevPositiveApproximation.loewner_positiveOp_chebPosApproxOp",
+    "ChebyshevPositiveApproximation.chebPosApproxOpGram",
+    "ChebyshevPositiveApproximation.loewner_positiveOp_chebPosApproxOpGram",
+    "ChebyshevPositiveApproximation.approxChebPosApproxOp",
+    "ChebyshevPositiveApproximation.norm_positiveOp_sub_approxChebPosApproxOp_le",
+    "ChebyshevPositiveApproximation.loewner_positiveOp_approxChebPosApproxOp"
+  ],
+  "import": "GoldbachCircleToolkit.ChebyshevPositiveApproximationKit",
+  "imports": [
+    "GoldbachCircleToolkit.ChebyshevOperatorKit",
+    "GoldbachCircleToolkit.ChebyshevPositiveScalarKit",
+    "GoldbachCircleToolkit.FejerSpectralEnvelopeKit",
+    "GoldbachCircleToolkit.FejerSpectralTransferKit"
+  ],
+  "references": [
+    "docs/attribution.d/ChebyshevPositiveApproximationKit.md"
+  ]
+}

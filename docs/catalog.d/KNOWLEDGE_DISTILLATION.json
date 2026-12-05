@@ -1,0 +1,12 @@
+{
+  "id": "KNOWLEDGE_DISTILLATION",
+  "kind": "document",
+  "stage": "discover",
+  "summary": "知识二次蒸馏、信噪比分级规则、L0-L3 分层选型与上游重复引理防剧透挖掘说明",
+  "path": "docs/tooling/KNOWLEDGE_DISTILLATION.md",
+  "references": [
+    "scripts/distill_knowledge.py",
+    "docs/TOOLKIT_TAXONOMY_AND_DISTILLATION.md",
+    "docs/attribution.d/KNOWLEDGE_DISTILLATION.md"
+  ]
+}

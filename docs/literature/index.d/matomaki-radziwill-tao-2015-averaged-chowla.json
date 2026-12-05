@@ -1,0 +1,151 @@
+{
+  "schema_version": 1,
+  "id": "matomaki-radziwill-tao-2015-averaged-chowla",
+  "track": "classic",
+  "resource_type": "journal_paper",
+  "title": "An averaged form of Chowla's conjecture",
+  "title_alt": [
+    "Chowla 猜想的平均形式（MRT 2015）"
+  ],
+  "authors": [
+    "Kaisa Matomäki",
+    "Maksym Radziwiłł",
+    "Terence Tao"
+  ],
+  "year": 2015,
+  "language": "en",
+  "venue": "Algebra & Number Theory 9 (2015), no. 9, 2167-2196 (arXiv:1503.05121v3)",
+  "identifiers": {
+    "doi": "10.2140/ant.2015.9.2167",
+    "arxiv_base": "1503.05121",
+    "zbl": "1377.11109",
+    "mr": null,
+    "openalex": null,
+    "s2": null,
+    "eudml": null,
+    "numdam": null,
+    "zenodo_concept_doi": null,
+    "aixiv_id": null,
+    "hal_id": null,
+    "isbn": null,
+    "github_repo": null
+  },
+  "taxonomy": {
+    "domains": [
+      "parity-barrier",
+      "exponential-sums-dispersion",
+      "additive-combinatorics-moments"
+    ],
+    "methods": [
+      "hardy-littlewood-circle",
+      "bilinear-type-ii",
+      "mellin-plancherel"
+    ],
+    "hypotheses": [
+      "unconditional"
+    ],
+    "constants_effective": false,
+    "related_barriers": [
+      "B06-marked-unmarked-cancellation",
+      "B12-green-tao-and-moments",
+      "P04-fixed-N-moebius-and-reflected-chowla"
+    ],
+    "related_toolkit_modules": [
+      "RamareParityIdentityKit",
+      "ContinuousParsevalTrigKit",
+      "CenteredBilinearReflectionKit"
+    ]
+  },
+  "one_line_takeaway": "结合 Matomäki-Radziwiłł 短区间定理与 Kátai-BSZ 论证，无条件证明任意阶 k 的平均 Chowla 猜想（位移 h_i <= H(X) -> infty）与一致相位短指数和 L^1 消去，同时构造朴素 Elliott 猜想反例；需严区分位移平均 vs 固定位移（P04/B06）。",
+  "key_results": [
+    "Theorem 1.1 (Averaged k-point Chowla conjecture): for any k >= 1 and 10 <= H <= X, sum_{1<=h_2,...,h_k<=H} |sum_{1<=n<=X} lambda(n) lambda(n+h_2)...lambda(n+h_k)| << k ((log log H)/(log H) + (log X)^(-1/3000)) H^(k-1) X, yielding o(H^(k-1) X) whenever H(X) -> infty.",
+    "Theorem 1.2 (Power-saving exceptional shift set for k=2): for fixed delta in (0, 1], there exists H = H(delta) such that |sum_{n<=X} lambda(n) lambda(n+h)| <= delta X for all but at most H^(1 - delta/5000) integers |h| <= H.",
+    "Theorem 1.3 (Uniformly modulated short exponential sum on average): sup_{alpha in R} int_0^X |sum_{x<=n<=x+H} lambda(n) e(alpha n)| dx << ((log log H)/(log H) + (log X)^(-1/700)) H X (crucial input to Tao 2016 log-averaged Chowla and Helfgott-Radziwiłł 2021).",
+    "Appendix A & B: extends Matomäki-Radziwiłł to complex 1-bounded multiplicative functions (yielding an averaged corrected Elliott conjecture) and constructs an explicit counterexample to the uncorrected Elliott conjecture."
+  ],
+  "digest_path": "docs/literature/digests/matomaki-radziwill-tao-2015-averaged-chowla.md",
+  "audit": {
+    "status": "VERIFIED_WITH_CAVEATS",
+    "provenance_tier": "PEER_REVIEWED_CLASSIC",
+    "unrefereed": false,
+    "audited_at": "2026-12-04",
+    "auditor": "wave4-batch-a-audit (Antigravity + DOI 10.2140/ant.2015.9.2167 / Zbl 1377.11109 / arXiv:1503.05121v3 LaTeX source + verify_batch_4a.py)",
+    "summary": "Algebra & Number Theory 9 (2015) 经典里程碑，Python 精确复算验证了核心桥梁 Lemma 1.4 Fourier 恒等式（N=40, H=6，两边均为 61750.000000，误差 7.28e-12）及 X=50,000 平均二点相关数值；核心警示在于必须对位移 H(X) -> infty 取平均，且存在 2022 年 v3 对 Proposition A.3 的证明勘误。",
+    "caveats": [
+      "位移平均 vs 固定位移的本质鸿沟（P04/B06）：Theorem 1.1 强依赖 H(X) -> infty 的位移平均；将 H 固定为 O(1) 等价于完整未解的固定位移 Chowla 猜想，更不能直接推出固定大偶数反射位移 h = N 的二点 Chowla 或强哥德巴赫猜想。",
+      "对数节省天花板与素数局域化不可达：作者明确指出该方法原则上无法突破 ~1/log H 的节省上限（卡在无小于 H 素因子的粗糙整数上），远达不到将 lambda 局域化到素数所需的 > 1/log X 节省。",
+      "arXiv v3 (2022-03-01) 勘误与 sup_alpha 位置警示：v3 修正了附录 Proposition A.3 的证明，引用复值乘性扩展定理须核对 v3；另须注意 Theorem 1.3 中 sup_alpha 位于积分号外（将 sup_alpha 移入积分号内才是 MRT 2020 Invent. Math. 对 H >= X^theta 的后续大突破）。"
+    ],
+    "checklist": {
+      "quantifiers_uniformity": "CAVEAT",
+      "log_and_boundary_terms": "PASS",
+      "sign_and_parity": "PASS",
+      "effectiveness_clarity": "CAVEAT",
+      "circularity_hidden_assumptions": "PASS",
+      "scaling_edge_cases": "PASS",
+      "citation_and_errata": "CAVEAT",
+      "empirical_or_formal_check": "PASS"
+    }
+  },
+  "acquisition": {
+    "access": "open_access",
+    "text_provenance": "latex_src",
+    "preferred_source": "latex_src",
+    "sources": [
+      {
+        "kind": "latex_src",
+        "url": "https://arxiv.org/e-print/1503.05121",
+        "notes": "arXiv 原生 LaTeX 源码（v3, 2022-03-01，含 Proposition A.3 修正）。"
+      },
+      {
+        "kind": "oa_pdf",
+        "url": "https://arxiv.org/pdf/1503.05121.pdf",
+        "notes": "arXiv 官方开放 PDF。"
+      },
+      {
+        "kind": "publisher_doi",
+        "url": "https://doi.org/10.2140/ant.2015.9.2167",
+        "notes": "Algebra & Number Theory 9 (2015), no. 9, 2167-2196 官方 DOI。"
+      },
+      {
+        "kind": "publisher_doi",
+        "url": "https://zbmath.org/1377.11109",
+        "notes": "zbMATH 书目索引（Zbl 1377.11109）。"
+      }
+    ],
+    "copyright_note": "arXiv 开放获取论文（正式发表于 Algebra & Number Theory 9 (2015), 2167-2196）；本仓坚持严格非营利公益学术定位，仅收录原创中文摘要、核查记录与官方指针，不镜像原 PDF 或源码。"
+  },
+  "lifecycle": {
+    "latest_version": "ANT.2015-arXiv:1503.05121v3",
+    "versions": [
+      {
+        "version": "arXiv:1503.05121v1",
+        "date": "2015-03-17",
+        "note": "Initial arXiv preprint"
+      },
+      {
+        "version": "ANT.2015",
+        "date": "2015",
+        "note": "Published in Algebra & Number Theory 9 (2015), no. 9, 2167-2196"
+      },
+      {
+        "version": "arXiv:1503.05121v2",
+        "date": "2017-10-15",
+        "note": "Post-publication update"
+      },
+      {
+        "version": "arXiv:1503.05121v3",
+        "date": "2022-03-01",
+        "note": "Corrected proof of Proposition A.3"
+      }
+    ],
+    "superseded_by": [],
+    "last_checked_at": "2026-12-04",
+    "watch_for_updates": false,
+    "update_cadence": "static"
+  },
+  "crawl_state": {
+    "refs_expanded": false,
+    "cited_by_watermark": "2026-12-04"
+  }
+}

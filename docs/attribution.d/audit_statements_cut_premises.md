@@ -1,0 +1,6 @@
+# Attribution Shard: `audit_statements_cut_premises`
+
+- **组件路径**：[`scripts/audit_statements.py`](../../scripts/audit_statements.py) 中 `repo` 模式读取 cut 前提的部分（`read_cut`、`cut_premises`、`cut_children`、`premise_tag`、`_child_numbers`、`_after_colon`，以及报告中的 `cuts_not_fully_read`）、[`docs/JUNK_VALUES.md`](../JUNK_VALUES.md) 中 "How `repo` reads a cut" 一条、[`tests/test_audit_statements.py`](../../tests/test_audit_statements.py) 的 `CutPremiseTests`
+- **性质与许可**：`@JasperHuwww` 独立原创的标准库 Python 实现，Apache-2.0 许可；修改本仓已合入的 `audit_statements.py`（#110），替换旧 `cut_children` 的正则 `\(h([₀-₉]+)\s*:`（它从 cut 定理一直扫到文件末尾）。
+- **思路来源**：前提与 `-- child k en:` 描述的配对按 goldbach-proofs 研究台验证器的行为对齐：[`deploy/jenkins/verdict_manifest.py`](https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/b86361a08c9817f42510af069051cf85562e195b/deploy/jenkins/verdict_manifest.py)（钉住提交 `b86361a08c9817f42510af069051cf85562e195b`，Apache-2.0）把第 k 个前提与以 `-- child k zh:` / `-- child k en:` 开头的行注释配对。本仓只对齐这一行为，没有复制其代码。#236 的两位评审 qwaszx28int-netizen 与 1942853632 指出了数据参数、混合签名、整条 cut 静默不扫和默认值这几处问题。
+- **模型与工具声明**：生成模型 Claude Opus 5.5 (claude-opus-5-5)；Harness：Claude Code。代码、测试与文档在 `@JasperHuwww` 指导下生成。人工复核：在 goldbach-proofs b86361a08 的 2425 个 cut 上比对新旧提取结果，阅读了每个改变的 cut、新读入前提的语句边界抽样，以及报告中的 13 条“未完全读取”说明。

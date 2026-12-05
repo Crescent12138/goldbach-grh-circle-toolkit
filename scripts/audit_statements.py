@@ -18,6 +18,10 @@ g(t) = t^(-1/2) on (0, δ), at every scale).
 Rules V1 and V2 catch a related failure: a quantified variable with no admissible
 value, e.g. `∃ x1, ∀ x2, x1 ≤ x2 → x2 ≤ 1000 → …` (take x1 = 1001) or
 `10^15 ≤ x → x ≤ 10^10 → …`. Such a statement holds vacuously.
+Rule V3 catches a function class with one member: `ContDiff ℝ ⊤ f` means analytic
+in current Mathlib (smooth is `ContDiff ℝ ∞ f`), and an analytic function with
+compact support on ℝ is 0, so `∀ f : ℝ → ℝ, ContDiff ℝ ⊤ f → HasCompactSupport f → …`
+is a statement about f = 0 only.
 
 Usage:
   audit_statements.py text 'STATEMENT'          scan one statement
@@ -71,6 +75,11 @@ RULES = {
           "the witness x1 = C + 1 empties the range, so the statement holds vacuously.",
     "V2": "Contradictory constant bounds on a quantified variable (`10^15 ≤ x → x ≤ 10^10 → …`): "
           "the range is empty, so the statement holds vacuously.",
+    "V3": "Analytic function with compact support: in current Mathlib `ContDiff 𝕜 ⊤ f` (or `ω`) means "
+          "analytic, and on ℝ or ℂ no nonzero analytic or entire function has compact support. A statement "
+          "that assumes both is only about f = 0; one that asserts both of a nonzero f is false. HIGH when f "
+          "is declared on ℝ or ℂ, MEDIUM for another domain (on a one-point type both can hold). "
+          "Smooth is `ContDiff 𝕜 ∞ f`.",
     "P1": "A proof closes its statement by refuting one of the statement's own premises "
           "(vacuous closure): check whether the contradiction is mathematical or a junk value.",
 }
@@ -397,6 +406,8 @@ def scan_statement(stmt):
         add("J12", LOW, m.start())
     for m in re.finditer(r"\bClassical\.(?:choose|epsilon)\b", flat):
         add("J13", LOW, m.start())
+    for pos, _name, sev in scan_analytic_support(flat):
+        add("V3", sev, pos, 120)
     findings += scan_ranges(flat)
     return findings
 
@@ -412,9 +423,10 @@ def _depth_map(text):
 
 
 # ---------------------------------------------------------------------------
-# Vacuous ranges (V1, V2). These are not junk values, but they do the same harm:
-# a quantified variable has no admissible value, so the statement holds (or a
-# premise is met) for no mathematical reason.
+# Vacuous ranges (V1, V2) and one-member function classes (V3). These are not
+# junk values, but they do the same harm: a quantified variable has no admissible
+# value (or only a trivial one), so the statement holds (or a premise is met) for
+# no mathematical reason.
 
 OPEN, CLOSE = "([{⟨⦃", ")]}⟩⦄"
 _IDENT = re.compile(r"(?<![\w'.₀-₉])([A-Za-z_][\w'₀-₉]*)(?![\w'₀-₉.])")
@@ -753,7 +765,219 @@ def scan_ranges(flat):
     return findings
 
 
-THEOREM_RE = re.compile(r"(?m)^(?:private\s+)?(?:theorem|lemma)\s+([^\s:(]+)")
+# V3. In current Mathlib `ContDiff 𝕜 n f` takes `n : WithTop ℕ∞`. Its top element
+# (`⊤`, scoped notation `ω`) means analytic; smooth is `∞`, i.e. `((⊤ : ℕ∞) : WithTop ℕ∞)`.
+# An analytic function on a connected space that vanishes outside a compact set
+# vanishes everywhere (identity theorem), and so does a complex-differentiable
+# function on a complex space (Liouville). Over ℂ every order from 1 up gives
+# complex differentiability, so `ContDiff ℂ ∞ f` counts as well.
+_V3_NAME = r"(?P<name>[^\W\d][\w'₀-₉]*)(?![\w'₀-₉.])"
+_V3_ARG = r"(?:\([^()]*(?:\([^()]*\)[^()]*)*\)|[^\s()]+)"
+_V3_ANALYTIC_ORDER = re.compile(r"⊤|ω|\(\s*⊤\s*:\s*(?:WithTop\s+ℕ∞|ℕ∞ω)\s*\)")
+_V3_COMPLEX_ORDER = re.compile(
+    r"∞|[1-9]\d*|\(\s*(?:⊤|[1-9]\d*)\s*:\s*(?:ℕ∞|ℕ)\s*\)|↑\s*\(\s*⊤\s*:\s*ℕ∞\s*\)"
+    r"|\(\s*\(\s*⊤\s*:\s*ℕ∞\s*\)\s*:\s*(?:WithTop\s+ℕ∞|ℕ∞ω)\s*\)")
+_V3_CONTDIFF = re.compile(rf"\bContDiff\s+(?P<field>{_V3_ARG})\s+(?P<order>↑?\s*{_V3_ARG})\s+{_V3_NAME}")
+_V3_ANALYTIC = (
+    re.compile(rf"\bDifferentiable\s+ℂ\s+{_V3_NAME}"),
+    re.compile(rf"\bAnalyticOn(?:Nhd)?\s+{_V3_ARG}\s+{_V3_NAME}\s+(?:Set\.)?univ\b"),
+)
+_V3_BOUNDED = r"\(?\s*(?:(?:Set\.)?(?:Icc|Ioo|Ico|Ioc|uIcc|uIoc)|(?:Metric\.)?(?:closedBall|ball))\b"
+_V3_POINT = r"(?P<x>[^\W\d][\w'₀-₉]*)"
+_V3_SUPPORT = (
+    re.compile(rf"\bHasCompactSupport\s+{_V3_NAME}"),
+    re.compile(rf"\bIsCompact\s*\(\s*(?:Function\.)?t?support\s+{_V3_NAME}\s*\)"),
+    re.compile(rf"(?<![\w.])(?:Function\.)?t?support\s+{_V3_NAME}\s*⊆\s*{_V3_BOUNDED}"),
+    # ∀ x ∉ Set.Icc a b, f x = 0
+    re.compile(rf"∀\s*{_V3_POINT}\s*∉\s*{_V3_BOUNDED}[^,]{{0,200}},\s*{_V3_NAME}\s+(?P=x)\s*=\s*0(?![\d.])"),
+    # ∀ x, x ∉ Set.Icc a b → f x = 0  (also with `(x : ℝ)`)
+    re.compile(rf"∀\s*\(?\s*{_V3_POINT}\s*(?::[^,()]*)?\)?\s*,\s*(?P=x)\s*∉\s*{_V3_BOUNDED}[^→,]{{0,200}}→"
+               rf"\s*{_V3_NAME}\s+(?P=x)\s*=\s*0(?![\d.])"),
+)
+
+
+# V3 counts a pair only when both conditions hold together. Each bracket group is
+# split at its top-level separators: `→`, `↔`, `,`, `;`, `:` and `=>`/`↦`. A quantifier's
+# binder list (`∀ f : ℝ → ℝ,`) and a `let … ;` prefix are one piece each. A comma that
+# closes a `∀` list acts like `→`, one that closes an `∃` list like `∧`.
+_V3_QUANT = re.compile(r"(?:∀|∃!?|∑|∏|⋃|⋂|⨆|⨅|λ|fun\b)")
+_V3_LET = re.compile(r"(?:letI?|haveI?)\b")
+_V3_DOMAINS = ("ℝ", "ℂ")
+_V3_MAX_SITES = 16
+
+
+def _v3_brackets(flat):
+    """owner[i]: index of the innermost open bracket around i (-1 at top level); close: open -> close."""
+    owner, close, stack = [-1] * len(flat), {}, []
+    for i, c in enumerate(flat):
+        owner[i] = stack[-1] if stack else -1
+        if c in OPEN:
+            stack.append(i)
+        elif c in CLOSE and stack:
+            close[stack.pop()] = i
+    return owner, close
+
+
+def _v3_segments(flat, lo, hi, close):
+    """Top-level pieces of flat[lo:hi] as (start, end, separator before it, top-level text)."""
+    def mode_at(k):
+        while k < hi and flat[k].isspace():
+            k += 1
+        q = _V3_QUANT.match(flat, k)
+        if q:
+            return "binder", "∀" if q.group(0) == "∀" else "∃" if q.group(0).startswith("∃") else "q"
+        return ("let", None) if _V3_LET.match(flat, k) else (None, None)
+
+    segs, top, start, before = [], [], lo, None
+    mode, quant = mode_at(lo)
+    i = lo
+    while i < hi:
+        c = flat[i]
+        if c in OPEN and i in close:
+            top.append(" " * (min(close[i], hi - 1) + 1 - i))
+            i = close[i] + 1
+            continue
+        arrow = flat.startswith("=>", i) or c == "↦"
+        sep = None
+        if mode == "binder":
+            sep = quant + "," if c == "," else "fun" if arrow else None
+        elif mode == "let":
+            sep = ";" if c == ";" else None
+        elif c in "→↔;,":
+            sep = c
+        elif arrow:
+            sep = "fun"
+        elif c == ":" and flat[i + 1:i + 2] not in ("=", ":") and flat[i - 1:i] != ":":
+            sep = ":"
+        if sep is None:
+            top.append(c)
+            i += 1
+            continue
+        segs.append((start, i, before, "".join(top)))
+        width = 2 if flat.startswith("=>", i) else 1
+        top, start, before = [], i + width, sep
+        i += width
+        mode, quant = mode_at(start)
+    segs.append((start, hi, before, "".join(top)))
+    return segs
+
+
+def _v3_jointly(flat, a, b, owner, close, cache):
+    """True if the conditions at positions a < b are assumed (or asserted) together: neither
+    is negated or in a disjunct, and the later one is not the conclusion of an implication
+    whose premise holds the earlier one."""
+    def chain(p):
+        out, g = [], owner[p]
+        while g != -1:
+            out.append(g)
+            g = owner[g]
+        return out + [-1]
+
+    def segments(g):
+        if g not in cache:
+            lo, hi = (0, len(flat)) if g == -1 else (g + 1, close.get(g, len(flat)))
+            cache[g] = _v3_segments(flat, lo, hi, close)
+        return cache[g]
+
+    def locate(g, q):
+        segs = segments(g)
+        k = next((k for k, seg in enumerate(segs) if seg[0] <= q <= seg[1]), len(segs) - 1)
+        return segs, k
+
+    def blocked(g, q, claim_ok):
+        segs, k = locate(g, q)
+        lo, _, before, top = segs[k]
+        nxt = segs[k + 1] if k + 1 < len(segs) else None
+        pre = top[:q - lo]
+        neg = pre.rfind("¬")
+        if "∨" in top or before == "↔" or (nxt and nxt[2] == "↔"):
+            return True
+        if neg >= 0 and "∧" not in pre[neg:]:
+            return True
+        if nxt and nxt[2] == "→" and flat[nxt[0]:nxt[1]].strip() == "False":
+            return True
+        # the conclusion of an implication inside this group
+        last = k == len(segs) - 1 and k > 0
+        return not claim_ok and last and (before == "→" or (g == -1 and before == ":"))
+
+    ca, cb = chain(a), chain(b)
+    common = next(g for g in ca if g in cb)
+    for path, p in ((ca, a), (cb, b)):
+        q = p
+        for g in path[:path.index(common)]:
+            if blocked(g, q, False):
+                return False
+            q = g
+    qa = a if ca[0] == common else ca[ca.index(common) - 1]
+    qb = b if cb[0] == common else cb[cb.index(common) - 1]
+    if blocked(common, qa, True) or blocked(common, qb, True):
+        return False
+    segs, ka = locate(common, qa)
+    _, kb = locate(common, qb)
+    if ka != kb and max(ka, kb) == len(segs) - 1:
+        impl = {"→", "∀,"} | ({":"} if common == -1 else set())
+        if any(segs[k][2] in impl for k in range(min(ka, kb) + 1, max(ka, kb) + 1)):
+            return False
+    # Groups around the common one: both conditions sit in the same piece there, so a
+    # conclusion (`P → (A ∧ B)`, `: (∀ w, A → B → …)`) still holds them together.
+    q = common
+    for g in chain(common) if common != -1 else []:
+        if blocked(g, q, True):
+            return False
+        q = g
+    return True
+
+
+def _v3_domain(flat, name, pos):
+    """The domain in the nearest binder `name : D → …` before pos, or None."""
+    pat = re.compile(r"(?:[∀∃({⦃]|\bfun\b|λ)\s*\(?\s*(?:[^\s:(),]+\s+)*%s(?:\s+[^\s:(),]+)*\s*:"
+                     r"\s*(?P<dom>[^,()→:]+?)\s*→" % re.escape(name))
+    found = None
+    for m in pat.finditer(flat, 0, pos):
+        found = m
+    return found.group("dom").strip() if found else None
+
+
+def scan_analytic_support(flat):
+    """V3: the same function is analytic (or complex differentiable on the whole space) and
+    compactly supported, with both conditions holding together. Returns (position, name,
+    severity): HIGH when the function is declared on ℝ or ℂ, where only 0 qualifies, and
+    MEDIUM when its domain is not recognized (on a one-point type both can hold)."""
+    analytic = defaultdict(list)
+    for m in _V3_CONTDIFF.finditer(flat):
+        order = m.group("order").strip()
+        if _V3_ANALYTIC_ORDER.fullmatch(order) or (
+                m.group("field") == "ℂ" and _V3_COMPLEX_ORDER.fullmatch(order)):
+            analytic[m.group("name")].append(m.start())
+    for pat in _V3_ANALYTIC:
+        for m in pat.finditer(flat):
+            analytic[m.group("name")].append(m.start())
+    if not analytic:
+        return []
+    supported = defaultdict(list)
+    for pat in _V3_SUPPORT:
+        for m in pat.finditer(flat):
+            if m.group("name") in analytic:
+                supported[m.group("name")].append(m.start())
+    if not supported:
+        return []
+    owner, close = _v3_brackets(flat)
+    cache, out = {}, []
+    for name in sorted(supported):
+        # A real statement names a function a few times; the cap keeps the pair check bounded.
+        hits = [a for a in sorted(analytic[name])[:_V3_MAX_SITES]
+                if any(_v3_jointly(flat, min(a, b), max(a, b), owner, close, cache)
+                       for b in sorted(supported[name])[:_V3_MAX_SITES])]
+        if hits:
+            sev = HIGH if _v3_domain(flat, name, hits[0]) in _V3_DOMAINS else MEDIUM
+            out.append((hits[0], name, sev))
+    return sorted(out)
+
+
+# column 0 only (statement_end stops at the next column-0 line); attributes and
+# modifiers may share the line: `@[simp] protected theorem foo`
+THEOREM_RE = re.compile(r"(?m)^(?:@\[[^\]]*\][ \t]*)*(?:(?:private|protected|nonrec|noncomputable)[ \t]+)*"
+                        r"(?:theorem|lemma)[ \t]+([^\s:(]+)")
 
 
 def statements_in_file(src):
@@ -771,15 +995,19 @@ def statements_in_file(src):
 def statement_end(s, start):
     """Index of the `:=` that ends a declaration header: the first one at bracket
     depth 0 that is followed by `by` or a line break (a `let ... :=` inside the
-    statement is skipped); falls back to the first depth-0 `:=`."""
+    statement is skipped); falls back to the first depth-0 `:=`, and that fallback ends
+    the search at the next line starting in column 0 (a term-mode proof such as
+    `theorem a : P := rfl` must not run into the next declaration)."""
     depth, first = 0, -1
-    k = start
-    while k < len(s) - 1:
+    k, n = start, len(s)
+    while k < n - 1:
         c = s[k]
         if c in "([{⟨":
             depth += 1
         elif c in ")]}⟩":
             depth -= 1
+        elif c == "\n" and first >= 0 and not s[k + 1].isspace():
+            return first
         elif depth == 0 and s.startswith(":=", k):
             rest = s[k + 2:k + 40].lstrip(" \t")
             if rest.startswith("by") or rest.startswith("\n") or rest == "":
@@ -790,22 +1018,185 @@ def statement_end(s, start):
     return first
 
 
-def cut_children(src):
-    """For a Cut file: [(k, english plain statement or None, binder statement)]."""
-    plain = {}
+# The cut theorem: `theorem Conjectures.Cuts.CutX`, or `theorem CutX` inside `namespace
+# Conjectures.Cuts`, possibly indented or after attributes and modifiers. `repo` mode looks
+# for the theorem named after its file first.
+_CUT_DECL = (r"(?m)^[ \t]*(?:@\[[^\]\n]*\][ \t]*)*"
+             r"(?:(?:private|protected|nonrec|noncomputable)[ \t]+)*(?:theorem|lemma)[ \t]+")
+_CUT_NAME_END = r"(?![^\s:(\[{⦃])"
+_CUT_THEOREM = re.compile(_CUT_DECL + r"(?:Conjectures\.Cuts\.[^\s:(\[{⦃]+|Cut[^\s:(\[{⦃]+)")
+# A binder name is an identifier, so `(∀ x : ℝ, P x)` or `(fun x : ℝ => …)` is not a binder.
+_BINDER_NAME = r"(?!(?:fun|let|have|show|if|match|at|λ|Σ|Π)(?![\w'!?.]))[^\W\d][\w'!?.]*"
+_CUT_BINDER = re.compile(rf"\s*((?:{_BINDER_NAME}\s+)*{_BINDER_NAME})\s*:(?!=)")
+_SUBSCRIPT = str.maketrans("0123456789", "₀₁₂₃₄₅₆₇₈₉")
+_LOCAL_DEF = re.compile(r"(?:have|let|haveI|letI)\b")
+
+
+# Binder types that are data, not premises: `(n : ℕ)`, `(x : ℝ)`, `(S : Finset ℕ)`, `(f : ℕ → ℝ)`.
+_DATA_ATOM = (r"(?:ℕ|ℤ|ℚ|ℝ|ℂ|ℝ≥0∞?|NNReal|ENNReal|EReal|Prop|Type\*?|(?:Fin|ZMod)\s+[^\s()]+"
+              r"|(?:Set|Finset|Multiset|List|Polynomial)\s+[^\s()]+)")
+_DATA_TYPE = re.compile(rf"\(?\s*{_DATA_ATOM}\s*\)?(?:\s*[→×]\s*\(?\s*{_DATA_ATOM}\s*\)?)*")
+_DIGIT_NAME = re.compile(r"h([0-9₀-₉]+)")
+_FROM_SUBSCRIPT = str.maketrans("₀₁₂₃₄₅₆₇₈₉", "0123456789")
+
+
+def _binder_type(t):
+    """The type in a binder body `T` or `T := default` (an optional or auto-bound parameter).
+    A `:=` that belongs to a `have`/`let` inside the statement is kept."""
+    depth = 0
+    for i, c in enumerate(t):
+        if c in OPEN:
+            depth += 1
+        elif c in CLOSE:
+            depth -= 1
+        elif depth == 0:
+            if _LOCAL_DEF.match(t, i) and not (i and (t[i - 1].isalnum() or t[i - 1] in "_.'")):
+                break
+            if t.startswith(":=", i):
+                return t[:i].strip()
+    return t.strip()
+
+
+def _binder(s, i, j):
+    """Names and type of the explicit binder s[i:j+1] = `( … )`: (names, type), or (None, body)."""
+    b = _CUT_BINDER.match(s, i + 1)
+    if b is None or b.end() > j:
+        return None, s[i + 1:j].strip()
+    return [None if n == "_" else n for n in b.group(1).split()], _binder_type(s[b.end():j])
+
+
+def _child_numbers(names, children):
+    """Child number of each premise, or None where it is not reliable.
+
+    The desk's verifier numbers the premises of a cut by position: `-- child k en:` describes
+    the k-th premise (upstream `deploy/jenkins/verdict_manifest.py`). The auditor uses the
+    position only when its premise list is likely the verifier's: every described child has a
+    premise, and either there are exactly as many premises as child comments or every premise
+    is named `h{k}` at position k. A premise named `h{j}` at another position, next to premises
+    with other names, means an extra binder shifted the list, so nothing is paired."""
+    positions = list(range(1, len(names) + 1))
+    if not children or max(children) > len(names):
+        return [None] * len(names)
+    digits = [_DIGIT_NAME.fullmatch(nm or "") for nm in names]
+    digits = [int(d.group(1).translate(_FROM_SUBSCRIPT)) if d else None for d in digits]
+    shifted = any(d is not None and d != k for d, k in zip(digits, positions))
+    if shifted and None in digits:
+        return [None] * len(names)
+    if len(names) == len(children) or digits == positions:
+        return positions
+    return [None] * len(names)
+
+
+def _after_colon(s, i):
+    """The leading `( … ) →` groups of the type that starts at s[i], as [(names, type)], and
+    whether what follows the last arrow is a single bracket group (the goal in brackets)."""
+    pieces = []
+    while True:
+        while i < len(s) and s[i].isspace():
+            i += 1
+        if i >= len(s) or s[i] != "(":
+            return pieces, False
+        j = _close_of(s, i)
+        k = j + 1
+        while k < len(s) and s[k].isspace():
+            k += 1
+        if s[k:k + 1] != "→":
+            return pieces, k >= len(s) or s.startswith(":=", k) or re.match(r"where\b|\|", s[k:]) is not None
+        pieces.append(_binder(s, i, j))
+        i = k + 1
+
+
+def read_cut(src, stem=None):
+    """Premises of a Cut file and notes on anything that was not read.
+
+    Returns ([(k, binder name, English plain statement or None, binder statement)], notes).
+    The premises are the explicit binders of the cut theorem's signature, whatever their name
+    (`h₁`, `h1`, `hUpper`, `hsmooth`, ...), in order (k = 1, 2, ...). Implicit and instance
+    binders, explicit binders of a data type (`(n : ℕ)`, `(x : ℝ)`, `(S : Finset ℕ)`), and a
+    binder's default value (`(n : ℕ := 5)`) are not premises. The proof is never read. An
+    unnamed premise has name None.
+
+    Premises can also follow the colon: `theorem X : (h₁ : P₁) → (P₂) → goal`.
+    - A named `(h : P) →` is always a premise.
+    - An unnamed `(P) →` is a premise when the goal after the last arrow is one bracket group
+      (the desk template writes `: (frozen statement)`), or when the cut has no premise in its
+      signature and no `-- child k en:` comments. Otherwise it is read only up to the number
+      of child comments, and the rest is taken as hypotheses of the goal, with a note.
+
+    The plain statement comes from the `-- child k en:` comment paired with the premise (see
+    `_child_numbers`). Where the pairing is not reliable it is None, so the premise is still
+    scanned but never attributed to a task.
+
+    Notes: no cut theorem; no premise; bracketed hypotheses after the colon taken as part of
+    the goal; more than two such premises read with no child comments and a goal that is not
+    in brackets (the desk requires 2 to 4 premises, so the last may belong to the goal)."""
+    children = {}
     for m in re.finditer(r"(?m)^--\s*child\s+(\d+)\s+en:\s*(.*)$", src):
-        plain[int(m.group(1))] = m.group(2).strip()
+        children[int(m.group(1))] = m.group(2).strip()
     s = strip_comments(src)
-    t = s.find("theorem Conjectures.Cuts.")
-    if t < 0:
-        return []
-    out = []
-    for m in re.finditer(r"\(h([₀-₉]+)\s*:", s[t:]):
-        k = int(m.group(1).translate(str.maketrans("₀₁₂₃₄₅₆₇₈₉", "0123456789")))
-        a = t + m.start()
-        b = balanced_from(s, a)
-        out.append((k, plain.get(k), s[a + len(m.group(0)):b].strip()))
-    return out
+    m = None
+    if stem:
+        m = re.compile(_CUT_DECL + r"(?:Conjectures\.Cuts\.)?" + re.escape(stem) + _CUT_NAME_END).search(s)
+    m = m or _CUT_THEOREM.search(s)
+    if m is None:
+        return [], ["no cut theorem found" + (f" (looked for `{stem}`)" if stem else "")]
+    found, notes, i = [], [], m.end()
+    while True:
+        while i < len(s) and s[i].isspace():
+            i += 1
+        if i >= len(s) or s[i] not in "([{⦃":
+            break
+        j = _close_of(s, i)
+        if s[i] == "(":
+            names, stmt = _binder(s, i, j)
+            if names and not _DATA_TYPE.fullmatch(stmt):
+                found.extend((name, stmt) for name in names)
+        i = j + 1
+    in_signature = len(found)
+    if i < len(s) and s[i] == ":":
+        pieces, goal_in_brackets = _after_colon(s, i + 1)
+        if goal_in_brackets or not (in_signature or children):
+            room = len(pieces)
+        else:
+            room = max(0, len(children) - in_signature)
+        skipped = after = 0
+        for names, stmt in pieces:
+            if _DATA_TYPE.fullmatch(stmt):
+                continue
+            if names and any(names):
+                found.extend((name, stmt) for name in names)
+            elif after < room:
+                found.append((None, stmt))
+                after += 1
+            else:
+                skipped += 1
+        if skipped:
+            notes.append(f"{skipped} bracketed hypothesis(es) after the colon taken as part of the goal")
+        if after > 2 and not (children or goal_in_brackets or in_signature):
+            notes.append(f"{after} unnamed premises after the colon, no child comments and the goal "
+                         "is not in brackets: the last may be a hypothesis of the goal")
+    if not found:
+        notes.append("no premise found")
+    nums = _child_numbers([name for name, _ in found], children)
+    return [(k, name, children.get(num) if num is not None else None, stmt)
+            for k, ((name, stmt), num) in enumerate(zip(found, nums), 1)], notes
+
+
+def cut_premises(src, stem=None):
+    """For a Cut file: [(k, binder name, English plain statement or None, binder statement)];
+    see `read_cut`."""
+    return read_cut(src, stem)[0]
+
+
+def cut_children(src):
+    """For a Cut file: [(k, English plain statement or None, binder statement)]; see `read_cut`."""
+    return [(k, plain, stmt) for k, _name, plain, stmt in cut_premises(src)]
+
+
+def premise_tag(k, name):
+    """`h{k}` for an unnamed premise or a binder named `h{k}` (ASCII or subscript digits, the
+    form used before other names were read), otherwise the binder's own name."""
+    return f"h{k}" if name in (None, f"h{k}", f"h{k}".translate(_SUBSCRIPT)) else name
 
 
 VACUOUS_NAME = re.compile(r"(premise|frozen|hypothes|assumption)\w*_(false|absurd|contra)|"
@@ -884,6 +1275,9 @@ def cmd_toolkit(args):
     if not examples.is_file():
         raise SystemExit(f"ERROR: toolkit mode needs {examples}")
     paths.append(examples)
+    examples_dir = lean / "Examples"
+    if examples_dir.is_dir():
+        paths.extend(sorted(p for p in examples_dir.glob("*.lean") if p.is_file()))
     findings, scanned = scan_files(paths)
     if not scanned:
         raise SystemExit(f"ERROR: toolkit mode found no theorem or lemma statements under {lean}")
@@ -1022,16 +1416,20 @@ def cmd_repo(args):
     cuts_dir = conjectures / "Cuts"
     proof_hits = []
     children = []
+    cuts_unread = []
     for p in sorted(cuts_dir.glob("*.lean")):
         if p.name.startswith("Cut"):
             src = p.read_text(encoding="utf-8", errors="replace")
-            for k, plain, stmt in cut_children(src):
-                children.append((str(p.relative_to(root)), k, plain, stmt))
+            rel = p.relative_to(root).as_posix()
+            premises, notes = read_cut(src, p.stem)
+            for k, name, plain, stmt in premises:
+                children.append((rel, premise_tag(k, name), plain, stmt))
+            cuts_unread.extend({"source": rel, "note": note} for note in notes)
     # A cut premise is matched to an open task through its English wording only when
     # that wording is unique among premises and among open tasks: generic wordings
     # ("Large range: for every x1 above 1, ...") are reused by many cuts.
     premise_text = Counter(" ".join(pl.split()) for _, _, pl, _ in children if pl)
-    for rel, k, plain, stmt in children:
+    for rel, tag, plain, stmt in children:
         key = " ".join(plain.split()) if plain else None
         cands = plain_to_ids.get(key, []) if key else []
         tid = cands[0] if len(cands) == 1 and premise_text[key] == 1 else None
@@ -1041,13 +1439,13 @@ def cmd_repo(args):
             is_open = None
         else:
             is_open = True if tid else (None if cands else False)
-        records.append({"kind": "child", "id": tid, "source": f"{rel}#h{k}", "plain": plain,
+        records.append({"kind": "child", "id": tid, "source": f"{rel}#{tag}", "plain": plain,
                         "candidates": cands if not tid else [], "open": is_open,
                         "proved": proved.get(tid) if tid else None, "findings": scan_statement(stmt)})
     for p in sorted(cuts_dir.glob("*.lean")):
         if p.name.startswith(("Task", "Refute")):
             src = p.read_text(encoding="utf-8", errors="replace")
-            rel = str(p.relative_to(root))
+            rel = p.relative_to(root).as_posix()
             for name, stmt in statements_in_file(src):
                 if name.startswith("Conjectures.Cuts."):
                     records.append({"kind": "refute" if p.name.startswith("Refute") else "task",
@@ -1061,9 +1459,9 @@ def cmd_repo(args):
             continue
         src = p.read_text(encoding="utf-8", errors="replace")
         for h in scan_proof(src, refutation="Refute" in p.name):
-            h["source"] = str(p.relative_to(root))
+            h["source"] = p.relative_to(root).as_posix()
             proof_hits.append(h)
-    report = build_report(records, proof_hits)
+    report = build_report(records, proof_hits, cuts_unread)
     if args.json:
         Path(args.json).write_text(json.dumps(report, ensure_ascii=False, indent=1), encoding="utf-8")
     if args.md:
@@ -1072,7 +1470,7 @@ def cmd_repo(args):
     return [f for r in records for f in r["findings"]]
 
 
-def build_report(records, proof_hits):
+def build_report(records, proof_hits, cuts_unread=None):
     by_rule = Counter()
     statements_with = Counter()
     for r in records:
@@ -1086,7 +1484,7 @@ def build_report(records, proof_hits):
                  and worst(r["findings"]) in (HIGH, MEDIUM)]
     high = [r for r in records if worst(r["findings"]) == HIGH]
     review = [h for h in proof_hits if h["kind"] == "review"]
-    return {
+    report = {
         "statements_scanned": len(records),
         "statements_by_kind": dict(Counter(r["kind"] for r in records)),
         "findings_by_rule": {f"{a}/{b}": n for (a, b), n in sorted(by_rule.items())},
@@ -1098,6 +1496,10 @@ def build_report(records, proof_hits):
         "proof_review": review,
         "rules": RULES,
     }
+    if cuts_unread is not None:
+        # Cut files whose premises were not all read: no premise of theirs is missing silently.
+        report["cuts_not_fully_read"] = cuts_unread
+    return report
 
 
 def render_md(rep):
@@ -1106,6 +1508,11 @@ def render_md(rep):
          "| Rule | Meaning | Statements |", "|---|---|---|"]
     for rule, text in RULES.items():
         L.append(f"| {rule} | {text} | {rep['statements_with_rule'].get(rule, 0)} |")
+    unread = rep.get("cuts_not_fully_read")
+    if unread is not None:
+        L += ["", f"## Cut files not fully read ({len(unread)})", "",
+              "Premises of these cuts may be missing from the scan. Read them by hand.", ""]
+        L += [f"- `{u['source']}`: {u['note']}" for u in unread]
     L += ["", f"## HIGH findings ({len(rep['high'])})", ""]
     for r in rep["high"]:
         hs = [f for f in r["findings"] if f["severity"] == HIGH]

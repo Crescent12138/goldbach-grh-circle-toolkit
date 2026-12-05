@@ -1,0 +1,17 @@
+{
+  "id": "ReducedRationalArcGap",
+  "kind": "lean",
+  "stage": "harmonic",
+  "summary": "给出零点右侧一个与所有指定分母、指定半径的既约有理弧不相交的区间。",
+  "path": "lean/GoldbachCircleToolkit/ReducedRationalArcGap.lean",
+  "symbols": [
+    "GoldbachCircleToolkit.not_exists_reduced_arc_near_zero"
+  ],
+  "references": [
+    "docs/attribution.d/ReducedRationalArcGap.md"
+  ],
+  "import": "GoldbachCircleToolkit.ReducedRationalArcGap",
+  "imports": [
+    "Mathlib"
+  ]
+}

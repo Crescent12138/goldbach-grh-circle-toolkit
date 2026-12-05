@@ -1,0 +1,20 @@
+{
+  "id": "lit_fetch",
+  "kind": "cli",
+  "stage": "discover",
+  "summary": "显式、合规的 L3 文献正文与开源代码按需获取器（默认离线输出获取计划，--download 仅写入未跟踪缓存目录并校验 SHA-256）",
+  "path": "scripts/lit_fetch.py",
+  "argv": [
+    "python",
+    "scripts/lit_fetch.py",
+    "--id",
+    "helfgott-2013-ternary-goldbach"
+  ],
+  "requires": "Python 3.10+",
+  "output": "stdout 获取计划或下载清单 JSON，退出码 0/1/2",
+  "references": [
+    "docs/literature/README.md",
+    "docs/tooling/LITERATURE_LIBRARY_GUIDE.md",
+    "docs/attribution.d/LiteratureKnowledgeBase.md"
+  ]
+}

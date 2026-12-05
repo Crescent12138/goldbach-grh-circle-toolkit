@@ -1,0 +1,129 @@
+{
+  "schema_version": 1,
+  "id": "lu-wang-wu-2026-hl-chowla",
+  "track": "frontier",
+  "resource_type": "preprint",
+  "title": "On the Hardy--Littlewood--Chowla conjecture",
+  "title_alt": [
+    "关于 Hardy-Littlewood-Chowla 猜想"
+  ],
+  "authors": [
+    "Guangshi Lü",
+    "Zhiwei Wang",
+    "Jie Wu"
+  ],
+  "year": 2026,
+  "language": "en",
+  "venue": "arXiv:2610.20242 (v1 2026-10-14, v2 2026-11-19)",
+  "identifiers": {
+    "doi": null,
+    "arxiv_base": "2610.20242",
+    "zbl": null,
+    "mr": null,
+    "openalex": null,
+    "s2": null,
+    "eudml": null,
+    "numdam": null,
+    "zenodo_concept_doi": null,
+    "aixiv_id": null,
+    "hal_id": null,
+    "isbn": null,
+    "github_repo": null
+  },
+  "taxonomy": {
+    "domains": [
+      "parity-barrier",
+      "sieve-theory",
+      "exponential-sums-dispersion"
+    ],
+    "methods": [
+      "weighted-dilation-graph",
+      "bilinear-type-ii",
+      "vaughan-identity",
+      "hardy-littlewood-circle"
+    ],
+    "hypotheses": [
+      "unconditional"
+    ],
+    "constants_effective": false,
+    "related_barriers": [
+      "B06-marked-unmarked-cancellation",
+      "C01-cofactor-prime-shifted-and-goldbach",
+      "P04-fixed-N-moebius-and-reflected-chowla"
+    ],
+    "related_toolkit_modules": [
+      "RamareParityIdentityKit"
+    ]
+  },
+  "one_line_takeaway": "无条件证明固定移位素数 Möbius 消去 sum_{p<=x} mu(p+2) = o(pi(x))（解决 Hildebrand 1989 奇偶模型问题），在无平方因子移位素数中 mu(p+2)=+1/-1 各占 1/2；但固定位移 h=2 不可自动迁移至哥猜大位移 h=N。",
+  "key_results": [
+    "Proves unconditionally that sum_{p <= x} mu(p + 2) = o(pi(x)), equivalently sum_{n <= x} Lambda(n) mu(n + 2) = o(x), resolving Hildebrand's 1989 parity model problem.",
+    "Deduces equidistribution of signs among squarefree shifted primes: lim_{x -> infinity} #{p <= x : mu(p + 2) = kappa} / #{p <= x : mu^2(p + 2) = 1} = 1/2 for kappa in {-1, +1} (each corresponding to density A_Artin ≈ 0.373956 among all primes).",
+    "Fixed shift h = 2 does not transfer automatically to the growing Goldbach reflected shift h = N (target P04-fixed-N-moebius-and-reflected-chowla)."
+  ],
+  "digest_path": "docs/literature/digests/lu-wang-wu-2026-hl-chowla.md",
+  "audit": {
+    "status": "VERIFIED_WITH_CAVEATS",
+    "provenance_tier": "ARXIV_PREPRINT",
+    "unrefereed": true,
+    "audited_at": "2026-12-04",
+    "auditor": "wave2-batch-b-audit (Antigravity + arXiv:2610.20242v2 metadata check + Python exact sieve to x=500000 + repo PARITY_BARRIERS_AND_2026_ROUTES.md cross-check)",
+    "summary": "针对固定移位素数 h=2 的突破性破奇偶预印本（v2 于 2026-11-19 更新），经 Python 精确筛验至 x=500000 核实了无平方因子相对密度 1/2 与全体素数密度 A_Artin ≈ 0.373956 的区分；但属未经同行评审预印本、常数非有效，且大位移 h=N 哥猜转移（P04）与 B06 标记/未标记抵消屏障仍未克服。",
+    "caveats": [
+      "2026-10-14 提交、2026-11-19 更新至 v2 的未评审预印本，核心 Type-II / 扩张图解析估计仍待同行逐行核审，需按周追踪 v3+ 勘误。",
+      "纸笔核查特别纠偏：1/2 密度严格指在无平方因子移位素数 {p : mu^2(p+2) = 1} 中的相对密度；在全体素数中，因约 25.21% 的 p+2 含平方素因子（mu(p+2)=0，如 p ≡ 7 mod 9 即占 1/6），mu(p+2) = +1 与 -1 各自在全体素数中的密度为 Artin 常数 A ≈ 0.373956，切勿误引为全体素数密度 1/2。",
+      "固定位移 h = 2 的结论不能自动转移至哥德巴赫反射位移 h = N（sum_{p<N} mu(N-p) = o(pi(N)) 面临 P04 大移位模 N Kloosterman 和转移缺口，且直接外推至 N = p + q 受阻于 B06）。"
+    ],
+    "checklist": {
+      "quantifiers_uniformity": "CAVEAT",
+      "log_and_boundary_terms": "PASS",
+      "sign_and_parity": "PASS",
+      "effectiveness_clarity": "CAVEAT",
+      "circularity_hidden_assumptions": "PASS",
+      "scaling_edge_cases": "CAVEAT",
+      "citation_and_errata": "CAVEAT",
+      "empirical_or_formal_check": "PASS"
+    }
+  },
+  "acquisition": {
+    "access": "open_access",
+    "text_provenance": "latex_src",
+    "preferred_source": "latex_src",
+    "sources": [
+      {
+        "kind": "latex_src",
+        "url": "https://arxiv.org/e-print/2610.20242",
+        "notes": "arXiv 原生 LaTeX 源码（2610.20242v2，2026-11-19）。"
+      },
+      {
+        "kind": "oa_pdf",
+        "url": "https://arxiv.org/pdf/2610.20242.pdf",
+        "notes": "arXiv 官方 PDF。"
+      }
+    ],
+    "copyright_note": "arXiv 开放获取预印本；本仓遵循严格非营利 MIT/Apache-2.0 兼容边界，不镜像原文 PDF/TeX，仅保存官方索引与独立纸笔核查摘要。"
+  },
+  "lifecycle": {
+    "latest_version": "arXiv:2610.20242v2",
+    "versions": [
+      {
+        "version": "arXiv:2610.20242v1",
+        "date": "2026-10-14",
+        "note": "Initial preprint on shifted-prime Mobius cancellation"
+      },
+      {
+        "version": "arXiv:2610.20242v2",
+        "date": "2026-11-19",
+        "note": "Revised v2 preprint"
+      }
+    ],
+    "superseded_by": [],
+    "last_checked_at": "2026-12-04",
+    "watch_for_updates": true,
+    "update_cadence": "weekly"
+  },
+  "crawl_state": {
+    "refs_expanded": false,
+    "cited_by_watermark": "2026-12-04"
+  }
+}

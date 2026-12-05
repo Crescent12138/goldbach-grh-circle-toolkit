@@ -1,0 +1,23 @@
+{
+  "id": "RamanujanGcdBoundKit",
+  "kind": "lean",
+  "stage": "harmonic",
+  "summary": "Ramanujan 和的 von Sterneck 大小界（非互素情形）‖c_q(a)‖ ≤ gcd(|a|,q)，由 Hölder 闭式与 φ(gm) ≤ gφ(m) 得到（三角不等式只给 σ(gcd)）；同一界对 CongruenceVarianceCircleKit 的单位群版本成立；求和形式 Σ_{q≤Q} gcd(h,q) ≤ Qτ(h) 与 Σ_{q≤Q} ‖c_q(a)‖ ≤ Qτ(|a|)，用于主弧并集 Fourier 系数的 L¹ 估计。",
+  "path": "lean/GoldbachCircleToolkit/RamanujanGcdBoundKit.lean",
+  "symbols": [
+    "GoldbachCircleToolkit.RamanujanGcdBound.ramanujanSum_norm_le_gcd",
+    "GoldbachCircleToolkit.RamanujanGcdBound.toolkit_ramanujanSum_norm_le_gcd",
+    "GoldbachCircleToolkit.RamanujanGcdBound.sum_gcd_le_mul_card_divisors",
+    "GoldbachCircleToolkit.RamanujanGcdBound.sum_norm_ramanujanSum_le"
+  ],
+  "references": [
+    "docs/attribution.d/RamanujanGcdBoundKit.md",
+    "lean/Examples/RamanujanGcdBoundKitDemo.lean"
+  ],
+  "import": "GoldbachCircleToolkit.RamanujanGcdBoundKit",
+  "imports": [
+    "Mathlib",
+    "GoldbachCircleToolkit.CoprimeRamanujanExponentialKit",
+    "GoldbachCircleToolkit.TotientReciprocalTailKit"
+  ]
+}
