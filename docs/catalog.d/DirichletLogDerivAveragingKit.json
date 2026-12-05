@@ -1,0 +1,21 @@
+{
+  "id": "DirichletLogDerivAveragingKit",
+  "kind": "lean",
+  "stage": "explicit-bounds",
+  "summary": "Dirichlet L 函数对数导数在 σ>1 处的特征平均非正性（∑_{χ mod d} Re(L'/L(σ,χ)) ≤ 0）、非本原特征与诱导本原特征/ζ 对数导数实部差的显式欧拉因子上界（≤ ∑_{p|d, p∤cond(χ)} log p/(p^σ-1)）、本原特征对数导数和上界，以及欧拉因子权重 u/(p^{u+1/2}-1) 的单调性（L2 解析数论工具）",
+  "path": "lean/GoldbachCircleToolkit/DirichletLogDerivAveragingKit.lean",
+  "import": "GoldbachCircleToolkit.DirichletLogDerivAveragingKit",
+  "imports": [
+    "Mathlib"
+  ],
+  "references": [
+    "lean/Examples/DirichletLogDerivAveragingKitDemo.lean",
+    "docs/attribution.d/DirichletLogDerivAveragingKit.md"
+  ],
+  "symbols": [
+    "GoldbachCircleToolkit.DirichletLogDerivAveraging.sum_re_logDeriv_LFunction_le_zero",
+    "GoldbachCircleToolkit.DirichletLogDerivAveraging.re_logDeriv_prim_sub_LFunction_le",
+    "GoldbachCircleToolkit.DirichletLogDerivAveraging.sum_re_logDeriv_prim_le",
+    "GoldbachCircleToolkit.DirichletLogDerivAveraging.div_p_rpow_sub_one_antitone"
+  ]
+}
