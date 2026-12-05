@@ -60,6 +60,61 @@ private theorem norm_cexp_ofReal_mul_I (t : ℝ) :
     ‖Complex.exp ((t : ℂ) * Complex.I)‖ = 1 :=
   Complex.norm_exp_ofReal_mul_I t
 
+private theorem oscIntegral_ibp_local {A φ g A' g' : ℝ → ℝ} {a b : ℝ} (hab : a ≤ b)
+    (hA : ∀ s ∈ Set.uIcc a b, HasDerivAt A (A' s) s)
+    (hφ : ∀ s, HasDerivAt φ (g s) s)
+    (hg : ∀ s, HasDerivAt g (g' s) s)
+    (hA'c : ContinuousOn A' (Set.uIcc a b)) (hg'c : Continuous g')
+    (hg0 : ∀ s ∈ Set.Icc a b, g s ≠ 0) :
+    ∫ s in a..b, (A s : ℂ) * Complex.exp ((φ s : ℂ) * Complex.I) =
+      ((A b / g b : ℝ) : ℂ) * (-Complex.I) * Complex.exp ((φ b : ℂ) * Complex.I) -
+      ((A a / g a : ℝ) : ℂ) * (-Complex.I) * Complex.exp ((φ a : ℂ) * Complex.I) -
+      ∫ s in a..b, (((A' s * g s - A s * g' s) / g s ^ 2 : ℝ) : ℂ) * (-Complex.I) *
+        Complex.exp ((φ s : ℂ) * Complex.I) := by
+  have hgc : Continuous g := continuous_iff_continuousAt.mpr fun s ↦ (hg s).continuousAt
+  have hφc : Continuous φ := continuous_iff_continuousAt.mpr fun s ↦ (hφ s).continuousAt
+  have hAc : ContinuousOn A (Set.uIcc a b) := fun s hs ↦ (hA s hs).continuousAt.continuousWithinAt
+  have hud : ∀ s ∈ Set.uIcc a b,
+      HasDerivAt (fun t ↦ ((A t / g t : ℝ) : ℂ) * (-Complex.I))
+        ((((A' s * g s - A s * g' s) / g s ^ 2 : ℝ) : ℂ) * (-Complex.I)) s := by
+    intro s hs
+    have hn := hg0 s (by simpa only [Set.uIcc_of_le hab] using hs)
+    exact (((hA s hs).div (hg s) hn).ofReal_comp).mul_const (-Complex.I)
+  have hvd : ∀ s ∈ Set.uIcc a b,
+      HasDerivAt (fun t ↦ Complex.exp ((φ t : ℂ) * Complex.I))
+        (Complex.exp ((φ s : ℂ) * Complex.I) * ((g s : ℂ) * Complex.I)) s := by
+    intro s _
+    exact (((hφ s).ofReal_comp).mul_const Complex.I).cexp
+  have hnum : ContinuousOn (fun s ↦ A' s * g s - A s * g' s) (Set.uIcc a b) :=
+    (hA'c.mul hgc.continuousOn).sub (hAc.mul hg'c.continuousOn)
+  have hden : Continuous (fun s ↦ g s ^ 2) := hgc.pow 2
+  have hcr : ContinuousOn (fun s ↦ (A' s * g s - A s * g' s) / g s ^ 2) (Set.uIcc a b) := by
+    exact hnum.div hden.continuousOn (fun s hs =>
+      pow_ne_zero 2 (hg0 s (by simpa only [Set.uIcc_of_le hab] using hs)))
+  have hu'i : IntervalIntegrable
+      (fun s ↦ (((A' s * g s - A s * g' s) / g s ^ 2 : ℝ) : ℂ) * (-Complex.I)) volume a b :=
+    ((Complex.continuous_ofReal.comp_continuousOn hcr).mul continuousOn_const).intervalIntegrable
+  have hv'i : IntervalIntegrable
+      (fun s ↦ Complex.exp ((φ s : ℂ) * Complex.I) * ((g s : ℂ) * Complex.I)) volume a b :=
+    (by fun_prop : Continuous fun s ↦ Complex.exp ((φ s : ℂ) * Complex.I) *
+      ((g s : ℂ) * Complex.I)).intervalIntegrable a b
+  have hparts := intervalIntegral.integral_mul_deriv_eq_deriv_mul hud hvd hu'i hv'i
+  have heq : Set.EqOn
+      (fun s ↦ ((A s / g s : ℝ) : ℂ) * (-Complex.I) *
+        (Complex.exp ((φ s : ℂ) * Complex.I) * ((g s : ℂ) * Complex.I)))
+      (fun s ↦ (A s : ℂ) * Complex.exp ((φ s : ℂ) * Complex.I)) (Set.uIcc a b) := by
+    intro s hs
+    rw [Set.uIcc_of_le hab] at hs
+    have hgs : (g s : ℂ) ≠ 0 := by exact_mod_cast hg0 s hs
+    simp only
+    push_cast
+    field_simp [hgs]
+    ring_nf
+    rw [Complex.I_sq]
+    ring
+  rw [intervalIntegral.integral_congr heq] at hparts
+  exact hparts
+
 /-- Integration by parts for a smooth oscillatory integral `int_a^b A(s) exp(i phi(s)) ds`
 whose phase derivative `g = phi'` does not vanish on `[a, b]`. -/
 theorem oscIntegral_ibp {A φ g A' g' : ℝ → ℝ} {a b : ℝ} (hab : a ≤ b)
@@ -72,50 +127,176 @@ theorem oscIntegral_ibp {A φ g A' g' : ℝ → ℝ} {a b : ℝ} (hab : a ≤ b)
       ((A b / g b : ℝ) : ℂ) * (-Complex.I) * Complex.exp ((φ b : ℂ) * Complex.I) -
       ((A a / g a : ℝ) : ℂ) * (-Complex.I) * Complex.exp ((φ a : ℂ) * Complex.I) -
       ∫ s in a..b, (((A' s * g s - A s * g' s) / g s ^ 2 : ℝ) : ℂ) * (-Complex.I) *
-        Complex.exp ((φ s : ℂ) * Complex.I) := by
-  have hgc : Continuous g := continuous_iff_continuousAt.mpr fun s => (hg s).continuousAt
-  have hφc : Continuous φ := continuous_iff_continuousAt.mpr fun s => (hφ s).continuousAt
-  have hAc : Continuous A := continuous_iff_continuousAt.mpr fun s => (hA s).continuousAt
-  have hud : ∀ s ∈ Set.uIcc a b,
-      HasDerivAt (fun t => ((A t / g t : ℝ) : ℂ) * (-Complex.I))
-        ((((A' s * g s - A s * g' s) / g s ^ 2 : ℝ) : ℂ) * (-Complex.I)) s := by
+        Complex.exp ((φ s : ℂ) * Complex.I) :=
+  oscIntegral_ibp_local hab (fun s _ ↦ hA s) hφ hg hA'c.continuousOn hg'c hg0
+
+/-- Two nonstationary integrations by parts with the amplitude flat at the endpoints. -/
+private theorem oscIntegral_ibp_twice {A A' A'' φ g g' g'' : ℝ → ℝ} {a b : ℝ}
+    (hab : a ≤ b)
+    (hA : ∀ s, HasDerivAt A (A' s) s) (hA' : ∀ s, HasDerivAt A' (A'' s) s)
+    (hφ : ∀ s, HasDerivAt φ (g s) s)
+    (hg : ∀ s, HasDerivAt g (g' s) s) (hg' : ∀ s, HasDerivAt g' (g'' s) s)
+    (hA''c : Continuous A'') (hg''c : Continuous g'')
+    (hg0 : ∀ s ∈ Set.Icc a b, g s ≠ 0)
+    (hAa : A a = 0) (hAb : A b = 0) (hA'a : A' a = 0) (hA'b : A' b = 0) :
+    ∫ s in a..b, (A s : ℂ) * Complex.exp ((φ s : ℂ) * Complex.I) =
+      -(∫ s in a..b,
+        ((A'' s / g s ^ 2 - 3 * A' s * g' s / g s ^ 3 -
+          A s * g'' s / g s ^ 3 + 3 * A s * (g' s)^2 / g s ^ 4 : ℝ) : ℂ) *
+          Complex.exp ((φ s : ℂ) * Complex.I)) := by
+  let B : ℝ → ℝ := fun s ↦ (A' s * g s - A s * g' s) / g s ^ 2
+  let B' : ℝ → ℝ := fun s =>
+    ((A'' s * g s - A s * g'' s) * g s ^ 2 -
+      (A' s * g s - A s * g' s) * (2 * g s * g' s)) / (g s ^ 2)^2
+  have hAc : Continuous A := continuous_iff_continuousAt.mpr fun s ↦ (hA s).continuousAt
+  have hA'c : Continuous A' := continuous_iff_continuousAt.mpr fun s ↦ (hA' s).continuousAt
+  have hgc : Continuous g := continuous_iff_continuousAt.mpr fun s ↦ (hg s).continuousAt
+  have hg'c : Continuous g' := continuous_iff_continuousAt.mpr fun s ↦ (hg' s).continuousAt
+  have hz : ∀ s ∈ Set.uIcc a b, g s ≠ 0 := by
+    simpa only [Set.uIcc_of_le hab] using hg0
+  have hB : ∀ s ∈ Set.uIcc a b, HasDerivAt B (B' s) s := by
     intro s hs
-    rw [Set.uIcc_of_le hab] at hs
-    exact (((hA s).div (hg s) (hg0 s hs)).ofReal_comp).mul_const (-Complex.I)
-  have hvd : ∀ s ∈ Set.uIcc a b,
-      HasDerivAt (fun t => Complex.exp ((φ t : ℂ) * Complex.I))
-        (Complex.exp ((φ s : ℂ) * Complex.I) * ((g s : ℂ) * Complex.I)) s := by
-    intro s _
-    exact (((hφ s).ofReal_comp).mul_const Complex.I).cexp
-  have hnum : Continuous (fun s => A' s * g s - A s * g' s) :=
-    (hA'c.mul hgc).sub (hAc.mul hg'c)
-  have hden : Continuous (fun s => g s ^ 2) := hgc.pow 2
-  have hcr : ContinuousOn (fun s => (A' s * g s - A s * g' s) / g s ^ 2) (Set.uIcc a b) := by
-    rw [Set.uIcc_of_le hab]
-    exact hnum.continuousOn.div hden.continuousOn (fun s hs => pow_ne_zero 2 (hg0 s hs))
-  have hu'i : IntervalIntegrable
-      (fun s => (((A' s * g s - A s * g' s) / g s ^ 2 : ℝ) : ℂ) * (-Complex.I)) volume a b :=
-    ((Complex.continuous_ofReal.comp_continuousOn hcr).mul continuousOn_const).intervalIntegrable
-  have hv'i : IntervalIntegrable
-      (fun s => Complex.exp ((φ s : ℂ) * Complex.I) * ((g s : ℂ) * Complex.I)) volume a b :=
-    (by fun_prop : Continuous fun s => Complex.exp ((φ s : ℂ) * Complex.I) *
-      ((g s : ℂ) * Complex.I)).intervalIntegrable a b
-  have hparts := intervalIntegral.integral_mul_deriv_eq_deriv_mul hud hvd hu'i hv'i
-  have heq : Set.EqOn
-      (fun s => ((A s / g s : ℝ) : ℂ) * (-Complex.I) *
-        (Complex.exp ((φ s : ℂ) * Complex.I) * ((g s : ℂ) * Complex.I)))
-      (fun s => (A s : ℂ) * Complex.exp ((φ s : ℂ) * Complex.I)) (Set.uIcc a b) := by
-    intro s hs
-    rw [Set.uIcc_of_le hab] at hs
-    have hgs : (g s : ℂ) ≠ 0 := by exact_mod_cast hg0 s hs
-    simp only
-    push_cast
-    field_simp [hgs]
-    ring_nf
-    rw [Complex.I_sq]
+    have H := (((hA' s).mul (hg s)).sub ((hA s).mul (hg' s))).div
+      ((hg s).pow 2) (pow_ne_zero 2 (hz s hs))
+    convert H using 1
+    dsimp [B']
     ring
-  rw [intervalIntegral.integral_congr heq] at hparts
-  exact hparts
+  have hB'c : ContinuousOn B' (Set.uIcc a b) := by
+    unfold B'
+    apply ContinuousOn.div
+    · apply Continuous.continuousOn
+      exact (((hA''c.mul hgc).sub (hAc.mul hg''c)).mul (hgc.pow 2)).sub
+        (((hA'c.mul hgc).sub (hAc.mul hg'c)).mul ((continuous_const.mul hgc).mul hg'c))
+    · exact ((hgc.pow 2).pow 2).continuousOn
+    · exact fun s hs ↦ pow_ne_zero 2 (pow_ne_zero 2 (hz s hs))
+  have h1 := oscIntegral_ibp_local hab (fun s _ ↦ hA s) hφ hg hA'c.continuousOn
+    hg'c hg0
+  have h2 := oscIntegral_ibp_local hab hB hφ hg hB'c hg'c hg0
+  have hBa : B a = 0 := by simp [B, hAa, hA'a]
+  have hBb : B b = 0 := by simp [B, hAb, hA'b]
+  simp only [hAa, hAb, zero_div, Complex.ofReal_zero, zero_mul, sub_self, zero_sub] at h1
+  simp only [hBa, hBb, zero_div, Complex.ofReal_zero, zero_mul, sub_self, zero_sub] at h2
+  change _ = -(∫ s in a..b, (B s : ℂ) * (-Complex.I) *
+    Complex.exp ((φ s : ℂ) * Complex.I)) at h1
+  let C : ℝ → ℝ := fun s ↦ (B' s * g s - B s * g' s) / g s ^ 2
+  change _ = -(∫ s in a..b, (C s : ℂ) * (-Complex.I) *
+    Complex.exp ((φ s : ℂ) * Complex.I)) at h2
+  rw [h1]
+  simp_rw [mul_right_comm _ (-Complex.I) (Complex.exp _),
+    intervalIntegral.integral_mul_const, h2, neg_mul, neg_neg]
+  have heq : Set.EqOn (fun s ↦ (C s : ℂ) * (-Complex.I) *
+      Complex.exp ((φ s : ℂ) * Complex.I))
+      (fun s ↦ ((A'' s / g s ^ 2 - 3 * A' s * g' s / g s ^ 3 -
+          A s * g'' s / g s ^ 3 + 3 * A s * (g' s)^2 / g s ^ 4 : ℝ) : ℂ) *
+            Complex.exp ((φ s : ℂ) * Complex.I) * (-Complex.I)) (Set.uIcc a b) := by
+    intro s hs
+    have hf : C s = A'' s / g s ^ 2 - 3 * A' s * g' s / g s ^ 3 -
+          A s * g'' s / g s ^ 3 + 3 * A s * (g' s)^2 / g s ^ 4 := by
+      dsimp [C, B, B']
+      field_simp [hz s hs]; ring
+    dsimp only
+    rw [hf, mul_right_comm]
+  rw [intervalIntegral.integral_congr heq, intervalIntegral.integral_mul_const,
+    mul_assoc]
+  have hi : (-Complex.I) * (-Complex.I) = -1 := by
+    rw [neg_mul_neg, ← pow_two, Complex.I_sq]
+  rw [hi, mul_neg_one]
+
+
+private theorem fraction_bound {x y D E : ℝ} (hx : x ≤ y) (hy : 0 ≤ y)
+    (hE : 0 < E) (hDE : E ≤ D) : x / D ≤ y / E :=
+  (div_le_div_of_nonneg_right hx (hE.le.trans hDE)).trans
+    (div_le_div_of_nonneg_left hy hE hDE)
+
+private theorem abs_ibpTwice_amplitude_le {A₀ A₁ A₂ g₀ g₁ g₂ p M₀ M₁ M₂ : ℝ}
+    (hp : 0 < p) (hg₀ : p ≤ |g₀|) (hg₁ : |g₁| ≤ p) (hg₂ : |g₂| ≤ p)
+    (hA₀ : |A₀| ≤ M₀) (hA₁ : |A₁| ≤ M₁) (hA₂ : |A₂| ≤ M₂) :
+    |A₂ / g₀ ^ 2 - 3 * A₁ * g₁ / g₀ ^ 3 -
+      A₀ * g₂ / g₀ ^ 3 + 3 * A₀ * g₁ ^ 2 / g₀ ^ 4| ≤
+        (M₂ + 3 * M₁ + 4 * M₀) / p ^ 2 := by
+  have hM₀ : 0 ≤ M₀ := (abs_nonneg _).trans hA₀
+  have hM₁ : 0 ≤ M₁ := (abs_nonneg _).trans hA₁
+  have hM₂ : 0 ≤ M₂ := (abs_nonneg _).trans hA₂
+  have hden (n : ℕ) : p ^ n ≤ |g₀| ^ n := pow_le_pow_left₀ hp.le hg₀ n
+  have hnum₁ : 3 * |A₁| * |g₁| ≤ 3 * M₁ * p := by gcongr
+  have hnum₀ : |A₀| * |g₂| ≤ M₀ * p := by gcongr
+  have hnum₀' : 3 * |A₀| * |g₁| ^ 2 ≤ 3 * M₀ * p ^ 2 := by gcongr
+  have hterm₂ : |A₂ / g₀ ^ 2| ≤ M₂ / p ^ 2 := by
+    rw [abs_div, abs_pow]
+    exact fraction_bound hA₂ hM₂ (pow_pos hp 2) (hden 2)
+  have hcancel (y : ℝ) (n : ℕ) :
+      y * p ^ n / p ^ (2 + n) = y / p ^ 2 := by
+    rw [pow_add]
+    field_simp [hp.ne']
+  have hterm₁ : |3 * A₁ * g₁ / g₀ ^ 3| ≤ (3 * M₁) / p ^ 2 := by
+    rw [abs_div, abs_mul, abs_mul, abs_pow, abs_of_nonneg (by norm_num : 0 ≤ (3 : ℝ))]
+    have hb : 3 * |A₁| * |g₁| / |g₀| ^ 3 ≤ 3 * M₁ * p / p ^ 3 :=
+      fraction_bound hnum₁ (by positivity) (pow_pos hp 3) (hden 3)
+    rw [show (3 * M₁ * p) / p ^ 3 = (3 * M₁) / p ^ 2 by simpa only [pow_one] using hcancel (3 * M₁) 1] at hb
+    exact hb
+  have hterm₀ : |A₀ * g₂ / g₀ ^ 3| ≤ M₀ / p ^ 2 := by
+    rw [abs_div, abs_mul, abs_pow]
+    have hb : |A₀| * |g₂| / |g₀| ^ 3 ≤ M₀ * p / p ^ 3 :=
+      fraction_bound hnum₀ (by positivity) (pow_pos hp 3) (hden 3)
+    rw [show (M₀ * p) / p ^ 3 = M₀ / p ^ 2 by simpa only [pow_one] using hcancel M₀ 1] at hb
+    exact hb
+  have hterm₀' : |3 * A₀ * g₁ ^ 2 / g₀ ^ 4| ≤ (3 * M₀) / p ^ 2 := by
+    rw [abs_div, abs_mul, abs_mul, abs_pow, abs_pow,
+      abs_of_nonneg (by norm_num : 0 ≤ (3 : ℝ))]
+    have hb : 3 * |A₀| * |g₁| ^ 2 / |g₀| ^ 4 ≤ 3 * M₀ * p ^ 2 / p ^ 4 :=
+      fraction_bound hnum₀' (by positivity) (pow_pos hp 4) (hden 4)
+    have hc : 3 * M₀ * p ^ 2 / p ^ 4 = 3 * M₀ / p ^ 2 := hcancel (3 * M₀) 2
+    rw [hc] at hb
+    exact hb
+  have triangle_sub (x y : ℝ) : |x - y| ≤ |x| + |y| := by
+    simpa only [sub_eq_add_neg, abs_neg] using (abs_add_le x (-y))
+  let W := A₂ / g₀ ^ 2
+  let X := 3 * A₁ * g₁ / g₀ ^ 3
+  let Y := A₀ * g₂ / g₀ ^ 3
+  let Z := 3 * A₀ * g₁ ^ 2 / g₀ ^ 4
+  have htri₁ : |W - X - Y + Z| ≤ |W - X - Y| + |Z| := abs_add_le _ _
+  have htri₂ : |W - X - Y| + |Z| ≤ |W - X| + |Y| + |Z| :=
+    add_le_add (triangle_sub (W - X) Y) le_rfl
+  have htri₃ : |W - X| + |Y| + |Z| ≤ |W| + |X| + |Y| + |Z| :=
+    add_le_add (add_le_add (triangle_sub W X) le_rfl) le_rfl
+  have htri₄ : |W| + |X| + |Y| + |Z| ≤
+      M₂ / p ^ 2 + (3 * M₁) / p ^ 2 + M₀ / p ^ 2 + (3 * M₀) / p ^ 2 :=
+    add_le_add (add_le_add (add_le_add hterm₂ hterm₁) hterm₀) hterm₀'
+  have hEq : M₂ / p ^ 2 + (3 * M₁) / p ^ 2 + M₀ / p ^ 2 + (3 * M₀) / p ^ 2 =
+      (M₂ + 3 * M₁ + 4 * M₀) / p ^ 2 := by
+    simp only [← add_div]
+    congr 1
+    ring
+  change |W - X - Y + Z| ≤ _
+  rw [← hEq]
+  exact htri₁.trans (htri₂.trans (htri₃.trans htri₄))
+
+/-- Two integrations by parts give an inverse-square bound when the amplitude
+and its derivative vanish at the endpoints and the phase is nonstationary. -/
+theorem norm_oscIntegral_le_ibp_twice {A A' A'' φ g g' g'' : ℝ → ℝ}
+    {a b p M₀ M₁ M₂ : ℝ} (hab : a ≤ b) (hp : 0 < p)
+    (hA : ∀ s, HasDerivAt A (A' s) s) (hA' : ∀ s, HasDerivAt A' (A'' s) s)
+    (hφ : ∀ s, HasDerivAt φ (g s) s)
+    (hg : ∀ s, HasDerivAt g (g' s) s) (hg' : ∀ s, HasDerivAt g' (g'' s) s)
+    (hA''c : Continuous A'') (hg''c : Continuous g'')
+    (hAa : A a = 0) (hAb : A b = 0) (hA'a : A' a = 0) (hA'b : A' b = 0)
+    (hbounds : ∀ s ∈ Icc a b,
+      p ≤ |g s| ∧ |g' s| ≤ p ∧ |g'' s| ≤ p ∧ |A s| ≤ M₀ ∧ |A' s| ≤ M₁ ∧ |A'' s| ≤ M₂) :
+    ‖∫ s in a..b, (A s : ℂ) * Complex.exp ((φ s : ℂ) * Complex.I)‖ ≤
+      (M₂ + 3 * M₁ + 4 * M₀) / p ^ 2 * (b - a) := by
+  have hg0 : ∀ s ∈ Icc a b, g s ≠ 0 := fun s hs =>
+    abs_pos.mp (hp.trans_le (hbounds s hs).1)
+  rw [oscIntegral_ibp_twice hab hA hA' hφ hg hg' hA''c hg''c hg0 hAa hAb hA'a hA'b,
+    norm_neg, ← abs_of_nonneg (sub_nonneg.mpr hab)]
+  apply intervalIntegral.norm_integral_le_of_norm_le_const
+  intro s hs
+  have hs' : s ∈ Icc a b := by
+    rw [uIoc_of_le hab] at hs
+    exact Ioc_subset_Icc_self hs
+  rcases hbounds s hs' with ⟨h₀, h₁, h₂, ha₀, ha₁, ha₂⟩
+  simp only [norm_mul, Complex.norm_exp_ofReal_mul_I, mul_one, Complex.norm_real,
+    Real.norm_eq_abs]
+  exact abs_ibpTwice_amplitude_le hp h₀ h₁ h₂ ha₀ ha₁ ha₂
 
 private theorem int_abs_deriv_div_sq_le_two_div {g g' : ℝ → ℝ} {a b lam : ℝ}
     (hab : a ≤ b) (hlam : 0 < lam)

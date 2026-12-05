@@ -1560,5 +1560,25 @@ theorem norm_cuspProposition3B_le_modulus_card_energy
   · intro m hm n hn
     exact cuspKloostermanSum_norm_le_modulusC P A m n
 
+/-- The finite canonical cusp model satisfies the scale of DI (1.26), with
+an absolute constant. This does not identify it with the geometric sum. -/
+theorem exists_norm_cuspProposition3BPaper_le :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ (P : CuspParameters) {N θ : ℝ}, 0 < N → 0 < θ →
+      ∀ b : ℕ → ℂ, ‖cuspProposition3BPaper P N θ b‖ ≤
+        C * ((P.modulusC : ℝ) + N + Real.sqrt (θ * (P.modulusC : ℝ) * N)) *
+          dyadicCoefficientEnergy N b := by
+  obtain ⟨K, hK, htail⟩ := exists_dyadicMellin_lineOne_uniform_tail_mass
+  let C := max ((cuspMellinBandConstant + 2 * K) / (2 * Real.pi)) 0
+  refine ⟨C, le_max_right _ _, ?_⟩
+  intro P N θ hN hθ b
+  have hc : 0 < (P.modulusC : ℝ) := Nat.cast_pos.mpr P.modulusC_pos
+  let ξ := 2 * θ * N / (P.modulusC : ℝ)
+  have hξ : 0 ≤ ξ := by unfold ξ; positivity
+  have h := norm_cuspProposition3BPaper_le_of_mellin_tail_mass P hN hθ b hK
+    (by simpa only [cuspMellinTransform] using htail ξ hξ)
+  refine h.trans ?_
+  exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right (le_max_left _ _)
+    (by positivity)) (dyadicCoefficientEnergy_nonneg N b)
+
 end DICuspKloosterman
 end GoldbachCircleToolkit

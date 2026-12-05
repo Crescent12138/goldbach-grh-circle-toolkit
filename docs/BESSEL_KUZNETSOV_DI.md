@@ -123,8 +123,8 @@ Schur estimate reduce a pointwise Weil-type kernel bound to the stated
 `τ(c)^2 c^(1/2) N` energy shape. Lemma 2.6 itself and the identification of
 the recorded cusp residue sum with its paper-specific arithmetic hypotheses
 remain unproved. The conditional reduction is `DIProposition3.norm_proposition3B_le_weil_gcd_energy`.
-For the second estimate, the main band is proved for the finite model.
-What remains there is a uniform bound for one scalar Mellin tail (see below).
+For the second estimate, the full bound is proved for the finite model.
+Identifying that model with the geometric cusp sum is still needed.
 The third estimate needs the oscillatory/Poisson summation argument.
 
 The next finite-frequency reduction is now machine-checked in
@@ -157,8 +157,13 @@ the uniform bound `(c + 2N) ‖b_N‖₂²`. The theorem
 `norm_cuspProposition3BPaper_le_of_mellin_tail_mass` thus reduces the
 complete finite-model estimate to a uniform bound for the scalar
 `L1` tail mass of the Mellin transform outside `[-2T,2T]`.
-Such a bound, and the identification with the geometric double-coset
-sum, are not proved here.
+Two integrations by parts bound the transform there by `K/t²`, with
+`K` independent of the oscillation parameter. Integrating over both tails
+gives at most `K/T ≤ K`. As a result,
+`exists_norm_cuspProposition3BPaper_le` proves the full finite-model
+estimate at the scale of (1.26), with one absolute constant independent of
+the cusp parameters, `N`, `θ` and the coefficients. It does not identify
+this finite model with the geometric double-coset sum.
 
 `DIProposition3Kit` defines the finite DI-shaped bilinear form with the phase
 `e(2θ√(mn)/c)` and proves its elementary energy bound under an explicit
@@ -216,9 +221,14 @@ On the line `Re(s) = 1`, the phase in logarithmic coordinates has a second
 derivative independent of the Mellin frequency. The fixed cutoff and the
 existing van der Corput test yield a bound that is uniform in that frequency
 and decays as `ξ^(-1/2)` for positive `ξ`. This handles the main band as
-described above. The paper's uniform second-power decay in the
-nonstationary tail is not a consequence of the profile-dependent derivative
-norm bound and remains to be proved.
+described above. In the complementary nonstationary band, the log
+amplitude and its first derivative vanish at the integration endpoints.
+The phase derivative has magnitude at least `|t|/2`, while its second
+and third derivatives have magnitude at most `|t|/2` on the integration
+interval. The inverse-square estimate follows from
+`norm_oscIntegral_le_ibp_twice`. The resulting pointwise and integrated
+bounds are `exists_dyadicMellin_lineOne_uniform_tail_bound` and
+`exists_dyadicMellin_lineOne_uniform_tail_mass`.
 
 ## Verification
 

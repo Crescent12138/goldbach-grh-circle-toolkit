@@ -1,4 +1,5 @@
 import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
+import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 import GoldbachCircleToolkit.DIMellinSeparationKit
 import GoldbachCircleToolkit.DIMellinSchwartzKit
 import GoldbachCircleToolkit.OscillatoryIntegralSmoothingKit
@@ -355,6 +356,189 @@ theorem mellin_norm_lineOne_dyadicOscillatoryWeight_le_vdc {θ : ℝ}
     (mul_pos hk (Real.exp_pos _))
     (fun u hu ↦ mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr (neg_le_neg hu.2)) hk.le)
     (fun _ hu ↦ abs_lineOneAmplitude_le hu) le_rfl
+
+private theorem amplitude_notMem_tsupport {u : ℝ}
+    (hu : u ≤ -(2 * Real.log 2) ∨ 2 * Real.log 2 ≤ u) : u ∉ tsupport lineOneAmplitude := by
+  have hsub : tsupport lineOneAmplitude ⊆ tsupport (dyadicLogBump : ℝ → ℝ) := by
+    apply closure_mono
+    intro x hx
+    rw [Function.mem_support] at hx ⊢
+    intro h
+    exact hx (by simp [lineOneAmplitude, h])
+  intro hx
+  have hh := dyadicLogBump_tsupport_subset (hsub hx)
+  rw [Metric.mem_closedBall, Real.dist_eq, abs_le] at hh
+  rcases hu with hu | hu
+  · linarith [hh.1, log_two_pos]
+  · linarith [hh.2, log_two_pos]
+
+private theorem exp_neg_deriv (u : ℝ) :
+    HasDerivAt (fun x : ℝ ↦ Real.exp (-x)) (-Real.exp (-u)) u := by
+  have hneg : HasDerivAt (fun x : ℝ ↦ -x) (-1) u := (hasDerivAt_id' u).neg
+  exact (Real.hasDerivAt_exp (-u)).comp u hneg |> fun h ↦ by rwa [mul_neg_one] at h
+
+private theorem abs_phase_derivs_le {ξ t u : ℝ} (hξ : 0 ≤ ξ)
+    (ht : 2 * (1 + 8 * Real.pi * ξ) < |t|)
+    (hu : u ∈ Icc (-(2 * Real.log 2)) (2 * Real.log 2)) :
+    |t| / 2 ≤ |-(2 * Real.pi * ξ) * Real.exp (-u) - t| ∧
+    |(2 * Real.pi * ξ) * Real.exp (-u)| ≤ |t| / 2 ∧
+    |-(2 * Real.pi * ξ) * Real.exp (-u)| ≤ |t| / 2 := by
+  have hexp : Real.exp (-u) ≤ 4 := by
+    have he := Real.exp_le_exp.mpr (show -u ≤ 2 * Real.log 2 by linarith [hu.1])
+    rw [two_mul, Real.exp_add, Real.exp_log (by norm_num : (0 : ℝ) < 2)] at he
+    norm_num at he ⊢
+    exact he
+  have hpos : 0 ≤ (2 * Real.pi * ξ) * Real.exp (-u) := by positivity
+  have hsmall : (2 * Real.pi * ξ) * Real.exp (-u) ≤ |t| / 2 := by
+    refine (mul_le_mul_of_nonneg_left hexp (by positivity)).trans ?_
+    linarith only [ht]
+  rw [neg_mul, abs_neg, abs_of_nonneg hpos]
+  refine ⟨?_, hsmall, hsmall⟩
+  have htri := abs_add_le (-(2 * Real.pi * ξ * Real.exp (-u)) - t)
+    (2 * Real.pi * ξ * Real.exp (-u))
+  rw [show -(2 * Real.pi * ξ * Real.exp (-u)) - t +
+    2 * Real.pi * ξ * Real.exp (-u) = -t by ring, abs_neg, abs_of_nonneg hpos] at htri
+  linarith
+
+
+private theorem lineOneAmplitude_deriv_contDiff :
+    ContDiff ℝ ∞ (deriv lineOneAmplitude) :=
+  (contDiff_infty_iff_deriv.mp contDiff_lineOneAmplitude).2
+
+private theorem lineOneAmplitude_deriv2_continuous :
+    Continuous (deriv (deriv lineOneAmplitude)) :=
+  lineOneAmplitude_deriv_contDiff.continuous_deriv (by simp)
+
+private theorem exists_lineOneAmplitude_bounds :
+    ∃ M₁ M₂ : ℝ, 0 ≤ M₁ ∧ 0 ≤ M₂ ∧
+      ∀ u ∈ Icc (-(2 * Real.log 2)) (2 * Real.log 2),
+        |deriv lineOneAmplitude u| ≤ M₁ ∧ |deriv (deriv lineOneAmplitude) u| ≤ M₂ := by
+  let s := Icc (-(2 * Real.log 2)) (2 * Real.log 2)
+  have hb₁ : BddAbove ((fun u ↦ |deriv lineOneAmplitude u|) '' s) :=
+    isCompact_Icc.bddAbove_image lineOneAmplitude_deriv_contDiff.continuous.abs.continuousOn
+  have hb₂ : BddAbove ((fun u ↦ |deriv (deriv lineOneAmplitude) u|) '' s) :=
+    isCompact_Icc.bddAbove_image lineOneAmplitude_deriv2_continuous.abs.continuousOn
+  obtain ⟨M₁, h₁⟩ := hb₁
+  obtain ⟨M₂, h₂⟩ := hb₂
+  refine ⟨max M₁ 0, max M₂ 0, le_max_right _ _, le_max_right _ _, ?_⟩
+  intro u hu
+  exact ⟨(h₁ ⟨u, hu, rfl⟩).trans (le_max_left _ _),
+    (h₂ ⟨u, hu, rfl⟩).trans (le_max_left _ _)⟩
+
+/-- Far from the stationary range, the Mellin transform is bounded by an
+inverse square with a constant independent of the oscillation. -/
+theorem exists_dyadicMellin_lineOne_uniform_tail_bound :
+    ∃ K : ℝ, 0 ≤ K ∧ ∀ {ξ : ℝ}, 0 ≤ ξ → ∀ t : ℝ,
+      2 * (1 + 8 * Real.pi * ξ) < |t| →
+        ‖mellin (dyadicOscillatoryWeight ξ) (1 + (t : ℂ) * Complex.I)‖ ≤ K / t ^ 2 := by
+  obtain ⟨M₁, M₂, hM₁, hM₂, hM⟩ := exists_lineOneAmplitude_bounds
+  let a := -(2 * Real.log 2)
+  let b := 2 * Real.log 2
+  let C := M₂ + 3 * M₁ + 4 * Real.exp (2 * Real.log 2)
+  have hab : a ≤ b := by dsimp [a,b]; linarith [log_two_pos]
+  refine ⟨C * (b - a) * 4, by unfold C; positivity, ?_⟩
+  intro ξ hξ t ht
+  let k := 2 * Real.pi * ξ
+  let φ (u : ℝ) := k * Real.exp (-u) - t * u
+  let g (u : ℝ) := -k * Real.exp (-u) - t
+  let g' (u : ℝ) := k * Real.exp (-u)
+  let g'' (u : ℝ) := -k * Real.exp (-u)
+  have hp : 0 < |t| / 2 := by
+    have hn : 0 ≤ 8 * Real.pi * ξ := by positivity
+    linarith
+  have hφ (u : ℝ) : HasDerivAt φ (g u) u := by
+    have hl : HasDerivAt (fun x : ℝ ↦ t * x) t u := by
+      simpa only [mul_one] using (hasDerivAt_id' u).const_mul t
+    have h := ((exp_neg_deriv u).const_mul k).sub hl
+    rwa [mul_neg, ← neg_mul] at h
+  have hg (u : ℝ) : HasDerivAt g (g' u) u := by
+    have h := ((exp_neg_deriv u).const_mul (-k)).sub (hasDerivAt_const u t)
+    rwa [neg_mul_neg, sub_zero] at h
+  have hg' (u : ℝ) : HasDerivAt g' (g'' u) u := by
+    have h := (exp_neg_deriv u).const_mul k
+    rwa [mul_neg, ← neg_mul] at h
+  have ha := amplitude_notMem_tsupport (u := a) (Or.inl le_rfl)
+  have hb := amplitude_notMem_tsupport (u := b) (Or.inr le_rfl)
+  have hα (u : ℝ) : HasDerivAt lineOneAmplitude (deriv lineOneAmplitude u) u :=
+    (contDiff_lineOneAmplitude.differentiable (by simp) u).hasDerivAt
+  have hα₁ (u : ℝ) : HasDerivAt (deriv lineOneAmplitude) (deriv (deriv lineOneAmplitude) u) u :=
+    (lineOneAmplitude_deriv_contDiff.differentiable (by simp) u).hasDerivAt
+  have hγ₂ : Continuous g'' := by unfold g''; fun_prop
+  rw [mellin_lineOne_eq_intervalIntegral]
+  change ‖∫ u in a..b, (lineOneAmplitude u : ℂ) * Complex.exp ((φ u : ℂ) * Complex.I)‖ ≤ _
+  have hmain :
+      ‖∫ u in a..b, (lineOneAmplitude u : ℂ) * Complex.exp ((φ u : ℂ) * Complex.I)‖ ≤
+        C / (|t| / 2)^2 * (b - a) := by
+    refine norm_oscIntegral_le_ibp_twice hab hp hα hα₁ hφ hg hg'
+      lineOneAmplitude_deriv2_continuous hγ₂ (image_eq_zero_of_notMem_tsupport ha)
+      (image_eq_zero_of_notMem_tsupport hb) ((HasDerivAt.of_notMem_tsupport ha).deriv)
+      ((HasDerivAt.of_notMem_tsupport hb).deriv) ?_
+    intro u hu
+    obtain ⟨hg₀, hg₁, hg₂⟩ := abs_phase_derivs_le hξ ht hu
+    exact ⟨hg₀, hg₁, hg₂, abs_lineOneAmplitude_le hu, (hM u hu).1, (hM u hu).2⟩
+  refine hmain.trans_eq ?_
+  have ht0 : t ≠ 0 := abs_pos.mp (by linarith : 0 < |t|)
+  rw [div_pow, sq_abs]
+  field_simp [ht0]
+  ring
+
+private theorem single_tail {F : ℝ → ℝ} {R K : ℝ} (hR : 0 < R)
+    (hF : IntegrableOn F (Ioi R)) (hbound : ∀ t > R, F t ≤ K / t ^ 2) :
+    (∫ t in Ioi R, F t) ≤ K / R := by
+  have hpow : IntegrableOn (fun t : ℝ ↦ t ^ (-2 : ℝ)) (Ioi R) :=
+    integrableOn_Ioi_rpow_of_lt (by norm_num) hR
+  have hsum : (∫ t in Ioi R, t ^ (-2 : ℝ)) = R⁻¹ := by
+    rw [integral_Ioi_rpow_of_lt (by norm_num : (-2 : ℝ) < -1) hR]
+    norm_num [Real.rpow_neg_one]
+  calc
+    _ ≤ ∫ t in Ioi R, K * t ^ (-2 : ℝ) := by
+      refine setIntegral_mono_on hF (hpow.const_mul K) measurableSet_Ioi fun t ht ↦ ?_
+      rw [Real.rpow_neg (hR.trans ht).le, Real.rpow_two, ← div_eq_mul_inv]
+      exact hbound t ht
+    _ = K / R := by rw [integral_const_mul, hsum, div_eq_mul_inv]
+
+/-- An inverse-square pointwise bound gives an exact two-sided tail bound. -/
+private theorem integral_compl_Icc_le_of_le_div_sq {F : ℝ → ℝ} {R K : ℝ} (hR : 0 < R)
+    (hF : Integrable F) (hbound : ∀ t, R < |t| → F t ≤ K / t ^ 2) :
+    (∫ t in (Icc (-R) R)ᶜ, F t) ≤ 2 * K / R := by
+  have hset : (Icc (-R) R)ᶜ = Iio (-R) ∪ Ioi R := by
+    ext t
+    simp only [mem_compl_iff, mem_Icc, mem_union, mem_Iio, mem_Ioi, not_and_or, not_le]
+  have hpos : (∫ t in Ioi R, F t) ≤ K / R :=
+    single_tail hR hF.integrableOn fun t ht ↦ hbound t (by rwa [abs_of_pos (hR.trans ht)])
+  have hneg : (∫ t in Iio (-R), F t) ≤ K / R := by
+    rw [← integral_Iic_eq_integral_Iio, ← integral_comp_neg_Ioi R F]
+    apply single_tail hR hF.comp_neg.integrableOn
+    intro t ht
+    rw [← neg_sq t]
+    exact hbound (-t) (by rwa [abs_neg, abs_of_pos (hR.trans ht)])
+  rw [hset, setIntegral_union (Ioi_disjoint_Iio_of_le (by linarith : -R ≤ R)).symm
+    measurableSet_Ioi hF.integrableOn hF.integrableOn]
+  have h := add_le_add hneg hpos
+  rwa [← add_div, ← two_mul] at h
+
+/-- The L1 tail is uniformly bounded in the oscillation parameter. -/
+theorem exists_dyadicMellin_lineOne_uniform_tail_mass :
+    ∃ K : ℝ, 0 ≤ K ∧ ∀ ξ : ℝ, 0 ≤ ξ →
+      let T := 1 + 8 * Real.pi * ξ
+      (∫ t in (Icc (-(2 * T)) (2 * T))ᶜ,
+        ‖mellin (dyadicOscillatoryWeight ξ) (1 + (t : ℂ) * Complex.I)‖) ≤ K := by
+  obtain ⟨K, hK, htail⟩ := exists_dyadicMellin_lineOne_uniform_tail_bound
+  refine ⟨K, hK, ?_⟩
+  intro ξ hξ T
+  have hT : 1 ≤ T := by
+    have h : 0 ≤ 8 * Real.pi * ξ := by positivity
+    dsimp [T]
+    linarith
+  have hpos : 0 < 2 * T := by linarith
+  have hf : Integrable (fun t : ℝ =>
+      ‖mellin (dyadicOscillatoryWeight ξ) (1 + (t : ℂ) * Complex.I)‖) := by
+    have h := (verticalIntegrable_mellin_dyadicOscillatoryWeight 1 ξ).norm
+    simpa only [Complex.ofReal_one] using h
+  have hmain := integral_compl_Icc_le_of_le_div_sq hpos hf (fun t ht ↦ htail hξ t ht)
+  refine hmain.trans ?_
+  apply (div_le_iff₀ hpos).2
+  nlinarith only [mul_nonneg hK (sub_nonneg.mpr hT)]
 
 end DIMellinSeparation
 end GoldbachCircleToolkit

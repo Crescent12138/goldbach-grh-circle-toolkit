@@ -235,4 +235,15 @@ theorem diCuspMellinCentralBandDemo
   GoldbachCircleToolkit.DICuspKloosterman.setIntegral_norm_cuspMellinIntegrand_central_le
     P hN hθ b
 
+/-- The bound has a single absolute constant, independent of the cusp parameters,
+dyadic scale, oscillation, and coefficients. It is about the finite model. -/
+theorem diCuspFiniteMellinBoundDemo :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ (P : GoldbachCircleToolkit.DICuspKloosterman.CuspParameters) {N θ : ℝ},
+      0 < N → 0 < θ →
+      ∀ b : ℕ → ℂ,
+        ‖GoldbachCircleToolkit.DICuspKloosterman.cuspProposition3BPaper P N θ b‖ ≤
+        C * ((P.modulusC : ℝ) + N + Real.sqrt (θ * (P.modulusC : ℝ) * N)) *
+          GoldbachCircleToolkit.DIHybridLargeSieve.dyadicCoefficientEnergy N b :=
+  GoldbachCircleToolkit.DICuspKloosterman.exists_norm_cuspProposition3BPaper_le
+
 end GoldbachCircleToolkitExamples
