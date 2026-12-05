@@ -1,0 +1,23 @@
+{
+  "id": "MontgomeryTheorem1973Kit",
+  "kind": "lean",
+  "stage": "harmonic",
+  "summary": "二进 Montgomery–Vaughan 均值界、极点与左竖线高斯 L² 估计、尾部二进块界及 RH 下的 Montgomery (1973) 解析对关联核心包",
+  "path": "lean/GoldbachCircleToolkit/MontgomeryTheorem1973Kit.lean",
+  "import": "GoldbachCircleToolkit.MontgomeryTheorem1973Kit",
+  "imports": [
+    "GoldbachCircleToolkit.MontgomeryContourKit"
+  ],
+  "symbols": [
+    "ZetaZeroDensityFoundation.dirichlet_gaussian_montgomery_vaughan_dyadic",
+    "ZetaZeroDensityFoundation.gaussian_l2_pole_one_bound",
+    "ZetaZeroDensityFoundation.gaussian_l2_pole_neg_half_bound",
+    "ZetaZeroDensityFoundation.gaussian_l2_left_integral_bound",
+    "ZetaZeroDensityFoundation.montgomery_tail_dyadic_block_gaussian_l2",
+    "ZetaZeroDensityFoundation.montgomery_1973_rh_analytic_package"
+  ],
+  "references": [
+    "lean/Examples/MontgomeryConditionalPairCorrelationDemo.lean",
+    "docs/attribution.d/MontgomeryTheorem1973Kit.md"
+  ]
+}

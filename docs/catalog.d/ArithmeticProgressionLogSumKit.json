@@ -1,0 +1,21 @@
+{
+  "id": "ArithmeticProgressionLogSumKit",
+  "kind": "lean",
+  "stage": "explicit-bounds",
+  "summary": "One-sided telescoping remainder and two-sided endpoint bounds for logarithmic sums on positive real arithmetic progressions.",
+  "path": "lean/GoldbachCircleToolkit/ArithmeticProgressionLogSumKit.lean",
+  "symbols": [
+    "GoldbachCircleToolkit.ArithmeticProgressionLogSum.logPrimitive",
+    "GoldbachCircleToolkit.ArithmeticProgressionLogSum.log_sum_remainder",
+    "GoldbachCircleToolkit.ArithmeticProgressionLogSum.inclusive_log_sum_bounds"
+  ],
+  "references": [
+    "docs/attribution.d/ArithmeticProgressionLogSumKit.md",
+    "lean/Examples/ArithmeticProgressionLogSumKitDemo.lean"
+  ],
+  "import": "GoldbachCircleToolkit.ArithmeticProgressionLogSumKit",
+  "imports": [
+    "Mathlib.Analysis.SpecialFunctions.Log.Deriv",
+    "Mathlib.Tactic"
+  ]
+}

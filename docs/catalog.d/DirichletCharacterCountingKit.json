@@ -1,0 +1,21 @@
+{
+  "id": "DirichletCharacterCountingKit",
+  "kind": "lean",
+  "stage": "major-arc",
+  "summary": "纯 Mathlib Dirichlet 特征计数与平均导子对数工具包：总特征数 φ(d)、d ≥ 3 时偶/奇特征精确各半、导子整除计数 #{χ : cond(χ) ∣ k} = φ(k)，以及经典平均导子对数恒等式 ∑ log(cond χ) = φ(d)(log d - ∑_{p ∣ d} log p / (p - 1))",
+  "path": "lean/GoldbachCircleToolkit/DirichletCharacterCountingKit.lean",
+  "import": "GoldbachCircleToolkit.DirichletCharacterCountingKit",
+  "imports": ["Mathlib"],
+  "symbols": [
+    "GoldbachCircleToolkit.DirichletCharacterCounting.card_dirichletCharacter_eq_totient",
+    "GoldbachCircleToolkit.DirichletCharacterCounting.card_even_characters",
+    "GoldbachCircleToolkit.DirichletCharacterCounting.card_odd_characters",
+    "GoldbachCircleToolkit.DirichletCharacterCounting.card_conductor_dvd_eq",
+    "GoldbachCircleToolkit.DirichletCharacterCounting.sum_log_conductor_eq_prime_sum",
+    "GoldbachCircleToolkit.DirichletCharacterCounting.sum_log_conductor_le"
+  ],
+  "references": [
+    "lean/Examples/DirichletCharacterCountingKitDemo.lean",
+    "docs/attribution.d/DirichletCharacterCountingKit.md"
+  ]
+}
