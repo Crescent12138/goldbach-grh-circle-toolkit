@@ -5,7 +5,10 @@
   "summary": "有限复表的行列中心化、平移自相关及二部图度数界。",
   "path": "lean/GoldbachCircleToolkit/FiniteTableEnergyKit.lean",
   "symbols": [
-    "GoldbachCircleToolkit.DoubleCentering.sum_centered_row"
+    "GoldbachCircleToolkit.FiniteTableEnergyKit.DoubleCentering.sum_centered_mul",
+    "GoldbachCircleToolkit.FiniteTableEnergyKit.CenteredAutocorrelationBound.norm_sum_centered_autocorrelation_mul_le",
+    "GoldbachCircleToolkit.FiniteTableEnergyKit.AutocorrelationPSD.norm_weighted_autocorrelation_sq_le",
+    "GoldbachCircleToolkit.FiniteTableEnergyKit.BipartiteDegreeCauchy.sum_norm_mul_sq_le_degree_product"
   ],
   "references": [
     "docs/attribution.d/FiniteTableEnergyKit.md",

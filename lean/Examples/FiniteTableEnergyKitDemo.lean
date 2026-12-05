@@ -1,6 +1,6 @@
 import GoldbachCircleToolkit.FiniteTableEnergyKit
 
-namespace GoldbachCircleToolkit
+namespace GoldbachCircleToolkit.FiniteTableEnergyKit
 section
 open scoped BigOperators
 
@@ -33,4 +33,4 @@ theorem FiniteTableEnergyKitDemo (x : Bool → ℂ) (y : ℕ → ℂ) :
 
 end BipartiteDegreeCauchyAudit
 end
-end GoldbachCircleToolkit
+end GoldbachCircleToolkit.FiniteTableEnergyKit

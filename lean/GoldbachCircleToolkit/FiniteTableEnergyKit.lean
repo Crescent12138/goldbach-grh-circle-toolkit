@@ -9,7 +9,7 @@ import Mathlib.Algebra.Order.BigOperators.Ring.Finset
 import Mathlib.Analysis.Normed.Group.Basic
 /-! 有限复表的行列中心化、平移自相关及二部图度数界。 ZanyDReam 工作区的 Lean 实现；来源见归属卡。 -/
 
-namespace GoldbachCircleToolkit
+namespace GoldbachCircleToolkit.FiniteTableEnergyKit
 section
 open scoped BigOperators
 
@@ -293,4 +293,4 @@ theorem sum_norm_mul_sq_le_degree_product
 
 end BipartiteDegreeCauchy
 end
-end GoldbachCircleToolkit
+end GoldbachCircleToolkit.FiniteTableEnergyKit
