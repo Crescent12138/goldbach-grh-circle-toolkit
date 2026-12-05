@@ -1,0 +1,122 @@
+{
+  "schema_version": 1,
+  "id": "anderson-hu-liu-talmage-2023-ellipsephic-tenth-moment",
+  "track": "classic",
+  "resource_type": "book_chapter",
+  "title": "Bounds on 10th Moments of (x, x³) for Ellipsephic Sets",
+  "title_alt": [
+    "椭圆语集上 (x, x³) 的十阶矩界"
+  ],
+  "authors": [
+    "Theresa C. Anderson",
+    "Bingyang Hu",
+    "Yu-Ru Liu",
+    "Alan Talmage"
+  ],
+  "year": 2023,
+  "language": "en",
+  "venue": "University of Waterloo preprint (UWSpace handle 10012/20011, 2023); published in Contemporary Mathematics 792 (AMS, 2024), 125–132",
+  "identifiers": {
+    "doi": null,
+    "arxiv_base": null,
+    "zbl": "1531.11073",
+    "mr": null,
+    "openalex": null,
+    "s2": null,
+    "eudml": null,
+    "numdam": null,
+    "zenodo_concept_doi": null,
+    "aixiv_id": null,
+    "hal_id": null,
+    "isbn": null,
+    "github_repo": null
+  },
+  "taxonomy": {
+    "domains": [
+      "exponential-sums-dispersion",
+      "additive-combinatorics-moments"
+    ],
+    "methods": [
+      "weyl-hua-differencing"
+    ],
+    "hypotheses": [
+      "unconditional"
+    ],
+    "constants_effective": false,
+    "related_barriers": [],
+    "related_toolkit_modules": [
+      "WeylDifferencingHuaKit",
+      "CubicCurveFourfoldEnergyKit"
+    ]
+  },
+  "one_line_takeaway": "把数字受限（ellipsephic）集合的小数字和集塞进 Hughes–Wooley 的十阶矩分层，得到 J₅(A(N)) ≪ K⁴N^{4log_ℓ K}exp(κlog N/log log N)A⁶，在 K⁴r<ℓ 时严格优于一般集的 NA⁵。",
+  "key_results": [
+    "Lemma 2.1: 若 |A_ℓ+A_ℓ| ≤ K|A_ℓ|，则 |2A−2A| ≪ K⁴N^{4log_ℓ K}A；Remark 给出 |mA−nA| ≪ K^{m+n}N^{(m+n)log_ℓ K}A。",
+    "Theorem 1.2: J₅(A(N)) ≪ K⁴N^{4log_ℓ K}exp(κ log N/log log N)A⁶。",
+    "Theorem 1.3: 对任意 deg φ ≥ 3，J_{5,φ}(A(N)) ≪ K⁴N^{4log_ℓ K+ε}A⁶。",
+    "改进判据：K⁴r < ℓ（r = |A_ℓ|）时严格优于 Hughes–Wooley Theorem 2.1 的 N exp(κlog N/log log N)S⁵；例 ℓ ≥ 11、A_ℓ = {0,1}。",
+    "与 Biggs 的 E_t*-集路线互补：Biggs 对『大 K』（如平方数字集）给出本质上最优的 J_{5,φ} ≪ N^ε E⁵。"
+  ],
+  "digest_path": "docs/literature/digests/anderson-hu-liu-talmage-2023-ellipsephic-tenth-moment.md",
+  "audit": {
+    "status": "VERIFIED_WITH_CAVEATS",
+    "provenance_tier": "PEER_REVIEWED_RECENT",
+    "unrefereed": false,
+    "audited_at": "2026-12-05",
+    "auditor": "lit-digests 子代理（DeepSeek Harness 编码代理）+ 人工纸笔复核（arXiv/Crossref/NSF-PAR 逐字核对与代数复算）",
+    "summary": "按 NSF-PAR 10498446 接受稿 PDF 全文逐字核对 Abstract、§1 定义与比较、Theorem 1.2/1.3、Lemma 2.1 及 Remark、§2/§3 证明；Lemma 2.1 的数字串指数代数与 K⁴r<ℓ 判据已复算通过；接受稿含致谢审稿人，判定为已同行评审。",
+    "caveats": [
+      "编年按任务书与 UWSpace 2023 存档取 year=2023；正式版为 Contemp. Math. 792 (AMS, 2024), 125–132，DOI 本轮未核实。",
+      "第二手来源（AMS 目录页/zbMATH Zbl 1531.11073）提供卷页，未取得出版方 DOI 记录。",
+      "仅对 ellipsephic 且 |A_ℓ+A_ℓ| ≤ K|A_ℓ| 的集合成立；K⁴r ≥ ℓ 时新界反而弱于 Hughes–Wooley。",
+      "对象为十阶矩（5 变量/边）双条件计数，不是一维单方程的 E₄。"
+    ],
+    "checklist": {
+      "quantifiers_uniformity": "PASS",
+      "log_and_boundary_terms": "PASS",
+      "sign_and_parity": "PASS",
+      "effectiveness_clarity": "CAVEAT",
+      "circularity_hidden_assumptions": "PASS",
+      "scaling_edge_cases": "PASS",
+      "citation_and_errata": "CAVEAT",
+      "empirical_or_formal_check": "PASS"
+    }
+  },
+  "acquisition": {
+    "access": "open_access",
+    "text_provenance": "born_digital",
+    "preferred_source": "oa_pdf",
+    "sources": [
+      {
+        "kind": "oa_pdf",
+        "url": "https://par.nsf.gov/servlets/purl/10498446",
+        "notes": "NSF-PAR 10498446 开放获取接受稿 PDF（11 页，AMS Contemporary Mathematics，citation_date 2024/03）。"
+      },
+      {
+        "kind": "oa_pdf",
+        "url": "https://uwspace.uwaterloo.ca/items/e4c65e7b-43c9-42ad-9ca3-dd1ff841c037",
+        "notes": "UWSpace 2023 存档条目页（handle 10012/20011，dc.type: Preprint）。"
+      }
+    ],
+    "copyright_note": "第三方论文版权归原作者与出版方所有；本仓坚持非营利公益学术定位，仅收录以 MIT/Apache-2.0 兼容方式独立撰写的数学摘要、纸笔核查记录与官方书目指针，不镜像或托管原始 PDF 全文。"
+  },
+  "lifecycle": {
+    "latest_version": "Contemp. Math. 792 (AMS, 2024), 125–132; UWSpace preprint (2023)",
+    "versions": [
+      {
+        "version": "UWSpace preprint",
+        "date": "2023",
+        "note": "handle 10012/20011，dc.date.issued 2023"
+      },
+      {
+        "version": "Contemporary Mathematics 792",
+        "date": "2024",
+        "note": "AMS 会议录卷，125–132 页（Zbl 1531.11073）"
+      }
+    ],
+    "superseded_by": [],
+    "last_checked_at": "2026-12-05",
+    "watch_for_updates": false,
+    "update_cadence": "static"
+  }
+}

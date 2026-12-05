@@ -1,0 +1,127 @@
+{
+  "schema_version": 1,
+  "id": "cushman-demeter-wu-2026-threefold-energy",
+  "track": "frontier",
+  "resource_type": "preprint",
+  "title": "Near Optimal Three-fold Additive Energy Bound for Points on Convex Curves",
+  "title_alt": [
+    "凸曲线上点集的三重加性能量近乎最优界"
+  ],
+  "authors": [
+    "Adam Cushman",
+    "Ciprian Demeter",
+    "Shukun Wu"
+  ],
+  "year": 2026,
+  "language": "en",
+  "venue": "arXiv:2608.12316v3 [math.CA] (v1 2026-08-12; v3 2026-08-24)",
+  "identifiers": {
+    "doi": null,
+    "arxiv_base": "2608.12316",
+    "zbl": null,
+    "mr": null,
+    "openalex": null,
+    "s2": null,
+    "eudml": null,
+    "numdam": null,
+    "zenodo_concept_doi": null,
+    "aixiv_id": null,
+    "hal_id": null,
+    "isbn": null,
+    "github_repo": null
+  },
+  "taxonomy": {
+    "domains": [
+      "additive-combinatorics-moments",
+      "formalization-lean4"
+    ],
+    "methods": [
+      "large-sieve"
+    ],
+    "hypotheses": [
+      "unconditional"
+    ],
+    "constants_effective": false,
+    "related_barriers": [],
+    "related_toolkit_modules": [
+      "CubicCurveThreefoldEnergyKit",
+      "CubicCurveFourfoldEnergyKit"
+    ]
+  },
+  "one_line_takeaway": "对任意有限 X ⊂ ℝ 与任意严格凸曲线 γ 证明双条件三重能量 J₃(γ(X)) ≪_ε |X|^{3+ε}（常数与 γ 无关），用交错（Karamata）+ 递推取代 decoupling，把 7/2 拉到 near-optimal 的 3+ε。",
+  "key_results": [
+    "Theorem 1.1: J₃(γ(X)) ≤ C_ε|X|^{3+ε}，对每个有限 X ⊂ ℝ 与每个严格凸 γ，C_ε 与 γ 无关；对角解给出 ≥ |X|³，故 near-optimal。",
+    "此前最好指数为 7/2（BB15 圆、BD15 抛物线、Mud23 更广曲线类）；本文去掉 decoupling 的良间隔限制。",
+    "(1.4) 插值推论：J_k(γ(X)) ≪_ε |X|^{2k−3+ε}（k ≥ 4），确认 Bourgain–Demeter Question 2.13 在 n = 2 的情形。",
+    "Corollary 1.3: 圆上格点 J₃(P_m) ≪_ε |P_m|^{3+ε}，解决 Krishnapur–Kurlberg–Wigman / Bombieri–Bourgain 相关猜想。",
+    "Theorem 1.6: 凸序列满足 |A−A| ≥ c_ε|A|^{5/3−ε} 与 |A+A| ≥ c_ε|A|^{8/5−ε}，改进 Cus25 的 8/5+1/3440 与 46/29。"
+  ],
+  "digest_path": "docs/literature/digests/cushman-demeter-wu-2026-threefold-energy.md",
+  "audit": {
+    "status": "VERIFIED_WITH_CAVEATS",
+    "provenance_tier": "ARXIV_PREPRINT",
+    "unrefereed": true,
+    "audited_at": "2026-12-05",
+    "auditor": "lit-digests 子代理（DeepSeek Harness 编码代理）+ 人工纸笔复核（arXiv/Crossref/NSF-PAR 逐字核对与代数复算）",
+    "summary": "arXiv:2608.12316v3 全文逐字核对 Theorem 1.1、Lemma 2.4（Karamata）、Lemma 2.5（Interlacing）、Corollary 1.3、(1.4)、Theorem 1.6；已确认其对象为双条件 3-vs-3 能量，与本仓 CubicCurveThreefoldEnergyKit 的三次情形陈述一致，但后者用独立初等证明且常数依赖 P。",
+    "caveats": [
+      "预印本 v3（2026-08-24），未经同行评审，无期刊 DOI；仍在更新，watch_for_updates 已置 true。",
+      "对象是双条件（两条标量方程）的 3-vs-3 计数，不是一维单方程的 E₄；不可据此声称任意子集上的 E₄ 界。",
+      "ε 不可去掉：抛物线上至少需要 log|X| 损失（原文明确指出）。",
+      "常数 C_ε 非显式；『与 γ 无关』只保证一致性，不给数值。",
+      "J₄ ≤ |A|²J₃ 与本仓的双条件 4-vs-4 |A|⁵ 界是我们自己的引理，不是本文定理。"
+    ],
+    "checklist": {
+      "quantifiers_uniformity": "PASS",
+      "log_and_boundary_terms": "PASS",
+      "sign_and_parity": "PASS",
+      "effectiveness_clarity": "CAVEAT",
+      "circularity_hidden_assumptions": "PASS",
+      "scaling_edge_cases": "PASS",
+      "citation_and_errata": "CAVEAT",
+      "empirical_or_formal_check": "PASS"
+    }
+  },
+  "acquisition": {
+    "access": "open_access",
+    "text_provenance": "html_verified",
+    "preferred_source": "oa_pdf",
+    "sources": [
+      {
+        "kind": "oa_pdf",
+        "url": "https://arxiv.org/pdf/2608.12316v3",
+        "notes": "arXiv:2608.12316v3（2026-08-24）。"
+      },
+      {
+        "kind": "latex_src",
+        "url": "https://arxiv.org/e-print/2608.12316",
+        "notes": "arXiv 原生 LaTeX 源码。"
+      }
+    ],
+    "copyright_note": "第三方论文版权归原作者与出版方所有；本仓坚持非营利公益学术定位，仅收录以 MIT/Apache-2.0 兼容方式独立撰写的数学摘要、纸笔核查记录与官方书目指针，不镜像或托管原始 PDF 全文。"
+  },
+  "lifecycle": {
+    "latest_version": "arXiv:2608.12316v3",
+    "versions": [
+      {
+        "version": "arXiv:2608.12316v1",
+        "date": "2026-08-12",
+        "note": "首版"
+      },
+      {
+        "version": "arXiv:2608.12316v2",
+        "date": "2026-08-14",
+        "note": "修订"
+      },
+      {
+        "version": "arXiv:2608.12316v3",
+        "date": "2026-08-24",
+        "note": "Introduction expanded；当前核查版本"
+      }
+    ],
+    "superseded_by": [],
+    "last_checked_at": "2026-12-05",
+    "watch_for_updates": true,
+    "update_cadence": "monthly"
+  }
+}
