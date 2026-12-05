@@ -1,0 +1,29 @@
+{
+  "id": "FiniteTableEnergyKit",
+  "kind": "lean",
+  "stage": "harmonic",
+  "summary": "有限复表的行列中心化、平移自相关及二部图度数界。",
+  "path": "lean/GoldbachCircleToolkit/FiniteTableEnergyKit.lean",
+  "symbols": [
+    "GoldbachCircleToolkit.FiniteTableEnergyKit.DoubleCentering.sum_centered_mul",
+    "GoldbachCircleToolkit.FiniteTableEnergyKit.CenteredAutocorrelationBound.norm_sum_centered_autocorrelation_mul_le",
+    "GoldbachCircleToolkit.FiniteTableEnergyKit.AutocorrelationPSD.norm_weighted_autocorrelation_sq_le",
+    "GoldbachCircleToolkit.FiniteTableEnergyKit.BipartiteDegreeCauchy.sum_norm_mul_sq_le_degree_product"
+  ],
+  "references": [
+    "docs/attribution.d/FiniteTableEnergyKit.md",
+    "lean/Examples/FiniteTableEnergyKitDemo.lean"
+  ],
+  "import": "GoldbachCircleToolkit.FiniteTableEnergyKit",
+  "imports": [
+    "Mathlib.Analysis.Complex.Basic",
+    "Mathlib.Data.Fintype.BigOperators",
+    "Mathlib.Tactic.Ring",
+    "Mathlib.Algebra.Group.Units.Equiv",
+    "Mathlib.Analysis.Normed.Ring.Basic",
+    "Mathlib.Analysis.InnerProductSpace.PiL2",
+    "Mathlib.Tactic.Abel",
+    "Mathlib.Algebra.Order.BigOperators.Ring.Finset",
+    "Mathlib.Analysis.Normed.Group.Basic"
+  ]
+}
