@@ -1,0 +1,30 @@
+{
+  "id": "ZetaPerronLogCubeKit",
+  "kind": "lean",
+  "stage": "explicit-bounds",
+  "summary": "Digamma Weierstrass 级数与水平界、完整 -ζ'/ζ 水平线界、矩形围道留数 2πi、截断 Perron 公式（Chebyshev ψ）、条件于 hSelberg 的二进 O(N (log N)³) 能量界及无条件短二进窗能量界",
+  "path": "lean/GoldbachCircleToolkit/ZetaPerronLogCubeKit.lean",
+  "import": "GoldbachCircleToolkit.ZetaPerronLogCubeKit",
+  "imports": [
+    "GoldbachCircleToolkit.ZetaHorizontalDyadicKit",
+    "Mathlib.Algebra.Order.Chebyshev",
+    "Mathlib.Analysis.SpecialFunctions.Gamma.Digamma",
+    "Mathlib.NumberTheory.Chebyshev"
+  ],
+  "symbols": [
+    "ZetaZeroDensityFoundation.digamma_sub_one_eq_tsum_of_re_pos",
+    "ZetaZeroDensityFoundation.digamma_diff_horizontal_bound",
+    "ZetaZeroDensityFoundation.neg_riemannZeta_logDeriv_re_two_le",
+    "ZetaZeroDensityFoundation.neg_riemannZeta_logDeriv_horizontal_line_bound",
+    "ZetaZeroDensityFoundation.integral_boundary_rect_inv_sub_eq_two_pi_I",
+    "ZetaZeroDensityFoundation.perron_vertical_integral_lt_one",
+    "ZetaZeroDensityFoundation.perron_vertical_integral_gt_one",
+    "ZetaZeroDensityFoundation.perron_chebyshevPsi_truncation_bound",
+    "ZetaZeroDensityFoundation.unconditional_short_dyadic_window_energy_bound",
+    "ZetaZeroDensityFoundation.languasco_zaccagnini_dyadic_log_cube_bound"
+  ],
+  "references": [
+    "lean/Examples/ZetaPerronMontgomeryExplicitDemo.lean",
+    "docs/attribution.d/ZetaPerronLogCubeKit.md"
+  ]
+}

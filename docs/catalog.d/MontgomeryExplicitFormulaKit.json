@@ -1,0 +1,23 @@
+{
+  "id": "MontgomeryExplicitFormulaKit",
+  "kind": "lean",
+  "stage": "residue",
+  "summary": "-ζ'/ζ 函数方程、Re(s)=-1 与 -1/2 竖线界、水平带界、Montgomery 核部分分式分解与左右竖线积分估计",
+  "path": "lean/GoldbachCircleToolkit/MontgomeryExplicitFormulaKit.lean",
+  "import": "GoldbachCircleToolkit.MontgomeryExplicitFormulaKit",
+  "imports": [
+    "GoldbachCircleToolkit.ZetaPerronLogCubeKit",
+    "GoldbachCircleToolkit.MontgomeryCoreKit"
+  ],
+  "symbols": [
+    "ZetaZeroDensityFoundation.neg_riemannZeta_logDeriv_functional_eq",
+    "ZetaZeroDensityFoundation.digamma_one_add_I_norm_le",
+    "ZetaZeroDensityFoundation.neg_riemannZeta_logDeriv_re_neg_one_bound",
+    "ZetaZeroDensityFoundation.neg_riemannZeta_logDeriv_re_neg_half_bound",
+    "ZetaZeroDensityFoundation.neg_riemannZeta_logDeriv_horizontal_strip_bound"
+  ],
+  "references": [
+    "lean/Examples/ZetaPerronMontgomeryExplicitDemo.lean",
+    "docs/attribution.d/MontgomeryExplicitFormulaKit.md"
+  ]
+}

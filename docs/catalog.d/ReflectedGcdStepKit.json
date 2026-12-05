@@ -1,0 +1,29 @@
+{
+  "id": "ReflectedGcdStepKit",
+  "kind": "lean",
+  "stage": "explicit-bounds",
+  "summary": "反射精确 gcd 切片重排（不假设 Coprime g Q）、无平方因子配对 Möbius 支撑分解，以及共享余因子有效步长 r_eff = r₀ / gcd(r₀, q₀) 唯一性判据与原始步长反例",
+  "path": "lean/GoldbachCircleToolkit/ReflectedGcdStepKit.lean",
+  "import": "GoldbachCircleToolkit.ReflectedGcdStepKit",
+  "imports": [
+    "Mathlib"
+  ],
+  "symbols": [
+    "GoldbachCircleToolkit.ReflectedGcdStep.gcd_reflected_eq_iff",
+    "GoldbachCircleToolkit.ReflectedGcdStep.sum_exactGcdSlice_eq",
+    "GoldbachCircleToolkit.ReflectedGcdStep.sum_exactGcdSlice_reflected_eq",
+    "GoldbachCircleToolkit.ReflectedGcdStep.moebius_mul_eq_zero_of_not_coprime",
+    "GoldbachCircleToolkit.ReflectedGcdStep.moebius_mul_pair_of_squarefree",
+    "GoldbachCircleToolkit.ReflectedGcdStep.sum_exactGcdSlice_reflected_moebius",
+    "GoldbachCircleToolkit.ReflectedGcdStep.effectiveStep_dvd_of_mul_dvd",
+    "GoldbachCircleToolkit.ReflectedGcdStep.effectiveStep_int_dvd_sub_of_modeq",
+    "GoldbachCircleToolkit.ReflectedGcdStep.shared_cofactor_eq_of_abs_sub_lt_effectiveStep",
+    "GoldbachCircleToolkit.ReflectedGcdStep.shared_cofactor_eq_of_min_window_lt_effectiveStep",
+    "GoldbachCircleToolkit.ReflectedGcdStep.raw_step_insufficient_counterexample"
+  ],
+  "references": [
+    "lean/Examples/ReflectedGcdStepKitDemo.lean",
+    "docs/attribution.d/ReflectedGcdStepKit.md",
+    "docs/ReflectedParityLiterature.md"
+  ]
+}

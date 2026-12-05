@@ -1,0 +1,121 @@
+{
+  "schema_version": 1,
+  "id": "hughes-wooley-2022-discrete-restriction-cubic",
+  "track": "classic",
+  "resource_type": "journal_paper",
+  "title": "Discrete Restriction for (x, x³) and Related Topics",
+  "title_alt": [
+    "离散限制：曲线 (x, x³) 及相关课题"
+  ],
+  "authors": [
+    "Kevin Hughes",
+    "Trevor D. Wooley"
+  ],
+  "year": 2022,
+  "language": "en",
+  "venue": "International Mathematics Research Notices (IMRN) 2022, no. 20, 15612–15631; arXiv:1911.12262v1",
+  "identifiers": {
+    "doi": "10.1093/imrn/rnab113",
+    "arxiv_base": "1911.12262",
+    "zbl": null,
+    "mr": null,
+    "openalex": null,
+    "s2": null,
+    "eudml": null,
+    "numdam": null,
+    "zenodo_concept_doi": null,
+    "aixiv_id": null,
+    "hal_id": null,
+    "isbn": null,
+    "github_repo": null
+  },
+  "taxonomy": {
+    "domains": [
+      "exponential-sums-dispersion",
+      "additive-combinatorics-moments"
+    ],
+    "methods": [
+      "weyl-hua-differencing"
+    ],
+    "hypotheses": [
+      "unconditional"
+    ],
+    "constants_effective": false,
+    "related_barriers": [],
+    "related_toolkit_modules": [
+      "WeylDifferencingHuaKit",
+      "PolynomialEnergyKit",
+      "CubicCurveFourfoldEnergyKit"
+    ]
+  },
+  "one_line_takeaway": "对任意整系数多项式 φ（deg ≥ 3）证明一元离散限制的四阶与八阶矩界，其中 (4.2) 给出 ‖Ea‖₈⁸ ≪ N^{1+ε}‖a‖₂⁸——即任意子集 E₄ ≤ M^{1+ε}n⁴，是 A1（|A+A| 因子）的直接出发点与最坏情形。",
+  "key_results": [
+    "Theorem 4.1 (4.1): 对整系数 φ（deg = k ≥ 3）与任意复序列 a，‖Ea‖⁴_{L⁴(T)} ≤ C_ε N^ε ‖a‖⁴_{ℓ²}。",
+    "Theorem 4.1 (4.2): ‖Ea‖⁸_{L⁸(T)} ≤ C_ε N^{1+ε} ‖a‖⁸_{ℓ²}；取 a = 1_A 即 E₄(A) ≤ C_ε M^{1+ε}|A|⁴。",
+    "k = 3 时 (4.2) 本质上尖锐；a ≡ 1 时由 Vaughan (1986) 有 ‖Ea‖⁸₈ ≤ C N ‖a‖⁸（全区间 E₄ ≍ N^{5+o(1)}）。",
+    "k ≥ 27 时 (4.2) 可改进为 N^{1−δ+ε}，1−δ = 16/(3√(3k)) + max{2/√k, 1/√k + 6/(k+3)}。",
+    "Theorem 2.1（二维十阶矩）：∫_{T²} |E1_A|^10 ≲ N exp(κ log N / log log N) A⁵，被 AHLT 2023 逐字引用。"
+  ],
+  "digest_path": "docs/literature/digests/hughes-wooley-2022-discrete-restriction-cubic.md",
+  "audit": {
+    "status": "VERIFIED_WITH_CAVEATS",
+    "provenance_tier": "PEER_REVIEWED_RECENT",
+    "unrefereed": false,
+    "audited_at": "2026-12-05",
+    "auditor": "lit-digests 子代理（DeepSeek Harness 编码代理）+ 人工纸笔复核（arXiv/Crossref/NSF-PAR 逐字核对与代数复算）",
+    "summary": "Theorem 4.1 与 (4.1)(4.2)(4.3)、定理后紧随的无权三次估计、Theorem 2.1、Lemma 2.2、Lemma 3.5 均按 arXiv:1911.12262v1 逐字核对；期刊卷期页与 DOI 经 Crossref 10.1093/imrn/rnab113 核对（IMRN 2022 (20) 15612–15631）。已核清 (4.2) 覆盖全部复系数、A1 严格强于 (4.2) 且反向不可推（B∪C 对照，含 n ≤ 12 精确计数）。",
+    "caveats": [
+      "印刷页码 15627（紧随定理的无权三次估计）来自任务书；arXiv v1 无印刷页码，该页码未独立核实。",
+      "a ≡ 1 的无权估计是 H–W 引用 Vaughan (J. reine angew. Math. 365 (1986), Theorem 2)，不是本文证明。",
+      "常数 C_ε、κ 均非显式，不能当数值常数使用。",
+      "A1 严格强于 (4.2)：由 |A+A| ≤ 2M−1 直接得（A1 ⇒ (4.2)）。反向不成立——精确 B∪C 族（M = L⁸、H = L^d ≤ M^{7/8}、B = [1,H]、C = {H,…,QH}，Q = M/H）上 n = H+Q−1、|A+A| ≍ M、E₄ ≥ H⁵/4，A1 右端 ≍ L^{4d+8} 而左端 ≍ L^{5d}，比值 ≍ L^{d−8} ≤ 1，故 A1 在该族上成立；被否证的是『(4.2) ⇒ A1』这条反向推导，以及『E₄ ≪ M^ε n⁵(n/|A+A|)^θ』(θ > 0) 形式。d = 7 时 E₄ ≫ M^{7/8}n⁴，说明 (4.2) 在任意子集上已尖锐到 M^{1/8}。"
+    ],
+    "checklist": {
+      "quantifiers_uniformity": "PASS",
+      "log_and_boundary_terms": "PASS",
+      "sign_and_parity": "PASS",
+      "effectiveness_clarity": "CAVEAT",
+      "circularity_hidden_assumptions": "PASS",
+      "scaling_edge_cases": "PASS",
+      "citation_and_errata": "CAVEAT",
+      "empirical_or_formal_check": "PASS"
+    }
+  },
+  "acquisition": {
+    "access": "open_access",
+    "text_provenance": "html_verified",
+    "preferred_source": "oa_pdf",
+    "sources": [
+      {
+        "kind": "oa_pdf",
+        "url": "https://arxiv.org/pdf/1911.12262",
+        "notes": "arXiv:1911.12262v1（2019-11-27，13 页）；本仓核对所用全文。"
+      },
+      {
+        "kind": "publisher_doi",
+        "url": "https://doi.org/10.1093/imrn/rnab113",
+        "notes": "IMRN 2022 (20), 15612–15631 正式版（订阅制，仅书目指针）。"
+      }
+    ],
+    "copyright_note": "第三方论文版权归原作者与出版方所有；本仓坚持非营利公益学术定位，仅收录以 MIT/Apache-2.0 兼容方式独立撰写的数学摘要、纸笔核查记录与官方书目指针，不镜像或托管原始 PDF 全文。"
+  },
+  "lifecycle": {
+    "latest_version": "IMRN 2022 (20) 15612–15631; arXiv:1911.12262v1",
+    "versions": [
+      {
+        "version": "arXiv:1911.12262v1",
+        "date": "2019-11-27",
+        "note": "13 页预印本"
+      },
+      {
+        "version": "IMRN 2022 (20)",
+        "date": "2021-07-02",
+        "note": "在线发表（Crossref published 2021-07-02），卷 2022、期 20、页 15612–15631"
+      }
+    ],
+    "superseded_by": [],
+    "last_checked_at": "2026-12-05",
+    "watch_for_updates": false,
+    "update_cadence": "static"
+  }
+}
