@@ -1,0 +1,97 @@
+{
+  "schema_version": 1,
+  "id": "droll-2026-goldbach-exceptional-0129",
+  "track": "frontier",
+  "resource_type": "preprint",
+  "title": "Goldbach's conjecture holds for all but O(X^0.129) even numbers up to X",
+  "title_alt": ["二元哥德巴赫例外集的 0.129 指数"],
+  "authors": ["Andrew D. Droll"],
+  "year": 2026,
+  "language": "en",
+  "venue": "Hexagon 2611.01394v1 / Zenodo record 24664004",
+  "identifiers": {
+    "doi": "10.5281/zenodo.24664004",
+    "zenodo_concept_doi": "10.5281/zenodo.24664003",
+    "github_repo": "2batsloverandomartifactromps-dotcom/goldbach-frontier"
+  },
+  "taxonomy": {
+    "domains": ["goldbach-binary", "sieve-theory", "circle-method", "zero-density-grh", "formalization-lean4"],
+    "methods": ["hardy-littlewood-circle", "weighted-sieve", "interval-arithmetic-cert", "lean4-formalization"],
+    "hypotheses": ["grh", "conditional-other"],
+    "constants_effective": false,
+    "related_barriers": [],
+    "related_toolkit_modules": []
+  },
+  "one_line_takeaway": "独立核查了从倍增区间到累计例外集的计数引理。0.129 是 θ>29/225 所覆盖的一个指数。配套 Lean 仓引用内置的 Dirichlet 零点定理，完整发布版证明待独立重放。",
+  "key_results": [
+    "已核查的独立工具：固定 θ>0 时，闭倍增区间 [Y, 2Y] 的 CY^θ 型界可转为累计区间 [4, X] 的同指数界，常数至多放大 1/(1−2^(−θ))。",
+    "预印本 Theorem 1.1 和发布版 Lean 声明的门槛均为 θ>29/225。发布版用 vendored LFunction_eq_zero_re 兑现条件版的 DirichletLZerosOnLine。完整依赖闭包未由本次核查重放。",
+    "Theorem 1.3 的 83/641 控制表示数偏少的整数。Theorem 1.4 的 19/150 留有显式调制 Kloosterman 假设。"
+  ],
+  "digest_path": "docs/literature/digests/droll-2026-goldbach-exceptional-0129.md",
+  "audit": {
+    "status": "PARTIAL_TOOL_ONLY",
+    "provenance_tier": "HIGH_RISK_PREPRINT_OR_AI",
+    "unrefereed": true,
+    "audited_at": "2026-12-05",
+    "auditor": "DeepSeek Harness model-assisted audit (paper and pinned Lean source review, independent paper-and-pencil counting proof)",
+    "summary": "根据固定版本核对引理、主结论量词与假设来源。独立重证累计计数转换。作者记录了发布版构建与公理审计及开发树重放，本次核查仅采用源码检查。",
+    "caveats": [
+      "预印本披露了 AI 参与。PARTIAL_TOOL_ONLY 表示本库准入范围，完整主证明待独立重放。",
+      "DirichletLZerosOnLine 在核心推导中显式传入，由发布版 vendored GRH 定理兑现。19/150 仍要求 PublishedKloostermanBoundWith (1 / 2)。",
+      "例外集上界未给出有效数值常数，29/225 等号端点未获本条定理覆盖。"
+    ],
+    "checklist": {
+      "quantifiers_uniformity": "CAVEAT",
+      "log_and_boundary_terms": "CAVEAT",
+      "sign_and_parity": "CAVEAT",
+      "effectiveness_clarity": "PASS",
+      "circularity_hidden_assumptions": "CAVEAT",
+      "scaling_edge_cases": "PASS",
+      "citation_and_errata": "CAVEAT",
+      "empirical_or_formal_check": "CAVEAT"
+    }
+  },
+  "acquisition": {
+    "access": "open_access",
+    "text_provenance": "latex_src",
+    "preferred_source": "oa_pdf",
+    "sources": [
+      {
+        "kind": "oa_pdf",
+        "url": "https://hexagonmath.org/pdf/2611.01394v1",
+        "notes": "Hexagon 2611.01394v1。核查采用 Zenodo 版本记录的原生 TeX。"
+      },
+      {
+        "kind": "publisher_doi",
+        "url": "https://doi.org/10.5281/zenodo.24664004",
+        "notes": "含正文、详细证明附件及相应 TeX。"
+      },
+      {
+        "kind": "github_repo",
+        "url": "https://github.com/2batsloverandomartifactromps-dotcom/goldbach-frontier",
+        "pinned_commit": "4e22ecafd8d92998c7f9fc4814cdd9794acfa7e5",
+        "notes": "Lean v0.1.0 源码，Lean 工具链 v4.33.1。代码版本归档 DOI 10.5281/zenodo.24657047。"
+      }
+    ],
+    "copyright_note": "Zenodo 正文归档标记 CC BY 4.0。本条目只保留原始链接、独立核查及范围说明。"
+  },
+  "lifecycle": {
+    "latest_version": "hexagon:2611.01394v1",
+    "versions": [
+      {
+        "version": "hexagon:2611.01394v1",
+        "date": "2026-11-29",
+        "note": "按 Zenodo 正文版本记录日期，配套 Lean v0.1.0 固定到 4e22ecafd8d92998c7f9fc4814cdd9794acfa7e5。"
+      }
+    ],
+    "superseded_by": [],
+    "last_checked_at": "2026-12-05",
+    "watch_for_updates": true,
+    "update_cadence": "weekly"
+  },
+  "crawl_state": {
+    "refs_expanded": false,
+    "cited_by_watermark": null
+  }
+}
