@@ -2,7 +2,7 @@
   "id": "ZetaGlobalZerosGrowthKit",
   "kind": "lean",
   "stage": "residue",
-  "summary": "临界带全非平凡零点对称性、全局正则乘积 P_all(s)、ξ(s) 与 P_all(s) 的无条件 3/2 阶增长界及 -ζ'/ζ 代数桥接",
+  "summary": "临界带全非平凡零点对称性、全局正则乘积 hadamardProductAllZeros（按互异零点各计一次，不含重数；需匹配 riemannXi 零点重数请改用 ZetaMultiplicityHadamardKit.hadamardProductMult）、ξ(s) 与 P_all(s) 的无条件 3/2 阶增长界，以及需传入 hxi_had 的 -ζ'/ζ 代数桥接（无条件版请用 ZetaMultiplicityHadamardKit.neg_riemannZeta_logDeriv_hadamard_unconditional）",
   "path": "lean/GoldbachCircleToolkit/ZetaGlobalZerosGrowthKit.lean",
   "import": "GoldbachCircleToolkit.ZetaGlobalZerosGrowthKit",
   "imports": [
