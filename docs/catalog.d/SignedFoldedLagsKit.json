@@ -1,0 +1,32 @@
+{
+  "id": "SignedFoldedLagsKit",
+  "kind": "lean",
+  "stage": "harmonic",
+  "summary": "倍增折叠保留有符号滞后及重复深度，再对有限行和分块误差求界。",
+  "path": "lean/GoldbachCircleToolkit/SignedFoldedLagsKit.lean",
+  "symbols": [
+    "GoldbachCircleToolkit.SignedFoldedLagsKit.FoldedLags.integral_mode"
+  ],
+  "references": [
+    "docs/attribution.d/SignedFoldedLagsKit.md",
+    "lean/Examples/SignedFoldedLagsKitDemo.lean"
+  ],
+  "imports": [
+    "Mathlib.Analysis.SpecialFunctions.Complex.CircleAddChar",
+    "Mathlib.Analysis.SpecialFunctions.Integrals.Basic",
+    "Mathlib.Algebra.Order.BigOperators.Ring.Finset",
+    "Mathlib.Basic.Real.Basic",
+    "Mathlib.Algebra.Order.Group.Indicator",
+    "Mathlib.Tactic.Linarith",
+    "Mathlib.Tactic.Ring",
+    "Mathlib.Analysis.Normed.Ring.Basic",
+    "Mathlib.Algebra.Group.Units.Equiv",
+    "Mathlib.Algebra.Order.Chebyshev",
+    "Mathlib.Analysis.Real.Sqrt",
+    "Mathlib.Tactic.NormNum",
+    "Mathlib.Algebra.BigOperators.Fin",
+    "Mathlib.Analysis.Complex.Basic",
+    "Mathlib.Algebra.Group.Fin.Basic"
+  ],
+  "import": "GoldbachCircleToolkit.SignedFoldedLagsKit"
+}
