@@ -517,7 +517,8 @@ theorem normalized_deltaAdmissible_modEq (P : CuspParameters) (δ : ℕ)
   rw [P.reducedCuspLinear_factorization, P.reducedU_factorization] at hdiv
   apply Int.modEq_of_dvd
   apply hcop.dvd_of_dvd_mul_left
-  convert hdiv using 1 <;> ring
+  convert hdiv using 1
+  ring
 
 /-- The second residue of (2.16), computed after cancelling the common
 factor in the determinant congruence (2.11). Only the reduced factors are
