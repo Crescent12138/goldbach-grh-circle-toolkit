@@ -1,0 +1,18 @@
+{
+  "id": "CharacterSynthesisEnergyKit",
+  "kind": "lean",
+  "stage": "harmonic",
+  "summary": "单位相位的字符能量、截幅与归一化重构。",
+  "path": "lean/GoldbachCircleToolkit/CharacterSynthesisEnergyKit.lean",
+  "symbols": [
+    "GoldbachCircleToolkit.CharacterEnergy.synthesis_energy"
+  ],
+  "references": [
+    "docs/attribution.d/CharacterSynthesisEnergyKit.md",
+    "lean/Examples/CharacterSynthesisEnergyKitDemo.lean"
+  ],
+  "import": "GoldbachCircleToolkit.CharacterSynthesisEnergyKit",
+  "imports": [
+    "Mathlib"
+  ]
+}
