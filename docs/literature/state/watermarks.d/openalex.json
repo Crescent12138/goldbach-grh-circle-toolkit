@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "source": "openalex",
+  "track": "classic",
+  "endpoint": "https://api.openalex.org/works",
+  "last_synced_utc": "2026-12-04T00:00:00Z",
+  "overlap_window_days": 7,
+  "update_cadence": "monthly",
+  "notes": "Used for 2-hop backward reference expansion and forward citation snowballing from canonical seed pillars."
+}

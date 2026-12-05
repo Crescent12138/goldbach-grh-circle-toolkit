@@ -1,0 +1,129 @@
+{
+  "schema_version": 1,
+  "id": "yamada-2015-explicit-chen",
+  "track": "classic",
+  "resource_type": "preprint",
+  "title": "Explicit Chen's theorem",
+  "title_alt": [
+    "显式陈氏定理（未发表预印本，已被 Bordignon-Johnston-Starichkova 替代）"
+  ],
+  "authors": [
+    "Tomohiro Yamada"
+  ],
+  "year": 2015,
+  "language": "en",
+  "venue": "arXiv:1511.03409 [math.NT] (v2, 2015-12-17, 32 pp., unpublished preprint)",
+  "identifiers": {
+    "doi": null,
+    "arxiv_base": "1511.03409",
+    "zbl": null,
+    "mr": null,
+    "openalex": null,
+    "s2": null,
+    "eudml": null,
+    "numdam": null,
+    "zenodo_concept_doi": null,
+    "aixiv_id": null,
+    "hal_id": null,
+    "isbn": null,
+    "github_repo": null
+  },
+  "taxonomy": {
+    "domains": [
+      "goldbach-binary",
+      "sieve-theory",
+      "prime-distribution-explicit"
+    ],
+    "methods": [
+      "linear-sieve",
+      "weighted-sieve",
+      "chen-switching"
+    ],
+    "hypotheses": [
+      "unconditional"
+    ],
+    "constants_effective": true,
+    "related_barriers": [
+      "B01-rough-pigeonhole",
+      "B04-eh-parity-shrink"
+    ],
+    "related_toolkit_modules": [
+      "BuchstabLevelKit",
+      "SelbergSieveWheelKit",
+      "ExplicitChebyshevMertensKit"
+    ]
+  },
+  "one_line_takeaway": "首次尝试将无条件陈氏定理（1+2）显式化并声称阈值 exp(exp(36))，提出按 Siegel 零点模长分大小情形处理的思路；但系未发表预印本且存在 (87)/(104) 漏 log 项与未证显式线性筛等缺陷，已被同行评审的 Bordignon-Johnston-Starichkova (2025) 全面修复并收紧至 exp(exp(32.7))。",
+  "key_results": [
+    "Claimed Theorem 1.1: for every even integer N > exp(exp(36)) (i.e., log10 N > 1.8723e15), pi_2(N) > 0.007 * U_N * N / (log N)^2, where U_N = 2 * e^(-gamma) * prod_{p>2}(1 - 1/(p-1)^2) * prod_{p>2, p|N}((p-1)/(p-2)).",
+    "Introduced the two-case explicit Siegel-zero strategy (absorbing small exceptional modulus into AP prime errors, and applying an inclusion-exclusion / upper-and-lower sieve combination for large exceptional modulus) that inspired Bordignon-Johnston-Starichkova (2022/2025).",
+    "SUPERSEDED: Bordignon-Johnston-Starichkova (Int. J. Number Theory 2025, arXiv:2207.09452v6) identified missing log factors in equations (87) & (104) and an unproven explicit linear sieve inconsistent with Jurkat-Richert / Iwaniec / Nathanson; directly repairing these gaps yields a substantially weaker threshold than exp(exp(36))."
+  ],
+  "digest_path": "docs/literature/digests/yamada-2015-explicit-chen.md",
+  "audit": {
+    "status": "SUPERSEDED",
+    "provenance_tier": "ARXIV_PREPRINT",
+    "unrefereed": true,
+    "audited_at": "2026-12-04",
+    "auditor": "wave4-batch-a-audit (Antigravity + arXiv:1511.03409v2 LaTeX source + cross-audit against Bordignon-Johnston-Starichkova arXiv:2207.09452v6 + verify_batch_4a.py)",
+    "summary": "作为显式陈氏定理的首篇探索预印本，其按 Siegel 零点模长大小分情形处理的核心架构具历史启发价值；但经原生 LaTeX 与 BJS (2022/2025) 交叉审校确认，本文从未发表且存在 (87)/(104) 遗漏对数因子及未给出显式线性筛证明等硬伤，裁定为 SUPERSEDED，严禁直接引用 exp(exp(36)) 或 0.007 U_N 常数，须改引 bordignon-johnston-starichkova-2022-explicit-chen。",
+    "caveats": [
+      "数学缺陷与替代状态（SUPERSEDED）：Bordignon-Johnston-Starichkova (2025, Int. J. Number Theory, arXiv:2207.09452v6 §1) 明确指出 Yamada 预印本在式 (87) 与 (104) 中遗漏了对数因子，且所引用的显式 Rosser-Iwaniec 线性筛未在文内给出证明并与 Jurkat-Richert / Iwaniec / Nathanson 标准表述不一致；直接修补这些错误会导致阈值远弱于宣称的 exp(exp(36))。",
+      "未发表与外部脚本依赖：arXiv:1511.03409v2（2015-12-17）至今未在同行评审期刊发表，且其常数计算依赖已失效风险极高的个人网页 PARI/GP 脚本链接。",
+      "归一化警示：文中 U_N = 2 e^(-gamma) C_N 含有因子 2 e^(-gamma) ≈ 1.122919，与 Wu (2004) 的 Theta(N) = C_N N / log^2 N 及陈景润常规奇异级数 2 C_N 均不相同（0.007 U_N ≈ 0.007860 Theta(N)）。"
+    ],
+    "checklist": {
+      "quantifiers_uniformity": "PASS",
+      "log_and_boundary_terms": "CAVEAT",
+      "sign_and_parity": "PASS",
+      "effectiveness_clarity": "PASS",
+      "circularity_hidden_assumptions": "CAVEAT",
+      "scaling_edge_cases": "PASS",
+      "citation_and_errata": "CAVEAT",
+      "empirical_or_formal_check": "PASS"
+    }
+  },
+  "acquisition": {
+    "access": "open_access",
+    "text_provenance": "latex_src",
+    "preferred_source": "latex_src",
+    "sources": [
+      {
+        "kind": "latex_src",
+        "url": "https://arxiv.org/e-print/1511.03409",
+        "notes": "arXiv 原生 LaTeX 源码（v2, 2015-12-17, 32 页）。"
+      },
+      {
+        "kind": "oa_pdf",
+        "url": "https://arxiv.org/pdf/1511.03409.pdf",
+        "notes": "arXiv 官方开放 PDF。"
+      }
+    ],
+    "copyright_note": "arXiv 开放获取未发表预印本；本仓坚持严格非营利公益学术定位，仅收录原创中文摘要、排雷审计记录与官方指针，不镜像原 PDF 或源码。"
+  },
+  "lifecycle": {
+    "latest_version": "arXiv:1511.03409v2",
+    "versions": [
+      {
+        "version": "arXiv:1511.03409v1",
+        "date": "2015-11-11",
+        "note": "Initial arXiv submission"
+      },
+      {
+        "version": "arXiv:1511.03409v2",
+        "date": "2015-12-17",
+        "note": "Revised 32-page preprint; never peer-reviewed or published"
+      }
+    ],
+    "superseded_by": [
+      "bordignon-johnston-starichkova-2022-explicit-chen"
+    ],
+    "last_checked_at": "2026-12-04",
+    "watch_for_updates": false,
+    "update_cadence": "static"
+  },
+  "crawl_state": {
+    "refs_expanded": false,
+    "cited_by_watermark": "2026-12-04"
+  }
+}

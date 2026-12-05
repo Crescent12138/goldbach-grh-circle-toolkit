@@ -71,6 +71,19 @@ class TestStatements(unittest.TestCase):
         (name, stmt), = A.statements_in_file(src)
         self.assertIn("∑'", stmt)
 
+    def test_term_mode_proof_does_not_swallow_next_declaration(self):
+        src = ("theorem ok_one : (1 : ℕ) = 1 := rfl\n\n"
+               "theorem vac : ∀ n : ℕ, 10 ≤ n → n ≤ 5 → n = 7 := by omega\n")
+        stmts = dict(A.statements_in_file(src))
+        self.assertEqual(stmts["ok_one"].strip(), ": (1 : ℕ) = 1")
+        self.assertNotIn("vac", stmts["ok_one"])
+
+    def test_attributes_and_modifiers_on_the_declaration_line(self):
+        src = ("@[simp] theorem v1 : ∀ n : ℕ, 10 ≤ n → n ≤ 5 → n = 7 := by omega\n\n"
+               "@[simp, norm_cast] protected lemma v2 : (1 : ℕ) = 1 := rfl\n\n"
+               "private nonrec theorem v3 : (2 : ℕ) = 2 := rfl\n")
+        self.assertEqual([n for n, _ in A.statements_in_file(src)], ["v1", "v2", "v3"])
+
     def test_fun_binders_are_not_quantified(self):
         s = ("have x3 : ℕ → (ℕ → ℝ) → ℝ → ℂ := fun (x3 : ℕ) (x4 : ℕ → ℝ) (x5 : ℝ) => (x4 x3 : ℂ); "
              "(∫ (t : ℝ) in (0 : ℝ)..(1 : ℝ), ‖x3 1 (fun n => n) t‖ ^ 2) ≤ 1 → True")
@@ -114,6 +127,178 @@ class TestProofs(unittest.TestCase):
         ch = A.cut_children(src)
         self.assertEqual([(k, p) for k, p, _ in ch], [(1, "First child."), (2, "Second child.")])
         self.assertIn("∑'", ch[0][2])
+
+
+class CutPremiseTests(unittest.TestCase):
+    CHILDREN = "-- child 1 en: Small range.\n-- child 2 en: Large range.\n"
+
+    def premises(self, src):
+        return [(k, name, plain, stmt) for k, name, plain, stmt in A.cut_premises(src)]
+
+    def test_every_binder_name_is_read(self):
+        for h1, h2 in (("h₁", "h₂"), ("h1", "h2"), ("hLower", "hUpper"), ("hsmooth", "hsharp")):
+            with self.subTest(names=(h1, h2)):
+                src = (self.CHILDREN + f"theorem Conjectures.Cuts.CutA\n    ({h1} : ∀ x : ℝ, x ≤ 5 → P x)\n"
+                       f"    ({h2} : ∀ x : ℝ, 5 ≤ x → P x) :\n    ∀ x : ℝ, P x := by\n"
+                       f"  intro x\n  rcases le_total x 5 with h | h\n  · exact {h1} x h\n  · exact {h2} x h\n")
+                self.assertEqual(self.premises(src), [
+                    (1, h1, "Small range.", "∀ x : ℝ, x ≤ 5 → P x"),
+                    (2, h2, "Large range.", "∀ x : ℝ, 5 ≤ x → P x")])
+                self.assertEqual(A.cut_children(src), [
+                    (1, "Small range.", "∀ x : ℝ, x ≤ 5 → P x"),
+                    (2, "Large range.", "∀ x : ℝ, 5 ≤ x → P x")])
+
+    def pairing(self, binders, children=None):
+        src = ((self.CHILDREN if children is None else children) +
+               f"theorem Conjectures.Cuts.CutB {binders} : D := by\n  sorry\n")
+        return [(n, p) for _, n, p, _ in self.premises(src)]
+
+    def test_data_binders_are_not_premises(self):
+        # Review of #236: `(n : ℕ)` used to take child 1's wording, and `h₂` got none.
+        self.assertEqual(self.pairing("(n : ℕ) (h₁ : 0 < n) (h₂ : n < 10)"),
+                         [("h₁", "Small range."), ("h₂", "Large range.")])
+        self.assertEqual(self.pairing("(N : ℕ) (x : ℝ) (S : Finset ℕ) (f : ℕ → ℝ) (P : Prop) "
+                                      "(hLow : 0 < N) (hHigh : N < 10)"),
+                         [("hLow", "Small range."), ("hHigh", "Large range.")])
+
+    def test_unreliable_pairing_leaves_the_wording_empty(self):
+        # An unrecognized data binder: three premises for two child comments.
+        self.assertEqual(self.pairing("(x : EuclideanSpace ℝ (Fin 2)) (hA : P x) (hB : Q x)"),
+                         [("x", None), ("hA", None), ("hB", None)])
+        self.assertEqual(self.pairing("(hNonPrin : A) (hPrin : B) (hLoss : C)"),
+                         [("hNonPrin", None), ("hPrin", None), ("hLoss", None)])
+        self.assertEqual(self.pairing("(h₀ : A) (h₂ : B) (h₄ : C)"), [("h₀", None), ("h₂", None), ("h₄", None)])
+        # `h₁` at position 2 next to another name: an extra binder shifted the list.
+        self.assertEqual(self.pairing("(x : E) (h₁ : A)"), [("x", None), ("h₁", None)])
+        # Child 2 is described but there is only one premise.
+        self.assertEqual(self.pairing("(hA : A)"), [("hA", None)])
+
+    def test_pairing_follows_the_desk_position(self):
+        # The desk's verifier gives `-- child k en:` to the k-th premise, whatever its name.
+        three = self.CHILDREN + "-- child 3 en: Top range.\n"
+        self.assertEqual(self.pairing("(h₂ : B) (h₁ : A)"), [("h₂", "Small range."), ("h₁", "Large range.")])
+        self.assertEqual(self.pairing("(h₀ : A) (h₂ : B) (h₄ : C)", three),
+                         [("h₀", "Small range."), ("h₂", "Large range."), ("h₄", "Top range.")])
+        self.assertEqual(self.pairing("(hLower : A) (hUpper : B)"),
+                         [("hLower", "Small range."), ("hUpper", "Large range.")])
+        # More premises than comments: only when every premise is named `h{k}` at position k.
+        self.assertEqual(self.pairing("(h₁ : A) (h₂ : B) (h₃ : C) (h₄ : D)"),
+                         [("h₁", "Small range."), ("h₂", "Large range."), ("h₃", None), ("h₄", None)])
+
+    def test_mixed_signature_and_named_premises_after_the_colon(self):
+        # Second review of #236: `(x : E)` used to fill a slot and stop the arrow scan before `h₂`.
+        src = ("-- child 1 en: n is positive.\n-- child 2 en: n is less than ten.\n"
+               "theorem Conjectures.Cuts.CutA {E : Type} (x : E) (n : ℕ) :\n"
+               "    (h₁ : 0 < n) → (h₂ : n < 10) → n ≤ 10 :=\n  fun _ h₂ => Nat.le_of_lt h₂\n")
+        self.assertEqual([(n, p, st) for _, n, p, st in self.premises(src)],
+                         [("x", None, "E"), ("h₁", None, "0 < n"), ("h₂", None, "n < 10")])
+        self.assertEqual([(n, p) for _, n, p, _ in self.premises(src.replace(" (x : E)", ""))],
+                         [("h₁", "n is positive."), ("h₂", "n is less than ten.")])
+        multi = self.CHILDREN + "theorem Conjectures.Cuts.CutA : (h₁ h₂ : P) → Q := by\n  sorry\n"
+        self.assertEqual([(n, p) for _, n, p, _ in self.premises(multi)],
+                         [("h₁", "Small range."), ("h₂", "Large range.")])
+
+    def test_default_values_are_not_part_of_the_premise(self):
+        self.assertEqual([(n, st) for _, n, _, st in self.premises(
+            self.CHILDREN + "theorem Conjectures.Cuts.CutA (n : ℕ := 5) (h₁ : 0 < n := by omega)\n"
+            "    (h₂ : have x : ℕ := 3; x = 3) : C := by\n  sorry\n")],
+            [("h₁", "0 < n"), ("h₂", "have x : ℕ := 3; x = 3")])
+
+    def test_binders_in_the_proof_are_not_premises(self):
+        src = (self.CHILDREN + "theorem Conjectures.Cuts.CutC (hLeft : A) (hRight : B) : C := by\n"
+               "  have key := fun (h₁ : 0 ≤ D₁) (h₂ : 0 ≤ D₂) => h₁\n  exact foo (fun (h₃ : E) => h₃)\n")
+        self.assertEqual([(n, st) for _, n, _, st in self.premises(src)], [("hLeft", "A"), ("hRight", "B")])
+
+    def test_implicit_and_instance_binders_are_skipped(self):
+        src = (self.CHILDREN + "theorem Conjectures.Cuts.CutD {N : ℕ} [NeZero N] (hFirst : 1 ≤ N)\n"
+               "    (hSecond : N ≤ 9) : P N := by\n  sorry\n")
+        self.assertEqual([(k, n) for k, n, _, _ in self.premises(src)], [(1, "hFirst"), (2, "hSecond")])
+
+    def test_premises_after_the_colon(self):
+        named = (self.CHILDREN + "theorem Conjectures.Cuts.CutE : (h₁ : ∀ n : ℕ, n ≤ 9 → P n) →\n"
+                 "    (h₂ : ∀ n : ℕ, 9 ≤ n → P n) → ∀ n : ℕ, P n := by\n  intro h1 h2 n\n  sorry\n")
+        self.assertEqual([(k, n, st) for k, n, _, st in self.premises(named)],
+                         [(1, "h₁", "∀ n : ℕ, n ≤ 9 → P n"), (2, "h₂", "∀ n : ℕ, 9 ≤ n → P n")])
+        unnamed = (self.CHILDREN + "theorem Conjectures.Cuts.CutF :\n    ((∀ x : ℝ, x ≤ 5 → P x)) →\n"
+                   "    (let c := 5; ∀ x : ℝ, c ≤ x → P x) →\n    (∀ x : ℝ, P x) → Q := by\n  sorry\n")
+        got, notes = A.read_cut(unnamed)
+        # The goal `Q` is not in brackets, so only as many as there are child comments are read
+        # and `(∀ x, P x) → Q` is the goal; the note says so.
+        self.assertEqual([(k, n, p) for k, n, p, _ in got], [(1, None, "Small range."), (2, None, "Large range.")])
+        self.assertEqual(got[1][3], "let c := 5; ∀ x : ℝ, c ≤ x → P x")
+        self.assertEqual(notes, ["1 bracketed hypothesis(es) after the colon taken as part of the goal"])
+        # Review of #236: with no child comments they used to be skipped. Now all are read, and
+        # a note says the last may belong to the goal (the desk allows 2 to 4 premises).
+        got, notes = A.read_cut(unnamed.replace(self.CHILDREN, ""))
+        self.assertEqual([st for _, _, _, st in got],
+                         ["(∀ x : ℝ, x ≤ 5 → P x)", "let c := 5; ∀ x : ℝ, c ≤ x → P x", "∀ x : ℝ, P x"])
+        self.assertEqual(len(notes), 1)
+        self.assertIn("the last may be a hypothesis of the goal", notes[0])
+        two = "theorem Conjectures.Cuts.CutF : (A) → (B) → ∀ x : ℝ, P x := by\n  sorry\n"
+        self.assertEqual(A.read_cut(two), ([(1, None, None, "A"), (2, None, None, "B")], []))
+        # The desk template keeps the goal in brackets: every `( … ) →` before it is a premise.
+        bracketed = self.CHILDREN + "theorem Conjectures.Cuts.CutG : (A) → (B) → (C) → (∀ x : ℝ, P x) := by\n  sorry\n"
+        self.assertEqual(A.read_cut(bracketed), ([(1, None, None, "A"), (2, None, None, "B"), (3, None, None, "C")], []))
+        # Premises in the signature: a bracketed hypothesis of an unbracketed goal stays in the goal.
+        sig = "theorem Conjectures.Cuts.CutH (hA : A) (hB : B) : (X) → ∀ x : ℝ, P x := by\n  sorry\n"
+        got, notes = A.read_cut(sig)
+        self.assertEqual([n for _, n, _, _ in got], ["hA", "hB"])
+        self.assertEqual(notes, ["1 bracketed hypothesis(es) after the colon taken as part of the goal"])
+
+    def test_cut_theorem_forms(self):
+        body = " (hA : A) (hB : B) : C := by\n  sorry\n"
+        for decl in ("private theorem Conjectures.Cuts.CutQ", "  theorem Conjectures.Cuts.CutQ",
+                     "@[simp] theorem Conjectures.Cuts.CutQ", "/-- Doc. -/ theorem Conjectures.Cuts.CutQ",
+                     "protected lemma Conjectures.Cuts.CutQ"):
+            with self.subTest(decl=decl):
+                self.assertEqual([n for _, n, _, _ in self.premises(self.CHILDREN + decl + body)], ["hA", "hB"])
+        # A cut name that is not hexadecimal, inside the namespace.
+        src = "namespace Conjectures.Cuts\n" + self.CHILDREN + "theorem CutFoo" + body + "end Conjectures.Cuts\n"
+        self.assertEqual([n for _, n, _, _ in self.premises(src)], ["hA", "hB"])
+        # `repo` passes the file name, so a helper theorem before the cut is not taken for it.
+        src = ("theorem Conjectures.Cuts.helper (hX : X) : Y := by\n  sorry\n\n" + self.CHILDREN +
+               "theorem Conjectures.Cuts.Cut0abc" + body)
+        self.assertEqual([n for _, n, _, _ in A.cut_premises(src, "Cut0abc")], ["hA", "hB"])
+        self.assertEqual(A.read_cut("theorem foo : True := trivial\n", "Cut0abc"),
+                         ([], ["no cut theorem found (looked for `Cut0abc`)"]))
+        self.assertEqual(A.read_cut("theorem Conjectures.Cuts.Cut0abc : A → B → C := by\n  sorry\n", "Cut0abc"),
+                         ([], ["no premise found"]))
+
+    def test_theorem_inside_the_namespace(self):
+        src = ("namespace Conjectures.Cuts\n\n" + self.CHILDREN +
+               "theorem Cut0123abcd (hA : A) (hB : B) : C := by\n  sorry\n\nend Conjectures.Cuts\n")
+        self.assertEqual([n for _, n, _, _ in self.premises(src)], ["hA", "hB"])
+
+    def test_premise_tag_keeps_the_old_source_names(self):
+        self.assertEqual([A.premise_tag(k, n) for k, n in ((1, "h₁"), (2, "h2"), (1, None), (2, "hsharp"),
+                                                            (1, "h₀"))],
+                         ["h1", "h2", "h1", "hsharp", "h₀"])
+
+    def test_repo_mode_scans_every_named_premise(self):
+        from tempfile import TemporaryDirectory
+
+        with TemporaryDirectory() as tmp:
+            cuts = Path(tmp) / "lean" / "Conjectures" / "Cuts"
+            cuts.mkdir(parents=True)
+            (cuts / "CutB.lean").write_text(
+                "theorem Conjectures.Cuts.CutB : A → B → C := by\n  sorry\n", encoding="utf-8")
+            (cuts / "CutA.lean").write_text(
+                self.CHILDREN + "theorem Conjectures.Cuts.CutA (n : ℕ)\n"
+                "    (hsmall : ∃ x1, ∀ x2, x1 ≤ x2 → x2 ≤ (1000 : ℕ) → P x2)\n"
+                "    (hlarge : ∀ (x : ℝ), (10 : ℝ) ^ (15 : ℕ) ≤ x → x ≤ (10 : ℝ) ^ (10 : ℕ) → P x) :\n"
+                "    Q := by\n  sorry\n", encoding="utf-8")
+            out = Path(tmp) / "audit.json"
+            with contextlib.redirect_stdout(io.StringIO()):
+                A.main(["repo", tmp, "--json", str(out)])
+            import json
+            report = json.loads(out.read_text(encoding="utf-8"))
+            self.assertEqual(report["statements_by_kind"].get("child"), 2)
+            sources = {f["source"]: {x["rule"] for x in f["findings"]} for f in report["high"]}
+            self.assertIn("V1", sources["lean/Conjectures/Cuts/CutA.lean#hsmall"])
+            self.assertIn("V2", sources["lean/Conjectures/Cuts/CutA.lean#hlarge"])
+            # A cut whose premises cannot be read is listed, not dropped silently.
+            self.assertEqual(report["cuts_not_fully_read"],
+                             [{"source": "lean/Conjectures/Cuts/CutB.lean", "note": "no premise found"}])
 
 
 DESK_THRESHOLD = ("∃ (x1 : ℕ), ∀ (x2 : ℕ), x1 ≤ x2 → x2 ≤ (1000 : ℕ) → Even x2 → "
@@ -178,7 +363,8 @@ class ToolkitCommandTests(unittest.TestCase):
                 "lean/GoldbachCircleToolkit/Kit.lean": "core",
                 "lean/TwistedPrimeSumGRH/Conditional.lean": "conditional",
                 "lean/Examples.lean": "demo",
-                "lean/Examples/Other.lean": "outOfScope",
+                "lean/Examples/DropInDemo.lean": "dropInDemo",
+                "lean/Examples/Sub/Nested.lean": "nestedOutOfScope",
                 "research_handoff/Scratch.lean": "scratch",
             }
             for path, name in names.items():
@@ -189,10 +375,12 @@ class ToolkitCommandTests(unittest.TestCase):
             stdout = io.StringIO()
             with contextlib.redirect_stdout(stdout):
                 self.assertEqual(A.main(["toolkit", str(root), "--fail-on", "high"]), 0)
-            self.assertEqual(stdout.getvalue().count("[MEDIUM] J6"), 3)
-            self.assertIn("Statements scanned: 3 (3 files).", stdout.getvalue())
-            for name in ("core", "conditional", "demo"):
+            self.assertEqual(stdout.getvalue().count("[MEDIUM] J6"), 4)
+            self.assertIn("Statements scanned: 4 (4 files).", stdout.getvalue())
+            for name in ("core", "conditional", "demo", "dropInDemo"):
                 self.assertIn(f":{name}: [MEDIUM] J6", stdout.getvalue())
+            self.assertNotIn(":nestedOutOfScope:", stdout.getvalue())
+            self.assertNotIn(":scratch:", stdout.getvalue())
             with contextlib.redirect_stdout(io.StringIO()):
                 self.assertEqual(A.main(["--fail-on", "medium", "toolkit", str(root)]), 1)
             with self.assertRaisesRegex(SystemExit, "repo mode expects an upstream.*") as error:
@@ -282,6 +470,140 @@ class VacuousRangeTests(unittest.TestCase):
         self.assertEqual(A.strip_comments('s := "a -- b /- c" -- d'), 's := "a -- b /- c" ')
         self.assertEqual(A.strip_comments('t := "x \\" -- y" -- z'), 't := "x \\" -- y" ')
         self.assertEqual(A.strip_comments("c := '\"' -- q\nr"), "c := '\"' \nr")
+
+
+class AnalyticCompactSupportTests(unittest.TestCase):
+    """V3: `ContDiff ℝ ⊤ w` means analytic in current Mathlib (`n : WithTop ℕ∞`), and an
+    analytic weight with compact support is 0 (goldbach-frontier ledger, F-LEAN-001)."""
+
+    WEIGHT = "∀ (w : ℝ → ℝ), ContDiff ℝ {order} w → {support} → 0 ≤ ∑ n ∈ Finset.range N, w (n / N)"
+
+    def weight(self, order="⊤", support="HasCompactSupport w"):
+        return self.WEIGHT.format(order=order, support=support)
+
+    def test_analytic_weight_with_compact_support_is_high(self):
+        for order in ("⊤", "ω", "(⊤ : WithTop ℕ∞)", "(⊤ : ℕ∞ω)"):
+            with self.subTest(order=order):
+                fs = [f for f in A.scan_statement(self.weight(order)) if f["rule"] == "V3"]
+                self.assertEqual(len(fs), 1)
+                self.assertEqual(fs[0]["severity"], A.HIGH)
+                self.assertIn("ContDiff ℝ", fs[0]["excerpt"])
+
+    def test_smooth_weight_is_not_flagged(self):
+        for order in ("∞", "(⊤ : ℕ∞)", "↑(⊤ : ℕ∞)", "((⊤ : ℕ∞) : WithTop ℕ∞)", "3", "n"):
+            with self.subTest(order=order):
+                self.assertNotIn("V3", rules(self.weight(order)))
+
+    def test_support_forms(self):
+        for support in ("tsupport w ⊆ Set.Icc 0 1", "Function.support w ⊆ Set.Ioo (0 : ℝ) 1",
+                        "Function.support w ⊆ Metric.closedBall 0 R", "IsCompact (tsupport w)",
+                        "(∀ x ∉ Set.Icc (-1 : ℝ) 1, w x = 0)",
+                        "(∀ x : ℝ, x ∉ Set.Icc (-1 : ℝ) 1 → w x = 0)"):
+            with self.subTest(support=support):
+                self.assertIn("V3", rules(self.weight(support=support)))
+        for support in ("Function.support w ⊆ Set.Ici 0", "(∀ x < 0, w x = 0)", "Continuous w"):
+            with self.subTest(support=support):
+                self.assertNotIn("V3", rules(self.weight(support=support)))
+
+    def test_analytic_and_supported_must_be_the_same_function(self):
+        self.assertNotIn("V3", rules("∀ (v w : ℝ → ℝ), ContDiff ℝ ⊤ v → HasCompactSupport w → P v w"))
+        self.assertNotIn("V3", rules("∀ (w w' : ℝ → ℝ), ContDiff ℝ ⊤ w → HasCompactSupport w' → P w w'"))
+        self.assertNotIn("V3", rules("∀ (w : ℝ → ℝ), ContDiff ℝ ⊤ w → 0 ≤ ∫ x in (0 : ℝ)..1, w x ^ 2"))
+
+    def test_existential_form_and_theorem_binders(self):
+        # A false existence claim: the only analytic compactly supported weight is 0.
+        self.assertIn("V3", rules("∃ w : ℝ → ℝ, ContDiff ℝ ⊤ w ∧ Function.support w ⊆ Set.Ioo 0 1 ∧ "
+                                  "∀ t ∈ Set.Icc (1 / 4 : ℝ) (3 / 4), w t = 1"))
+        self.assertIn("V3", rules("(φ : ℝ → ℂ) (hφ : ContDiff ℝ ω φ) (hs : HasCompactSupport φ) : P φ"))
+
+    def test_conditions_must_hold_together(self):
+        # Review of #235: under `¬` or in a disjunct, the support condition is not assumed.
+        self.assertNotIn("V3", rules("∃ f : ℝ → ℝ, ContDiff ℝ ⊤ f ∧ ¬ HasCompactSupport f"))
+        self.assertNotIn("V3", rules("∃ f : ℝ → ℝ, (ContDiff ℝ ⊤ f ∨ HasCompactSupport f) ∧ f 0 = 1"))
+        for stmt in (
+                "∃ w : ℝ → ℝ, ¬ ContDiff ℝ ⊤ w ∧ HasCompactSupport w",
+                "∀ (w : ℝ → ℝ), ¬ (ContDiff ℝ ⊤ w ∧ HasCompactSupport w)",
+                "∀ (w : ℝ → ℝ), ContDiff ℝ ⊤ w ↔ HasCompactSupport w",
+                "∀ (w : ℝ → ℝ), ContDiff ℝ ⊤ w → (HasCompactSupport w ∨ w 0 = 0) → P w",
+                "∀ (w : ℝ → ℝ), ContDiff ℝ ⊤ w → HasCompactSupport w → False",
+                # one condition is the conclusion drawn from the other
+                "∀ (w : ℝ → ℝ), ContDiff ℝ ⊤ w → HasCompactSupport w",
+                "∀ (w : ℝ → ℝ), HasCompactSupport w → ContDiff ℝ ⊤ w",
+                ": (∀ (w : ℝ → ℝ), ContDiff ℝ ⊤ w → HasCompactSupport w)",
+                "∀ (w : ℝ → ℝ), (ContDiff ℝ ⊤ w ∧ HasCompactSupport w) → False",
+                "∀ (w : ℝ → ℝ) (hw : ContDiff ℝ ⊤ w), HasCompactSupport w",
+                "(w : ℝ → ℝ) (hw : ContDiff ℝ ⊤ w) : HasCompactSupport w",
+                "∀ (w : ℝ → ℝ), ContDiff ℝ ⊤ w → (P w → HasCompactSupport w) → Q w"):
+            with self.subTest(stmt=stmt):
+                self.assertNotIn("V3", rules(stmt))
+        for stmt in (
+                "∀ (w : ℝ → ℝ), ContDiff ℝ ⊤ w ∧ HasCompactSupport w → P w",
+                "∀ (w : ℝ → ℝ), ContDiff ℝ ⊤ w → ∀ x : ℝ, HasCompactSupport w → P w x",
+                "∀ (w : ℝ → ℝ), ContDiff ℝ ⊤ w → (HasCompactSupport w ∧ 0 ≤ w 0) → P w",
+                "∃ (w : ℝ → ℝ) (hw : ContDiff ℝ ⊤ w), HasCompactSupport w",
+                "let S := fun (w : ℝ → ℝ) (X : ℝ) => w X; ∀ w : ℝ → ℝ, ContDiff ℝ ⊤ w → "
+                "Function.support w ⊆ Set.Icc 0 1 → ∀ ε : ℝ, 0 < ε → S w ε = 0",
+                # the whole statement in brackets after the colon, as frozen Task statements are
+                ": (have S : (ℝ → ℝ) → ℝ → ℝ := fun (w : ℝ → ℝ) (X : ℝ) => w X; ∀ (w : ℝ → ℝ), "
+                "ContDiff ℝ ⊤ w → Function.support w ⊆ Set.Icc 0 1 → ∀ ε : ℝ, 0 < ε → S w ε = 0)",
+                "∀ (w : ℝ → ℝ), P w → (ContDiff ℝ ⊤ w ∧ HasCompactSupport w)"):
+            with self.subTest(stmt=stmt):
+                self.assertIn("V3", rules(stmt, A.HIGH))
+
+    def test_high_only_on_real_or_complex_domains(self):
+        # Review of #235: on the one-point type `Fin 0 → ℝ` the constant 1 is analytic and
+        # compactly supported, so the finding is only a prompt to check.
+        fin0 = "∃ f : (Fin 0 → ℝ) → ℝ, ContDiff ℝ ⊤ f ∧ HasCompactSupport f ∧ f 0 = 1"
+        self.assertEqual([(f["rule"], f["severity"]) for f in A.scan_statement(fin0) if f["rule"] == "V3"],
+                         [("V3", A.MEDIUM)])
+        for stmt, sev in (("∀ (w : E → ℝ), ContDiff ℝ ⊤ w → HasCompactSupport w → P w", A.MEDIUM),
+                          ("ContDiff ℝ ⊤ w → HasCompactSupport w → P w", A.MEDIUM),
+                          ("∀ (w : ℂ → ℝ), ContDiff ℝ ⊤ w → HasCompactSupport w → P w", A.HIGH),
+                          ("∀ (v w : ℝ → ℝ), ContDiff ℝ ⊤ w → HasCompactSupport w → P v", A.HIGH)):
+            with self.subTest(stmt=stmt):
+                self.assertEqual([f["severity"] for f in A.scan_statement(stmt) if f["rule"] == "V3"], [sev])
+
+    def test_entire_functions(self):
+        self.assertIn("V3", rules("∀ (f : ℂ → ℂ), Differentiable ℂ f → HasCompactSupport f → P f"))
+        self.assertIn("V3", rules("∀ (f : ℂ → ℂ), ContDiff ℂ ∞ f → HasCompactSupport f → P f"))
+        self.assertIn("V3", rules("∀ (f : ℝ → ℝ), AnalyticOnNhd ℝ f Set.univ → HasCompactSupport f → P f"))
+        self.assertNotIn("V3", rules("∀ (f : ℂ → ℂ), Differentiable ℝ f → HasCompactSupport f → P f"))
+        self.assertNotIn("V3", rules("∀ (f : ℂ → ℂ), ContDiff ℂ 0 f → HasCompactSupport f → P f"))
+        self.assertNotIn("V3", rules("∀ (f : ℂ → ℂ) (U : Set ℂ), DifferentiableOn ℂ f U → "
+                                     "HasCompactSupport f → P f"))
+
+    def test_comment_is_ignored(self):
+        self.assertNotIn("V3", rules(self.weight("∞") + " -- not ContDiff ℝ ⊤ w"))
+
+    def test_toolkit_smooth_bump_statements_stay_clean(self):
+        # HyperbolicLaplacianKit pairs `ContDiff ℝ ∞ f` with `HasCompactSupport f`, the correct form.
+        for rel in ("lean/GoldbachCircleToolkit/HyperbolicLaplacianKit.lean",
+                    "lean/GoldbachCircleToolkit/PlancherelMellinPrimeKit.lean"):
+            src = (ROOT / rel).read_text(encoding="utf-8")
+            stmts = A.statements_in_file(src)
+            self.assertTrue(stmts, rel)
+            flagged = [name for name, stmt in stmts if "V3" in rules(stmt)]
+            self.assertEqual(flagged, [], rel)
+        green = ("{f g : ℂ → ℂ} (hf : ContDiff ℝ ∞ f) (hg : ContDiff ℝ ∞ g) "
+                 "(hc : HasCompactSupport f) (v : ℂ) : P f g v")
+        self.assertNotIn("V3", rules(green))
+        self.assertIn("V3", rules(green.replace("ContDiff ℝ ∞ f", "ContDiff ℝ ⊤ f")))
+
+    def test_support_scan_is_linear_on_long_input(self):
+        import time
+        stmt = "ContDiff ℝ ⊤ w → " + "∀ x ∉ Set.Icc " * 20000 + "a b, w x = 1"
+        t0 = time.perf_counter()
+        self.assertEqual(A.scan_analytic_support(stmt), [])
+        self.assertLess(time.perf_counter() - t0, 1.0)
+
+    def test_pair_check_is_bounded_on_many_occurrences(self):
+        # 3000 × 3000 pairs, none of them joint: the check stops after 16 of each.
+        import time
+        stmt = ("∀ (w : ℝ → ℝ), " + "ContDiff ℝ ⊤ w → " * 3000 +
+                "¬ HasCompactSupport w ∧ " * 3000 + "True")
+        t0 = time.perf_counter()
+        self.assertEqual(A.scan_analytic_support(stmt), [])
+        self.assertLess(time.perf_counter() - t0, 1.0)
 
 
 class RepoMappingTests(unittest.TestCase):

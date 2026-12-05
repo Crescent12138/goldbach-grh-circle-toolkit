@@ -1,0 +1,10 @@
+{
+  "id": "TRIANGULAR_MOBIUS_PROFILES_GUIDE",
+  "kind": "document",
+  "stage": "sieve-linnik",
+  "summary": "Finite triangular alternating factor-profile proofs and exact rational CLI diagnostics",
+  "path": "docs/tooling/TRIANGULAR_MOBIUS_PROFILES.md",
+  "references": [
+    "docs/attribution.d/TriangularMobiusCancellationKit.md"
+  ]
+}

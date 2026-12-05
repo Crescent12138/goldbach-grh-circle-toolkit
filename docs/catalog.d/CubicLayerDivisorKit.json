@@ -1,0 +1,30 @@
+{
+  "id": "CubicLayerDivisorKit",
+  "kind": "lean",
+  "stage": "polynomial",
+  "summary": "整系数三次曲线的层恒等式与层内整除引擎：层条件化为 (3αu+2β)(u²−w²)=4(P(u)+ν+P(S−u)−t)，从而 z:=3αu+2β 整除与坐标无关的层常数 G(0)，并给出纤维计数 r ≤ 4τ(|G(0)|)+3|A|、退化层 ≤3|A|²、逐点 M^ε 形式；除数界复用仓内 ArithmeticDivisorConstantsKit，碰撞计数复用仓内 PolynomialMomentBarrierKit",
+  "path": "lean/GoldbachCircleToolkit/CubicLayerDivisorKit.lean",
+  "symbols": [
+    "GoldbachCircleToolkit.CubicLayerDivisor.divisor_card_rpow",
+    "GoldbachCircleToolkit.CubicLayerDivisor.collisionCount_eq_sum",
+    "GoldbachCircleToolkit.CubicLayerDivisor.eval_natAbs_le",
+    "GoldbachCircleToolkit.CubicLayerDivisor.J3CDW.layer_identity",
+    "GoldbachCircleToolkit.CubicLayerDivisor.J3CDW.z_dvd_G0",
+    "GoldbachCircleToolkit.CubicLayerDivisor.J3CDW.fiber_z_le_two",
+    "GoldbachCircleToolkit.CubicLayerDivisor.J3CDW.fiber_nonzero_part_le_4tau",
+    "GoldbachCircleToolkit.CubicLayerDivisor.J3CDW.fiber_card_le_3n",
+    "GoldbachCircleToolkit.CubicLayerDivisor.J3CDW.G0zero_tuples_le",
+    "GoldbachCircleToolkit.CubicLayerDivisor.J3CDW.tau_bound_pointwise",
+    "GoldbachCircleToolkit.CubicLayerDivisor.J3CDW.fiber_nonzero_bound_pointwise"
+  ],
+  "references": [
+    "lean/Examples/CubicLayerDivisorKitDemo.lean",
+    "docs/attribution.d/CubicLayerDivisorKit.md"
+  ],
+  "import": "GoldbachCircleToolkit.CubicLayerDivisorKit",
+  "imports": [
+    "Mathlib",
+    "GoldbachCircleToolkit.ArithmeticDivisorConstantsKit",
+    "GoldbachCircleToolkit.PolynomialMomentBarrierKit"
+  ]
+}

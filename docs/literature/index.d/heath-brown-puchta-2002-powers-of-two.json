@@ -1,0 +1,135 @@
+{
+  "schema_version": 1,
+  "id": "heath-brown-puchta-2002-powers-of-two",
+  "track": "classic",
+  "resource_type": "journal_paper",
+  "title": "Integers represented as a sum of primes and powers of two",
+  "title_alt": [
+    "表示为素数与 2 的幂之和的整数"
+  ],
+  "authors": [
+    "D. R. Heath-Brown",
+    "J.-C. Puchta"
+  ],
+  "year": 2002,
+  "language": "en",
+  "venue": "Asian Journal of Mathematics 6 (2002), no. 3, 535-565 (arXiv:math/0201299v2)",
+  "identifiers": {
+    "doi": "10.4310/ajm.2002.v6.n3.a7",
+    "arxiv_base": "math/0201299",
+    "zbl": "1097.11050",
+    "mr": null,
+    "openalex": null,
+    "s2": null,
+    "eudml": null,
+    "numdam": null,
+    "zenodo_concept_doi": null,
+    "aixiv_id": null,
+    "hal_id": null,
+    "isbn": null,
+    "github_repo": null
+  },
+  "taxonomy": {
+    "domains": [
+      "linnik-binary-shifts",
+      "goldbach-binary",
+      "circle-method",
+      "exponential-sums-dispersion"
+    ],
+    "methods": [
+      "hardy-littlewood-circle",
+      "selberg-sieve",
+      "large-sieve"
+    ],
+    "hypotheses": [
+      "unconditional",
+      "grh"
+    ],
+    "constants_effective": false,
+    "related_barriers": [
+      "B09-grh-pointwise-single-log-gap"
+    ],
+    "related_toolkit_modules": [
+      "SelbergSieveWheelKit",
+      "LinnikZeroDiagMajorantKit",
+      "LinnikMechanism2Mod3Kit",
+      "LINNIK_GRH_ROADMAP"
+    ]
+  },
+  "one_line_takeaway": "开创二幂指数和 G(alpha) 大值测度上界法，无需显式零点自由区数值计算即证充分大偶数可表为两素数加精确 13 个（GRH 下 7 个）2 的幂，奠定现代 Linnik-Goldbach 路线基石。",
+  "key_results": [
+    "Unconditionally, every sufficiently large even integer is the sum of two primes and exactly 13 powers of 2.",
+    "Assuming the Generalized Riemann Hypothesis (GRH), every sufficiently large even integer is the sum of two primes and exactly 7 powers of 2.",
+    "Introduces the large-value level-set measure bound technique for the binary power exponential sum G(alpha) = sum_{v <= L} e(2^v alpha), avoiding explicit numerical zero-free region computations and directly inspiring Pintz-Ruzsa and Li-Liu (2026)."
+  ],
+  "digest_path": "docs/literature/digests/heath-brown-puchta-2002-powers-of-two.md",
+  "audit": {
+    "status": "VERIFIED_SOUND",
+    "provenance_tier": "PEER_REVIEWED_CLASSIC",
+    "unrefereed": false,
+    "audited_at": "2026-12-04",
+    "auditor": "wave3-batch-b-audit (Antigravity + AJM 2002 DOI 10.4310/ajm.2002.v6.n3.a7 + Zbl 1097.11050 + arXiv:math/0201299v2 + verify_batch_3b.py G(alpha) DFT check)",
+    "summary": "Linnik-Goldbach 方向的里程碑经典，大值测度上界框架严谨无误并已由本仓 Python DFT 复算验证 Parseval L2/L4 与模 3 行为；后续 Pintz-Ruzsa 与 Li-Liu (2026) 进一步压低了幂次个数 K，但本文测度工具仍为全领域核心基础。",
+    "caveats": [
+      "充分大偶数阈值 N_0 为非有效存在性常数（constants_effective: false），虽免去显式零区域数值计算，但不可直接用于小偶数有限段覆盖。",
+      "论文给出的幂次个数纪录（无条件 K=13、GRH 下 K=7）后续已被 Pintz-Ruzsa（无条件 K=8）与前沿预印本 li-liu-2026-linnik-six-powers（无条件 K=6、GRH 下 K=5）超越，引用纪录值时须注明演进史。",
+      "arXiv:math/0201299v2（2002-04-02）修正了 v1 的若干排印笔误并与 AJM 正式出版版保持一致。"
+    ],
+    "checklist": {
+      "quantifiers_uniformity": "PASS",
+      "log_and_boundary_terms": "PASS",
+      "sign_and_parity": "PASS",
+      "effectiveness_clarity": "CAVEAT",
+      "circularity_hidden_assumptions": "PASS",
+      "scaling_edge_cases": "PASS",
+      "citation_and_errata": "PASS",
+      "empirical_or_formal_check": "PASS"
+    }
+  },
+  "acquisition": {
+    "access": "open_access",
+    "text_provenance": "latex_src",
+    "preferred_source": "latex_src",
+    "sources": [
+      {
+        "kind": "latex_src",
+        "url": "https://arxiv.org/e-print/math/0201299",
+        "notes": "arXiv 原生 LaTeX 源码（math/0201299v2，2002-04-02，32 页，typos corrected）。"
+      },
+      {
+        "kind": "oa_pdf",
+        "url": "https://arxiv.org/pdf/math/0201299.pdf",
+        "notes": "arXiv 官方 PDF。"
+      },
+      {
+        "kind": "publisher_doi",
+        "url": "https://doi.org/10.4310/ajm.2002.v6.n3.a7",
+        "notes": "International Press Asian Journal of Mathematics 官方 DOI（Zbl 1097.11050）。"
+      }
+    ],
+    "copyright_note": "arXiv 开放获取终稿 + AJM 官方 DOI / zbMATH 索引；本子系统遵循严格非营利公益学术定位与 MIT/Apache-2.0 兼容边界，不镜像原文 PDF/TeX。"
+  },
+  "lifecycle": {
+    "latest_version": "AJM.2002-arXiv:math/0201299v2",
+    "versions": [
+      {
+        "version": "arXiv:math/0201299v1",
+        "date": "2002-01-30",
+        "note": "Initial preprint"
+      },
+      {
+        "version": "arXiv:math/0201299v2",
+        "date": "2002-04-02",
+        "note": "32 pages, typos corrected; published in Asian J. Math. 6 (2002), no. 3, 535-565"
+      }
+    ],
+    "superseded_by": [],
+    "last_checked_at": "2026-12-04",
+    "watch_for_updates": false,
+    "update_cadence": "static"
+  },
+  "crawl_state": {
+    "refs_expanded": false,
+    "cited_by_watermark": "2026-12-04"
+  }
+}

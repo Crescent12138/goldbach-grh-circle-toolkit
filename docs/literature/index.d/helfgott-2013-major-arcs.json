@@ -1,0 +1,134 @@
+{
+  "schema_version": 1,
+  "id": "helfgott-2013-major-arcs",
+  "track": "classic",
+  "resource_type": "preprint",
+  "title": "Major arcs for Goldbach's problem",
+  "title_alt": [
+    "哥德巴赫问题的显式主弧估计"
+  ],
+  "authors": [
+    "H. A. Helfgott"
+  ],
+  "year": 2013,
+  "language": "en",
+  "venue": "arXiv:1305.2897 (companion to ternary Goldbach proof arXiv:1312.7748)",
+  "identifiers": {
+    "doi": null,
+    "arxiv_base": "1305.2897",
+    "zbl": null,
+    "mr": null,
+    "openalex": null,
+    "s2": null,
+    "eudml": null,
+    "numdam": null,
+    "zenodo_concept_doi": null,
+    "aixiv_id": null,
+    "hal_id": null,
+    "isbn": null,
+    "github_repo": null
+  },
+  "taxonomy": {
+    "domains": [
+      "goldbach-ternary",
+      "circle-method",
+      "prime-distribution-explicit",
+      "zero-density-grh",
+      "computational-verification"
+    ],
+    "methods": [
+      "hardy-littlewood-circle",
+      "explicit-formula-zeros",
+      "mellin-plancherel",
+      "interval-arithmetic-cert"
+    ],
+    "hypotheses": [
+      "unconditional",
+      "finite-rh"
+    ],
+    "constants_effective": true,
+    "related_barriers": [
+      "B09-grh-pointwise-single-log-gap"
+    ],
+    "related_toolkit_modules": [
+      "MajorArcGRH",
+      "MajorArcDesk",
+      "MajorArcSingular",
+      "TwistedPrimeSumGRH",
+      "PlancherelMellinPrimeKit",
+      "OscillatoryIntegralSmoothingKit",
+      "MAJOR_ARCS_GRH"
+    ]
+  },
+  "one_line_takeaway": "弱哥德巴赫猜想完全证明的主弧引擎：借 Platt 有限 GRH 验证（奇模 q <= 300,000 / 偶模 q <= 150,000）与高斯/抛物柱面平滑核显式公式，给出小分母主弧素数指数和全显式界，直连本仓 MajorArcGRH / MajorArcDesk / MajorArcSingular。",
+  "key_results": [
+    "Establishes fully explicit major-arc estimates for smoothed prime exponential sums sum_n Lambda(n) e(alpha n) eta(n/x) near rationals a/q with small denominator q.",
+    "Replaces weak classical zero-free regions with David Platt's rigorous finite-GRH verification for Dirichlet L-functions up to q <= 300,000 (odd) and q <= 150,000 (even), achieving unconditional effective major-arc control.",
+    "Develops explicit Mellin-transform and parabolic-cylinder smoothing estimates paired with helfgott-2012-minor-arcs (arXiv:1205.5252) and assembled in helfgott-2013-ternary-goldbach (arXiv:1312.7748)."
+  ],
+  "digest_path": "docs/literature/digests/helfgott-2013-major-arcs.md",
+  "audit": {
+    "status": "VERIFIED_WITH_CAVEATS",
+    "provenance_tier": "ARXIV_PREPRINT",
+    "unrefereed": true,
+    "audited_at": "2026-12-04",
+    "auditor": "wave3-batch-a-audit (Antigravity + arXiv:1305.2897 metadata check + cross-check with helfgott-2013-ternary-goldbach / MajorArcGRH / Python singular-series tail check)",
+    "summary": "显式主弧圆法的标杆配套论文，全常数有效且直连本仓主弧模块与弱哥猜总装闭环；注意事项在于本稿为多版本 arXiv 预印本（v1-v4，部分权核与常数在 1312.7748 及专著版继续修订），且核心无条件输入依赖 Platt 外部有限 GRH 区间算术证书。",
+    "caveats": [
+      "arXiv 配套预印本多版本演进：arXiv:1305.2897 历经 v1-v4 修订，部分平滑核参数与具体常数在总装篇 helfgott-2013-ternary-goldbach (arXiv:1312.7748) 及后续 Annals of Mathematics Studies 专著审稿修订体系中进一步更新，形式化引用须锁定版本。",
+      "外部计算证书依赖：主弧无条件界高度依赖 David Platt 对 Dirichlet L-函数（奇模 q <= 300,000 / 偶模 q <= 150,000）有限高度零点的区间算术验证证书；若用于本仓全 GRH 路线则可直接对接 MajorArcGRH 与 TwistedPrimeSumGRH。",
+      "不可绕过二元次弧屏障（B09）：本文仅解决小分母主弧上的高精度显式逼近，在二元哥猜中即使搭配全 GRH 仍受制于次弧单对数缺口（B09-grh-pointwise-single-log-gap）。"
+    ],
+    "checklist": {
+      "quantifiers_uniformity": "PASS",
+      "log_and_boundary_terms": "PASS",
+      "sign_and_parity": "PASS",
+      "effectiveness_clarity": "PASS",
+      "circularity_hidden_assumptions": "PASS",
+      "scaling_edge_cases": "PASS",
+      "citation_and_errata": "CAVEAT",
+      "empirical_or_formal_check": "CAVEAT"
+    }
+  },
+  "acquisition": {
+    "access": "open_access",
+    "text_provenance": "metadata_and_secondary_verified",
+    "preferred_source": "latex_src",
+    "sources": [
+      {
+        "kind": "latex_src",
+        "url": "https://arxiv.org/e-print/1305.2897",
+        "notes": "arXiv 原生 LaTeX 源码包（arXiv:1305.2897），零 OCR 误差。"
+      },
+      {
+        "kind": "oa_pdf",
+        "url": "https://arxiv.org/pdf/1305.2897.pdf",
+        "notes": "arXiv 官方开放 PDF。"
+      }
+    ],
+    "copyright_note": "arXiv 开放获取预印本；本仓坚持严格非营利公益学术定位，仅收录以 MIT/Apache-2.0 兼容方式独立撰写的数学摘要、核查记录与官方指针，不镜像原 PDF。"
+  },
+  "lifecycle": {
+    "latest_version": "arXiv:1305.2897v4",
+    "versions": [
+      {
+        "version": "arXiv:1305.2897v1",
+        "date": "2013-05-13",
+        "note": "Initial major-arc preprint for ternary Goldbach"
+      },
+      {
+        "version": "arXiv:1305.2897v4",
+        "date": "2014-04",
+        "note": "Revised companion version integrated with ternary Goldbach assembly arXiv:1312.7748"
+      }
+    ],
+    "superseded_by": [],
+    "last_checked_at": "2026-12-04",
+    "watch_for_updates": false,
+    "update_cadence": "static"
+  },
+  "crawl_state": {
+    "refs_expanded": false,
+    "cited_by_watermark": "2026-12-04"
+  }
+}

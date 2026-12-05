@@ -1,0 +1,138 @@
+{
+  "schema_version": 1,
+  "id": "iwaniec-kowalski-2004-ant-monograph",
+  "track": "classic",
+  "resource_type": "monograph",
+  "title": "Analytic Number Theory",
+  "title_alt": [
+    "解析数论（AMS 学术讨论会丛书第 53 卷）"
+  ],
+  "authors": [
+    "Henryk Iwaniec",
+    "Emmanuel Kowalski"
+  ],
+  "year": 2004,
+  "language": "en",
+  "venue": "AMS Colloquium Publications Vol. 53, Providence, RI (xii + 615 pp.)",
+  "identifiers": {
+    "doi": null,
+    "arxiv_base": null,
+    "zbl": "1059.11001",
+    "mr": null,
+    "openalex": null,
+    "s2": null,
+    "eudml": null,
+    "numdam": null,
+    "zenodo_concept_doi": null,
+    "aixiv_id": null,
+    "hal_id": null,
+    "isbn": "0-8218-3633-1",
+    "github_repo": null
+  },
+  "taxonomy": {
+    "domains": [
+      "circle-method",
+      "goldbach-ternary",
+      "goldbach-binary",
+      "sieve-theory",
+      "zero-density-grh",
+      "exponential-sums-dispersion"
+    ],
+    "methods": [
+      "hardy-littlewood-circle",
+      "large-sieve",
+      "vaughan-identity",
+      "bombieri-vinogradov",
+      "kloosterman-dispersion",
+      "bilinear-type-ii",
+      "explicit-formula-zeros"
+    ],
+    "hypotheses": [
+      "unconditional",
+      "grh"
+    ],
+    "constants_effective": false,
+    "related_barriers": [
+      "B09-grh-pointwise-single-log-gap",
+      "B10-even-odd-character-covariance",
+      "B13-kloosterman-fractions-and-level-gt-half"
+    ],
+    "related_toolkit_modules": [
+      "CoprimeRamanujanExponentialKit",
+      "DirichletLRightHalfPlaneKit",
+      "KloostermanDispersionKit",
+      "KuznetsovHeckeAbstractKit",
+      "WeilDispersionKit",
+      "MajorArcGRH",
+      "MajorArcSingular",
+      "CongruenceVarianceCircleKit",
+      "MASTER_TECHNIQUES_HANDBOOK"
+    ]
+  },
+  "one_line_takeaway": "现代解析数论百科总纲（615 页）：涵盖特征/Gauss 和 (Ch.3)、L-函数与显式公式 (Ch.5)、大筛法 (Ch.7)、有限域/Kloosterman 和 (Ch.11)、素数双线性与 Vaughan 恒等式 (Ch.13)、Kuznetsov 迹公式 (Ch.16)、BV 定理 (Ch.17) 与哥猜圆法 (Ch.19-20)，直连本仓核心 Lean 模块。",
+  "key_results": [
+    "Ch. 3 & Ch. 5: Complete classical theory of Dirichlet characters, Gauss/Ramanujan sums, L-function zero-free regions, explicit formulas, and GRH consequences (mapping to CoprimeRamanujanExponentialKit, DirichletLRightHalfPlaneKit, MajorArcGRH).",
+    "Ch. 7, Ch. 11 & Ch. 13: Bilinear forms, the large sieve, Weil/Kloosterman exponential sums over finite fields, and Vaughan/Linnik decompositions for exponential sums over primes (mapping to KloostermanDispersionKit, WeilDispersionKit).",
+    "Ch. 16, Ch. 17 & Ch. 19-20: Kuznetsov trace formula and sums of Kloosterman sums, Bombieri-Vinogradov & Barban-Davenport-Halberstam theorems, Vinogradov's three-primes theorem via incomplete Lambda-functions, and the circle method / delta-symbol (mapping to KuznetsovHeckeAbstractKit, CongruenceVarianceCircleKit, MajorArcSingular)."
+  ],
+  "digest_path": "docs/literature/digests/iwaniec-kowalski-2004-ant-monograph.md",
+  "audit": {
+    "status": "VERIFIED_WITH_CAVEATS",
+    "provenance_tier": "PEER_REVIEWED_CLASSIC",
+    "unrefereed": false,
+    "audited_at": "2026-12-04",
+    "auditor": "wave3-batch-a-audit (Antigravity + zbMATH Zbl 1059.11001 / ISBN 0-8218-3633-1 + full chapter-to-toolkit cross-audit)",
+    "summary": "解析数论领域公认的百科级标准专著，已逐章核对目录并与本仓 Lean 4 模块建立精确映射；注意事项在于全书采用渐近 O/<< 记号（含 Ch. 5/17 非有效 Siegel-Walfisz 常数）、存在作者维护的勘误表，且为版权出版物仅提供书目与章节导航。",
+    "caveats": [
+      "非显式渐近口径：全书侧重结构清晰的一般性定理，Ch. 5（Siegel 定理与零点自由区）、Ch. 17（Bombieri-Vinogradov）及 Ch. 19（三素数定理）均含非有效隐含常数；凡需 Lean 显式数值常数，请衔接 Büthe (2018)、BKLNW (2021)、FKS (2023) 或 Helfgott (2012/2013)。",
+      "作者勘误与归一化核对：615 页专著存在作者公开维护的勘误表（修正若干印刷符号与常数笔误）；将 Ch. 3 Gauss 和、Ch. 11/16 Kloosterman 和及 Kuznetsov 积分变换形式化前，务必独立核验指数因子 2*pi*i 与归一化常数。",
+      "版权边界：AMS Colloquium Publications 版权专著；本仓坚持非营利公益学术定位，严禁镜像扫描 PDF，仅维护章节-模块导航索引与官方出版商/zbMATH 指针。"
+    ],
+    "checklist": {
+      "quantifiers_uniformity": "PASS",
+      "log_and_boundary_terms": "PASS",
+      "sign_and_parity": "PASS",
+      "effectiveness_clarity": "CAVEAT",
+      "circularity_hidden_assumptions": "PASS",
+      "scaling_edge_cases": "PASS",
+      "citation_and_errata": "CAVEAT",
+      "empirical_or_formal_check": "N/A"
+    }
+  },
+  "acquisition": {
+    "access": "closed_bibliographic_only",
+    "text_provenance": "metadata_and_secondary_verified",
+    "preferred_source": "publisher_doi",
+    "sources": [
+      {
+        "kind": "publisher_doi",
+        "url": "https://bookstore.ams.org/coll-53",
+        "notes": "AMS Colloquium Publications Vol. 53 官方出版商落地页（ISBN 0-8218-3633-1）。"
+      },
+      {
+        "kind": "publisher_doi",
+        "url": "https://zbmath.org/1059.11001",
+        "notes": "zbMATH 权威书目索引（Zbl 1059.11001）。"
+      }
+    ],
+    "copyright_note": "AMS 版权专著（ISBN 0-8218-3633-1）；本仓坚持严格非营利公益学术定位，仅收录以 MIT/Apache-2.0 兼容方式独立撰写的章节导航摘要与官方书目指针，绝不镜像扫描件或原文。"
+  },
+  "lifecycle": {
+    "latest_version": "2004-published",
+    "versions": [
+      {
+        "version": "2004-published",
+        "date": "2004",
+        "note": "AMS Colloquium Publications Vol. 53 (xii + 615 pp.)"
+      }
+    ],
+    "superseded_by": [],
+    "last_checked_at": "2026-12-04",
+    "watch_for_updates": false,
+    "update_cadence": "static"
+  },
+  "crawl_state": {
+    "refs_expanded": false,
+    "cited_by_watermark": "2026-12-04"
+  }
+}

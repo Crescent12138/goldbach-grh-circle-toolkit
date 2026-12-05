@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "source": "github",
+  "track": "frontier",
+  "endpoint": "https://api.github.com/search/repositories",
+  "query_topics": ["lean4 goldbach", "lean4 prime number theorem", "lean4 analytic number theory", "grh lean4", "explicit prime bounds"],
+  "last_synced_utc": "2026-12-04T08:15:00Z",
+  "overlap_window_days": 2,
+  "update_cadence": "weekly",
+  "notes": "Canonicalize on owner/repo; always pin exact 40-char commit SHA and audit sorry/admit/axiom/vacuity before promotion."
+}

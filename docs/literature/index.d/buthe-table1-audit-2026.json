@@ -1,0 +1,116 @@
+{
+  "schema_version": 1,
+  "id": "buthe-table1-audit-2026",
+  "track": "frontier",
+  "resource_type": "dataset_table",
+  "title": "Büthe Table 1 — Transcription, Provenance Audit, and Composable Lean Interface Proposal",
+  "title_alt": [
+    "Büthe Table 1 机器可读转写、溯源审计与可组合 Lean 受信数值接口提案"
+  ],
+  "authors": [
+    "goldbach-proofs-resources"
+  ],
+  "year": 2026,
+  "language": "en",
+  "venue": "GitHub (goldbach-proofs-resources/buthe-table1-audit, upstream Discussion #7876)",
+  "identifiers": {
+    "doi": null,
+    "arxiv_base": null,
+    "zbl": null,
+    "mr": null,
+    "openalex": null,
+    "s2": null,
+    "eudml": null,
+    "numdam": null,
+    "zenodo_concept_doi": null,
+    "aixiv_id": null,
+    "hal_id": null,
+    "isbn": null,
+    "github_repo": "goldbach-proofs-resources/buthe-table1-audit"
+  },
+  "taxonomy": {
+    "domains": [
+      "prime-distribution-explicit",
+      "computational-verification",
+      "formalization-lean4"
+    ],
+    "methods": [
+      "explicit-formula-zeros",
+      "interval-arithmetic-cert",
+      "lean4-formalization"
+    ],
+    "hypotheses": [
+      "finite-rh",
+      "unconditional"
+    ],
+    "constants_effective": true,
+    "related_barriers": [],
+    "related_toolkit_modules": [
+      "ExplicitChebyshevMertensKit",
+      "ChebyshevKernelSieveKit",
+      "WindowCorrectionKit"
+    ]
+  },
+  "one_line_takeaway": "对 Büthe (2018) Table 1 全部 31 行（[10^10, 1.024e19]）完成四源交叉转写（table1.tsv）、溯源审计（tools/buthe_audit.py）与逐行可组合 Lean 受信数值接口设计，精准防堵符号反转与 drop 6/7 切片陷阱。",
+  "key_results": [
+    "Machine-readable table1.tsv (31 dyadic rows covering x in [10^10, 5.12e18], 2x <= 1.024e19) cross-checked against four sources including Buthe's Math. Comp. 2018 paper, dissertation Tabelle 4.1, and original DNB computation log 3973-data.zip.",
+    "Deterministic provenance audit script (tools/buthe_audit.py, exit 0) and audit.json guarding the normalization sign (t - psi(t))/sqrt(t) and the 24-row x >= 10^12 tail slice (drop 7, NOT drop 6).",
+    "Composable pointwise trusted-numerics Lean interface design (DESIGN.md) and per-row receipt prototype (receipts/row30.json) answering upstream Discussion #7876."
+  ],
+  "digest_path": "docs/literature/digests/buthe-table1-audit-2026.md",
+  "audit": {
+    "status": "VERIFIED_WITH_CAVEATS",
+    "provenance_tier": "FORMAL_CODE_TOOL",
+    "unrefereed": true,
+    "audited_at": "2026-12-04",
+    "auditor": "wave3-batch-b-audit (Antigravity + GitHub API commit e6ca75028c2c + table1.tsv 31-row inspection + verify_batch_3b.py grid & sign check)",
+    "summary": "已实测核查 2026-12-04 锁定提交 e6ca75028c2ca713e2e65bd097c1cc29dc3aa11f、32 行 table1.tsv（表头 + 31 行索引 0..30）与 drop 7 / 符号口径校验；须牢记数值界源自 Büthe 外部计算日志而非 Lean 内核证明，且仓库当前缺少显式 LICENSE 文件。",
+    "caveats": [
+      "非 Lean 内核证明的受信数值边界：table1.tsv 的 31 行界值源自 Büthe 原作者外部数值计算（Math. Comp. 2018 / 博士论文 Anhang B 3973-data.zip，同源非独立复算），尚未经 Lean 4 内核独立证明；提交 e6ca7502 实测记录上游 Jenkins 对任何公理 PR 均保持红灯。",
+      "仓库元数据缺少显式 LICENSE 文件（GitHub API 返回 license: null）：虽托管于本组织 goldbach-proofs-resources 名下，但在跨仓分发或自动化下游引用前建议补充显式 MIT/Apache-2.0 许可证文件。",
+      "严格警惕两大高频转写陷阱：归一化口径为 (t - psi(t))/sqrt(t)（符号取反将导致 mLo/mHi 对调），且截取 x >= 10^12 的 24 行尾表必须用 drop 7（drop 6 会误留第 6 行 x = 6.4e11 得 25 行）。"
+    ],
+    "checklist": {
+      "quantifiers_uniformity": "PASS",
+      "log_and_boundary_terms": "PASS",
+      "sign_and_parity": "PASS",
+      "effectiveness_clarity": "PASS",
+      "circularity_hidden_assumptions": "CAVEAT",
+      "scaling_edge_cases": "PASS",
+      "citation_and_errata": "CAVEAT",
+      "empirical_or_formal_check": "PASS"
+    }
+  },
+  "acquisition": {
+    "access": "open_access",
+    "text_provenance": "git_source",
+    "preferred_source": "github_repo",
+    "sources": [
+      {
+        "kind": "github_repo",
+        "url": "https://github.com/goldbach-proofs-resources/buthe-table1-audit",
+        "pinned_commit": "e6ca75028c2ca713e2e65bd097c1cc29dc3aa11f",
+        "notes": "2026-12-04 锁定快照；含 table1.tsv（31 行数据）、tools/buthe_audit.py、DESIGN.md、ROUNDING.md；注：仓库根缺 LICENSE 文件（license: null）。"
+      }
+    ],
+    "copyright_note": "组织协作数据审计仓（当前缺显式根 LICENSE 文件）；本子系统遵循严格非营利 MIT/Apache-2.0 兼容边界，仅存官方链接、索引与独立核查摘要，不镜像原始 PDF 或完整数据表源码。"
+  },
+  "lifecycle": {
+    "latest_version": "commit:e6ca75028c2ca713e2e65bd097c1cc29dc3aa11f",
+    "versions": [
+      {
+        "version": "commit:e6ca75028c2ca713e2e65bd097c1cc29dc3aa11f",
+        "date": "2026-12-04",
+        "note": "DECISION: record the two-PR structure and the measured fact that Jenkins stays red for any axiom PR"
+      }
+    ],
+    "superseded_by": [],
+    "last_checked_at": "2026-12-04",
+    "watch_for_updates": true,
+    "update_cadence": "weekly"
+  },
+  "crawl_state": {
+    "refs_expanded": false,
+    "cited_by_watermark": "2026-12-04"
+  }
+}

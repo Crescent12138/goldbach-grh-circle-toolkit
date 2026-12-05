@@ -1,0 +1,121 @@
+{
+  "schema_version": 1,
+  "id": "holtz-2026-rh-for-humans",
+  "track": "frontier",
+  "resource_type": "preprint",
+  "title": "The Riemann Hypothesis for humans",
+  "title_alt": [
+    "面向人类数学家的黎曼猜想证明导读"
+  ],
+  "authors": [
+    "Olga Holtz"
+  ],
+  "year": 2026,
+  "language": "en",
+  "venue": "arXiv:2612.03144 (2026-12-02, 6 pages)",
+  "identifiers": {
+    "doi": null,
+    "arxiv_base": "2612.03144",
+    "zbl": null,
+    "mr": null,
+    "openalex": null,
+    "s2": null,
+    "eudml": null,
+    "numdam": null,
+    "zenodo_concept_doi": null,
+    "aixiv_id": null,
+    "hal_id": null,
+    "isbn": null,
+    "github_repo": null
+  },
+  "taxonomy": {
+    "domains": [
+      "zero-density-grh",
+      "formalization-lean4"
+    ],
+    "methods": [
+      "mellin-plancherel",
+      "large-sieve",
+      "explicit-formula-zeros"
+    ],
+    "hypotheses": [
+      "conditional-other"
+    ],
+    "constants_effective": null,
+    "related_barriers": [
+      "B09-grh-pointwise-single-log-gap",
+      "B11-beyond-grh-zero-conjectures"
+    ],
+    "related_toolkit_modules": [
+      "GRH_EXPLICIT_BOUNDS",
+      "PlancherelMellinPrimeKit",
+      "DirichletLRightHalfPlaneKit"
+    ]
+  },
+  "one_line_takeaway": "6 页精炼人类可读导读，将 Alpöge–Claude / Sernau / Rubinstein 的 RH 证明顶层逻辑压缩为四次幂采样 j^4 保极点 + 二次大筛法保零点扭转 + 迭代 theta 提升算术界蕴含链。",
+  "key_results": [
+    "Gives a 6-page human-readable implication derivation from a one-sided average bound on a weighted inert-prime sum sampled at fourth powers j^4 to the Riemann Hypothesis.",
+    "Shows how sampling at fourth powers j^4 preserves Mellin transform poles in Re(s) > 1/2 (via nonvanishing of zeta(4s) on Re(4s) > 2) and uses a quadratic large sieve to supply a twist preserving any hypothetical off-line zero.",
+    "Formulates the remaining deep arithmetic core as an estimate via iterated theta lifts (not proved inside the 6-page note; established formally in lsernau/grh-lean)."
+  ],
+  "digest_path": "docs/literature/digests/holtz-2026-rh-for-humans.md",
+  "audit": {
+    "status": "VERIFIED_WITH_CAVEATS",
+    "provenance_tier": "ARXIV_PREPRINT",
+    "unrefereed": true,
+    "audited_at": "2026-12-04",
+    "auditor": "wave2-batch-b-audit (Antigravity + arXiv:2612.03144 metadata check + Python zeta(4s) uniform lower bound verification)",
+    "summary": "高度精炼且诚实标明边界的 6 页导读预印本：独立澄清了由单侧惰性素数加权和四次幂采样不等式推出 RH 的顶层归约逻辑，但将迭代 theta 提升的算术核心明确留给 Lean 形式化仓 sernau-alpoge-2026-grh-lean。",
+    "caveats": [
+      "2026-12-02 新发布的 6 页未审 arXiv 预印本，须追踪后续修订与同行评议。",
+      "作者明示本文仅证明「由特定素数单侧平均不等式推出 RH」的蕴含关系，迭代 theta 提升（iterated theta lifts）核心算术界未在本文给出完整纸面证明，须依托 sernau-alpoge-2026-grh-lean 的机器内核核验。",
+      "内容面向 RH（黎曼 zeta 函数）；全部模 N 的 Dirichlet L-函数 GRH 细节仍以 lsernau/grh-lean 为准。"
+    ],
+    "checklist": {
+      "quantifiers_uniformity": "PASS",
+      "log_and_boundary_terms": "CAVEAT",
+      "sign_and_parity": "N/A",
+      "effectiveness_clarity": "PASS",
+      "circularity_hidden_assumptions": "CAVEAT",
+      "scaling_edge_cases": "PASS",
+      "citation_and_errata": "CAVEAT",
+      "empirical_or_formal_check": "PASS"
+    }
+  },
+  "acquisition": {
+    "access": "open_access",
+    "text_provenance": "latex_src",
+    "preferred_source": "latex_src",
+    "sources": [
+      {
+        "kind": "latex_src",
+        "url": "https://arxiv.org/e-print/2612.03144",
+        "notes": "arXiv 原生 LaTeX 源码（2612.03144v1，6 页）。"
+      },
+      {
+        "kind": "oa_pdf",
+        "url": "https://arxiv.org/pdf/2612.03144.pdf",
+        "notes": "arXiv 官方 PDF。"
+      }
+    ],
+    "copyright_note": "arXiv 开放获取预印本；本仓遵循非营利 MIT/Apache-2.0 兼容边界，不镜像原文 PDF/TeX，仅保存官方索引与独立纸笔核查摘要。"
+  },
+  "lifecycle": {
+    "latest_version": "arXiv:2612.03144v1",
+    "versions": [
+      {
+        "version": "arXiv:2612.03144v1",
+        "date": "2026-12-02",
+        "note": "Initial 6-page human-readable exposition"
+      }
+    ],
+    "superseded_by": [],
+    "last_checked_at": "2026-12-04",
+    "watch_for_updates": true,
+    "update_cadence": "weekly"
+  },
+  "crawl_state": {
+    "refs_expanded": false,
+    "cited_by_watermark": "2026-12-04"
+  }
+}

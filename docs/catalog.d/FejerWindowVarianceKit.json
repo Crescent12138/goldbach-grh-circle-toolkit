@@ -1,0 +1,24 @@
+{
+  "id": "FejerWindowVarianceKit",
+  "kind": "lean",
+  "stage": "harmonic",
+  "summary": "非周期有限滑动窗口交叠计数与实、复数 Fejér 加权二重和中心化方差恒等式及下界。",
+  "path": "lean/GoldbachCircleToolkit/FejerWindowVarianceKit.lean",
+  "symbols": [
+    "GoldbachCircleToolkit.fejerWindowStarts",
+    "GoldbachCircleToolkit.fejerWindowIndices",
+    "GoldbachCircleToolkit.fejerGram",
+    "GoldbachCircleToolkit.fejerGram_eq_windowAverage",
+    "GoldbachCircleToolkit.fejerGram_sub_mean_sq",
+    "GoldbachCircleToolkit.fejerGram_sub_mean_norm_sq",
+    "GoldbachCircleToolkit.fejerGram_ge_scaled_norm_sq"
+  ],
+  "references": [
+    "docs/attribution.d/FejerWindowVarianceKit.md"
+  ],
+  "import": "GoldbachCircleToolkit.FejerWindowVarianceKit",
+  "imports": [
+    "Mathlib",
+    "GoldbachCircleToolkit.FejerSamplingKit"
+  ]
+}

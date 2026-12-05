@@ -1,0 +1,150 @@
+{
+  "schema_version": 1,
+  "id": "matomaki-radziwill-2016-multiplicative-short-intervals",
+  "track": "classic",
+  "resource_type": "journal_paper",
+  "title": "Multiplicative functions in short intervals",
+  "title_alt": [
+    "短区间中的乘性函数（Matomäki-Radziwiłł 定理）"
+  ],
+  "authors": [
+    "Kaisa Matomäki",
+    "Maksym Radziwiłł"
+  ],
+  "year": 2016,
+  "language": "en",
+  "venue": "Annals of Mathematics (2) 183 (2016), no. 3, 1015-1056 (arXiv:1501.04585v4)",
+  "identifiers": {
+    "doi": "10.4007/annals.2016.183.3.6",
+    "arxiv_base": "1501.04585",
+    "zbl": "1339.11084",
+    "mr": null,
+    "openalex": null,
+    "s2": null,
+    "eudml": null,
+    "numdam": null,
+    "zenodo_concept_doi": null,
+    "aixiv_id": null,
+    "hal_id": null,
+    "isbn": null,
+    "github_repo": null
+  },
+  "taxonomy": {
+    "domains": [
+      "parity-barrier",
+      "sieve-theory",
+      "additive-combinatorics-moments"
+    ],
+    "methods": [
+      "bilinear-type-ii",
+      "mellin-plancherel",
+      "large-sieve"
+    ],
+    "hypotheses": [
+      "unconditional"
+    ],
+    "constants_effective": false,
+    "related_barriers": [
+      "B06-marked-unmarked-cancellation",
+      "B12-green-tao-and-moments",
+      "P04-fixed-N-moebius-and-reflected-chowla"
+    ],
+    "related_toolkit_modules": [
+      "RamareParityIdentityKit",
+      "PlancherelMellinPrimeKit",
+      "MoebiusLogDivisorsKit"
+    ]
+  },
+  "one_line_takeaway": "无条件证明任意有界实乘性函数 f: N -> [-1,1] 在几乎所有任意慢增长短区间 [x, x+h(X)] (h->infty) 上的均值逼近长均值，超越 RH 下对 mu(n) 的短区间极限并奠基全部现代 Chowla 破奇偶突破；须严守「几乎所有 x」量词边界，无法直接解逐点哥猜。",
+  "key_results": [
+    "Theorem 1 (Short-to-long average transfer): for any multiplicative f: N -> [-1,1], 2 <= h <= X, delta > 0, |(1/h) sum_{x<=n<=x+h} f(n) - (1/X) sum_{X<=n<=2X} f(n)| <= delta + 20000 (log log h)/(log h) for all but at most C X ((log h)^(1/3)/(delta^2 h^(delta/25)) + 1/(delta^2 (log X)^(1/50))) integers x in [X, 2X].",
+    "Corollary (Mobius / Liouville cancellation in arbitrarily slowly growing short intervals): mu(n) and lambda(n) exhibit cancellation in almost all intervals [x, x + psi(x)] whenever psi(x) -> infty, surpassing what was previously known conditionally on RH (h > (log X)^A) or Density Hypothesis (h >= X^eps).",
+    "Theorem 2 (Bilinear version in ALL square-root intervals) & Corollary 1: unconditional existence of >= sqrt(X)/(log X)^4 many X^eps-smooth numbers in every [X, X + C(eps) sqrt(X)], recovering Soundararajan's RH result unconditionally.",
+    "Corollary 2 (Non-trivial 2-point Chowla bound): for every fixed h >= 1 there exists delta(h) > 0 such that |(1/X) sum_{n<=X} lambda(n) lambda(n+h)| <= 1 - delta(h) for all large X, plus positive-proportion sign changes for general real multiplicative functions."
+  ],
+  "digest_path": "docs/literature/digests/matomaki-radziwill-2016-multiplicative-short-intervals.md",
+  "audit": {
+    "status": "VERIFIED_WITH_CAVEATS",
+    "provenance_tier": "PEER_REVIEWED_CLASSIC",
+    "unrefereed": false,
+    "audited_at": "2026-12-04",
+    "auditor": "wave4-batch-a-audit (Antigravity + DOI 10.4007/annals.2016.183.3.6 / Zbl 1339.11084 / arXiv:1501.04585v4 LaTeX source + verify_batch_4a.py)",
+    "summary": "Annals of Mathematics 183 (2016) 里程碑奠基论文；Python 独立验证了 arXiv v4 修正后的 Ramaré 恒等式 (9) 分母 +1_{(p,m)=1}（误差 2.13e-14，误写为 +1 则失真 6.50）以及 X=50,000 短区间 RMS 衰减 vs 逐点最大偏差 1.004，严格锚定「几乎所有 x」边界与非有效常数属性。",
+    "caveats": [
+      "严格量词边界（「几乎所有 x」，非「一切 x」）：Theorem 1 对短区间起点 x 允许至多 o(X) 个例外整数，绝不能误用为对每个固定 x 均成立（在 h = 10 的 Python 实测中，尽管 RMS 均值偏差已降至 0.316，但存在连续 10 个同号整数使逐点最大偏差达 1.004）；同理，方法无法直接给出单个大偶数 N 的二元哥德巴赫猜想。",
+      "arXiv v4 (2017-10-15) 勘误警示：原文早期版本在 Ramaré 恒等式（eq. (9)）的分母中存在小笔误；对完全乘性函数，正确分母必须为 #{P_j <= q <= Q_j : q | m} + 1_{(p, m) = 1} 而非 + 1（当 p | m 时 p 已被计入前项）。本仓 RamareParityIdentityKit 亦须严守此互素指示项。",
+      "非有效常数与固定移位局限：Theorem 1 虽显式写出 C' = 20000，但例外集系数 C 及 Corollary 2 的 savings delta(h) 均非有效；此外本文仅给出 |(1/X) sum lambda(n)lambda(n+h)| <= 1 - delta(h)，尚未给出 o(1) 消去。"
+    ],
+    "checklist": {
+      "quantifiers_uniformity": "CAVEAT",
+      "log_and_boundary_terms": "PASS",
+      "sign_and_parity": "PASS",
+      "effectiveness_clarity": "CAVEAT",
+      "circularity_hidden_assumptions": "PASS",
+      "scaling_edge_cases": "PASS",
+      "citation_and_errata": "CAVEAT",
+      "empirical_or_formal_check": "PASS"
+    }
+  },
+  "acquisition": {
+    "access": "open_access",
+    "text_provenance": "latex_src",
+    "preferred_source": "latex_src",
+    "sources": [
+      {
+        "kind": "latex_src",
+        "url": "https://arxiv.org/e-print/1501.04585",
+        "notes": "arXiv 原生 LaTeX 源码（v4, 2017-10-15，含 eq. (9) Ramaré 恒等式修正注记）。"
+      },
+      {
+        "kind": "oa_pdf",
+        "url": "https://arxiv.org/pdf/1501.04585.pdf",
+        "notes": "arXiv 官方开放 PDF。"
+      },
+      {
+        "kind": "publisher_doi",
+        "url": "https://doi.org/10.4007/annals.2016.183.3.6",
+        "notes": "Annals of Mathematics (2) 183 (2016), no. 3, 1015-1056 官方 DOI。"
+      },
+      {
+        "kind": "publisher_doi",
+        "url": "https://zbmath.org/1339.11084",
+        "notes": "zbMATH 书目索引（Zbl 1339.11084）。"
+      }
+    ],
+    "copyright_note": "arXiv 开放获取论文（正式发表于 Annals of Mathematics 183 (2016), 1015-1056）；本仓坚持严格非营利公益学术定位，仅收录原创中文摘要、核查记录与官方指针，不镜像原 PDF 或源码。"
+  },
+  "lifecycle": {
+    "latest_version": "Ann.Math.2016-arXiv:1501.04585v4",
+    "versions": [
+      {
+        "version": "arXiv:1501.04585v1",
+        "date": "2015-01-19",
+        "note": "Initial arXiv preprint"
+      },
+      {
+        "version": "arXiv:1501.04585v3",
+        "date": "2015-10-27",
+        "note": "Revised accepted manuscript for Annals of Mathematics"
+      },
+      {
+        "version": "Ann.Math.2016",
+        "date": "2016-05",
+        "note": "Published in Annals of Mathematics (2) 183 (2016), no. 3, 1015-1056"
+      },
+      {
+        "version": "arXiv:1501.04585v4",
+        "date": "2017-10-15",
+        "note": "Post-publication arXiv update correcting small mistake in Ramaré's identity (eq. (9) & footnote)"
+      }
+    ],
+    "superseded_by": [],
+    "last_checked_at": "2026-12-04",
+    "watch_for_updates": false,
+    "update_cadence": "static"
+  },
+  "crawl_state": {
+    "refs_expanded": false,
+    "cited_by_watermark": "2026-12-04"
+  }
+}

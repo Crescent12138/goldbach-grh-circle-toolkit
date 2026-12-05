@@ -1,0 +1,126 @@
+{
+  "schema_version": 1,
+  "id": "pintz-2018-explicit-formula-goldbach",
+  "track": "classic",
+  "resource_type": "preprint",
+  "title": "A new explicit formula in the additive theory of primes with applications I. The explicit formula for the Goldbach and Generalized Twin Prime Problems",
+  "title_alt": [
+    "加性素数论中的新显式公式及其应用 I：哥德巴赫与广义孪生素数问题的显式公式"
+  ],
+  "authors": [
+    "János Pintz"
+  ],
+  "year": 2018,
+  "language": "en",
+  "venue": "arXiv:1804.05561 (2018-04-16)",
+  "identifiers": {
+    "doi": null,
+    "arxiv_base": "1804.05561",
+    "zbl": null,
+    "mr": null,
+    "openalex": null,
+    "s2": null,
+    "eudml": null,
+    "numdam": null,
+    "zenodo_concept_doi": null,
+    "aixiv_id": null,
+    "hal_id": null,
+    "isbn": null,
+    "github_repo": null
+  },
+  "taxonomy": {
+    "domains": [
+      "goldbach-binary",
+      "circle-method",
+      "zero-density-grh"
+    ],
+    "methods": [
+      "hardy-littlewood-circle",
+      "explicit-formula-zeros",
+      "zero-density-large-values"
+    ],
+    "hypotheses": [
+      "unconditional",
+      "grh"
+    ],
+    "constants_effective": false,
+    "related_barriers": [
+      "B09-grh-pointwise-single-log-gap",
+      "B11-beyond-grh-zero-conjectures"
+    ],
+    "related_toolkit_modules": [
+      "MajorArcGRH",
+      "MajorArcDesk",
+      "MajorArcSingular",
+      "TwistedPrimeSumGRH",
+      "RectangularResidueContourKit",
+      "DirichletLRightHalfPlaneKit"
+    ]
+  },
+  "one_line_takeaway": "高水平主弧显式公式：将二元哥猜与广义孪生素数的主弧贡献直接表为 Dirichlet L-函数低位零点之和（直连 goldbach-proofs 的 WideMajorAllHeightFarZeroRemoval），显著改进例外集 E(X)，但清晰印证单点二元哥猜仍受阻于 B09。",
+  "key_results": [
+    "Derives a new high-level major-arc explicit formula for the binary Goldbach problem and generalized twin prime problem expressing the major-arc contribution directly as a singular-series main term plus an explicit sum over low-lying zeros of Dirichlet L-functions.",
+    "Allows the major-arc level Q to be pushed significantly higher than classical Siegel-Walfisz ranges, feeding directly into Part II (arXiv:1804.09084) for improved Goldbach exceptional-set bounds E(X) and into averaged/bounded-gap applications.",
+    "Directly informs wide-major-arc zero-removal modules (such as WideMajorAllHeightFarZeroRemoval in goldbach-proofs) while demonstrating that single-point binary Goldbach remains blocked by the minor-arc/major-arc trade-off (B09) even under GRH."
+  ],
+  "digest_path": "docs/literature/digests/pintz-2018-explicit-formula-goldbach.md",
+  "audit": {
+    "status": "VERIFIED_WITH_CAVEATS",
+    "provenance_tier": "ARXIV_PREPRINT",
+    "unrefereed": true,
+    "audited_at": "2026-12-04",
+    "auditor": "wave3-batch-a-audit (Antigravity + arXiv:1804.05561 primary metadata check + barrier analysis against B09/B11 and goldbach-proofs wide-major-arc interface)",
+    "summary": "高水平主弧显式公式的重要技术预印本，逻辑框架严谨且为例外集与宽主弧除零架构提供核心方法论；注意事项在于未正式期刊发表、隐含常数非有效，且对固定单点大偶数 N 即使在 GRH 下也无法消除次弧单对数缺口（B09）。",
+    "caveats": [
+      "未评审预印本且常数非有效：arXiv:1804.05561 为渐近型 O/<< 估计预印本（后续应用篇为 Part II arXiv:1804.09084），无条件分支涉及零点密度与潜在 Siegel 零点，不提供显式数值常数。",
+      "主次弧权衡与 B09 屏障：推高主弧水平 Q 会同步改变主弧零点求和与次弧误差的平衡；即便假定全 GRH，对单个目标偶数 N 的次弧 L^2 估计仍恰好落后一个 log N 因子（B09-grh-pointwise-single-log-gap），本文增益主要体现在关于 N 取平均的例外集 E(X) 与广义间隙问题上。",
+      "形式化接口边界：上游 goldbach-proofs 的 WideMajorAllHeightFarZeroRemoval 直接引用 arXiv:1804.05561，但形式化时需明确区分宽主弧远端除零（本仓 RectangularResidueContourKit / MajorArcGRH 可支撑）与次弧闭环。"
+    ],
+    "checklist": {
+      "quantifiers_uniformity": "PASS",
+      "log_and_boundary_terms": "PASS",
+      "sign_and_parity": "PASS",
+      "effectiveness_clarity": "CAVEAT",
+      "circularity_hidden_assumptions": "PASS",
+      "scaling_edge_cases": "PASS",
+      "citation_and_errata": "CAVEAT",
+      "empirical_or_formal_check": "N/A"
+    }
+  },
+  "acquisition": {
+    "access": "open_access",
+    "text_provenance": "metadata_and_secondary_verified",
+    "preferred_source": "latex_src",
+    "sources": [
+      {
+        "kind": "latex_src",
+        "url": "https://arxiv.org/e-print/1804.05561",
+        "notes": "arXiv 原生 LaTeX 源码包（arXiv:1804.05561，2018-04-16）。"
+      },
+      {
+        "kind": "oa_pdf",
+        "url": "https://arxiv.org/pdf/1804.05561.pdf",
+        "notes": "arXiv 官方开放 PDF（配套 Part II 为 arXiv:1804.09084）。"
+      }
+    ],
+    "copyright_note": "arXiv 开放获取预印本；本仓坚持严格非营利公益学术定位，仅收录以 MIT/Apache-2.0 兼容方式独立撰写的数学摘要、核查记录与官方指针，不镜像原 PDF。"
+  },
+  "lifecycle": {
+    "latest_version": "arXiv:1804.05561v1",
+    "versions": [
+      {
+        "version": "arXiv:1804.05561v1",
+        "date": "2018-04-16",
+        "note": "Initial arXiv preprint (Part I; companion Part II arXiv:1804.09084)"
+      }
+    ],
+    "superseded_by": [],
+    "last_checked_at": "2026-12-04",
+    "watch_for_updates": false,
+    "update_cadence": "static"
+  },
+  "crawl_state": {
+    "refs_expanded": false,
+    "cited_by_watermark": "2026-12-04"
+  }
+}
