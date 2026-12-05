@@ -2,6 +2,8 @@
 
 倍增折叠保留有符号滞后及重复深度，再对有限行和分块误差求界。
 
+The folding proof uses `ContinuousParseval.integral_eChar_int_unit` through a private phase conversion. The public results track signed lags and retain repeated depths. GPT-6.2-sol / OpenAI Codex assisted with this review update.
+
 Local Lean implementation from ZanyDReam’s mathematics workspace, adapted with OpenAI Codex (GPT-6 family). Classical identities and Mathlib foundations are credited as such; no claim of mathematical priority. Apache-2.0.
 
 Origins in the local archive:

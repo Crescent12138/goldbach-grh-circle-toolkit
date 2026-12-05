@@ -13,6 +13,7 @@ import Mathlib.Tactic.NormNum
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Analysis.Complex.Basic
 import Mathlib.Algebra.Group.Fin.Basic
+import GoldbachCircleToolkit.ContinuousParsevalTrigKit
 /-! 倍增折叠保留有符号滞后及重复深度，再对有限行和分块误差求界。 Source and attribution: see the module card. -/
 
 namespace GoldbachCircleToolkit.SignedFoldedLagsKit
@@ -77,23 +78,16 @@ private theorem mode_add_frequency (h k : ℤ) (x : ℝ) :
   unfold foldAt
   fun_prop
 
-/-- Whole-circle orthogonality for an integer mode, including frequency zero. -/
-theorem integral_mode (h : ℤ) : (∫ x in (0 : ℝ)..1, mode h x) = if h = 0 then 1 else 0 := by
-  by_cases hh : h = 0
-  · subst h
-    simp [mode, e]
-  · have hc : (h : ℂ) * (2 * Real.pi * Complex.I) ≠ 0 :=
-      mul_ne_zero (by exact_mod_cast hh)
-        (mul_ne_zero (mul_ne_zero (by norm_num) (by exact_mod_cast Real.pi_ne_zero)) Complex.I_ne_zero)
-    have heq (x : ℝ) : mode h x =
-        Complex.exp (((h : ℂ) * (2 * Real.pi * Complex.I)) * x) := by
-      unfold mode e
-      push_cast
-      congr 1
-      ring
-    simp_rw [heq]
-    rw [integral_exp_mul_complex hc]
-    simp [hh, Complex.exp_int_mul_two_pi_mul_I]
+/-- The folding mode uses the same phase as the toolkit's interval orthogonality. -/
+private theorem integral_mode (h : ℤ) :
+    (∫ x in (0 : ℝ)..1, mode h x) = if h = 0 then 1 else 0 := by
+  have he : e = ContinuousParseval.eChar := by
+    funext x
+    unfold e ContinuousParseval.eChar
+    push_cast
+    congr 1
+    ring
+  simpa only [mode, he] using ContinuousParseval.integral_eChar_int_unit h
 
 private theorem sum_stdAddChar_range (q : ℕ) [NeZero q] (k : ZMod q) :
     (∑ j ∈ Finset.range q, ZMod.stdAddChar ((j : ZMod q) * k)) =
@@ -342,7 +336,7 @@ end
 section
 open scoped BigOperators
 
-namespace LateProgress.SparseRows
+namespace SparseRows
 
 variable {K Q V R : Type*}
 
@@ -411,13 +405,13 @@ theorem sum_sq_norm_sum_mul_le_selected [SeminormedRing R]
         ((norm_mul_le _ _).trans (mul_le_mul_of_nonneg_right (hw k hk q hq) (norm_nonneg _)))
     _ = _ := by simp_rw [← Finset.mul_sum, mul_assoc]
 
-end LateProgress.SparseRows
+end SparseRows
 end
 
 section
 open scoped BigOperators
 
-namespace TriangleSmoothing
+namespace ShiftSmoothing
 
 variable {G : Type*} [Fintype G] [AddGroup G]
 
@@ -465,13 +459,13 @@ theorem sum_sq_eq_correlations {A : Type*} [Fintype A] [AddCommGroup A]
       ∑ u ∈ shifts, ∑ v ∈ shifts, ∑ x : A, g x * g (x + (v - u)) := by
   simpa [sub_eq_add_neg, add_comm] using sum_sq_eq_correlations_left_difference shifts g
 
-end TriangleSmoothing
+end ShiftSmoothing
 end
 
 section
 open scoped BigOperators
 
-namespace LateProgress.SignedLagBudget
+namespace SignedLagBudget
 
 variable {V K : Type*}
 
@@ -510,6 +504,6 @@ theorem abs_weighted_lag_sum_le_discarded_add_retained
   rw [split_total]
   exact (abs_add_le _ _).trans (add_le_add h_discarded h_retained)
 
-end LateProgress.SignedLagBudget
+end SignedLagBudget
 end
 end GoldbachCircleToolkit.SignedFoldedLagsKit

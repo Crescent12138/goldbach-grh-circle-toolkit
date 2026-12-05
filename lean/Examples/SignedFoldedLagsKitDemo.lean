@@ -25,7 +25,7 @@ private noncomputable def inputWeight (i : Fin 3) : ℂ :=
   if i.val = 0 then 2 else if i.val = 1 then -6 else 1
 
 /-- Lag `-2` has net coefficient `-5` and occurs twice in the list of tested depths. -/
-theorem repeatedDepthSignedAverage : (∫ x in (0 : ℝ)..1,
+theorem SignedFoldedLagsKitDemo : (∫ x in (0 : ℝ)..1,
     averageFolds (univ : Finset (Fin 3)) ([0, 1, 1] : List ℕ).get (fun _ => (3 : ℂ)⁻¹)
       (polynomial (univ : Finset (Fin 3)) inputFrequency inputWeight) x * mode 1 x) = (-8 : ℂ) / 3 := by
   let testLag : Fin 3 → ℤ := fun d => (2 : ℤ) ^ ([0, 1, 1] : List ℕ).get d * (-1)
@@ -91,7 +91,7 @@ end
 
 section
 open scoped BigOperators
-open LateProgress.SparseRows
+open SparseRows
 
 namespace SparseRowsAudit
 
@@ -128,7 +128,7 @@ end
 section
 open scoped BigOperators
 
-namespace TriangleSmoothingExample
+namespace ShiftSmoothingExample
 
 private def g (x : Fin 2) : ℝ := if x = 0 then 2 else -1
 
@@ -137,23 +137,23 @@ theorem signed_pair_sum :
     (∑ u : Fin 2, ∑ v : Fin 2, ∑ x : Fin 2, g x * g (x + (v - u))) = 2 := by
   calc
     _ = ∑ x : Fin 2, (∑ u : Fin 2, g (x + u)) ^ 2 :=
-      (TriangleSmoothing.sum_sq_eq_correlations Finset.univ g).symm
+      (ShiftSmoothing.sum_sq_eq_correlations Finset.univ g).symm
     _ = _ := by norm_num [Fin.sum_univ_two, g]
 
 /-- The same test has original square sum 5 and therefore budget `2² * 5`. -/
 theorem signed_square_sum_le :
     (∑ x : Fin 2, (∑ u : Fin 2, g (x + u)) ^ 2) ≤ 20 := by
-  have h := TriangleSmoothing.sum_sq_le_card_sq_mul_sum_sq Finset.univ g
+  have h := ShiftSmoothing.sum_sq_le_card_sq_mul_sum_sq Finset.univ g
   have hbudget : ((Finset.univ : Finset (Fin 2)).card : ℝ) ^ 2 * ∑ x : Fin 2, g x ^ 2 = 20 := by
     norm_num [Fin.sum_univ_two, g]
   rwa [hbudget] at h
 
-end TriangleSmoothingExample
+end ShiftSmoothingExample
 end
 
 section
 open scoped BigOperators
-open LateProgress.SignedLagBudget
+open SignedLagBudget
 
 namespace SignedLagBudgetAudit
 
@@ -167,7 +167,7 @@ private def entry (v k : Fin 2) : ℝ :=
 private def keep (v k : Fin 2) : Bool := decide (k = 0 ∨ v = 1)
 
 /-- Opposite retained values cancel at the first lag. The one discarded entry costs three. -/
-theorem SignedFoldedLagsKitDemo :
+theorem discardedAndRetainedLagBudget :
     (∑ k : Fin 2, (∑ v : Fin 2, if keep v k then weight v * entry v k else 0) ^ 2) = 0 ∧
       (∑ v : Fin 2, ∑ k : Fin 2,
         if keep v k then 0 else |gate k * (weight v * entry v k)|) = 3 ∧
