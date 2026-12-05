@@ -797,11 +797,18 @@ def statement_end(s, start):
     return first
 
 
-# `theorem Conjectures.Cuts.CutX`, or `theorem CutX` inside `namespace Conjectures.Cuts`
-_CUT_THEOREM = re.compile(r"(?m)^theorem\s+(?:Conjectures\.Cuts\.[^\s:(\[{⦃]+|Cut[0-9a-f]+\b)")
-_CUT_BINDER = re.compile(r"\s*((?:[^\s:()\[\]{}⦃⦄]+\s+)*[^\s:()\[\]{}⦃⦄]+)\s*:(?!=)")
-_ARROW_BINDER = re.compile(r"\s*([^\s:()\[\]{}⦃⦄]+)\s*:(?!=)")
+# The cut theorem: `theorem Conjectures.Cuts.CutX`, or `theorem CutX` inside `namespace
+# Conjectures.Cuts`, possibly indented or after attributes and modifiers. `repo` mode looks
+# for the theorem named after its file first.
+_CUT_DECL = (r"(?m)^[ \t]*(?:@\[[^\]\n]*\][ \t]*)*"
+             r"(?:(?:private|protected|nonrec|noncomputable)[ \t]+)*(?:theorem|lemma)[ \t]+")
+_CUT_NAME_END = r"(?![^\s:(\[{⦃])"
+_CUT_THEOREM = re.compile(_CUT_DECL + r"(?:Conjectures\.Cuts\.[^\s:(\[{⦃]+|Cut[^\s:(\[{⦃]+)")
+# A binder name is an identifier, so `(∀ x : ℝ, P x)` or `(fun x : ℝ => …)` is not a binder.
+_BINDER_NAME = r"(?!(?:fun|let|have|show|if|match|at|λ|Σ|Π)(?![\w'!?.]))[^\W\d][\w'!?.]*"
+_CUT_BINDER = re.compile(rf"\s*((?:{_BINDER_NAME}\s+)*{_BINDER_NAME})\s*:(?!=)")
 _SUBSCRIPT = str.maketrans("0123456789", "₀₁₂₃₄₅₆₇₈₉")
+_LOCAL_DEF = re.compile(r"(?:have|let|haveI|letI)\b")
 
 
 # Binder types that are data, not premises: `(n : ℕ)`, `(x : ℝ)`, `(S : Finset ℕ)`, `(f : ℕ → ℝ)`.
@@ -812,82 +819,156 @@ _DIGIT_NAME = re.compile(r"h([0-9₀-₉]+)")
 _FROM_SUBSCRIPT = str.maketrans("₀₁₂₃₄₅₆₇₈₉", "0123456789")
 
 
+def _binder_type(t):
+    """The type in a binder body `T` or `T := default` (an optional or auto-bound parameter).
+    A `:=` that belongs to a `have`/`let` inside the statement is kept."""
+    depth = 0
+    for i, c in enumerate(t):
+        if c in OPEN:
+            depth += 1
+        elif c in CLOSE:
+            depth -= 1
+        elif depth == 0:
+            if _LOCAL_DEF.match(t, i) and not (i and (t[i - 1].isalnum() or t[i - 1] in "_.'")):
+                break
+            if t.startswith(":=", i):
+                return t[:i].strip()
+    return t.strip()
+
+
+def _binder(s, i, j):
+    """Names and type of the explicit binder s[i:j+1] = `( … )`: (names, type), or (None, body)."""
+    b = _CUT_BINDER.match(s, i + 1)
+    if b is None or b.end() > j:
+        return None, s[i + 1:j].strip()
+    return [None if n == "_" else n for n in b.group(1).split()], _binder_type(s[b.end():j])
+
+
 def _child_numbers(names, children):
-    """Child number for each premise, or None where the pairing is not reliable.
-    Names `h1`/`h₁`, ... that cover every child number pair by digit; otherwise premises
-    pair by position, but only when there are exactly as many premises as child comments."""
-    if not children:
+    """Child number of each premise, or None where it is not reliable.
+
+    The desk's verifier numbers the premises of a cut by position: `-- child k en:` describes
+    the k-th premise (upstream `deploy/jenkins/verdict_manifest.py`). The auditor uses the
+    position only when its premise list is likely the verifier's: every described child has a
+    premise, and either there are exactly as many premises as child comments or every premise
+    is named `h{k}` at position k. A premise named `h{j}` at another position, next to premises
+    with other names, means an extra binder shifted the list, so nothing is paired."""
+    positions = list(range(1, len(names) + 1))
+    if not children or max(children) > len(names):
         return [None] * len(names)
     digits = [_DIGIT_NAME.fullmatch(nm or "") for nm in names]
-    if all(digits):
-        nums = [int(d.group(1).translate(_FROM_SUBSCRIPT)) for d in digits]
-        if len(set(nums)) == len(nums) and set(children) <= set(nums):
-            return nums
-    if len(names) == len(children):
-        return sorted(children)
+    digits = [int(d.group(1).translate(_FROM_SUBSCRIPT)) if d else None for d in digits]
+    shifted = any(d is not None and d != k for d, k in zip(digits, positions))
+    if shifted and None in digits:
+        return [None] * len(names)
+    if len(names) == len(children) or digits == positions:
+        return positions
     return [None] * len(names)
 
 
-def cut_premises(src):
-    """For a Cut file: [(k, binder name, English plain statement or None, binder statement)]
-    for every premise of the cut theorem's signature, whatever its name (`h₁`, `h1`, `hUpper`,
-    `hsmooth`, ...), in order (k = 1, 2, ...). Implicit and instance binders, and explicit
-    binders of a data type (`(n : ℕ)`, `(x : ℝ)`, `(S : Finset ℕ)`), are not premises.
+def _after_colon(s, i):
+    """The leading `( … ) →` groups of the type that starts at s[i], as [(names, type)], and
+    whether what follows the last arrow is a single bracket group (the goal in brackets)."""
+    pieces = []
+    while True:
+        while i < len(s) and s[i].isspace():
+            i += 1
+        if i >= len(s) or s[i] != "(":
+            return pieces, False
+        j = _close_of(s, i)
+        k = j + 1
+        while k < len(s) and s[k].isspace():
+            k += 1
+        if s[k:k + 1] != "→":
+            return pieces, k >= len(s) or s.startswith(":=", k) or re.match(r"where\b|\|", s[k:]) is not None
+        pieces.append(_binder(s, i, j))
+        i = k + 1
 
-    Some cuts state their premises after the colon instead: `theorem X : (P₁) → (P₂) → goal`
-    or `theorem X : (h₁ : P₁) → … → goal`. Leading parenthesized groups followed by `→` are
-    read as premises too, but only up to the number of `-- child k en:` comments, so an
-    implication inside the goal is never taken for a premise. The proof is never read.
-    An unnamed premise has name None.
 
-    The plain statement comes from the `-- child k en:` comment that the premise is paired
-    with (see `_child_numbers`). Where the pairing is not reliable it is None, so the premise
-    is still scanned but never attributed to a task."""
+def read_cut(src, stem=None):
+    """Premises of a Cut file and notes on anything that was not read.
+
+    Returns ([(k, binder name, English plain statement or None, binder statement)], notes).
+    The premises are the explicit binders of the cut theorem's signature, whatever their name
+    (`h₁`, `h1`, `hUpper`, `hsmooth`, ...), in order (k = 1, 2, ...). Implicit and instance
+    binders, explicit binders of a data type (`(n : ℕ)`, `(x : ℝ)`, `(S : Finset ℕ)`), and a
+    binder's default value (`(n : ℕ := 5)`) are not premises. The proof is never read. An
+    unnamed premise has name None.
+
+    Premises can also follow the colon: `theorem X : (h₁ : P₁) → (P₂) → goal`.
+    - A named `(h : P) →` is always a premise.
+    - An unnamed `(P) →` is a premise when the goal after the last arrow is one bracket group
+      (the desk template writes `: (frozen statement)`), or when the cut has no premise in its
+      signature and no `-- child k en:` comments. Otherwise it is read only up to the number
+      of child comments, and the rest is taken as hypotheses of the goal, with a note.
+
+    The plain statement comes from the `-- child k en:` comment paired with the premise (see
+    `_child_numbers`). Where the pairing is not reliable it is None, so the premise is still
+    scanned but never attributed to a task.
+
+    Notes: no cut theorem; no premise; bracketed hypotheses after the colon taken as part of
+    the goal; more than two such premises read with no child comments and a goal that is not
+    in brackets (the desk requires 2 to 4 premises, so the last may belong to the goal)."""
     children = {}
     for m in re.finditer(r"(?m)^--\s*child\s+(\d+)\s+en:\s*(.*)$", src):
         children[int(m.group(1))] = m.group(2).strip()
     s = strip_comments(src)
-    m = _CUT_THEOREM.search(s)
+    m = None
+    if stem:
+        m = re.compile(_CUT_DECL + r"(?:Conjectures\.Cuts\.)?" + re.escape(stem) + _CUT_NAME_END).search(s)
+    m = m or _CUT_THEOREM.search(s)
     if m is None:
-        return []
-    found, i = [], m.end()
+        return [], ["no cut theorem found" + (f" (looked for `{stem}`)" if stem else "")]
+    found, notes, i = [], [], m.end()
     while True:
         while i < len(s) and s[i].isspace():
             i += 1
         if i >= len(s) or s[i] not in "([{⦃":
             break
         j = _close_of(s, i)
-        b = _CUT_BINDER.match(s, i + 1) if s[i] == "(" else None
-        if b is not None and b.end() <= j:
-            stmt = s[b.end():j].strip()
-            if not _DATA_TYPE.fullmatch(stmt):
-                found.extend((name, stmt) for name in b.group(1).split())
+        if s[i] == "(":
+            names, stmt = _binder(s, i, j)
+            if names and not _DATA_TYPE.fullmatch(stmt):
+                found.extend((name, stmt) for name in names)
         i = j + 1
-    if i < len(s) and s[i] == ":" and len(found) < len(children):
-        i += 1
-        while len(found) < len(children):
-            while i < len(s) and s[i].isspace():
-                i += 1
-            if i >= len(s) or s[i] != "(":
-                break
-            j = _close_of(s, i)
-            k = j + 1
-            while k < len(s) and s[k].isspace():
-                k += 1
-            if s[k:k + 1] != "→":
-                break
-            b = _ARROW_BINDER.match(s, i + 1)
-            name, stmt = (b.group(1), s[b.end():j]) if b is not None and b.end() <= j else (None, s[i + 1:j])
-            if not (name and _DATA_TYPE.fullmatch(stmt.strip())):
-                found.append((name, stmt.strip()))
-            i = k + 1
+    in_signature = len(found)
+    if i < len(s) and s[i] == ":":
+        pieces, goal_in_brackets = _after_colon(s, i + 1)
+        if goal_in_brackets or not (in_signature or children):
+            room = len(pieces)
+        else:
+            room = max(0, len(children) - in_signature)
+        skipped = after = 0
+        for names, stmt in pieces:
+            if _DATA_TYPE.fullmatch(stmt):
+                continue
+            if names and any(names):
+                found.extend((name, stmt) for name in names)
+            elif after < room:
+                found.append((None, stmt))
+                after += 1
+            else:
+                skipped += 1
+        if skipped:
+            notes.append(f"{skipped} bracketed hypothesis(es) after the colon taken as part of the goal")
+        if after > 2 and not (children or goal_in_brackets or in_signature):
+            notes.append(f"{after} unnamed premises after the colon, no child comments and the goal "
+                         "is not in brackets: the last may be a hypothesis of the goal")
+    if not found:
+        notes.append("no premise found")
     nums = _child_numbers([name for name, _ in found], children)
     return [(k, name, children.get(num) if num is not None else None, stmt)
-            for k, ((name, stmt), num) in enumerate(zip(found, nums), 1)]
+            for k, ((name, stmt), num) in enumerate(zip(found, nums), 1)], notes
+
+
+def cut_premises(src, stem=None):
+    """For a Cut file: [(k, binder name, English plain statement or None, binder statement)];
+    see `read_cut`."""
+    return read_cut(src, stem)[0]
 
 
 def cut_children(src):
-    """For a Cut file: [(k, English plain statement or None, binder statement)]; see `cut_premises`."""
+    """For a Cut file: [(k, English plain statement or None, binder statement)]; see `read_cut`."""
     return [(k, plain, stmt) for k, _name, plain, stmt in cut_premises(src)]
 
 
@@ -1111,11 +1192,15 @@ def cmd_repo(args):
     cuts_dir = conjectures / "Cuts"
     proof_hits = []
     children = []
+    cuts_unread = []
     for p in sorted(cuts_dir.glob("*.lean")):
         if p.name.startswith("Cut"):
             src = p.read_text(encoding="utf-8", errors="replace")
-            for k, name, plain, stmt in cut_premises(src):
-                children.append((p.relative_to(root).as_posix(), premise_tag(k, name), plain, stmt))
+            rel = p.relative_to(root).as_posix()
+            premises, notes = read_cut(src, p.stem)
+            for k, name, plain, stmt in premises:
+                children.append((rel, premise_tag(k, name), plain, stmt))
+            cuts_unread.extend({"source": rel, "note": note} for note in notes)
     # A cut premise is matched to an open task through its English wording only when
     # that wording is unique among premises and among open tasks: generic wordings
     # ("Large range: for every x1 above 1, ...") are reused by many cuts.
@@ -1152,7 +1237,7 @@ def cmd_repo(args):
         for h in scan_proof(src, refutation="Refute" in p.name):
             h["source"] = p.relative_to(root).as_posix()
             proof_hits.append(h)
-    report = build_report(records, proof_hits)
+    report = build_report(records, proof_hits, cuts_unread)
     if args.json:
         Path(args.json).write_text(json.dumps(report, ensure_ascii=False, indent=1), encoding="utf-8")
     if args.md:
@@ -1161,7 +1246,7 @@ def cmd_repo(args):
     return [f for r in records for f in r["findings"]]
 
 
-def build_report(records, proof_hits):
+def build_report(records, proof_hits, cuts_unread=None):
     by_rule = Counter()
     statements_with = Counter()
     for r in records:
@@ -1175,7 +1260,7 @@ def build_report(records, proof_hits):
                  and worst(r["findings"]) in (HIGH, MEDIUM)]
     high = [r for r in records if worst(r["findings"]) == HIGH]
     review = [h for h in proof_hits if h["kind"] == "review"]
-    return {
+    report = {
         "statements_scanned": len(records),
         "statements_by_kind": dict(Counter(r["kind"] for r in records)),
         "findings_by_rule": {f"{a}/{b}": n for (a, b), n in sorted(by_rule.items())},
@@ -1187,6 +1272,10 @@ def build_report(records, proof_hits):
         "proof_review": review,
         "rules": RULES,
     }
+    if cuts_unread is not None:
+        # Cut files whose premises were not all read: no premise of theirs is missing silently.
+        report["cuts_not_fully_read"] = cuts_unread
+    return report
 
 
 def render_md(rep):
@@ -1195,6 +1284,11 @@ def render_md(rep):
          "| Rule | Meaning | Statements |", "|---|---|---|"]
     for rule, text in RULES.items():
         L.append(f"| {rule} | {text} | {rep['statements_with_rule'].get(rule, 0)} |")
+    unread = rep.get("cuts_not_fully_read")
+    if unread is not None:
+        L += ["", f"## Cut files not fully read ({len(unread)})", "",
+              "Premises of these cuts may be missing from the scan. Read them by hand.", ""]
+        L += [f"- `{u['source']}`: {u['note']}" for u in unread]
     L += ["", f"## HIGH findings ({len(rep['high'])})", ""]
     for r in rep["high"]:
         hs = [f for f in r["findings"] if f["severity"] == HIGH]
