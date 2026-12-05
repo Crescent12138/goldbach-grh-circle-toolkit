@@ -1,0 +1,17 @@
+{
+  "id": "MOD105_STEP_ENERGY_VERIFIED",
+  "kind": "document",
+  "stage": "major-arcs",
+  "summary": "FR-9013 模 105 固定目标外段：全部 15 个本原 Dirichlet 特征的 von Mangoldt 指数和平方积分 ≤ n/150；外部 Lean 定理与复现包索引。",
+  "path": "docs/tooling/MOD105_STEP_ENERGY_VERIFIED.md",
+  "theorem": "Mod105EF.Region.Fixed.step_energy_verified",
+  "source_url": "https://github.com/CGandGameEngineLearner/goldbach-proofs/discussions/6699#discussioncomment-20047987",
+  "artifact": {
+    "filename": "MOD105-STEP-ENERGY-VERIFIED.zip",
+    "bytes": 117000427,
+    "sha256": "d06e02e5babe8268dedfdbe1b06b47e459e334ccff49897343677511536f1a2c"
+  },
+  "references": [
+    "docs/attribution.d/MOD105_STEP_ENERGY_VERIFIED.md"
+  ]
+}

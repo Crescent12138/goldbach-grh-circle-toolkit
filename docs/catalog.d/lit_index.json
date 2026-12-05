@@ -1,0 +1,20 @@
+{
+  "id": "lit_index",
+  "kind": "cli",
+  "stage": "discover",
+  "summary": "离线检索哥德巴赫精华文献与前沿工具库（L1 索引筛选、L2 摘要读取、障碍/模块联动、排雷查询与过期更新检查）",
+  "path": "scripts/lit_index.py",
+  "argv": [
+    "python",
+    "scripts/lit_index.py",
+    "--stats"
+  ],
+  "requires": "Python 3.10+",
+  "output": "stdout JSON 数组或 --brief 单行摘要，退出码 0/1/2",
+  "references": [
+    "docs/literature/README.md",
+    "docs/literature/SCHEMA.md",
+    "docs/tooling/LITERATURE_LIBRARY_GUIDE.md",
+    "docs/attribution.d/LiteratureKnowledgeBase.md"
+  ]
+}

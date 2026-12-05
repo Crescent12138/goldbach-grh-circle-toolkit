@@ -1,0 +1,18 @@
+{
+  "id": "NonresonantNumeratorCountKit",
+  "kind": "lean",
+  "stage": "residue",
+  "summary": "估计既约分子乘给定步长后落在模数两端窄区间内的个数，上界保留步长与模数的最大公约数",
+  "path": "lean/GoldbachCircleToolkit/NonresonantNumeratorCountKit.lean",
+  "symbols": [
+    "GoldbachCircleToolkit.NonresonantNumerators.closeNumerators",
+    "GoldbachCircleToolkit.NonresonantNumerators.card_closeNumerators_le"
+  ],
+  "references": [
+    "docs/attribution.d/NonresonantNumeratorCountKit.md"
+  ],
+  "import": "GoldbachCircleToolkit.NonresonantNumeratorCountKit",
+  "imports": [
+    "Mathlib"
+  ]
+}

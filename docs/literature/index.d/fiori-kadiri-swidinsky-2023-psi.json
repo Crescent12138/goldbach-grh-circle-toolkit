@@ -1,0 +1,133 @@
+{
+  "schema_version": 1,
+  "id": "fiori-kadiri-swidinsky-2023-psi",
+  "track": "frontier",
+  "resource_type": "journal_paper",
+  "title": "Sharper bounds for the Chebyshev function psi(x)",
+  "title_alt": [
+    "Sharper bounds for the Chebyshev function ψ(x)",
+    "Density results for the zeros of zeta applied to the error term in the prime number theorem"
+  ],
+  "authors": [
+    "Andrew Fiori",
+    "Habiba Kadiri",
+    "Joshua Swidinsky"
+  ],
+  "year": 2023,
+  "language": "en",
+  "venue": "Journal of Mathematical Analysis and Applications 527 (2023), no. 2, 127426 (arXiv:2204.02588)",
+  "identifiers": {
+    "doi": "10.1016/j.jmaa.2023.127426",
+    "arxiv_base": "2204.02588",
+    "zbl": null,
+    "mr": null,
+    "openalex": null,
+    "s2": null,
+    "eudml": null,
+    "numdam": null,
+    "zenodo_concept_doi": null,
+    "aixiv_id": null,
+    "hal_id": null,
+    "isbn": null,
+    "github_repo": null
+  },
+  "taxonomy": {
+    "domains": [
+      "prime-distribution-explicit",
+      "zero-density-grh",
+      "computational-verification"
+    ],
+    "methods": [
+      "explicit-formula-zeros",
+      "zero-density-large-values",
+      "interval-arithmetic-cert"
+    ],
+    "hypotheses": [
+      "unconditional",
+      "finite-rh"
+    ],
+    "constants_effective": true,
+    "related_barriers": [],
+    "related_toolkit_modules": [
+      "ExplicitChebyshevMertensKit",
+      "ChebyshevKernelSieveKit",
+      "WindowCorrectionKit"
+    ]
+  },
+  "one_line_takeaway": "前沿无条件显式 psi(x) 界：给出全区间闭式界 |psi(x)-x| < 9.22106 x (log x)^(3/2) exp(-0.8476836 sqrt(log x)) (x > 2) 及 log x >= 3000 上 |psi(x)-x| < 4.47e-15 x（较 2021 提紧约 100 倍）；须警惕中小 x 平凡区与版本常数微调。",
+  "key_results": [
+    "Global unconditional explicit bound (arXiv:2204.02588 abstract): |psi(x) - x| < 9.22106 * x * (log x)^(3/2) * exp(-0.8476836 * sqrt(log x)) for all x > 2.",
+    "Sharp large-x piecewise bound: |psi(x) - x| < 4.47 * 10^(-15) * x for all log x >= 3,000, improving Platt-Trudgian (2021)'s 4.51 * 10^(-13) * x by a factor of ~100.89x.",
+    "Combines refined explicit zero-density estimates for zeta(s) with Platt-Trudgian's H_0 = 3 * 10^12 finite RH verification and classical de la Vallee Poussin zero-free regions."
+  ],
+  "digest_path": "docs/literature/digests/fiori-kadiri-swidinsky-2023-psi.md",
+  "audit": {
+    "status": "VERIFIED_WITH_CAVEATS",
+    "provenance_tier": "PEER_REVIEWED_RECENT",
+    "unrefereed": false,
+    "audited_at": "2026-12-04",
+    "auditor": "wave3-batch-a-audit (Antigravity + DOI 10.1016/j.jmaa.2023.127426 / arXiv:2204.02588 check + Python jump-point scan on (2, 200000] and asymptotic crossover analysis)",
+    "summary": "同行评审的前沿无条件显式 psi(x) 界，(2, 200000] 全素数幂跳点左右极限扫描零违例；关键排雷在于全局闭式包络直到 log x = 124.48 (x ~ 10^54.06) 才首次跌破平凡界 x，且预印本修订与正式版间存在个别常数微调，引用必须锁死具体版本。",
+    "caveats": [
+      "中小 x 区间全局闭式界极松（超过平凡界 x）：Python 实测显示 f(L) = 9.22106 * L^(3/2) * exp(-0.8476836 * sqrt(L)) 在 L = 12.5249 处高达峰值 20.3498，直到 L_0 = 124.481941（即 x_0 ~ 10^54.06）才首次跌破 1；在 x <= 10^54 区间务必改用 Büthe (2018) / Dusart (2010) / BKLNW (2021) 分段表，绝不可直接套用全局闭式公式。",
+      "全局公式与分段表在 log x = 3000 处存在 2.323 倍差距：在 L = 3000 处全局包络给出 1.038409e-14 * x，而论文直接分段表定理给出 4.47e-15 * x（全局公式要到 log x = 3117.50 才追平 4.47e-15）。",
+      "版本常数微调核对警示：arXiv:2204.02588 修订版与 JMAA 527 (2023) 正式版及后续跟进稿之间存在小数位常数微调（如 9.22106 vs 9.22022、4.47e-15 vs 4.9678e-15 报道差异）；形式化落地前须拉取目标版本 LaTeX 源码逐字核验定理编号与系数。"
+    ],
+    "checklist": {
+      "quantifiers_uniformity": "PASS",
+      "log_and_boundary_terms": "PASS",
+      "sign_and_parity": "PASS",
+      "effectiveness_clarity": "PASS",
+      "circularity_hidden_assumptions": "PASS",
+      "scaling_edge_cases": "CAVEAT",
+      "citation_and_errata": "CAVEAT",
+      "empirical_or_formal_check": "PASS"
+    }
+  },
+  "acquisition": {
+    "access": "open_access",
+    "text_provenance": "metadata_and_secondary_verified",
+    "preferred_source": "latex_src",
+    "sources": [
+      {
+        "kind": "latex_src",
+        "url": "https://arxiv.org/e-print/2204.02588",
+        "notes": "arXiv 原生 LaTeX 源码包（arXiv:2204.02588）。"
+      },
+      {
+        "kind": "oa_pdf",
+        "url": "https://arxiv.org/pdf/2204.02588.pdf",
+        "notes": "arXiv 官方开放 PDF。"
+      },
+      {
+        "kind": "publisher_doi",
+        "url": "https://doi.org/10.1016/j.jmaa.2023.127426",
+        "notes": "Journal of Mathematical Analysis and Applications 527 (2023), no. 2, 127426 官方 DOI 落地页。"
+      }
+    ],
+    "copyright_note": "arXiv 开放获取论文（正式发表于 JMAA 527 (2023), 127426）；本仓坚持严格非营利公益学术定位，仅收录以 MIT/Apache-2.0 兼容方式独立撰写的数学摘要、核查记录与官方指针，不镜像原 PDF。"
+  },
+  "lifecycle": {
+    "latest_version": "JMAA.2023-arXiv:2204.02588",
+    "versions": [
+      {
+        "version": "arXiv:2204.02588",
+        "date": "2022-04",
+        "note": "Initial arXiv preprint"
+      },
+      {
+        "version": "JMAA.2023",
+        "date": "2023",
+        "note": "Published in Journal of Mathematical Analysis and Applications 527 (2023), no. 2, 127426"
+      }
+    ],
+    "superseded_by": [],
+    "last_checked_at": "2026-12-04",
+    "watch_for_updates": true,
+    "update_cadence": "monthly"
+  },
+  "crawl_state": {
+    "refs_expanded": false,
+    "cited_by_watermark": "2026-12-04"
+  }
+}

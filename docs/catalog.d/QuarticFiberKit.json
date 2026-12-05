@@ -1,0 +1,15 @@
+{
+  "id": "QuarticFiberKit",
+  "kind": "lean",
+  "stage": "polynomial",
+  "summary": "整系数四次幂配对差的消元恒等式、零因子分支与四元组重构唯一性",
+  "path": "lean/GoldbachCircleToolkit/QuarticFiberKit.lean",
+  "symbols": [
+    "GoldbachCircleToolkit.QuarticFiber.quartic_factorization",
+    "GoldbachCircleToolkit.QuarticFiber.resonant_divisor_product",
+    "GoldbachCircleToolkit.QuarticFiber.quadruple_eq_of_invariants"
+  ],
+  "references": ["docs/attribution.d/QuarticFiberKit.md"],
+  "import": "GoldbachCircleToolkit.QuarticFiberKit",
+  "imports": ["Mathlib"]
+}

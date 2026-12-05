@@ -1,0 +1,120 @@
+{
+  "schema_version": 1,
+  "id": "bombieri-1965-large-sieve",
+  "track": "classic",
+  "resource_type": "journal_paper",
+  "title": "On the large sieve",
+  "authors": [
+    "Enrico Bombieri"
+  ],
+  "year": 1965,
+  "language": "en",
+  "venue": "Mathematika 12 (1965), 201-225",
+  "identifiers": {
+    "doi": "10.1112/s0025579300005313",
+    "arxiv_base": null,
+    "zbl": "0136.33004",
+    "mr": null,
+    "openalex": null,
+    "s2": null,
+    "eudml": null,
+    "numdam": null,
+    "zenodo_concept_doi": null,
+    "aixiv_id": null,
+    "hal_id": null,
+    "isbn": null,
+    "github_repo": null
+  },
+  "taxonomy": {
+    "domains": [
+      "sieve-theory",
+      "prime-distribution-explicit",
+      "zero-density-grh",
+      "exponential-sums-dispersion"
+    ],
+    "methods": [
+      "large-sieve",
+      "bombieri-vinogradov",
+      "zero-density-large-values"
+    ],
+    "hypotheses": [
+      "unconditional"
+    ],
+    "constants_effective": false,
+    "related_barriers": [
+      "B13-kloosterman-fractions-and-level-gt-half",
+      "B04-eh-parity-shrink"
+    ],
+    "related_toolkit_modules": [
+      "FejerSamplingKit",
+      "LargeValuesRankinSieveKit",
+      "DirichletMomentParityReductionKit",
+      "CenteredBilinearReflectionKit"
+    ]
+  },
+  "one_line_takeaway": "建立现代解析大筛法与 Bombieri-Vinogradov 均值定理（平均意义上的 GRH，分布水平 theta = 1/2），但常数 C(A) 因 Siegel-Walfisz 非有效，且模上界必须损失对数幂 (log x)^(-B(A))。",
+  "key_results": [
+    "Analytic large sieve inequality bounding sum_{q <= Q} sum_{(a,q)=1} |S(a/q)|^2 in terms of (N + C * Q^2) * ||a||_2^2 (later sharpened to exact N - 1 + Q^2 by Bombieri-Davenport and Montgomery-Vaughan).",
+    "Theorem 4 (Bombieri-Vinogradov mean value theorem): for every A > 0 there exists B = B(A) > 0 such that for Q <= x^(1/2) / (log x)^B, sum_{q <= Q} max_{y <= x} max_{(a,q)=1} |psi(y; q, a) - y / phi(q)| <<_A x / (log x)^A."
+  ],
+  "digest_path": "docs/literature/digests/bombieri-1965-large-sieve.md",
+  "audit": {
+    "status": "VERIFIED_WITH_CAVEATS",
+    "provenance_tier": "PEER_REVIEWED_CLASSIC",
+    "unrefereed": false,
+    "audited_at": "2026-12-04",
+    "auditor": "wave2-batch-a-audit (Antigravity + DOI 10.1112/s0025579300005313 / Zbl 0136.33004 + Python large-sieve & BV error-sum check)",
+    "summary": "解析大筛法与 Bombieri-Vinogradov 定理（Theorem 4）作为现代筛法与陈氏定理的基石完全严谨；核心排雷点在于 C(A) 的非有效性、Q <= x^(1/2)/(log x)^B(A) 对数幂损失不可省略、以及 theta = 1/2 水平屏障（B13）。",
+    "caveats": [
+      "常数 C(A) 非有效（constants_effective: false）：对小模 q <= (log x)^B0 的处理依赖 Siegel-Walfisz 定理（Siegel 零点非有效性），因而 Bombieri-Vinogradov 不直接给出可计算常数 C(A)。",
+      "模上界对数损失陷阱：模范围必须满足 Q <= x^(1/2) / (log x)^B(A)，绝不可误写为 Q <= x^(1/2)；Python 实测在 x = 10^5, Q = floor(sqrt(x)) = 316 时，误差和已达 E(x;Q)/x = 0.3948（E*log x / x = 4.546）。",
+      "theta = 1/2 分布水平屏障（B13）：全既约类一致分布水平止步于 1/2；后续超 1/2 突破（BFI/Maynard/Lichtman）均要求固定非零剩余类，无法直接施用于随模增长的哥德巴赫剩余类 N；此外 1965 原文大筛常数并非最优（现多引用 Montgomery-Vaughan 精确常数 N - 1 + Q^2）。"
+    ],
+    "checklist": {
+      "quantifiers_uniformity": "PASS",
+      "log_and_boundary_terms": "CAVEAT",
+      "sign_and_parity": "PASS",
+      "effectiveness_clarity": "CAVEAT",
+      "circularity_hidden_assumptions": "PASS",
+      "scaling_edge_cases": "PASS",
+      "citation_and_errata": "PASS",
+      "empirical_or_formal_check": "PASS"
+    }
+  },
+  "acquisition": {
+    "access": "closed_bibliographic_only",
+    "text_provenance": "metadata_and_secondary_verified",
+    "preferred_source": "publisher_doi",
+    "sources": [
+      {
+        "kind": "publisher_doi",
+        "url": "https://doi.org/10.1112/s0025579300005313",
+        "notes": "Mathematika 12 (1965), 201-225 官方 DOI 落地页。"
+      },
+      {
+        "kind": "publisher_doi",
+        "url": "https://zbmath.org/0136.33004",
+        "notes": "zbMATH 权威书目索引（Zbl 0136.33004）。"
+      }
+    ],
+    "copyright_note": "经典期刊版权论文，本仓坚持非营利公益学术定位，仅收录以 MIT/Apache-2.0 兼容方式独立撰写的数学摘要、核查记录与官方书目指针，不镜像或托管原始 PDF。"
+  },
+  "lifecycle": {
+    "latest_version": "1965-published",
+    "versions": [
+      {
+        "version": "1965-published",
+        "date": "1965",
+        "note": "Mathematika 12 (1965), 201-225 正式发表版"
+      }
+    ],
+    "superseded_by": [],
+    "last_checked_at": "2026-12-04",
+    "watch_for_updates": false,
+    "update_cadence": "static"
+  },
+  "crawl_state": {
+    "refs_expanded": false,
+    "cited_by_watermark": "2026-12-04"
+  }
+}

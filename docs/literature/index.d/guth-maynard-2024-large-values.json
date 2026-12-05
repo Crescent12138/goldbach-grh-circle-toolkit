@@ -1,0 +1,119 @@
+{
+  "schema_version": 1,
+  "id": "guth-maynard-2024-large-values",
+  "track": "frontier",
+  "resource_type": "preprint",
+  "title": "New large value estimates for Dirichlet polynomials",
+  "title_alt": [],
+  "authors": [
+    "Larry Guth",
+    "James Maynard"
+  ],
+  "year": 2024,
+  "language": "en",
+  "venue": "arXiv:2405.20552 (v2 updated 2026-04-07)",
+  "identifiers": {
+    "doi": null,
+    "arxiv_base": "2405.20552",
+    "zbl": null,
+    "mr": null,
+    "openalex": null,
+    "s2": null,
+    "eudml": null,
+    "numdam": null,
+    "zenodo_concept_doi": null,
+    "aixiv_id": null,
+    "hal_id": null,
+    "isbn": null,
+    "github_repo": null
+  },
+  "taxonomy": {
+    "domains": [
+      "zero-density-grh",
+      "prime-distribution-explicit",
+      "exponential-sums-dispersion"
+    ],
+    "methods": [
+      "zero-density-large-values",
+      "large-sieve"
+    ],
+    "hypotheses": [
+      "unconditional"
+    ],
+    "constants_effective": false,
+    "related_barriers": [],
+    "related_toolkit_modules": [
+      "LargeValuesRankinSieveKit",
+      "DirichletLRightHalfPlaneKit"
+    ]
+  },
+  "one_line_takeaway": "80 余年来首次无条件突破 Ingham (1940) 在 sigma = 3/4 处的零点密度障碍，证明 N(sigma, T) <= T^(30(1-sigma)/13 + o(1)) 并直接推动短区间素数分布界改进。",
+  "key_results": [
+    "Improved large value estimate for Dirichlet polynomials of length N at critical threshold N^(3/4).",
+    "Unconditional zero-density estimate N(sigma, T) <= T^(30(1 - sigma)/13 + o(1)), beating Ingham's 12/5 * (1 - sigma) on 7/10 < sigma < 23/30."
+  ],
+  "digest_path": "docs/literature/digests/guth-maynard-2024-large-values.md",
+  "audit": {
+    "status": "VERIFIED_WITH_CAVEATS",
+    "provenance_tier": "ARXIV_PREPRINT",
+    "unrefereed": true,
+    "audited_at": "2026-12-04",
+    "auditor": "phase1-pilot-audit (Antigravity + arXiv:2405.20552v2 + Python crossover verification)",
+    "summary": "核心指数 30(1-sigma)/13 与经典 Ingham/Huxley 交叉区间 (7/10, 23/30) 及临界点 sigma=3/4 处 15/26 < 3/5 纸笔与数值核验完全吻合；保留 unrefereed 与非显式 o(1) 常数提醒。",
+    "caveats": [
+      "arXiv:2405.20552v2（2026-04-07 更新，48 页）截至核查日仍记录为预印本状态，后续需关注期刊定稿与显式化版本（如显式常数替换 T^o(1)）。",
+      "该零点密度界仅在 7/10 < sigma < 23/30 上严格优于经典 Ingham/Huxley 组合界；在 sigma <= 7/10 与 sigma >= 23/30 仍分别由 Ingham 与 Huxley 占优。"
+    ],
+    "checklist": {
+      "quantifiers_uniformity": "PASS",
+      "log_and_boundary_terms": "PASS",
+      "sign_and_parity": "PASS",
+      "effectiveness_clarity": "CAVEAT",
+      "circularity_hidden_assumptions": "PASS",
+      "scaling_edge_cases": "PASS",
+      "citation_and_errata": "CAVEAT",
+      "empirical_or_formal_check": "PASS"
+    }
+  },
+  "acquisition": {
+    "access": "open_access",
+    "text_provenance": "latex_src",
+    "preferred_source": "latex_src",
+    "sources": [
+      {
+        "kind": "latex_src",
+        "url": "https://arxiv.org/e-print/2405.20552",
+        "notes": "arXiv 原生 LaTeX 源码（v2, 2026-04-07, 48 页）。"
+      },
+      {
+        "kind": "oa_pdf",
+        "url": "https://arxiv.org/pdf/2405.20552.pdf",
+        "notes": "arXiv 官方 PDF。"
+      }
+    ],
+    "copyright_note": "arXiv 开放获取预印本；本仓仅存 MIT/Apache-2.0 兼容的独立摘要与索引，不镜像全文。"
+  },
+  "lifecycle": {
+    "latest_version": "arXiv:2405.20552v2",
+    "versions": [
+      {
+        "version": "arXiv:2405.20552v1",
+        "date": "2024-05-31",
+        "note": "Initial preprint"
+      },
+      {
+        "version": "arXiv:2405.20552v2",
+        "date": "2026-04-07",
+        "note": "Revised 48-page version"
+      }
+    ],
+    "superseded_by": [],
+    "last_checked_at": "2026-12-04",
+    "watch_for_updates": true,
+    "update_cadence": "monthly"
+  },
+  "crawl_state": {
+    "refs_expanded": false,
+    "cited_by_watermark": "2026-12-04"
+  }
+}

@@ -1,0 +1,137 @@
+{
+  "schema_version": 1,
+  "id": "montgomery-vaughan-2007-mnt-i",
+  "track": "classic",
+  "resource_type": "monograph",
+  "title": "Multiplicative Number Theory I. Classical Theory",
+  "title_alt": [
+    "乘性数论 I：古典理论（剑桥高等数学研究丛书第 97 卷）"
+  ],
+  "authors": [
+    "Hugh L. Montgomery",
+    "Robert C. Vaughan"
+  ],
+  "year": 2007,
+  "language": "en",
+  "venue": "Cambridge Studies in Advanced Mathematics 97, Cambridge University Press (xvii + 552 pp.)",
+  "identifiers": {
+    "doi": "10.1017/cbo9780511618314",
+    "arxiv_base": null,
+    "zbl": "1142.11001",
+    "mr": null,
+    "openalex": null,
+    "s2": null,
+    "eudml": null,
+    "numdam": null,
+    "zenodo_concept_doi": null,
+    "aixiv_id": null,
+    "hal_id": null,
+    "isbn": "978-0-521-84903-6",
+    "github_repo": null
+  },
+  "taxonomy": {
+    "domains": [
+      "prime-distribution-explicit",
+      "zero-density-grh",
+      "sieve-theory",
+      "circle-method"
+    ],
+    "methods": [
+      "explicit-formula-zeros",
+      "selberg-sieve",
+      "large-sieve",
+      "mellin-plancherel"
+    ],
+    "hypotheses": [
+      "unconditional",
+      "rh",
+      "grh"
+    ],
+    "constants_effective": false,
+    "related_barriers": [
+      "B01-rough-pigeonhole",
+      "B09-grh-pointwise-single-log-gap",
+      "B10-even-odd-character-covariance",
+      "B11-beyond-grh-zero-conjectures"
+    ],
+    "related_toolkit_modules": [
+      "ExplicitChebyshevMertensKit",
+      "FiniteSelbergKernelKit",
+      "SelbergSieveWheelKit",
+      "DirichletLRightHalfPlaneKit",
+      "DirichletSeriesAbelTailKit",
+      "CoprimeRamanujanExponentialKit",
+      "RectangularResidueContourKit",
+      "RegularizedLSeriesMellinKit",
+      "MajorArcGRH",
+      "TwistedPrimeSumGRH",
+      "GRH_EXPLICIT_BOUNDS"
+    ]
+  },
+  "one_line_takeaway": "古典乘性数论百科级教科书（552 页）：系统奠基 Chebyshev/Mertens (Ch.2)、Selberg/Brun 筛 (Ch.3)、Dirichlet 特征/Perron/显式公式/Siegel-Walfisz/零点自由区 (Ch.4-12) 及 RH/GRH 精细界 (Ch.13-15)，与本仓显式素数及 L-函数模块一一映射。",
+  "key_results": [
+    "Ch. 2 & Ch. 3: Elementary prime theory (Chebyshev psi/theta, Mertens's theorems, normal order of omega(n)) and Brun/Selberg sieves including Brun-Titchmarsh and upper-bound sieves (mapping to ExplicitChebyshevMertensKit, FiniteSelbergKernelKit, SelbergSieveWheelKit).",
+    "Ch. 4-12: Dirichlet characters, Gauss/Ramanujan sums, Perron's formula, PNT via contour integration and Tauberian/elementary proofs, zero-free regions, Siegel's theorem and Siegel-Walfisz, and explicit formulas for psi(x) and psi(x, chi) (mapping to DirichletLRightHalfPlaneKit, CoprimeRamanujanExponentialKit, RectangularResidueContourKit).",
+    "Ch. 13-15: Conditional estimates under RH/GRH (Lindelof, log-derivative bounds, psi(x; q, a) error terms, vertical distribution of zeros, Omega-theorems), directly supporting GRH_EXPLICIT_BOUNDS, MajorArcGRH, and TwistedPrimeSumGRH."
+  ],
+  "digest_path": "docs/literature/digests/montgomery-vaughan-2007-mnt-i.md",
+  "audit": {
+    "status": "VERIFIED_WITH_CAVEATS",
+    "provenance_tier": "PEER_REVIEWED_CLASSIC",
+    "unrefereed": false,
+    "audited_at": "2026-12-04",
+    "auditor": "wave4-batch-b-audit (Antigravity + zbMATH Zbl 1142.11001 + Crossref DOI 10.1017/cbo9780511618314 / ISBN 978-0-521-84903-6 + Python check of Ch. 2 Chebyshev/Mertens & jump point x=97)",
+    "summary": "古典乘性数论最权威的系统专著，已完成全书章节—工具箱模块精确映射及 Ch. 2 Chebyshev/Mertens 常数与阶跃跳点 x = 97 的 Python 独立核查；注意事项在于 Ch. 11 Siegel-Walfisz 含非有效常数、电子版发行于 2006 年末而精装版权年为 2007，且属 CUP 版权专著仅做章节导航。",
+    "caveats": [
+      "非显式渐近与 Siegel 非有效性：Ch. 11 Siegel 定理与 Siegel-Walfisz 含非有效隐含常数；凡需 Lean 形式化显式数值常数，请衔接 Rosser-Schoenfeld (1962)、Schoenfeld (1976)、Büthe (2018)、FKS (2023) 或 Garald1/RSBounds。",
+      "阶跃函数左右极限细节：Ch. 5 Perron 公式与 Ch. 12 显式公式在素数幂跳点 x = p^k 处收敛于对称平均 psi_0(x) = (psi(x) + psi(x^-))/2，而右连续阶跃函数 psi(x) 跳跃幅度为 log p，形式化时切勿混淆左右极限。",
+      "版权红线与发行年份说明：CUP 精装版权年 2007（Zbl 1142.11001, ISBN-10 0-521-84903-9 = ISBN-13 978-0-521-84903-6；Crossref 电子版日期 2006-11-16）；本仓仅维护非营利章节导航与官方指针，绝不镜像原文。"
+    ],
+    "checklist": {
+      "quantifiers_uniformity": "PASS",
+      "log_and_boundary_terms": "PASS",
+      "sign_and_parity": "PASS",
+      "effectiveness_clarity": "CAVEAT",
+      "circularity_hidden_assumptions": "PASS",
+      "scaling_edge_cases": "PASS",
+      "citation_and_errata": "CAVEAT",
+      "empirical_or_formal_check": "PASS"
+    }
+  },
+  "acquisition": {
+    "access": "closed_bibliographic_only",
+    "text_provenance": "metadata_and_secondary_verified",
+    "preferred_source": "publisher_doi",
+    "sources": [
+      {
+        "kind": "publisher_doi",
+        "url": "https://doi.org/10.1017/cbo9780511618314",
+        "notes": "Cambridge University Press 官方 DOI（ISBN 978-0-521-84903-6 精装版 / 0-521-84903-9）。"
+      },
+      {
+        "kind": "publisher_doi",
+        "url": "https://zbmath.org/1142.11001",
+        "notes": "zbMATH 权威书目与详评（Zbl 1142.11001）。"
+      }
+    ],
+    "copyright_note": "Cambridge University Press 版权专著（ISBN 978-0-521-84903-6）；本仓坚持严格非营利公益学术定位，仅收录以 MIT/Apache-2.0 兼容方式独立撰写的章节-工具箱导航摘要、核查记录与官方书目指针，绝不镜像原文。"
+  },
+  "lifecycle": {
+    "latest_version": "2007-published",
+    "versions": [
+      {
+        "version": "2007-published",
+        "date": "2007",
+        "note": "Cambridge Studies in Advanced Mathematics 97 (xvii + 552 pp., print copyright 2007; online Nov 2006)"
+      }
+    ],
+    "superseded_by": [],
+    "last_checked_at": "2026-12-04",
+    "watch_for_updates": false,
+    "update_cadence": "static"
+  },
+  "crawl_state": {
+    "refs_expanded": false,
+    "cited_by_watermark": "2026-12-04"
+  }
+}

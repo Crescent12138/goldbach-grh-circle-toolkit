@@ -1,0 +1,289 @@
+{
+  "schema_version": 1,
+  "batch_id": "2026-12-04-wave3-monographs-and-tools-queue",
+  "created_at_utc": "2026-12-04T08:15:00Z",
+  "notes": "All 20 verified Wave 3 candidates (explicit bounds, classic monographs, recent Goldbach papers, and Lean 4 formalization repos) completed dual-subagent pen-and-paper audit and were promoted in Wave 3.",
+  "candidates": [
+    {
+      "id": "dusart-2010-explicit-primes",
+      "status": "processed",
+      "track": "classic",
+      "title": "Estimates of Some Functions Over Primes without R.H.",
+      "authors": [
+        "Pierre Dusart"
+      ],
+      "year": 2010,
+      "identifiers": {
+        "arxiv_base": "1002.0442"
+      }
+    },
+    {
+      "id": "broadbent-kadiri-lumley-ng-wilk-2021-theta",
+      "status": "processed",
+      "track": "classic",
+      "title": "Sharper Bounds for the Chebyshev function theta(x)",
+      "authors": [
+        "Samuel Broadbent",
+        "Habiba Kadiri",
+        "Allysa Lumley",
+        "Nathan Ng",
+        "Kirsten Wilk"
+      ],
+      "year": 2021,
+      "identifiers": {
+        "arxiv_base": "2002.11068"
+      }
+    },
+    {
+      "id": "fiori-kadiri-swidinsky-2023-psi",
+      "status": "processed",
+      "track": "frontier",
+      "title": "Sharper bounds for the Chebyshev function psi(x)",
+      "authors": [
+        "Andrew Fiori",
+        "Habiba Kadiri",
+        "Joshua Swidinsky"
+      ],
+      "year": 2023,
+      "identifiers": {
+        "arxiv_base": "2204.02588"
+      }
+    },
+    {
+      "id": "helfgott-2013-major-arcs",
+      "status": "processed",
+      "track": "classic",
+      "title": "Major arcs for Goldbach's problem",
+      "authors": [
+        "H. A. Helfgott"
+      ],
+      "year": 2013,
+      "identifiers": {
+        "arxiv_base": "1305.2897"
+      }
+    },
+    {
+      "id": "pintz-2018-explicit-formula-goldbach",
+      "status": "processed",
+      "track": "classic",
+      "title": "A new explicit formula in the additive theory of primes with applications I. The explicit formula for the Goldbach and Generalized Twin Prime Problems",
+      "authors": [
+        "Janos Pintz"
+      ],
+      "year": 2018,
+      "identifiers": {
+        "arxiv_base": "1804.05561"
+      }
+    },
+    {
+      "id": "alsetri-shao-2024-density-binary-goldbach",
+      "status": "processed",
+      "track": "frontier",
+      "title": "Density versions of the binary Goldbach problem",
+      "authors": [
+        "Ali Alsetri",
+        "Xuancheng Shao"
+      ],
+      "year": 2024,
+      "identifiers": {
+        "arxiv_base": "2405.18576"
+      }
+    },
+    {
+      "id": "cumberbatch-2024-digital-goldbach",
+      "status": "processed",
+      "track": "frontier",
+      "title": "Digitally Restricted Sets and the Goldbach Conjecture: An Exceptional Set Result",
+      "authors": [
+        "James Cumberbatch"
+      ],
+      "year": 2024,
+      "identifiers": {
+        "arxiv_base": "2402.07921"
+      }
+    },
+    {
+      "id": "grimmelt-teravainen-2025-chen-exceptional-set",
+      "status": "processed",
+      "track": "frontier",
+      "title": "The Exceptional Set in Goldbach's Problem with two Chen Primes",
+      "authors": [
+        "Lasse Grimmelt",
+        "Joni Teräväinen"
+      ],
+      "year": 2025,
+      "identifiers": {
+        "arxiv_base": "2508.16400"
+      }
+    },
+    {
+      "id": "koukoulopoulos-2015-short-ap",
+      "status": "processed",
+      "track": "classic",
+      "title": "Primes in short arithmetic progressions",
+      "authors": [
+        "Dimitris Koukoulopoulos"
+      ],
+      "year": 2015,
+      "identifiers": {
+        "arxiv_base": "1405.6592",
+        "doi": "10.1142/s1793042115400035"
+      }
+    },
+    {
+      "id": "heath-brown-puchta-2002-powers-of-two",
+      "status": "processed",
+      "track": "classic",
+      "title": "Integers represented as a sum of primes and powers of two",
+      "authors": [
+        "D. R. Heath-Brown",
+        "J.-C. Puchta"
+      ],
+      "year": 2002,
+      "identifiers": {
+        "arxiv_base": "math/0201299",
+        "doi": "10.4310/ajm.2002.v6.n3.a7",
+        "zbl": "1097.11050"
+      }
+    },
+    {
+      "id": "bfi-1986-primes-large-moduli",
+      "status": "processed",
+      "track": "classic",
+      "title": "Primes in arithmetic progressions to large moduli",
+      "authors": [
+        "Enrico Bombieri",
+        "John B. Friedlander",
+        "Henryk Iwaniec"
+      ],
+      "year": 1986,
+      "identifiers": {
+        "doi": "10.1007/bf02399204",
+        "zbl": "0588.10042",
+        "eudml": "164255"
+      }
+    },
+    {
+      "id": "maynard-2015-small-gaps-primes",
+      "status": "processed",
+      "track": "classic",
+      "title": "Small gaps between primes",
+      "authors": [
+        "James Maynard"
+      ],
+      "year": 2015,
+      "identifiers": {
+        "arxiv_base": "1311.4600",
+        "doi": "10.4007/annals.2015.181.1.7",
+        "zbl": "1306.11073"
+      }
+    },
+    {
+      "id": "iwaniec-kowalski-2004-ant-monograph",
+      "status": "processed",
+      "track": "classic",
+      "title": "Analytic number theory",
+      "authors": [
+        "Henryk Iwaniec",
+        "Emmanuel Kowalski"
+      ],
+      "year": 2004,
+      "identifiers": {
+        "zbl": "1059.11001"
+      }
+    },
+    {
+      "id": "friedlander-iwaniec-2010-opera-de-cribro",
+      "status": "processed",
+      "track": "classic",
+      "title": "Opera de cribro",
+      "authors": [
+        "John Friedlander",
+        "Henryk Iwaniec"
+      ],
+      "year": 2010,
+      "identifiers": {
+        "zbl": "1226.11099"
+      }
+    },
+    {
+      "id": "halberstam-richert-1974-sieve-methods",
+      "status": "processed",
+      "track": "classic",
+      "title": "Sieve methods",
+      "authors": [
+        "Heini Halberstam",
+        "Hans-Egon Richert"
+      ],
+      "year": 1974,
+      "identifiers": {
+        "zbl": "0298.10026"
+      }
+    },
+    {
+      "id": "nisbenz-2026-goldbach-grh-lean",
+      "status": "processed",
+      "track": "frontier",
+      "title": "Explicit Weak Goldbach & Binary Goldbach exceptional-set proofs under GRH with Lean 4 formalizations",
+      "authors": [
+        "nisbenz"
+      ],
+      "year": 2026,
+      "identifiers": {
+        "github_repo": "nisbenz/goldbach-grh-lean"
+      }
+    },
+    {
+      "id": "coh2357-2026-goldbach-094-cert",
+      "status": "processed",
+      "track": "frontier",
+      "title": "goldbach-094-cert: Buthe psi explicit barrier and MVA certificate repository",
+      "authors": [
+        "COH2357"
+      ],
+      "year": 2026,
+      "identifiers": {
+        "github_repo": "COH2357/goldbach-094-cert"
+      }
+    },
+    {
+      "id": "visio-vanitas-2026-lean-prune-tools",
+      "status": "processed",
+      "track": "frontier",
+      "title": "lean-prune-tools: Compiled .olean dead-module pruner with Lean 4 soundness proofs",
+      "authors": [
+        "Visio-Vanitas"
+      ],
+      "year": 2026,
+      "identifiers": {
+        "github_repo": "Visio-Vanitas/lean-prune-tools"
+      }
+    },
+    {
+      "id": "deepmind-2025-formal-conjectures",
+      "status": "processed",
+      "track": "frontier",
+      "title": "Formal Conjectures in Lean 4",
+      "authors": [
+        "Google DeepMind"
+      ],
+      "year": 2025,
+      "identifiers": {
+        "github_repo": "google-deepmind/formal-conjectures"
+      }
+    },
+    {
+      "id": "buthe-table1-audit-2026",
+      "status": "processed",
+      "track": "frontier",
+      "title": "Transcription + provenance audit of Buthe's psi bound table",
+      "authors": [
+        "goldbach-proofs-resources"
+      ],
+      "year": 2026,
+      "identifiers": {
+        "github_repo": "goldbach-proofs-resources/buthe-table1-audit"
+      }
+    }
+  ]
+}

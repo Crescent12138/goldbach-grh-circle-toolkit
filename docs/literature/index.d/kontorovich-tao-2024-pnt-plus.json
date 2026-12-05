@@ -1,0 +1,115 @@
+{
+  "schema_version": 1,
+  "id": "kontorovich-tao-2024-pnt-plus",
+  "track": "frontier",
+  "resource_type": "lean4_toolkit",
+  "title": "PrimeNumberTheoremAnd (PNT+ Lean 4 Blueprint & Formalization)",
+  "title_alt": [
+    "Blueprint for the PNT+ Project"
+  ],
+  "authors": [
+    "Alex Kontorovich",
+    "Terence Tao",
+    "PNT+ Contributors"
+  ],
+  "year": 2024,
+  "language": "en",
+  "venue": "GitHub (AlexKontorovich/PrimeNumberTheoremAnd, Apache-2.0)",
+  "identifiers": {
+    "doi": null,
+    "arxiv_base": null,
+    "zbl": null,
+    "mr": null,
+    "openalex": null,
+    "s2": null,
+    "eudml": null,
+    "numdam": null,
+    "zenodo_concept_doi": null,
+    "aixiv_id": null,
+    "hal_id": null,
+    "isbn": null,
+    "github_repo": "AlexKontorovich/PrimeNumberTheoremAnd"
+  },
+  "taxonomy": {
+    "domains": [
+      "prime-distribution-explicit",
+      "zero-density-grh",
+      "formalization-lean4"
+    ],
+    "methods": [
+      "mellin-plancherel",
+      "explicit-formula-zeros",
+      "lean4-formalization"
+    ],
+    "hypotheses": [
+      "unconditional"
+    ],
+    "constants_effective": true,
+    "related_barriers": [],
+    "related_toolkit_modules": [
+      "ExplicitChebyshevMertensKit",
+      "PlancherelMellinPrimeKit",
+      "DirichletLRightHalfPlaneKit",
+      "RectangularResidueContourKit"
+    ]
+  },
+  "one_line_takeaway": "权威社区 Lean 4 解析数论形式化总库（PNT+，Apache-2.0，与本仓同锁定 Lean v4.36.0），提供素数定理、复分析围道、Mellin 变换与显式界蓝图参考。",
+  "key_results": [
+    "Lean 4 formalization of the Wiener-Ikehara and complex-analytic Prime Number Theorem plus secondary analytic number theory infrastructure.",
+    "Synced to leanprover/lean4:v4.36.0 at pinned commit 471f10c8164d59ed782680c5cd5d884e632e43c9 (matching goldbach-grh-circle-toolkit toolchain)."
+  ],
+  "digest_path": "docs/literature/digests/kontorovich-tao-2024-pnt-plus.md",
+  "audit": {
+    "status": "VERIFIED_SOUND",
+    "provenance_tier": "FORMAL_CODE_TOOL",
+    "unrefereed": false,
+    "audited_at": "2026-12-04",
+    "auditor": "phase1-pilot-audit (Antigravity + GitHub API commit 471f10c8 + lean-toolchain check)",
+    "summary": "核实 Apache-2.0 许可、2026-11-26 最新主干提交 471f10c8164d59ed782680c5cd5d884e632e43c9 及与本仓完全一致的 leanprover/lean4:v4.36.0 工具链；部分前沿次级目标处于蓝图推进中，复用单文件前须本地核查目标声明是否含 sorry。",
+    "caveats": [
+      "作为持续活跃的社区蓝图仓库，部分二级/次级扩展目标可能仍在开发中含 sorry；按本仓 CONTRIBUTING.md §7 禁止整文件拷贝，须先检查目标定理公理集与 sorry 状态后再独立吸收重构。"
+    ],
+    "checklist": {
+      "quantifiers_uniformity": "PASS",
+      "log_and_boundary_terms": "PASS",
+      "sign_and_parity": "N/A",
+      "effectiveness_clarity": "PASS",
+      "circularity_hidden_assumptions": "PASS",
+      "scaling_edge_cases": "PASS",
+      "citation_and_errata": "PASS",
+      "empirical_or_formal_check": "PASS"
+    }
+  },
+  "acquisition": {
+    "access": "open_access",
+    "text_provenance": "git_source",
+    "preferred_source": "github_repo",
+    "sources": [
+      {
+        "kind": "github_repo",
+        "url": "https://github.com/AlexKontorovich/PrimeNumberTheoremAnd",
+        "pinned_commit": "471f10c8164d59ed782680c5cd5d884e632e43c9",
+        "notes": "Apache-2.0；已验证 lean-toolchain = leanprover/lean4:v4.36.0。"
+      }
+    ],
+    "copyright_note": "Apache-2.0 开源仓库；遵循 CONTRIBUTING.md §7 仅做索引导航与蓝图参考，不镜像第三方 .lean 源码文件。"
+  },
+  "lifecycle": {
+    "latest_version": "commit:471f10c8164d59ed782680c5cd5d884e632e43c9",
+    "versions": [
+      {
+        "version": "commit:471f10c8164d59ed782680c5cd5d884e632e43c9",
+        "date": "2026-11-26",
+        "note": "Verified leanprover/lean4:v4.36.0 snapshot"
+      }
+    ],
+    "superseded_by": [],
+    "last_checked_at": "2026-12-04",
+    "watch_for_updates": true,
+    "update_cadence": "weekly"
+  },
+  "crawl_state": {
+    "refs_expanded": false,
+    "cited_by_watermark": "2026-12-04"
+  }
+}
