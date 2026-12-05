@@ -10,7 +10,7 @@ private def terms : Finset ℕ := {0, 1}
 private def z (i : ℕ) : ℂ := if i = 0 then 3 else -2
 
 /-- Deleting the negative term leaves diagonal budget 9 and two ordered cross terms of 6. -/
-theorem delete_negative_term :
+theorem MaskedDiagonalKitDemo :
     ‖∑ i ∈ terms.filter (fun i => some i ≠ some 1), z i‖ ^ 2 ≤ 21 := by
   have h := MaskedDiagonal.norm_sq_sum_except_le terms (some 1) z
   have hkeep : terms.filter (fun i => some i ≠ some 1) = {0} := by decide
@@ -25,7 +25,7 @@ theorem delete_negative_term :
   exact h.trans_eq hbudget
 
 /-- The optional-label interface is defined when the original sum is empty and no label is removed. -/
-theorem MaskedDiagonalKitDemo :
+theorem empty_optional_mask :
     ‖∑ i ∈ (∅ : Finset ℕ).filter (fun i => some i ≠ none), z i‖ ^ 2 ≤ 0 := by
   exact (MaskedDiagonal.norm_sq_sum_except_le (∅ : Finset ℕ) none z).trans_eq (by simp)
 

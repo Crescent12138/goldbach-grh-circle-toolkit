@@ -2,10 +2,12 @@
   "id": "MaskedDiagonalKit",
   "kind": "lean",
   "stage": "assemble",
-  "summary": "对有限复行删标签，用保留的对角质量及异项绝对和界定剩余能量。",
+  "summary": "Bound the squared norm after masking finite terms by a diagonal part and ordered cross terms.",
   "path": "lean/GoldbachCircleToolkit/MaskedDiagonalKit.lean",
   "symbols": [
-    "GoldbachCircleToolkit.MaskedDiagonalKit.MaskedDiagonal.norm_sq_sum_subset_le"
+    "GoldbachCircleToolkit.MaskedDiagonalKit.MaskedDiagonal.norm_sq_sum_subset_le",
+    "GoldbachCircleToolkit.MaskedDiagonalKit.MaskedDiagonal.norm_sq_sum_filter_le",
+    "GoldbachCircleToolkit.MaskedDiagonalKit.MaskedDiagonal.norm_sq_sum_except_le"
   ],
   "references": [
     "docs/attribution.d/MaskedDiagonalKit.md",
