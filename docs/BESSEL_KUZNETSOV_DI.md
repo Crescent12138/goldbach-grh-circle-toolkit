@@ -108,12 +108,11 @@ where the last estimate assumes `θ < 2` and `c < N`. None of the three
 inequalities is yet formalized with the paper's original hypotheses and its
 actual cusp Kloosterman sum. `DICuspKloostermanKit` records the finite residue
 sum and phase factor of Lemma 2.5, with the cusp parameters and admissible
-residue classes represented explicitly. Equation (2.16) has a second residue
-involving modular inverses; the current `AlphaSelector` supplies that residue
-and its compatibility as data. The module does not yet formalize the inverse
-expression or derive CRT compatibility from admissibility. It proves the
-general compatible natural CRT construction and derives the representative
-bound from those data. The trivial cardinality
+residue classes represented explicitly. It constructs both residues of (2.16)
+from the determinant congruences, proves CRT compatibility from (2.15),
+and proves uniqueness of the representative in `[0,c)`.
+`cuspProposition3BPaper` uses this construction without an external selector.
+The trivial cardinality
 estimate is not Lemma 2.6. For the first Proposition 3 estimate, the positive
 gcd-kernel summation step is now proved in `DIHybridLargeSieveKit`: a divisor
 decomposition, a row-sum bound on the real dyadic interval, and a symmetric
@@ -134,12 +133,17 @@ from Lemma 2.6 and is not itself a proof of Proposition 3.
 
 The scan of printed p. 242 was checked at high resolution. Equation (2.16)
 includes inverse bars in both terms of its second residue:
-`α₁ ≡ γ ū + u overline(γ + uδ₁) (mod γw/(γ,u))`. The current Lean module
-does not encode the moduli and representatives for those inverses, so it makes
-no claim that the paper's CRT compatibility fails. `AlphaSelector` remains an
-explicit interface for this missing arithmetic step. Formalizing the exact
-inverse expression and proving its compatibility from (2.15) are still
-obligations before the cusp-specific application of Lemma 2.6.
+`α₁ ≡ γ ū + u overline(γ + uδ₁) (mod γw/(γ,u))`. The original factors
+need not be units at the displayed modulus. Instead, put
+`g = gcd(γ, |u|)`, `γ′ = γ/g`, `u′ = u/g`, and `v′ = γ′ + u′δ₁`.
+Substituting `α = uα₁ − γ` and `δ₀ = γ + uδ₁` in (2.11) and cancelling
+`g²` gives `(u′α₁ − γ′)v′ ≡ (u′)² mod γ′w`. Both `u′` and `v′`
+are units there, so this determines the second residue as
+`γ′(u′)⁻¹ + u′(v′)⁻¹`. This equivalence is proved by
+`CuspParameters.determinant_modEq_iff_residueTwo`. The two original
+congruences together are handled by `CuspParameters.existsUnique_alpha_of_determinant`.
+This proves the residue arithmetic, not the equality with a double-coset
+definition of the geometric cusp sum or the norm bound in Lemma 2.6.
 
 The symbol `≪` in (1.25) is essential: it denotes an estimate up to an
 absolute implied constant, not a coefficient-one inequality. The paper states
