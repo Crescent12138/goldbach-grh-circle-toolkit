@@ -1,0 +1,26 @@
+{
+  "id": "DigammaRealBoundsKit",
+  "kind": "lean",
+  "stage": "explicit-bounds",
+  "summary": "Digamma 函数（Complex.digamma）在实轴上的对数凸性双边显式界（log(x-1) ≤ Re(ψ(x)) ≤ log x 与 Re(ψ(x)) ≤ log(x+1)-1/x ≤ log x）、右半平面 Re(w)>1/2 上的 Mittag-Leffler 部分分式展开、紧区间 [1,2] 上的显式范数上界（≤3），以及奇 Dirichlet 特征平凡零点 -(2k+1) 的 Mittag-Leffler 级数恒等式（L2 特殊函数与解析数论工具）",
+  "path": "lean/GoldbachCircleToolkit/DigammaRealBoundsKit.lean",
+  "import": "GoldbachCircleToolkit.DigammaRealBoundsKit",
+  "imports": [
+    "Mathlib"
+  ],
+  "references": [
+    "lean/Examples/DigammaRealBoundsKitDemo.lean",
+    "docs/attribution.d/DigammaRealBoundsKit.md"
+  ],
+  "symbols": [
+    "GoldbachCircleToolkit.DigammaRealBounds.digamma_ofReal_eq",
+    "GoldbachCircleToolkit.DigammaRealBounds.digamma_real_bounds",
+    "GoldbachCircleToolkit.DigammaRealBounds.digamma_re_le_log_add_one_sub_inv",
+    "GoldbachCircleToolkit.DigammaRealBounds.digamma_re_le_log",
+    "GoldbachCircleToolkit.DigammaRealBounds.hasSum_digamma",
+    "GoldbachCircleToolkit.DigammaRealBounds.norm_digamma_real_le_three",
+    "GoldbachCircleToolkit.DigammaRealBounds.oddTrivZeroConst",
+    "GoldbachCircleToolkit.DigammaRealBounds.oddTrivZeroConst_bounds",
+    "GoldbachCircleToolkit.DigammaRealBounds.hasSum_trivZeroOdd"
+  ]
+}
