@@ -1,8 +1,7 @@
-import Mathlib.Analysis.Fourier.AddCircle
 import Mathlib
 /-! 互异整数频率的 Haar Parseval，以及整除行列式导出的有理间距。 ZanyDReam 工作区的 Lean 实现；来源见归属卡。 -/
 
-namespace GoldbachCircleToolkit
+namespace GoldbachCircleToolkit.SparseFourierSpacingKit
 section
 open MeasureTheory
 open scoped BigOperators
@@ -40,21 +39,11 @@ theorem haar_finset {ι : Type*} (s : Finset ι) (k : ι → ℤ)
   simp_rw [eval] at h
   rwa [Finset.sum_coe_sort s (fun i => ‖a i‖^2)] at h
 
-/-- The period-one Haar identity in the real interval convention for the frozen prime sum. -/
-theorem unit_interval {ι : Type*} (s : Finset ι) (k : ι → ℤ)
-    (hk : Set.InjOn k s) (a : ι → ℂ) :
-    (∫ t in (0 : ℝ)..1, ‖∑ i ∈ s, a i *
-      Complex.exp (2 * Real.pi * Complex.I * (k i : ℂ) * (t : ℂ))‖^2) =
-      ∑ i ∈ s, ‖a i‖^2 := by
-  have h := haar_finset s k hk a
-  rw [AddCircle.integral_haarAddCircle, ← AddCircle.intervalIntegral_preimage (1 : ℝ) 0] at h
-  simpa only [inv_one, one_smul, zero_add, fourier_coe_apply, Complex.ofReal_one, div_one] using h
-
 end SparseRowParseval
 end
 
 section
-namespace MinorArcRationalRatioSpacing
+namespace RationalRatioSpacing
 
 /-- Two vectors of the same ratio lattice have determinant divisible by its modulus. -/
 theorem modulus_dvd_determinant {q h a b c d : ℤ}
@@ -103,6 +92,6 @@ theorem fraction_spacing {q h a b c d V : ℤ} (hq : 0 < q)
     (div_le_div_of_nonneg_right hdet (by positivity))
 
 
-end MinorArcRationalRatioSpacing
+end RationalRatioSpacing
 end
-end GoldbachCircleToolkit
+end GoldbachCircleToolkit.SparseFourierSpacingKit

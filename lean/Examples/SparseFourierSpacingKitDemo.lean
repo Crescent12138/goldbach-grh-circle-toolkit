@@ -7,6 +7,6 @@ open MeasureTheory
 theorem SparseFourierSpacingKitDemo (a : ℤ → ℂ) (s : Finset ℤ) :
     (∫ t : AddCircle (1 : ℝ), ‖∑ i ∈ s, a i * fourier i t‖^2 ∂AddCircle.haarAddCircle)
       = ∑ i ∈ s, ‖a i‖^2 :=
-  SparseRowParseval.haar_finset s id (fun _ _ _ _ h => h) a
+  SparseFourierSpacingKit.SparseRowParseval.haar_finset s id (fun _ _ _ _ h => h) a
 end
 end GoldbachCircleToolkit
