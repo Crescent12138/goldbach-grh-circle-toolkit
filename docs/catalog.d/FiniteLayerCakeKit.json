@@ -1,0 +1,19 @@
+{
+  "id": "FiniteLayerCakeKit",
+  "kind": "lean",
+  "stage": "explicit-bounds",
+  "summary": "有限层饼（尾和）恒等式、加权形式与层界推出总质量界",
+  "path": "lean/GoldbachCircleToolkit/FiniteLayerCakeKit.lean",
+  "symbols": [
+    "GoldbachCircleToolkit.FiniteLayerCake.sum_eq_sum_card_filter_lt",
+    "GoldbachCircleToolkit.FiniteLayerCake.sum_mul_eq_sum_sum_filter_lt",
+    "GoldbachCircleToolkit.FiniteLayerCake.sum_le_mul_of_forall_card_filter_le"
+  ],
+  "references": [
+    "docs/attribution.d/FiniteLayerCakeKit.md"
+  ],
+  "import": "GoldbachCircleToolkit.FiniteLayerCakeKit",
+  "imports": [
+    "Mathlib"
+  ]
+}

@@ -1,0 +1,119 @@
+{
+  "schema_version": 1,
+  "id": "biggs-2021-ellipsephic-quadratic-congruencing",
+  "track": "classic",
+  "resource_type": "journal_paper",
+  "title": "Efficient Congruencing in Ellipsephic Sets: The Quadratic Case",
+  "title_alt": [
+    "椭圆语集中的高效同余：二次情形"
+  ],
+  "authors": [
+    "Kirsti D. Biggs"
+  ],
+  "year": 2021,
+  "language": "en",
+  "venue": "Acta Arithmetica 200 (2021), no. 4, 331–348; arXiv:1912.04338v2",
+  "identifiers": {
+    "doi": "10.4064/aa191216-8-2",
+    "arxiv_base": "1912.04338",
+    "zbl": null,
+    "mr": null,
+    "openalex": null,
+    "s2": null,
+    "eudml": null,
+    "numdam": null,
+    "zenodo_concept_doi": null,
+    "aixiv_id": null,
+    "hal_id": null,
+    "isbn": null,
+    "github_repo": null
+  },
+  "taxonomy": {
+    "domains": [
+      "exponential-sums-dispersion",
+      "additive-combinatorics-moments"
+    ],
+    "methods": [
+      "weyl-hua-differencing"
+    ],
+    "hypotheses": [
+      "unconditional"
+    ],
+    "constants_effective": false,
+    "related_barriers": [],
+    "related_toolkit_modules": [
+      "WeylDifferencingHuaKit",
+      "CubicLayerDivisorKit"
+    ]
+  },
+  "one_line_takeaway": "把高效同余搬到数字受限集上：满足 E_t(δ) 的数字集使二次 Vinogradov 系统解数从 Bourgain 的 Y^{s−3} 降到 Y^{s−3t}（s ≥ 3t），s = 3t 时达到对角阶（差 X^{3δ}）。",
+  "key_results": [
+    "Theorem 1.2: 对 (p,t,δ)-ellipsephic 集与 s ≥ 3t，J_s(X) ≪ Y^{s−3t}X^{3δ+ε}(Σ|a_x|²)^s；(p,t)*-集可去掉 X^{3δ}。",
+    "s ≤ 3t 的 Hölder 分支: J_s(X) ≪ X^{δs/t+ε}(Σ|a_x|²)^s。",
+    "Corollary 1.3（Theorem 1.1）: I_s(X) ≪ X^{3δ+ε}(Y^s + Y^{2s−3t})。",
+    "相对 Bourgain 的 Y^{s−3} 在 Y 上节省 Y^{3t−3}（t ≥ 2 时至少 Y³）；s = 3t 时界为对角阶 Y^s 乘 X^{3δ+ε}。",
+    "t = 2, s = 5, E₂*-集时 Hölder 分支给 J₅ ≪ X^ε(Σ|a_x|²)^5，对角解给出 ≫ Y⁵，故本质上最优。"
+  ],
+  "digest_path": "docs/literature/digests/biggs-2021-ellipsephic-quadratic-congruencing.md",
+  "audit": {
+    "status": "VERIFIED_WITH_CAVEATS",
+    "provenance_tier": "PEER_REVIEWED_RECENT",
+    "unrefereed": false,
+    "audited_at": "2026-12-05",
+    "auditor": "lit-digests 子代理（DeepSeek Harness 编码代理）+ 人工纸笔复核（arXiv/Crossref/NSF-PAR 逐字核对与代数复算）",
+    "summary": "Acta Arith 200 (2021) 331–348 的卷期页与 DOI 10.4064/aa191216-8-2 经 Crossref 核对；正文按 arXiv:1912.04338v2 HTML 全文逐字核对 Abstract、§1 定义 (1.2)(1.3)(1.4)、Theorem 1.1/1.2、Hölder 分支、Corollary 1.3、Bourgain 对照。已复算 s=3t 的对角阶与 Y^{3t−3} 的净收益。",
+    "caveats": [
+      "只处理 k = 2（二次 Vinogradov 系统，两条方程）；不是三次/八阶/单方程 E₄。",
+      "只对满足 E_t(δ) 的 ellipsephic 数字集成立，且仅 s ≥ 3t 有 Y^{s−3t} 型节省。",
+      "X^{3δ} 损失不可去掉；隐含常数依赖 ε, t, p, δ，均非显式。",
+      "极易与 general case 混淆：general case 为 arXiv:1912.04351 / Int. J. Number Theory 19 (2023) 169–197 / DOI 10.1142/S1793042123500070，与本条 DOI、卷期、arXiv 号均不同。"
+    ],
+    "checklist": {
+      "quantifiers_uniformity": "PASS",
+      "log_and_boundary_terms": "PASS",
+      "sign_and_parity": "PASS",
+      "effectiveness_clarity": "CAVEAT",
+      "circularity_hidden_assumptions": "PASS",
+      "scaling_edge_cases": "PASS",
+      "citation_and_errata": "CAVEAT",
+      "empirical_or_formal_check": "PASS"
+    }
+  },
+  "acquisition": {
+    "access": "open_access",
+    "text_provenance": "html_verified",
+    "preferred_source": "oa_pdf",
+    "sources": [
+      {
+        "kind": "oa_pdf",
+        "url": "https://arxiv.org/pdf/1912.04338",
+        "notes": "arXiv:1912.04338v2（2023-09-02）；本仓核对所用全文。"
+      },
+      {
+        "kind": "publisher_doi",
+        "url": "https://doi.org/10.4064/aa191216-8-2",
+        "notes": "Acta Arithmetica 200 (2021), no. 4, 331–348（订阅制，仅书目指针）。"
+      }
+    ],
+    "copyright_note": "第三方论文版权归原作者与出版方所有；本仓坚持非营利公益学术定位，仅收录以 MIT/Apache-2.0 兼容方式独立撰写的数学摘要、纸笔核查记录与官方书目指针，不镜像或托管原始 PDF 全文。"
+  },
+  "lifecycle": {
+    "latest_version": "Acta Arithmetica 200 (2021), no. 4, 331–348; arXiv:1912.04338v2",
+    "versions": [
+      {
+        "version": "Acta Arithmetica 200 (2021)",
+        "date": "2021",
+        "note": "no. 4, 331–348；DOI 10.4064/aa191216-8-2"
+      },
+      {
+        "version": "arXiv:1912.04338v2",
+        "date": "2023-09-02",
+        "note": "修订版（v1 2019-12-09）"
+      }
+    ],
+    "superseded_by": [],
+    "last_checked_at": "2026-12-05",
+    "watch_for_updates": false,
+    "update_cadence": "static"
+  }
+}

@@ -1,0 +1,122 @@
+{
+  "schema_version": 1,
+  "id": "walsh-2026-shifted-divisor-convolutions",
+  "track": "frontier",
+  "resource_type": "preprint",
+  "title": "Shifted convolutions of divisor functions",
+  "title_alt": [],
+  "authors": [
+    "Miguel N. Walsh"
+  ],
+  "year": 2026,
+  "language": "en",
+  "venue": "arXiv:2610.40439 (v1 2026-10-29, v2 2026-11-12)",
+  "identifiers": {
+    "doi": "10.48550/arxiv.2610.40439",
+    "arxiv_base": "2610.40439",
+    "zbl": null,
+    "mr": null,
+    "openalex": null,
+    "s2": null,
+    "eudml": null,
+    "numdam": null,
+    "zenodo_concept_doi": null,
+    "aixiv_id": null,
+    "hal_id": null,
+    "isbn": null,
+    "github_repo": null
+  },
+  "taxonomy": {
+    "domains": [
+      "additive-combinatorics-moments",
+      "exponential-sums-dispersion",
+      "parity-barrier"
+    ],
+    "methods": [
+      "weighted-dilation-graph",
+      "heath-brown-identity",
+      "bilinear-type-ii"
+    ],
+    "hypotheses": [
+      "conditional-other"
+    ],
+    "constants_effective": false,
+    "related_barriers": [
+      "B13-kloosterman-fractions-and-level-gt-half",
+      "P04-fixed-N-moebius-and-reflected-chowla"
+    ],
+    "related_toolkit_modules": [
+      "RamareParityIdentityKit"
+    ]
+  },
+  "one_line_takeaway": "借密度模型、单素因子库重构与加权伸缩/比较图建立任意阶 k,l≥1 的固定移位除数卷积主项渐近（省 (log x)^(-η)）；但误差远不足以支撑 Heath-Brown 拆素数，且固定位移 h≠0 不可迁移至哥猜大位移 h=N（参见 F-SN-002）。",
+  "key_results": [
+    "Theorem 1.1: For any integers k, l >= 1 and fixed nonzero shift h != 0, there exists eta = eta(k, l) > 0 such that sum_n Phi(n/x) d_k(n) d_l(n + h) achieves the expected leading main term with error O_{k,l,h,Phi}(x (log x)^(k + l - 2 - eta)).",
+    "Introduces a density-model + invariant-factor + single-prime-factor bank reconstruction + comparison-graph architecture complementary to weighted dilation graphs."
+  ],
+  "digest_path": "docs/literature/digests/walsh-2026-shifted-divisor-convolutions.md",
+  "audit": {
+    "status": "VERIFIED_WITH_CAVEATS",
+    "provenance_tier": "ARXIV_PREPRINT",
+    "unrefereed": true,
+    "audited_at": "2026-12-05",
+    "auditor": "waw129420-tech + Gemini 2.5 Pro (arXiv:2610.40439 metadata/HTML outline + docs/route_barriers.d/goldbach-frontier.json F-SN-002 cross-check)",
+    "summary": "针对任意高阶除数函数 d_k(n) d_l(n+h) 的固定移位卷积给出首个主项渐近公式；属未经同行评审的 2026 预印本，且误差仅省 (log x)^(-eta)、常数依赖固定 h，既不能通过 Heath-Brown 恒等式推出二元哥猜/孪生素数，也不能直接迁移至随尺度增长的反射移位 h=N。",
+    "caveats": [
+      "2026-10-29 提交 v1、2026-11-12 更新 v2，未经同行评审；且后续评述指出其 Section 5/6.4 仍依赖近期未评审的加权伸缩图与零点自由半平面输入，正式引用前须核验依赖链。",
+      "误差节省仅为 (log x)^(-eta(k,l))，远弱于 Heath-Brown 恒等式抵消 d_k x d_l 主项 (log x)^(k+l-2) 所需的 o(x) 级精度，无法直接用于素数二元问题。",
+      "隐含常数依赖固定位移 h != 0，对二元哥德巴赫所需的反射大位移 h = N 不一致（参见外部失败台账 F-SN-002: S6's smooth/rough classification and Walsh at shift N）。"
+    ],
+    "checklist": {
+      "quantifiers_uniformity": "CAVEAT",
+      "log_and_boundary_terms": "PASS",
+      "sign_and_parity": "PASS",
+      "effectiveness_clarity": "CAVEAT",
+      "circularity_hidden_assumptions": "CAVEAT",
+      "scaling_edge_cases": "PASS",
+      "citation_and_errata": "CAVEAT",
+      "empirical_or_formal_check": "PASS"
+    }
+  },
+  "acquisition": {
+    "access": "open_access",
+    "text_provenance": "latex_src",
+    "preferred_source": "latex_src",
+    "sources": [
+      {
+        "kind": "latex_src",
+        "url": "https://arxiv.org/e-print/2610.40439",
+        "notes": "arXiv 原生 LaTeX 源码（2610.40439）。"
+      },
+      {
+        "kind": "oa_pdf",
+        "url": "https://arxiv.org/pdf/2610.40439.pdf",
+        "notes": "arXiv 官方 PDF。"
+      }
+    ],
+    "copyright_note": "arXiv 开放获取预印本；本仓仅存 MIT/Apache-2.0 兼容的索引与核查摘要。"
+  },
+  "lifecycle": {
+    "latest_version": "arXiv:2610.40439v2",
+    "versions": [
+      {
+        "version": "arXiv:2610.40439v1",
+        "date": "2026-10-29",
+        "note": "Initial preprint on arXiv"
+      },
+      {
+        "version": "arXiv:2610.40439v2",
+        "date": "2026-11-12",
+        "note": "Revised v2 preprint"
+      }
+    ],
+    "superseded_by": [],
+    "last_checked_at": "2026-12-05",
+    "watch_for_updates": true,
+    "update_cadence": "weekly"
+  },
+  "crawl_state": {
+    "refs_expanded": false,
+    "cited_by_watermark": "2026-12-05"
+  }
+}

@@ -1,0 +1,116 @@
+{
+  "schema_version": 1,
+  "id": "lai-wu-2026-cubic-l8-restriction",
+  "track": "frontier",
+  "resource_type": "preprint",
+  "title": "An Improved Estimate for Discrete L⁸ Restriction on the Cubic Curve",
+  "title_alt": [
+    "三次曲线上离散 L⁸ 限制的改进估计"
+  ],
+  "authors": [
+    "Xudong Lai",
+    "Hongxu Wu"
+  ],
+  "year": 2026,
+  "language": "en",
+  "venue": "arXiv:2611.32210v1 [math.CA] (2026-11-24), 46 pages, 1 figure",
+  "identifiers": {
+    "doi": null,
+    "arxiv_base": "2611.32210",
+    "zbl": null,
+    "mr": null,
+    "openalex": null,
+    "s2": null,
+    "eudml": null,
+    "numdam": null,
+    "zenodo_concept_doi": null,
+    "aixiv_id": null,
+    "hal_id": null,
+    "isbn": null,
+    "github_repo": null
+  },
+  "taxonomy": {
+    "domains": [
+      "exponential-sums-dispersion",
+      "additive-combinatorics-moments"
+    ],
+    "methods": [
+      "weyl-hua-differencing"
+    ],
+    "hypotheses": [
+      "unconditional"
+    ],
+    "constants_effective": false,
+    "related_barriers": [],
+    "related_toolkit_modules": [
+      "WeylDifferencingHuaKit",
+      "PolynomialEnergyKit",
+      "CubicCurveFourfoldEnergyKit"
+    ]
+  },
+  "one_line_takeaway": "把三次曲线 (n,n³) 的二维临界八阶矩 I₈ 从 N^{1/2+ε} 改进到 N^{1/2−1/47500+ε}；对象是 [0,1]² 上两条方程的四对四计数，与一维单方程的 E₄ 不可互推。",
+  "key_results": [
+    "Theorem 1.1: I₈(b) ≤ C_ε N^{1/2−1/47500+ε}(Σ|b_n|²)⁴，对一切复系数；此前最好为 N^{1/2+ε}（Hu–Li 六阶 × Hughes–Wooley 十阶插值）。",
+    "等价 L⁸ 范数形式：‖Σ b_n e(nx+n³y)‖_{L⁸([0,1]²)} ≪_ε N^{1/16−1/380000+ε}(Σ|b_n|²)^{1/2}。",
+    "Proposition 2.1: 指示函数界 ⇒ 任意复系数界，代价 (1+log N)⁴。",
+    "Proposition 2.2: 若 I₈(1_A) ≥ N^θ|A|⁴ 且 13/27 < θ < 1/2，则 N^{θ−o(1)} ≤ |A| ≤ N^{1−θ+o(1)}。",
+    "Proposition 2.5–2.8 与 5.1: 大矩强迫存在短窗口内差集小的整数弦点集 B，最终由整数斜率五次差分的整除估计导出矛盾。"
+  ],
+  "digest_path": "docs/literature/digests/lai-wu-2026-cubic-l8-restriction.md",
+  "audit": {
+    "status": "VERIFIED_WITH_CAVEATS",
+    "provenance_tier": "ARXIV_PREPRINT",
+    "unrefereed": true,
+    "audited_at": "2026-12-05",
+    "auditor": "lit-digests 子代理（DeepSeek Harness 编码代理）+ 人工纸笔复核（arXiv/Crossref/NSF-PAR 逐字核对与代数复算）",
+    "summary": "arXiv:2611.32210v1 全文（HTML 实验版）逐字核对 Theorem 1.1、Prop 2.1/2.2/2.5–2.8/5.1；指数换算 1/2−1/47500 与八次根 1/16−1/380000 自洽；已确认二维两方程口径与一维 E₄ 只有 I₈(1_A) ≤ E₄ 的单向包含，不能互推。",
+    "caveats": [
+      "预印本 v1（2026-11-24），未经同行评审，无期刊版与 DOI；版本更新可能改变指数，watch_for_updates 已置 true。",
+      "改进极小：相对节省仅 N^{−1/47500}，不可表述为大幅改进。",
+      "指示函数版与任意复系数版相差 (1+log N)⁴，引用 (2.2) 时须注明只对 1_A 成立。",
+      "arXiv 元数据 MSC 记为 42B25/42B20，与本主题常见分类不完全吻合，按原样记录。"
+    ],
+    "checklist": {
+      "quantifiers_uniformity": "PASS",
+      "log_and_boundary_terms": "PASS",
+      "sign_and_parity": "PASS",
+      "effectiveness_clarity": "CAVEAT",
+      "circularity_hidden_assumptions": "PASS",
+      "scaling_edge_cases": "PASS",
+      "citation_and_errata": "CAVEAT",
+      "empirical_or_formal_check": "PASS"
+    }
+  },
+  "acquisition": {
+    "access": "open_access",
+    "text_provenance": "html_verified",
+    "preferred_source": "oa_pdf",
+    "sources": [
+      {
+        "kind": "oa_pdf",
+        "url": "https://arxiv.org/pdf/2611.32210",
+        "notes": "arXiv:2611.32210v1（2026-11-24，46 页 1 图）。"
+      },
+      {
+        "kind": "latex_src",
+        "url": "https://arxiv.org/e-print/2611.32210",
+        "notes": "arXiv 原生 LaTeX 源码。"
+      }
+    ],
+    "copyright_note": "第三方论文版权归原作者与出版方所有；本仓坚持非营利公益学术定位，仅收录以 MIT/Apache-2.0 兼容方式独立撰写的数学摘要、纸笔核查记录与官方书目指针，不镜像或托管原始 PDF 全文。"
+  },
+  "lifecycle": {
+    "latest_version": "arXiv:2611.32210v1",
+    "versions": [
+      {
+        "version": "arXiv:2611.32210v1",
+        "date": "2026-11-24",
+        "note": "首版；46 页 1 图，MSC 42B25/42B20"
+      }
+    ],
+    "superseded_by": [],
+    "last_checked_at": "2026-12-05",
+    "watch_for_updates": true,
+    "update_cadence": "monthly"
+  }
+}
