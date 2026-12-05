@@ -1,0 +1,30 @@
+{
+  "id": "UnitaryDivisorDifferencesKit",
+  "kind": "lean",
+  "stage": "polynomial",
+  "summary": "用完整质数幂的子集装配有限差分与带中心项的互补半和。",
+  "path": "lean/GoldbachCircleToolkit/UnitaryDivisorDifferencesKit.lean",
+  "symbols": [
+    "GoldbachCircleToolkit.UnitaryDivisorDifferences.alternating_polynomial_eq_zero",
+    "GoldbachCircleToolkit.UnitaryDivisorDifferences.signed_test_half_sum",
+    "GoldbachCircleToolkit.UnitaryDivisorDifferences.primePowerProduct_subset_split",
+    "GoldbachCircleToolkit.UnitaryDivisorDifferences.coprime_factors_eq_primePower_subsets",
+    "GoldbachCircleToolkit.UnitaryDivisorDifferences.alternating_log_primePower_eq_zero"
+  ],
+  "references": [
+    "docs/attribution.d/UnitaryDivisorDifferencesKit.md",
+    "lean/Examples/UnitaryDivisorDifferencesKitDemo.lean"
+  ],
+  "import": "GoldbachCircleToolkit.UnitaryDivisorDifferencesKit",
+  "imports": [
+    "Mathlib.Algebra.BigOperators.Group.Finset.Powerset",
+    "Mathlib.Algebra.BigOperators.Group.Finset.Sigma",
+    "Mathlib.Algebra.BigOperators.Ring.Finset",
+    "Mathlib.Algebra.Polynomial.Monic",
+    "Mathlib.Analysis.SpecialFunctions.Log.Basic",
+    "Mathlib.Data.Nat.Factorization.Basic",
+    "Mathlib.Data.Nat.GCD.BigOperators",
+    "Mathlib.Tactic.Linarith",
+    "Mathlib.Tactic.Ring"
+  ]
+}
