@@ -1,0 +1,70 @@
+{
+  "schema_version": 1,
+  "batch_id": "2026-12-04-phase1-pilot",
+  "executed_at_utc": "2026-12-04T07:25:00Z",
+  "queries": [
+    {
+      "source": "arxiv",
+      "query": "id_list:1312.7748,1511.02032,2405.20552,2610.20242,2611.28392,2610.15784",
+      "date_from": "2013-01-01",
+      "date_to": "2026-12-04",
+      "exhausted": true,
+      "raw_hits": 6,
+      "promoted_ids": [
+        "helfgott-2013-ternary-goldbach",
+        "buthe-2018-analytic-psi-explicit",
+        "guth-maynard-2024-large-values",
+        "lichtman-2026-binary-chowla"
+      ],
+      "deferred_to_next_batch": [
+        "2610.20242",
+        "2610.15784"
+      ]
+    },
+    {
+      "source": "zbmath",
+      "query": "pilot-classics:chen-1973,montgomery-vaughan-1975",
+      "date_from": "1973-01-01",
+      "date_to": "1975-12-31",
+      "exhausted": true,
+      "raw_hits": 2,
+      "promoted_ids": [
+        "chen-1973-large-even-integer",
+        "montgomery-vaughan-1975-exceptional-set"
+      ]
+    },
+    {
+      "source": "zenodo",
+      "query": "record:24635814",
+      "date_from": "2026-11-01",
+      "date_to": "2026-12-04",
+      "exhausted": true,
+      "raw_hits": 1,
+      "promoted_ids": [
+        "lin-2026-reflected-binary-chowla"
+      ]
+    },
+    {
+      "source": "github",
+      "query": "repo:AlexKontorovich/PrimeNumberTheoremAnd",
+      "date_from": "2024-01-01",
+      "date_to": "2026-12-04",
+      "exhausted": true,
+      "raw_hits": 1,
+      "promoted_ids": [
+        "kontorovich-tao-2024-pnt-plus"
+      ]
+    },
+    {
+      "source": "arxiv",
+      "query": "ti:Goldbach AND all:withdrawn (pilot quarantine sample)",
+      "date_from": "2007-01-01",
+      "date_to": "2026-12-04",
+      "exhausted": false,
+      "raw_hits": 3,
+      "quarantined_ids": [
+        "slinker-2007-goldbach-withdrawn"
+      ]
+    }
+  ]
+}

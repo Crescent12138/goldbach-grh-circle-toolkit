@@ -1,0 +1,135 @@
+{
+  "schema_version": 1,
+  "id": "vaughan-1997-hardy-littlewood-method",
+  "track": "classic",
+  "resource_type": "monograph",
+  "title": "The Hardy-Littlewood Method",
+  "title_alt": [
+    "The Hardy-Littlewood Method (2nd ed., Cambridge Tracts in Mathematics 125)",
+    "哈代-利特尔伍德圆法（第 2 版）"
+  ],
+  "authors": [
+    "Robert C. Vaughan"
+  ],
+  "year": 1997,
+  "language": "en",
+  "venue": "Cambridge Tracts in Mathematics 125, Cambridge University Press (2nd ed., vii + 232 pp.)",
+  "identifiers": {
+    "doi": "10.1017/cbo9780511470929",
+    "arxiv_base": null,
+    "zbl": "0868.11046",
+    "mr": null,
+    "openalex": null,
+    "s2": null,
+    "eudml": null,
+    "numdam": null,
+    "zenodo_concept_doi": null,
+    "aixiv_id": null,
+    "hal_id": null,
+    "isbn": "978-0-521-57347-4",
+    "github_repo": null
+  },
+  "taxonomy": {
+    "domains": [
+      "circle-method",
+      "goldbach-ternary",
+      "goldbach-binary",
+      "exponential-sums-dispersion"
+    ],
+    "methods": [
+      "hardy-littlewood-circle",
+      "vaughan-identity",
+      "weyl-hua-differencing",
+      "bilinear-type-ii"
+    ],
+    "hypotheses": [
+      "unconditional"
+    ],
+    "constants_effective": false,
+    "related_barriers": [
+      "B09-grh-pointwise-single-log-gap",
+      "B12-green-tao-and-moments",
+      "P01-lemma-M-liouville-prime-multipliers"
+    ],
+    "related_toolkit_modules": [
+      "FareySobolevKit",
+      "VinogradovReciprocalKit",
+      "WeylDifferencingHuaKit",
+      "ArithProgCircleKit",
+      "PrescribedResiduePacketsAC",
+      "CongruenceVarianceCircleKit",
+      "MASTER_TECHNIQUES_HANDBOOK"
+    ]
+  },
+  "one_line_takeaway": "圆法标准教材权威第 2 版（232 页）：Ch. 2 讲 Weyl-Hua 不等式，Ch. 3 完整给出 Vaughan 恒等式、无条件三素数定理与几乎所有偶数二元哥猜（直连本仓圆法与 Weyl-Hua 工具箱）。",
+  "key_results": [
+    "Ch. 2 & Ch. 4-5: Complete classical circle-method machinery—Weyl's inequality, Hua's lemma, singular series, singular integral, and Vinogradov's mean value theorem (mapping to WeylDifferencingHuaKit and FareySobolevKit).",
+    "Ch. 3 (Goldbach's Problem): Streamlined modern proof of Vinogradov's three-primes theorem and the unconditional almost-all binary Goldbach bound E(X) <<_A X/(log X)^A via Vaughan's identity (1977) and Siegel-Walfisz major arcs (mapping to VinogradovReciprocalKit, PrescribedResiduePacketsAC, CongruenceVarianceCircleKit).",
+    "Ch. 12 (2nd ed. addition): Wooley's efficient-differencing / smooth-number advances on Waring's problem G(k), distinguishing the 1997 second edition (CTM 125) from the 1981 first edition (CTM 80)."
+  ],
+  "digest_path": "docs/literature/digests/vaughan-1997-hardy-littlewood-method.md",
+  "audit": {
+    "status": "VERIFIED_WITH_CAVEATS",
+    "provenance_tier": "PEER_REVIEWED_CLASSIC",
+    "unrefereed": false,
+    "audited_at": "2026-12-04",
+    "auditor": "wave4-batch-b-audit (Antigravity + zbMATH Zbl 0868.11046 + Crossref DOI 10.1017/cbo9780511470929 / ISBN 978-0-521-57347-4 + Python verification of Ch. 3 Vaughan identity on n<=5,000)",
+    "summary": "圆法领域最经典的单卷标准专著第 2 版，Ch. 3 的 Vaughan 恒等式已在 31 <= n <= 5,000 上完成 Python 零误差独立复算（max err 3.553e-15）；注意事项在于 Ch. 3 哥猜主弧采用 Siegel-Walfisz 故常数非有效，且属 CUP 版权专著仅维护章节-工具箱映射与官方书目指针。",
+    "caveats": [
+      "非有效哥猜常数（constants_effective: false）：Ch. 3 三素数定理与几乎所有二元哥猜证明在主弧直接调用 Siegel-Walfisz，隐含常数与阈值均非有效；显式三素数须衔接 Helfgott (2012/2013) 或 calr3/ternary-goldbach，有效例外集幂次界须衔接 Montgomery-Vaughan (1975) 或 Pintz (2018)。",
+      "版本区分：本书为 1997 年第 2 版（Cambridge Tracts in Mathematics 125, vii + 232 pp.），相比 1981 年第 1 版（CTM 80, Zbl 0455.10034）新增了 Wooley 关于 Waring 问题的光滑数章节，引用定理号时请标明第 2 版。",
+      "版权红线：Cambridge University Press 版权专著；本仓坚持严格非营利公益学术定位，仅收录章节-模块导航与官方 DOI/zbMATH 指针，绝不镜像扫描件或原文。"
+    ],
+    "checklist": {
+      "quantifiers_uniformity": "PASS",
+      "log_and_boundary_terms": "PASS",
+      "sign_and_parity": "PASS",
+      "effectiveness_clarity": "CAVEAT",
+      "circularity_hidden_assumptions": "PASS",
+      "scaling_edge_cases": "PASS",
+      "citation_and_errata": "PASS",
+      "empirical_or_formal_check": "PASS"
+    }
+  },
+  "acquisition": {
+    "access": "closed_bibliographic_only",
+    "text_provenance": "metadata_and_secondary_verified",
+    "preferred_source": "publisher_doi",
+    "sources": [
+      {
+        "kind": "publisher_doi",
+        "url": "https://doi.org/10.1017/cbo9780511470929",
+        "notes": "Cambridge University Press 官方 DOI（ISBN 978-0-521-57347-4 印刷版 / 978-0-511-47092-9 电子版）。"
+      },
+      {
+        "kind": "publisher_doi",
+        "url": "https://zbmath.org/0868.11046",
+        "notes": "zbMATH 权威书目与书评（Zbl 0868.11046）。"
+      }
+    ],
+    "copyright_note": "Cambridge University Press 版权专著（ISBN 978-0-521-57347-4）；本仓坚持严格非营利公益学术定位，仅收录以 MIT/Apache-2.0 兼容方式独立撰写的章节-工具箱导航摘要、核查记录与官方书目指针，绝不镜像原文。"
+  },
+  "lifecycle": {
+    "latest_version": "1997-2nd-edition",
+    "versions": [
+      {
+        "version": "1981-1st-edition",
+        "date": "1981",
+        "note": "Cambridge Tracts in Mathematics 80 (Zbl 0455.10034)"
+      },
+      {
+        "version": "1997-2nd-edition",
+        "date": "1997",
+        "note": "Cambridge Tracts in Mathematics 125 (vii + 232 pp., Zbl 0868.11046, DOI 10.1017/cbo9780511470929)"
+      }
+    ],
+    "superseded_by": [],
+    "last_checked_at": "2026-12-04",
+    "watch_for_updates": false,
+    "update_cadence": "static"
+  },
+  "crawl_state": {
+    "refs_expanded": false,
+    "cited_by_watermark": "2026-12-04"
+  }
+}

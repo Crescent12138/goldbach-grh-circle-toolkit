@@ -1,0 +1,138 @@
+{
+  "schema_version": 1,
+  "id": "maynard-2015-small-gaps-primes",
+  "track": "classic",
+  "resource_type": "journal_paper",
+  "title": "Small gaps between primes",
+  "title_alt": [
+    "素数间的小间隙（多维 Selberg 筛）"
+  ],
+  "authors": [
+    "James Maynard"
+  ],
+  "year": 2015,
+  "language": "en",
+  "venue": "Annals of Mathematics 181 (2015), no. 1, 383-413 (arXiv:1311.4600)",
+  "identifiers": {
+    "doi": "10.4007/annals.2015.181.1.7",
+    "arxiv_base": "1311.4600",
+    "zbl": "1306.11073",
+    "mr": null,
+    "openalex": null,
+    "s2": null,
+    "eudml": null,
+    "numdam": null,
+    "zenodo_concept_doi": null,
+    "aixiv_id": null,
+    "hal_id": null,
+    "isbn": null,
+    "github_repo": null
+  },
+  "taxonomy": {
+    "domains": [
+      "sieve-theory",
+      "parity-barrier",
+      "prime-distribution-explicit"
+    ],
+    "methods": [
+      "selberg-sieve",
+      "weighted-sieve",
+      "bombieri-vinogradov"
+    ],
+    "hypotheses": [
+      "unconditional",
+      "elliott-halberstam"
+    ],
+    "constants_effective": false,
+    "related_barriers": [
+      "B03-gpy-symmetric-truncation",
+      "B01-rough-pigeonhole"
+    ],
+    "related_toolkit_modules": [
+      "FiniteSelbergKernelKit",
+      "SelbergSieveWheelKit",
+      "ChebyshevPositiveApproximationKit"
+    ]
+  },
+  "one_line_takeaway": "多维 Selberg 筛权重突破 GPY 一维天花板 M_k <= 4，仅用 Bombieri-Vinogradov (theta = 1/2) 即得无条件 liminf (p_{n+1}-p_n) <= 600 与任意 m 元有界间隙；核心排雷（B03）：单点二元哥猜缺乏平方非负性而完全失效。",
+  "key_results": [
+    "Multi-dimensional Selberg sieve weights lambda_{d_1,...,d_k} yield the criterion (theta / 2) * M_k > m (i.e., M_k > 2m / theta) for finding infinitely many n with at least m+1 primes among an admissible k-tuple {n+h_1,...,n+h_k}.",
+    "Proves M_k > log k - 2 log log k - 2 for sufficiently large k (shattering GPY's 1-D ceiling M_k <= 4), establishing bounded gaps p_{n+m} - p_n << m^3 e^(4m) for every m >= 1 using any positive level of distribution theta > 0.",
+    "Explicit small-k variational lower bounds M_{105} > 4 and M_5 > 2 prove unconditionally liminf (p_{n+1} - p_n) <= 600 (via Bombieri-Vinogradov theta = 1/2), and under Elliott-Halberstam (theta = 1) liminf (p_{n+1} - p_n) <= 12 and liminf (p_{n+2} - p_n) <= 600."
+  ],
+  "digest_path": "docs/literature/digests/maynard-2015-small-gaps-primes.md",
+  "audit": {
+    "status": "VERIFIED_WITH_CAVEATS",
+    "provenance_tier": "PEER_REVIEWED_CLASSIC",
+    "unrefereed": false,
+    "audited_at": "2026-12-04",
+    "auditor": "wave3-batch-a-audit (Antigravity + DOI 10.4007/annals.2015.181.1.7 / arXiv:1311.4600 / Zbl 1306.11073 + Python exact rational Dirichlet-integral verification of M_5 > 2 on Delta_5)",
+    "summary": "同行评审里程碑论文，我们在 Python 中用精确有理数 Dirichlet 单纯形积分独立复算验证了 6 维对称基下 M_5 >= 2.00274719 > 2（对比一维 GPY 子空间仅 1.965288 < 2）；面向二元哥猜须严守三大注意事项：B03 反射项非负性失效、精确因子 2 判据 M_k > 2m/theta、以及 BV 导致起始阈值 N_0 非有效。",
+    "caveats": [
+      "二元哥猜单点失效壁垒（B03-gpy-symmetric-truncation）：Maynard/GPY 筛法的核心正性来自滑动窗口 N <= n < 2N 上的平方权 (sum lambda_{d_1,...,d_k})^2 >= 0；在固定目标偶数 N 的二元哥猜 G(N) 中，对称截断反射余项 sum rho(n)rho(N-n) 不是平方和，正性论证彻底失效，不可照搬。",
+      "判据因子 2 易错警示：由于权重取平方，模长平方 R^2 <= x^(theta-eps) 迫使 R = x^(theta/2-eps)，故得到 >= m+1 个素数的精确条件是 (theta/2)*M_k > m 即 M_k > 2m/theta——在无条件 BV (theta = 1/2, m = 1) 下需要 M_k > 4（k = 105 处突破 GPY 的 1 维天花板 4），而 M_k > 2 是 Elliott-Halberstam (theta = 1, m = 1) 的门槛（k = 5 给 H_1 <= 12）。",
+      "非有效起始阈值与后续纪录更新：间距常数 600 与 12 完全显式，但底层 Bombieri-Vinogradov 使具体素数对出现位置 N_0 非有效；此外 Polymath8b 后续已将无条件上界 600 推进至 246、GEH 下 12 推进至 6。"
+    ],
+    "checklist": {
+      "quantifiers_uniformity": "PASS",
+      "log_and_boundary_terms": "PASS",
+      "sign_and_parity": "CAVEAT",
+      "effectiveness_clarity": "CAVEAT",
+      "circularity_hidden_assumptions": "PASS",
+      "scaling_edge_cases": "PASS",
+      "citation_and_errata": "PASS",
+      "empirical_or_formal_check": "PASS"
+    }
+  },
+  "acquisition": {
+    "access": "open_access",
+    "text_provenance": "metadata_and_secondary_verified",
+    "preferred_source": "latex_src",
+    "sources": [
+      {
+        "kind": "latex_src",
+        "url": "https://arxiv.org/e-print/1311.4600",
+        "notes": "arXiv 原生 LaTeX 源码包（arXiv:1311.4600），零 OCR 误差。"
+      },
+      {
+        "kind": "oa_pdf",
+        "url": "https://arxiv.org/pdf/1311.4600.pdf",
+        "notes": "arXiv 官方开放 PDF。"
+      },
+      {
+        "kind": "publisher_doi",
+        "url": "https://doi.org/10.4007/annals.2015.181.1.7",
+        "notes": "Annals of Mathematics 181 (2015), no. 1, 383-413 官方 DOI 落地页。"
+      },
+      {
+        "kind": "publisher_doi",
+        "url": "https://zbmath.org/1306.11073",
+        "notes": "zbMATH 权威书目索引（Zbl 1306.11073）。"
+      }
+    ],
+    "copyright_note": "arXiv 开放获取论文（正式发表于 Annals of Mathematics 181 (2015), 383-413）；本仓坚持严格非营利公益学术定位，仅收录以 MIT/Apache-2.0 兼容方式独立撰写的数学摘要、核查记录与官方指针，不镜像原 PDF。"
+  },
+  "lifecycle": {
+    "latest_version": "Ann.Math.2015-arXiv:1311.4600",
+    "versions": [
+      {
+        "version": "arXiv:1311.4600",
+        "date": "2013-11-19",
+        "note": "Initial arXiv preprint"
+      },
+      {
+        "version": "Ann.Math.2015",
+        "date": "2015-01",
+        "note": "Published in Annals of Mathematics 181 (2015), no. 1, 383-413"
+      }
+    ],
+    "superseded_by": [],
+    "last_checked_at": "2026-12-04",
+    "watch_for_updates": false,
+    "update_cadence": "static"
+  },
+  "crawl_state": {
+    "refs_expanded": false,
+    "cited_by_watermark": "2026-12-04"
+  }
+}

@@ -7,3 +7,4 @@ __pycache__/
 grh_stub/
 base_lean_path.txt
 /work/
+.cache/

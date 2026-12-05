@@ -1,0 +1,126 @@
+{
+  "schema_version": 1,
+  "id": "halberstam-richert-1974-sieve-methods",
+  "track": "classic",
+  "resource_type": "monograph",
+  "title": "Sieve Methods",
+  "title_alt": [
+    "筛法（LMS 专著第 4 卷）"
+  ],
+  "authors": [
+    "Heini Halberstam",
+    "Hans-Egon Richert"
+  ],
+  "year": 1974,
+  "language": "en",
+  "venue": "London Mathematical Society Monographs No. 4, Academic Press, London (xiii + 364 pp.; 2 pp. erratum slip; Dover reprint 2011)",
+  "identifiers": {
+    "doi": null,
+    "arxiv_base": null,
+    "zbl": "0298.10026",
+    "mr": null,
+    "openalex": null,
+    "s2": null,
+    "eudml": null,
+    "numdam": null,
+    "zenodo_concept_doi": null,
+    "aixiv_id": null,
+    "hal_id": null,
+    "isbn": null,
+    "github_repo": null
+  },
+  "taxonomy": {
+    "domains": [
+      "sieve-theory",
+      "parity-barrier",
+      "goldbach-binary"
+    ],
+    "methods": [
+      "selberg-sieve",
+      "linear-sieve",
+      "weighted-sieve",
+      "chen-switching",
+      "bombieri-vinogradov"
+    ],
+    "hypotheses": [
+      "unconditional"
+    ],
+    "constants_effective": false,
+    "related_barriers": [
+      "B01-rough-pigeonhole",
+      "B04-eh-parity-shrink"
+    ],
+    "related_toolkit_modules": [
+      "SelbergSieveWheelKit",
+      "FiniteSelbergKernelKit",
+      "BuchstabLevelKit",
+      "RamareParityIdentityKit"
+    ]
+  },
+  "one_line_takeaway": "自洽易读的经典筛法专著：涵盖 Selberg 上界筛 (Ch.3-5)、Brun 与 Jurkat-Richert 线性筛 (Ch.8)、Richert 对数加权筛 (Ch.9-10) 及陈氏定理 1+2 经典清晰呈现 (Ch.11)；须核对 Zbl 0298.10026 所记 2 页勘误插页。",
+  "key_results": [
+    "Ch. 3-5 & Ch. 8: Self-contained exposition of Selberg's upper-bound sieve, Brun's combinatorial sieve, and the Jurkat-Richert linear sieve with explicit Buchstab-iterated functions F(u) and f(u).",
+    "Ch. 9-10: Richert's logarithmic weighted sieve framework (linear and general dimensions) yielding explicit almost-prime bounds for polynomial and shifted-prime sequences.",
+    "Ch. 11: Classic, streamlined presentation of Chen's theorem (every sufficiently large even integer is p + P_2), serving as the recommended clean reference alongside chen-1973-large-even-integer."
+  ],
+  "digest_path": "docs/literature/digests/halberstam-richert-1974-sieve-methods.md",
+  "audit": {
+    "status": "VERIFIED_WITH_CAVEATS",
+    "provenance_tier": "PEER_REVIEWED_CLASSIC",
+    "unrefereed": false,
+    "audited_at": "2026-12-04",
+    "auditor": "wave3-batch-a-audit (Antigravity + zbMATH Zbl 0298.10026 erratum-slip verification + chapter cross-check with chen-1973-large-even-integer & friedlander-iwaniec-2010-opera-de-cribro)",
+    "summary": "经典自洽筛法教科书与陈氏定理 Ch. 11 的标准清晰读本；注意事项在于 1974 初版附有 Zbl 0298.10026 明载的 2 页勘误插页、Ch. 11 依赖 BV 导致阈值非有效，且成书早于 Iwaniec (1980) 双线性良因子化余项理论。",
+    "caveats": [
+      "历史 2 页勘误插页警示（Zbl 0298.10026）：1974 Academic Press 初版附带 2 页勘误插页修正正文多处不等式/印刷笔误；抄录 Ch. 8-11 具体公式或系数前务必同步核对勘误插页及 2011 Dover 重印本修正。",
+      "时代技术边界：成书于 1974 年，未涵盖 Iwaniec (1980) 线性筛双线性/良因子化余项形式、BFI (1986) 超 1/2 分布水平或 Maynard (2015) 多维 Selberg 筛；现代双线性筛余项应联合 friedlander-iwaniec-2010-opera-de-cribro 阅读。",
+      "非有效阈值与版权边界：Ch. 11 陈氏定理 1+2 沿用 Bombieri-Vinogradov 故 N_0 非有效；本仓坚持严格非营利公益学术定位，仅收录章节导航摘要与 zbMATH 官方指针，绝不镜像版权专著。"
+    ],
+    "checklist": {
+      "quantifiers_uniformity": "PASS",
+      "log_and_boundary_terms": "PASS",
+      "sign_and_parity": "PASS",
+      "effectiveness_clarity": "CAVEAT",
+      "circularity_hidden_assumptions": "PASS",
+      "scaling_edge_cases": "PASS",
+      "citation_and_errata": "CAVEAT",
+      "empirical_or_formal_check": "N/A"
+    }
+  },
+  "acquisition": {
+    "access": "closed_bibliographic_only",
+    "text_provenance": "metadata_and_secondary_verified",
+    "preferred_source": "publisher_doi",
+    "sources": [
+      {
+        "kind": "publisher_doi",
+        "url": "https://zbmath.org/0298.10026",
+        "notes": "zbMATH 权威书目索引（Zbl 0298.10026，明确记载 1974 Academic Press 初版及 2 页 erratum slip；2011 年由 Dover Publications 重印）。"
+      }
+    ],
+    "copyright_note": "经典版权专著（Academic Press 1974 / Dover 2011 重印）；本仓坚持严格非营利公益学术定位，仅收录以 MIT/Apache-2.0 兼容方式独立撰写的数学摘要、章节导航与官方书目指针，绝不镜像扫描件或原文。"
+  },
+  "lifecycle": {
+    "latest_version": "2011-dover-reprint",
+    "versions": [
+      {
+        "version": "1974-academic-press-with-erratum",
+        "date": "1974",
+        "note": "LMS Monographs No. 4, Academic Press (xiii + 364 pp. + 2 pp. erratum slip)"
+      },
+      {
+        "version": "2011-dover-reprint",
+        "date": "2011",
+        "note": "Dover Publications unabridged republication"
+      }
+    ],
+    "superseded_by": [],
+    "last_checked_at": "2026-12-04",
+    "watch_for_updates": false,
+    "update_cadence": "static"
+  },
+  "crawl_state": {
+    "refs_expanded": false,
+    "cited_by_watermark": "2026-12-04"
+  }
+}

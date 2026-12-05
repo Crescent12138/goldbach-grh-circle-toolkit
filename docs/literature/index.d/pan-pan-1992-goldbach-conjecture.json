@@ -1,0 +1,138 @@
+{
+  "schema_version": 1,
+  "id": "pan-pan-1992-goldbach-conjecture",
+  "track": "classic",
+  "resource_type": "monograph",
+  "title": "Goldbach Conjecture",
+  "title_alt": [
+    "哥德巴赫猜想（潘承洞、潘承彪著，1981 中文原著之 1992 科学出版社英文修订译本）"
+  ],
+  "authors": [
+    "Chengdong Pan",
+    "Chengbiao Pan"
+  ],
+  "year": 1992,
+  "language": "en",
+  "venue": "Science Press, Beijing (iv + 240 pp., translated and revised from the 1981 Chinese edition)",
+  "identifiers": {
+    "doi": null,
+    "arxiv_base": null,
+    "zbl": "0849.11080",
+    "mr": null,
+    "openalex": null,
+    "s2": null,
+    "eudml": null,
+    "numdam": null,
+    "zenodo_concept_doi": null,
+    "aixiv_id": null,
+    "hal_id": null,
+    "isbn": "7-03-002626-8",
+    "github_repo": null
+  },
+  "taxonomy": {
+    "domains": [
+      "goldbach-binary",
+      "goldbach-ternary",
+      "circle-method",
+      "sieve-theory",
+      "zero-density-grh"
+    ],
+    "methods": [
+      "hardy-littlewood-circle",
+      "large-sieve",
+      "bombieri-vinogradov",
+      "selberg-sieve",
+      "weighted-sieve",
+      "chen-switching"
+    ],
+    "hypotheses": [
+      "unconditional"
+    ],
+    "constants_effective": false,
+    "related_barriers": [
+      "B01-rough-pigeonhole",
+      "B05-pan-double-moebius-region-Q",
+      "B09-grh-pointwise-single-log-gap"
+    ],
+    "related_toolkit_modules": [
+      "FareySobolevKit",
+      "VinogradovReciprocalKit",
+      "FiniteSelbergKernelKit",
+      "SelbergSieveWheelKit",
+      "BuchstabLevelKit",
+      "RamareParityIdentityKit",
+      "MoebiusLogDivisorsKit"
+    ]
+  },
+  "one_line_takeaway": "中国哥猜学派自给自足的专门系统专著（1981 中文经典《哥德巴赫猜想》之 1992 英文修订版，240 页）：由浅入深完整证明三素数定理、大筛法、Bombieri-Vinogradov 与潘氏均值定理、陈氏 1+2 定理及 Montgomery-Vaughan 例外集界。",
+  "key_results": [
+    "Self-contained graduate-level monograph dedicated specifically to Goldbach's conjecture: covers trigonometric sums over primes, the circle method, and Vinogradov's three-primes theorem.",
+    "Full treatment of zeta/L-function zero-density theorems, the large sieve, Bombieri-Vinogradov theorem together with Chengdong Pan's mean-value theorem, Selberg's sieve, weighted sieves, Chen's (1+2) theorem p + P_2, and Chen's upper bound for binary Goldbach representations.",
+    "Includes the Montgomery-Vaughan (1975) power-saving exceptional set theorem E(X) << X^(1-delta) and short-interval sums of two primes, serving as the unified textbook counterpart to Pan (1982) and Chen (1973)."
+  ],
+  "digest_path": "docs/literature/digests/pan-pan-1992-goldbach-conjecture.md",
+  "audit": {
+    "status": "VERIFIED_WITH_CAVEATS",
+    "provenance_tier": "PEER_REVIEWED_CLASSIC",
+    "unrefereed": false,
+    "audited_at": "2026-12-04",
+    "auditor": "wave4-batch-b-audit (Antigravity + zbMATH Zbl 0849.11080 & Zbl 0524.10040 + ISBN 7-03-002626-8 + Python Goldbach vs Chen p+P_2 cross-check)",
+    "summary": "少有的全书聚焦哥德巴赫猜想且完整推演底层解析与筛法工具的权威专著（由 1981 中文版 Zbl 0524.10040 译修而成）；注意事项在于部分核心定理采用 1981 年前传统写法（如未使用 Vaughan 恒等式简化次弧、BV/陈氏定理含非有效阈值），且属科学出版社版权专著仅做书目与章节导航。",
+    "caveats": [
+      "时代与方法学切口：本书 1992 英文版基本沿用 1981 中文原著（Zbl 0524.10040, vii + 330 pp.）框架，正如 zbMATH 评述指出未纳入 Vaughan (1977) 恒等式简化与 1990 年代之后的显式陈氏/短区间/双线性破奇偶进展；现代工具请同步对照 Vaughan (1997) 与 Friedlander-Iwaniec (2010)。",
+      "非有效常数：书中三素数定理（Siegel-Walfisz）、Bombieri-Vinogradov 及陈氏定理（1+2）的渐近阈值均非有效（仅 Montgomery-Vaughan 1975 例外集章节给出有效幂次存在性）。",
+      "版权红线：科学出版社（Science Press, Beijing）版权专著（ISBN 7-03-002626-8）；本仓坚持严格非营利公益学术定位，仅收录独立撰写的章节导航摘要与官方书目指针，绝不镜像扫描件或原文。"
+    ],
+    "checklist": {
+      "quantifiers_uniformity": "PASS",
+      "log_and_boundary_terms": "PASS",
+      "sign_and_parity": "PASS",
+      "effectiveness_clarity": "CAVEAT",
+      "circularity_hidden_assumptions": "PASS",
+      "scaling_edge_cases": "PASS",
+      "citation_and_errata": "CAVEAT",
+      "empirical_or_formal_check": "PASS"
+    }
+  },
+  "acquisition": {
+    "access": "closed_bibliographic_only",
+    "text_provenance": "metadata_and_secondary_verified",
+    "preferred_source": "publisher_doi",
+    "sources": [
+      {
+        "kind": "publisher_doi",
+        "url": "https://zbmath.org/0849.11080",
+        "notes": "zbMATH 英文版（1992，北京科学出版社，ISBN 7-03-002626-8，iv + 240 pp.）权威书目与书评。"
+      },
+      {
+        "kind": "publisher_doi",
+        "url": "https://zbmath.org/0524.10040",
+        "notes": "zbMATH 1981 中文原著《哥德巴赫猜想》（北京科学出版社，vii + 330 pp.）权威书评与章节概要。"
+      }
+    ],
+    "copyright_note": "北京科学出版社版权专著（ISBN 7-03-002626-8）；本仓坚持严格非营利公益学术定位，仅收录以 MIT/Apache-2.0 兼容方式独立撰写的章节导航摘要与官方书目指针，绝不镜像扫描件或原文。"
+  },
+  "lifecycle": {
+    "latest_version": "1992-english-edition",
+    "versions": [
+      {
+        "version": "1981-chinese-edition",
+        "date": "1981",
+        "note": "潘承洞、潘承彪《哥德巴赫猜想》，北京：科学出版社，vii + 330 pp.（Zbl 0524.10040）"
+      },
+      {
+        "version": "1992-english-edition",
+        "date": "1992",
+        "note": "Chengdong Pan & Chengbiao Pan, Goldbach Conjecture, Beijing: Science Press, iv + 240 pp., ISBN 7-03-002626-8 (Zbl 0849.11080)"
+      }
+    ],
+    "superseded_by": [],
+    "last_checked_at": "2026-12-04",
+    "watch_for_updates": false,
+    "update_cadence": "static"
+  },
+  "crawl_state": {
+    "refs_expanded": false,
+    "cited_by_watermark": "2026-12-04"
+  }
+}

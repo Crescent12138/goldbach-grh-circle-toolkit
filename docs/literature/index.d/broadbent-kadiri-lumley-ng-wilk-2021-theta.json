@@ -1,0 +1,135 @@
+{
+  "schema_version": 1,
+  "id": "broadbent-kadiri-lumley-ng-wilk-2021-theta",
+  "track": "classic",
+  "resource_type": "journal_paper",
+  "title": "Sharper Bounds for the Chebyshev function theta(x)",
+  "title_alt": [
+    "Sharper Bounds for the Chebyshev function θ(x)"
+  ],
+  "authors": [
+    "Samuel Broadbent",
+    "Habiba Kadiri",
+    "Allysa Lumley",
+    "Nathan Ng",
+    "Kirsten Wilk"
+  ],
+  "year": 2021,
+  "language": "en",
+  "venue": "Mathematics of Computation 90 (2021), no. 331, 2281-2315 (arXiv:2002.11068)",
+  "identifiers": {
+    "doi": "10.1090/mcom/3643",
+    "arxiv_base": "2002.11068",
+    "zbl": null,
+    "mr": null,
+    "openalex": null,
+    "s2": null,
+    "eudml": null,
+    "numdam": null,
+    "zenodo_concept_doi": null,
+    "aixiv_id": null,
+    "hal_id": null,
+    "isbn": null,
+    "github_repo": null
+  },
+  "taxonomy": {
+    "domains": [
+      "prime-distribution-explicit",
+      "zero-density-grh",
+      "computational-verification"
+    ],
+    "methods": [
+      "explicit-formula-zeros",
+      "zero-density-large-values",
+      "interval-arithmetic-cert"
+    ],
+    "hypotheses": [
+      "unconditional",
+      "finite-rh"
+    ],
+    "constants_effective": true,
+    "related_barriers": [],
+    "related_toolkit_modules": [
+      "ExplicitChebyshevMertensKit",
+      "ChebyshevKernelSieveKit",
+      "WindowCorrectionKit",
+      "MERTENS_PEER_LEARNING"
+    ]
+  },
+  "one_line_takeaway": "全区间无条件显式 theta(x) 误差界的现代标杆：结合 Platt-Trudgian 有限 RH (3*10^12)、显式零点自由区与零点密度，给出全分段 |theta(x)-x| <= eps*x 及 c_k*x/(log x)^k (k=1..5) 与 41 页配套系数表。",
+  "key_results": [
+    "Establishes unconditional explicit bounds of the shapes |theta(x) - x| <= eps * x and |theta(x) - x| <= c_k * x / (log x)^k (for k = 1, 2, 3, 4, 5) covering all ranges of x > 1.",
+    "Combines Platt-Trudgian's finite RH verification up to H_0 = 3 * 10^12 (platt-trudgian-2021-rh-3e12), explicit zero-free regions, explicit zero-density estimates, and sharp psi(x) - theta(x) transfers.",
+    "Accompanied by an extensive 41-page companion ancillary table PDF (with Andrew Fiori and Joshua Swidinsky) tabulating piecewise eps and c_k across log x thresholds."
+  ],
+  "digest_path": "docs/literature/digests/broadbent-kadiri-lumley-ng-wilk-2021-theta.md",
+  "audit": {
+    "status": "VERIFIED_WITH_CAVEATS",
+    "provenance_tier": "PEER_REVIEWED_RECENT",
+    "unrefereed": false,
+    "audited_at": "2026-12-04",
+    "auditor": "wave3-batch-a-audit (Antigravity + DOI 10.1090/mcom/3643 / arXiv:2002.11068 metadata check + Python (log x)^(-k) scaling vs ExplicitChebyshevMertensKit.theta_err_le_of_psi_err check)",
+    "summary": "同行评审的现代显式 theta(x) 标准文献，将有限 RH、零点密度与素数幂转移系统统一；注意事项在于完整常数表位于 41 页 arXiv 附表且依赖外部区间算术脚本，而极高区间（log x >= 3000）的 psi(x) 界已由 fiori-kadiri-swidinsky-2023-psi 进一步收紧约两个数量级。",
+    "caveats": [
+      "完整分段常数依赖 41 页 arXiv 附表文件（Full-Tables-Sharper-Bounds-June-2020.pdf，与 Fiori、Swidinsky 合编）：形式化抄录时必须核对对应 log x 门槛及双侧/单侧口径，切勿混用不同版本的表号或区间端点。",
+      "与本仓 ExplicitChebyshevMertensKit.theta_err_le_of_psi_err 的定量衔接：Python 实测表明，本仓纯 Mathlib 桥接项 ((log 4)*sqrt(x) + 2*x^(1/3)*log x)/x 在 log x = 20 时为 1.277e-4（高于 (log x)^(-5) = 3.125e-7 达 408 倍），但自 log x = 40 起已降至 3.067e-9（低于 (log x)^(-5) = 9.766e-9），到 log x = 100 时更降至 2.674e-22，故大区间可直接用该 Lean 桥将任意现代 psi 界近无损转为 theta 界。",
+      "在极大区间（如 log x >= 3000）上，fiori-kadiri-swidinsky-2023-psi 通过改进零点密度估计将 |psi(x)-x|/x 压至 4.47e-15，较 2021 体系进一步显著收紧。"
+    ],
+    "checklist": {
+      "quantifiers_uniformity": "PASS",
+      "log_and_boundary_terms": "PASS",
+      "sign_and_parity": "PASS",
+      "effectiveness_clarity": "PASS",
+      "circularity_hidden_assumptions": "PASS",
+      "scaling_edge_cases": "PASS",
+      "citation_and_errata": "CAVEAT",
+      "empirical_or_formal_check": "CAVEAT"
+    }
+  },
+  "acquisition": {
+    "access": "open_access",
+    "text_provenance": "metadata_and_secondary_verified",
+    "preferred_source": "latex_src",
+    "sources": [
+      {
+        "kind": "latex_src",
+        "url": "https://arxiv.org/e-print/2002.11068",
+        "notes": "arXiv 原生 LaTeX 源码及附表（arXiv:2002.11068），含 41 页配套附表信息。"
+      },
+      {
+        "kind": "oa_pdf",
+        "url": "https://arxiv.org/pdf/2002.11068.pdf",
+        "notes": "arXiv 官方开放 PDF。"
+      },
+      {
+        "kind": "publisher_doi",
+        "url": "https://doi.org/10.1090/mcom/3643",
+        "notes": "Mathematics of Computation 90 (2021), no. 331, 2281-2315 官方 DOI 落地页。"
+      }
+    ],
+    "copyright_note": "arXiv 开放获取论文（正式发表于 Math. Comp. 90 (2021), 2281-2315）；本仓坚持非营利公益学术定位，仅收录以 MIT/Apache-2.0 兼容方式独立撰写的数学摘要、核查记录与官方指针，不镜像原 PDF。"
+  },
+  "lifecycle": {
+    "latest_version": "Math.Comp.2021-arXiv:2002.11068",
+    "versions": [
+      {
+        "version": "arXiv:2002.11068",
+        "date": "2020-02",
+        "note": "Initial arXiv preprint with companion full tables"
+      },
+      {
+        "version": "Math.Comp.2021",
+        "date": "2021",
+        "note": "Published in Mathematics of Computation 90 (2021), no. 331, 2281-2315"
+      }
+    ],
+    "superseded_by": [],
+    "last_checked_at": "2026-12-04",
+    "watch_for_updates": false,
+    "update_cadence": "static"
+  },
+  "crawl_state": {
+    "refs_expanded": false,
+    "cited_by_watermark": "2026-12-04"
+  }
+}

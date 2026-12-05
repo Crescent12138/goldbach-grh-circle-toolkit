@@ -20,6 +20,8 @@ Two modes:
     python scripts/desk_capacity.py budget --density 1.3748e-6 --target 1e12 1e13
 
 The script is offline and stdlib-only; it never executes the certificate.
+Interval spans are exact; subtraction needing more than 10,000 working digits
+is rejected instead of rounded. Density and budget ratios remain approximate.
 """
 from __future__ import annotations
 
@@ -28,11 +30,12 @@ import json
 import math
 import re
 import sys
-from decimal import Decimal, DecimalException, InvalidOperation
+from decimal import Decimal, DecimalException, Inexact, InvalidOperation, localcontext
 from pathlib import Path
 
 CAP_BYTES = 2 * 1024 * 1024  # desk cap per submitted .lean file
 MIB = 1024 * 1024
+MAX_SPAN_PRECISION = 10_000  # Bound work when aligning widely separated exponents.
 
 # A record is one grid cell of the certificate.  Both known frameworks put one
 # grid definition per cell (``def u<n> := makeU ...`` / ``def r<n> := make3 ...``),
@@ -82,6 +85,23 @@ def _plain(value: Decimal) -> str:
     return format(value, "f")
 
 
+def _exact_span(lo: Decimal, hi: Decimal) -> Decimal:
+    """Subtract without rounding, preserving the caller's context and range."""
+    with localcontext() as context:
+        context.prec = min(context.prec, MAX_SPAN_PRECISION)
+        context.traps[Inexact] = True
+        try:
+            return hi - lo
+        except Inexact:
+            # Ignore zero's exponent: 0e-10001 needs no extra precision. Align
+            # nonzero coefficients and leave room for an opposite-sign carry.
+            nonzero = [value for value in (lo, hi) if value]
+            precision = (max(value.adjusted() for value in nonzero)
+                         - min(value.as_tuple().exponent for value in nonzero) + 2)
+            context.prec = min(max(context.prec, precision), MAX_SPAN_PRECISION)
+            return hi - lo
+
+
 def _finite(value: float, what: str, source: Decimal | None = None,
             over_hint: str = "use a smaller --density or a shorter --target",
             under_hint: str = "use a larger --density") -> float:
@@ -111,7 +131,7 @@ def measure(cert: Path, lo: Decimal, hi: Decimal, records: int | None) -> dict:
     if size == 0:
         raise SystemExit(f"certificate is empty: {cert}")
     try:
-        span = hi - lo
+        span = _exact_span(lo, hi)
     except DecimalException:
         raise SystemExit("--span is outside the supported decimal range") from None
     if span <= 0:
@@ -187,7 +207,7 @@ def budget(density: Decimal, lo: Decimal | None = None,
     if lo is None or hi is None:
         return result
     try:
-        span = hi - lo
+        span = _exact_span(lo, hi)
     except DecimalException:
         raise SystemExit("--target is outside the supported decimal range") from None
     if span <= 0:

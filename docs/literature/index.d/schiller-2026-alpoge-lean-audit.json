@@ -1,0 +1,117 @@
+{
+  "schema_version": 1,
+  "id": "schiller-2026-alpoge-lean-audit",
+  "track": "frontier",
+  "resource_type": "preprint",
+  "title": "Does a Trivially True Predicate Invalidate a Kernel-Checked Proof? An Independent Build and Dependency Audit of the Alpoge Lean Archive for the Riemann Hypothesis",
+  "title_alt": [
+    "平凡为真的中间谓词会否使内核核验的证明失效？Alpöge 黎曼猜想 Lean 归档的独立构建与依赖审计"
+  ],
+  "authors": [
+    "Eryk Schiller"
+  ],
+  "year": 2026,
+  "language": "en",
+  "venue": "arXiv:2611.37492 (2026-11-27, 31 pages, unrefereed)",
+  "identifiers": {
+    "doi": null,
+    "arxiv_base": "2611.37492",
+    "zbl": null,
+    "mr": null,
+    "openalex": null,
+    "s2": null,
+    "eudml": null,
+    "numdam": null,
+    "zenodo_concept_doi": null,
+    "aixiv_id": null,
+    "hal_id": null,
+    "isbn": null,
+    "github_repo": null
+  },
+  "taxonomy": {
+    "domains": [
+      "zero-density-grh",
+      "formalization-lean4"
+    ],
+    "methods": [
+      "lean4-formalization"
+    ],
+    "hypotheses": [
+      "unconditional"
+    ],
+    "constants_effective": null,
+    "related_barriers": [],
+    "related_toolkit_modules": [
+      "JUNK_VALUES",
+      "JunkValueKit",
+      "audit_statements",
+      "decentralized_verifier"
+    ]
+  },
+  "one_line_takeaway": "针对 175,187 文件原始 Alpöge RH Lean 归档的独立构建与依赖审计：澄清「中间几何谓词退化为 True 并不破坏内核对闭结论 RiemannHypothesis 的逻辑有效性」，但须与陈述前提垃圾值严格区分。",
+  "key_results": [
+    "Independently reproduces the full source build and axiom/dependency audit of the 175,187-file Alpoge Lean archive (2026-11-20), confirming compilation and standard Mathlib axioms [propext, Classical.choice, Quot.sound].",
+    "Addresses Nielsen's critique concerning degenerate geometric witnesses and an intermediate predicate reducing to constant True, proving logically why a trivially inhabited intermediate predicate cannot invalidate a closed kernel-checked theorem whose headline statement is faithfully specified.",
+    "Separates formal validity of the headline conclusion from mathematical interpretability and reusability of intermediate definitions."
+  ],
+  "digest_path": "docs/literature/digests/schiller-2026-alpoge-lean-audit.md",
+  "audit": {
+    "status": "VERIFIED_WITH_CAVEATS",
+    "provenance_tier": "ARXIV_PREPRINT",
+    "unrefereed": true,
+    "audited_at": "2026-12-04",
+    "auditor": "wave2-batch-b-audit (Antigravity + arXiv:2611.37492 metadata check + repo JUNK_VALUES.md & decentralized_verifier trust-boundary cross-check)",
+    "summary": "方法论清晰的形式化验证信任边界审计报告，准确反驳了「中间平凡谓词即废除闭定理内核证明」的逻辑误区；但本文未审且审计对象为 11-20 早期 175,187 文件归档（工程复用应转向 11-25 精简版 lsernau/grh-lean），且对条件命题前提退化仍须用本仓 audit_statements.py 严防。",
+    "caveats": [
+      "2026-11-27 发布的未评审 arXiv 预印本（31 页）。",
+      "本文独立构建与依赖审计的对象为 2026-11-20 原始 175,187 文件 Alpöge 归档；日常 Lean 4 工程与多内核核验应以 2026-11-25 精简版 sernau-alpoge-2026-grh-lean 为准。",
+      "中间谓词退化为 True 不影响「无未证前提的闭定理 RiemannHypothesis」之真值，但该结论绝不可滥用于含虚假/垃圾值前提的条件命题（如 docs/JUNK_VALUES.md 中的 V1/V2/J1D/J3 缺陷），后者会直接导致空真结案。"
+    ],
+    "checklist": {
+      "quantifiers_uniformity": "PASS",
+      "log_and_boundary_terms": "N/A",
+      "sign_and_parity": "N/A",
+      "effectiveness_clarity": "PASS",
+      "circularity_hidden_assumptions": "PASS",
+      "scaling_edge_cases": "PASS",
+      "citation_and_errata": "CAVEAT",
+      "empirical_or_formal_check": "PASS"
+    }
+  },
+  "acquisition": {
+    "access": "open_access",
+    "text_provenance": "latex_src",
+    "preferred_source": "latex_src",
+    "sources": [
+      {
+        "kind": "latex_src",
+        "url": "https://arxiv.org/e-print/2611.37492",
+        "notes": "arXiv 原生 LaTeX 源码（2611.37492v1，31 页）。"
+      },
+      {
+        "kind": "oa_pdf",
+        "url": "https://arxiv.org/pdf/2611.37492.pdf",
+        "notes": "arXiv 官方 PDF。"
+      }
+    ],
+    "copyright_note": "arXiv 开放获取预印本；本仓遵循严格非营利 MIT/Apache-2.0 兼容边界，仅保存官方链接与独立方法论核查摘要。"
+  },
+  "lifecycle": {
+    "latest_version": "arXiv:2611.37492v1",
+    "versions": [
+      {
+        "version": "arXiv:2611.37492v1",
+        "date": "2026-11-27",
+        "note": "Initial 31-page independent build and dependency audit"
+      }
+    ],
+    "superseded_by": [],
+    "last_checked_at": "2026-12-04",
+    "watch_for_updates": true,
+    "update_cadence": "weekly"
+  },
+  "crawl_state": {
+    "refs_expanded": false,
+    "cited_by_watermark": "2026-12-04"
+  }
+}

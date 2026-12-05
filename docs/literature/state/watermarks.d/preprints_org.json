@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "source": "preprints_org",
+  "track": "frontier",
+  "endpoint": "https://www.preprints.org",
+  "last_synced_utc": "2026-12-04T00:00:00Z",
+  "overlap_window_days": 2,
+  "update_cadence": "weekly",
+  "notes": "Mandatory HIGH_RISK_PREPRINT_OR_AI audit tier; check DOI and version history."
+}

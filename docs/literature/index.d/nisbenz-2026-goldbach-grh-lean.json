@@ -1,0 +1,126 @@
+{
+  "schema_version": 1,
+  "id": "nisbenz-2026-goldbach-grh-lean",
+  "track": "frontier",
+  "resource_type": "lean4_toolkit",
+  "title": "nisbenz/goldbach-grh-lean: Explicit Weak Goldbach & Binary Goldbach Exceptional-Set Proofs under GRH",
+  "title_alt": [
+    "GRH 下显式弱哥德巴赫与二元哥猜例外集 Lean 4 工具箱"
+  ],
+  "authors": [
+    "nisbenz",
+    "eequaled"
+  ],
+  "year": 2026,
+  "language": "en",
+  "venue": "GitHub (nisbenz/goldbach-grh-lean, upstream PR #7068)",
+  "identifiers": {
+    "doi": null,
+    "arxiv_base": null,
+    "zbl": null,
+    "mr": null,
+    "openalex": null,
+    "s2": null,
+    "eudml": null,
+    "numdam": null,
+    "zenodo_concept_doi": null,
+    "aixiv_id": null,
+    "hal_id": null,
+    "isbn": null,
+    "github_repo": "nisbenz/goldbach-grh-lean"
+  },
+  "taxonomy": {
+    "domains": [
+      "goldbach-ternary",
+      "goldbach-binary",
+      "zero-density-grh",
+      "formalization-lean4",
+      "computational-verification"
+    ],
+    "methods": [
+      "hardy-littlewood-circle",
+      "explicit-formula-zeros",
+      "interval-arithmetic-cert",
+      "lean4-formalization"
+    ],
+    "hypotheses": [
+      "grh",
+      "unconditional"
+    ],
+    "constants_effective": true,
+    "related_barriers": [
+      "B09-grh-pointwise-single-log-gap",
+      "B10-even-odd-character-covariance",
+      "B11-beyond-grh-zero-conjectures"
+    ],
+    "related_toolkit_modules": [
+      "COMMUNITY_TOOLS_CATALOG",
+      "GRH_EXPLICIT_BOUNDS",
+      "build_grh_stub",
+      "MajorArcGRH",
+      "TwistedPrimeSumGRH"
+    ]
+  },
+  "one_line_takeaway": "集显式 GRH 弱哥猜、二元例外集 E(X) <= 2e6 sqrt(X)(log X)^3、纯内核 10^6 有限验真与 Waves 0-63/v4.36.0 攻击框架于一体的开源研究仓（注意仓库缺 SPDX 许可证文件且含 v4.16.0 公理层与 v4.36.0 严检层双架构）。",
+  "key_results": [
+    "Explicit GRH-conditional Weak Goldbach and Binary Goldbach exceptional-set formalizations (E(X) <= 2,000,000 * sqrt(X) * (log X)^3 for all X >= 4) paired with 60-digit interval-arithmetic verifiers.",
+    "attack/lean/ (leanprover/lean4:v4.36.0, 97 files under attack/lean/Goldbach/ at pinned commit 06abbc6bee89b90a5b76ee52a9ce27caf7d64153) hosts Waves 7-63+ strict kernel-checked modules (zero sorry, zero native_decide, standard axioms only), including Goldbach.FiniteMillion and Goldbach.GrhPlattBridge.",
+    "Verifier-first attack/ framework explicitly documents that pointwise Strong (Binary) Goldbach remains OPEN under GRH/ERH/EH, cataloging 79 checked claims and open blockers."
+  ],
+  "digest_path": "docs/literature/digests/nisbenz-2026-goldbach-grh-lean.md",
+  "audit": {
+    "status": "VERIFIED_WITH_CAVEATS",
+    "provenance_tier": "FORMAL_CODE_TOOL",
+    "unrefereed": true,
+    "audited_at": "2026-12-04",
+    "auditor": "wave3-batch-b-audit (Antigravity + GitHub API commit 06abbc6bee89 + dual lean-toolchain & license audit)",
+    "summary": "已实测核查 2026-12-02 锁定提交 06abbc6bee89b90a5b76ee52a9ce27caf7d64153、双工具链布局（lean/ 为 v4.16.0 且含 7 条显式公理；attack/lean/ 为 v4.36.0 含 97 个模块）及仓库缺失 LICENSE 文件的合规边界；严格按仅索引不拷贝原则收录。",
+    "caveats": [
+      "法律与复用红线（license: null）：仓库根目录在锁定提交 06abbc6bee89b90a5b76ee52a9ce27caf7d64153 下无 LICENSE 文件（GitHub API 返回 license: null），未获作者明确授权前严禁直接复制、镜像或转卖其源码，仅作学术索引与思路对照。",
+      "双架构公理边界切勿混淆：旧层 lean/WeakGoldbach/Main.lean（Lean v4.16.0）引入 7 条显式自定义公理（5 条解析 GRH 公理 + binaryGoldbach_4e18 + certified_prime_ladder_1e22）；新层 attack/lean/（Lean v4.36.0）才对应 Waves 7-63+ 仅标准三公理的严检模块。",
+      "上游 PR #7068 尚处于社区审阅/未同行评审状态；仓库 README 诚实确认单点二元强哥猜在 GRH/ERH/EH 下仍属开放问题（B09-B11）。"
+    ],
+    "checklist": {
+      "quantifiers_uniformity": "PASS",
+      "log_and_boundary_terms": "PASS",
+      "sign_and_parity": "PASS",
+      "effectiveness_clarity": "PASS",
+      "circularity_hidden_assumptions": "CAVEAT",
+      "scaling_edge_cases": "PASS",
+      "citation_and_errata": "CAVEAT",
+      "empirical_or_formal_check": "PASS"
+    }
+  },
+  "acquisition": {
+    "access": "open_access",
+    "text_provenance": "git_source",
+    "preferred_source": "github_repo",
+    "sources": [
+      {
+        "kind": "github_repo",
+        "url": "https://github.com/nisbenz/goldbach-grh-lean",
+        "pinned_commit": "06abbc6bee89b90a5b76ee52a9ce27caf7d64153",
+        "notes": "2026-12-02 锁定快照；无顶层 LICENSE（license: null）；lean/ = v4.16.0，attack/lean/ = v4.36.0。"
+      }
+    ],
+    "copyright_note": "第三方公开 GitHub 仓库且缺显式 LICENSE 文件（默认保留版权）；本子系统遵循严格非营利 MIT/Apache-2.0 边界与 CONTRIBUTING.md §7，绝不镜像或拷贝任何第三方 .lean 源码，仅存公开元信息索引与核查摘要。"
+  },
+  "lifecycle": {
+    "latest_version": "commit:06abbc6bee89b90a5b76ee52a9ce27caf7d64153",
+    "versions": [
+      {
+        "version": "commit:06abbc6bee89b90a5b76ee52a9ce27caf7d64153",
+        "date": "2026-12-02",
+        "note": "Add 5 strict-checked v4.36.0 modules across B-002, B-010, and B-011 (97 files in attack/lean/Goldbach/)"
+      }
+    ],
+    "superseded_by": [],
+    "last_checked_at": "2026-12-04",
+    "watch_for_updates": true,
+    "update_cadence": "weekly"
+  },
+  "crawl_state": {
+    "refs_expanded": false,
+    "cited_by_watermark": "2026-12-04"
+  }
+}
