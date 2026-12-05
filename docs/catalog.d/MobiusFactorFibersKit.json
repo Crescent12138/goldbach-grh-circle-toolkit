@@ -5,7 +5,9 @@
   "summary": "固定乘积纤维的符号、互素加权双线性和与局部筛计数。",
   "path": "lean/GoldbachCircleToolkit/MobiusFactorFibersKit.lean",
   "symbols": [
-    "GoldbachCircleToolkit.CoprimePairEnergy.coprime_bilinear"
+    "GoldbachCircleToolkit.MobiusFactorFibersKit.MobiusParityFiber.complex_fiber",
+    "GoldbachCircleToolkit.MobiusFactorFibersKit.ModularProductSieve.prime_unit_pairs_avoid",
+    "GoldbachCircleToolkit.MobiusFactorFibersKit.CoprimePairEnergy.coprime_bilinear"
   ],
   "references": [
     "docs/attribution.d/MobiusFactorFibersKit.md",

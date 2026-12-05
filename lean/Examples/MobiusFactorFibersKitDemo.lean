@@ -1,6 +1,6 @@
 import GoldbachCircleToolkit.MobiusFactorFibersKit
 
-namespace GoldbachCircleToolkit
+namespace GoldbachCircleToolkit.MobiusFactorFibersKit
 section
 namespace MobiusParityExamples
 
@@ -57,4 +57,4 @@ theorem MobiusFactorFibersKitDemo (a b : ℕ → ℂ) :
 
 end CoprimePairExamples
 end
-end GoldbachCircleToolkit
+end GoldbachCircleToolkit.MobiusFactorFibersKit

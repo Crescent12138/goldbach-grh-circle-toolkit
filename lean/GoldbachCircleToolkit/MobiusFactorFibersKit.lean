@@ -7,7 +7,7 @@ import Mathlib.Data.Nat.Totient
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 /-! 固定乘积纤维的符号、互素加权双线性和与局部筛计数。 ZanyDReam 工作区的 Lean 实现；来源见归属卡。 -/
 
-namespace GoldbachCircleToolkit
+namespace GoldbachCircleToolkit.MobiusFactorFibersKit
 section
 namespace MobiusParityFiber
 
@@ -178,4 +178,4 @@ theorem coprime_bilinear (N : ℕ) (s : Finset ℕ) (a b : ℕ → ℂ)
 
 end CoprimePairEnergy
 end
-end GoldbachCircleToolkit
+end GoldbachCircleToolkit.MobiusFactorFibersKit
