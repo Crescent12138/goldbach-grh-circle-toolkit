@@ -1,0 +1,12 @@
+{
+  "id": "goldbach_toolkit_skill",
+  "kind": "document",
+  "stage": "orient",
+  "summary": "面向 Claude Code、Codex、Gemini、Antigravity、ProofMesh 与 LoomMode-Math 的即插即用四步形式化攻坚 Skill：覆盖 0-token 病态命题守卫审计、CATALOG_INDEX 弹药复用与 .olean 预算、#8181 异步拆引理/多文件卫生及零冲突四分片回馈规范",
+  "path": "skills/goldbach-toolkit/SKILL.md",
+  "references": [
+    "docs/CATALOG_INDEX.md",
+    "docs/tooling/DROPIN_SHARDING.md",
+    "docs/attribution.d/goldbach_toolkit_skill.md"
+  ]
+}

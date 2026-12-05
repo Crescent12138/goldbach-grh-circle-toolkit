@@ -2,6 +2,7 @@
 """Unit tests for `scripts/distill_knowledge.py`."""
 from __future__ import annotations
 
+import json
 import re
 import sys
 import tempfile
@@ -185,13 +186,200 @@ class DistillKnowledgeTest(unittest.TestCase):
             self.assertEqual(res_with_cuts["scanned_files"], 3)
             self.assertEqual(res_with_cuts["total_clusters_above_threshold"], 1)
 
+    def test_toolkit_commit_and_repo_commit_fallback(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            (root / "lean" / "GoldbachCircleToolkit").mkdir(parents=True)
+            (root / "docs" / "rankings").mkdir(parents=True)
+            (root / "lean" / "GoldbachCircleToolkit" / "MiniKit.lean").write_text(
+                "import Mathlib\ntheorem mini_sq (x : ℝ) : 0 ≤ x ^ 2 := sq_nonneg x\n",
+                encoding="utf-8",
+                newline="\n",
+            )
+            (root / "docs" / "tool_catalog.json").write_text(
+                json.dumps(
+                    {
+                        "schema_version": 1,
+                        "entries": [
+                            {
+                                "id": "MiniKit",
+                                "kind": "lean",
+                                "stage": "harmonic",
+                                "summary": "Minimal test kit",
+                                "path": "lean/GoldbachCircleToolkit/MiniKit.lean",
+                                "import": "GoldbachCircleToolkit.MiniKit",
+                                "imports": ["Mathlib"],
+                            }
+                        ],
+                    }
+                )
+                + "\n",
+                encoding="utf-8",
+                newline="\n",
+            )
+
+            base_ranking = [
+                {
+                    "id": "MiniKit",
+                    "path": "lean/GoldbachCircleToolkit/MiniKit.lean",
+                    "tier": "B",
+                    "total_score": 28.0,
+                    "public_theorem_count": 1,
+                    "distinct_unbounded_theorems": 1,
+                    "upstream_total_files": 0,
+                    "internal_dependents": 0,
+                    "audit_high": 0,
+                }
+            ]
+
+            v2_snap = {
+                "schema_version": 2,
+                "toolkit_commit": "fe0e5ac123",
+                "upstream_commit": None,
+                "rankings": base_ranking,
+            }
+            d_v2 = DK.build_distillation_index(root, snapshot=v2_snap)
+            self.assertEqual(d_v2["repo_commit"], "fe0e5ac123")
+            self.assertEqual(d_v2["toolkit_commit"], "fe0e5ac123")
+
+            v1_snap = {
+                "schema_version": 1,
+                "repo_commit": "1122334455",
+                "upstream_commit": None,
+                "rankings": base_ranking,
+            }
+            d_v1 = DK.build_distillation_index(root, snapshot=v1_snap)
+            self.assertEqual(d_v1["repo_commit"], "1122334455")
+
+            # Fallback to docs/rankings/latest.json when git / snapshot commit is absent
+            (root / "docs" / "rankings" / "latest.json").write_text(
+                json.dumps({"schema_version": 2, "toolkit_commit": "cached7788"}) + "\n",
+                encoding="utf-8",
+                newline="\n",
+            )
+            d_cached = DK.build_distillation_index(
+                root,
+                snapshot={"schema_version": 2, "toolkit_commit": None, "rankings": base_ranking},
+            )
+            self.assertEqual(d_cached["repo_commit"], "cached7788")
+
+    def test_attempts_index_d_enriches_without_double_counting(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            att = root / "docs" / "attempts"
+            idx_d = att / "index.d"
+            idx_d.mkdir(parents=True)
+            (att / "README.md").write_text("# Attempts\n", encoding="utf-8", newline="\n")
+            (idx_d / "README.md").write_text("# Index Shards\n", encoding="utf-8", newline="\n")
+
+            # Case 1: Paired top-level writeup + companion README + index.d shard (must count once!)
+            paired_md = att / "2026-12-05-paired-attempt.md"
+            paired_dir = att / "2026-12-05-paired-attempt"
+            paired_dir.mkdir()
+            (paired_dir / "README.md").write_text(
+                "# Companion files\nSee ../2026-12-05-paired-attempt.md\n",
+                encoding="utf-8",
+                newline="\n",
+            )
+            (paired_dir / "Red.lean").write_text(
+                "import Mathlib\ntheorem red_ok (n : ℕ) : 0 ≤ n := Nat.zero_le n\n",
+                encoding="utf-8",
+                newline="\n",
+            )
+            paired_md.write_text(
+                "# 条件归约记录\n\n## 0. 结论\n\n1. 原第二输入 `MainTermPositive` 恒假，归约已通过本地检查。\n",
+                encoding="utf-8",
+                newline="\n",
+            )
+            (idx_d / "2026-12-05-paired-attempt.md").write_text(
+                "| 日期 | 任务 / 主题 | 状态 | 记录 |\n"
+                "| :--- | :--- | :--- | :--- |\n"
+                "| 2026-12-05 | `L-goldbach-rtb-sample`（复用 `FareySobolevKit`） | 负结果 | "
+                "[2026-12-05-paired-attempt.md](../2026-12-05-paired-attempt.md) |\n",
+                encoding="utf-8",
+                newline="\n",
+            )
+
+            # Case 2: Subdirectory-only writeup (<slug>/README.md) + index.d shard
+            sub_dir = att / "2026-12-05-subdir-attempt"
+            sub_dir.mkdir()
+            (sub_dir / "README.md").write_text(
+                "# `L-goldbach-subdir-cut` — 子目录尝试记录\n\n## 0. 结论\n\n"
+                "1. 常数倒挂：赤字 0.015，已附无 sorry 归约。\n",
+                encoding="utf-8",
+                newline="\n",
+            )
+            (sub_dir / "SubRed.lean").write_text(
+                "import Mathlib\ntheorem sub_ok (x : ℝ) : 0 ≤ x ^ 2 := sq_nonneg x\n",
+                encoding="utf-8",
+                newline="\n",
+            )
+            (idx_d / "2026-12-05-subdir-attempt.md").write_text(
+                "| 日期 | 任务 / 主题 | 状态 | 记录 |\n"
+                "| :--- | :--- | :--- | :--- |\n"
+                "| 2026-12-05 | `L-goldbach-subdir-cut` | 坏切题 | "
+                "[README.md](../2026-12-05-subdir-attempt/README.md) |\n",
+                encoding="utf-8",
+                newline="\n",
+            )
+
+            # Case 3: Shard-only card in index.d with companion script directory
+            card_comp = att / "2026-12-05-card-only"
+            card_comp.mkdir()
+            (card_comp / "check.py").write_text("print('ok')\n", encoding="utf-8", newline="\n")
+            (idx_d / "2026-12-05-card-only.md").write_text(
+                "| 日期 | 任务 / 主题 | 状态 | 记录 |\n"
+                "| :--- | :--- | :--- | :--- |\n"
+                "| 2026-12-05 | `L-goldbach-card-only`（赤字 0.042） | 负结果（常数倒挂） | "
+                "[check.py](../2026-12-05-card-only/check.py) |\n",
+                encoding="utf-8",
+                newline="\n",
+            )
+
+            discovered = DK.discover_attempt_documents(root)
+            rel_pairs = [
+                (d.relative_to(root).as_posix(), s.relative_to(root).as_posix() if s else None)
+                for d, s in discovered
+            ]
+            self.assertEqual(
+                rel_pairs,
+                [
+                    ("docs/attempts/2026-12-05-paired-attempt.md", "docs/attempts/index.d/2026-12-05-paired-attempt.md"),
+                    ("docs/attempts/2026-12-05-subdir-attempt/README.md", "docs/attempts/index.d/2026-12-05-subdir-attempt.md"),
+                    ("docs/attempts/index.d/2026-12-05-card-only.md", "docs/attempts/index.d/2026-12-05-card-only.md"),
+                ],
+            )
+
+            cards = {
+                c["path"]: c
+                for c in (DK.distill_attempt_document(d, root, index_shard=s) for d, s in discovered)
+            }
+            c1 = cards["docs/attempts/2026-12-05-paired-attempt.md"]
+            self.assertEqual(c1["index_shard"], "docs/attempts/index.d/2026-12-05-paired-attempt.md")
+            self.assertIn("L-goldbach-rtb-sample", c1["task_ids"])
+            self.assertIn("FareySobolevKit", c1["referenced_kits"])
+            self.assertEqual(c1["sorry_free_decl_count"], 1)
+            self.assertEqual(c1["outcome"], "REFUTED_CONSTANT_DEFICIT")
+
+            c2 = cards["docs/attempts/2026-12-05-subdir-attempt/README.md"]
+            self.assertEqual(c2["sorry_free_decl_count"], 1)
+            self.assertEqual(c2["outcome"], "REFUTED_CONSTANT_DEFICIT")
+
+            c3 = cards["docs/attempts/index.d/2026-12-05-card-only.md"]
+            self.assertEqual(c3["companion_scripts_count"], 1)
+            self.assertIn("L-goldbach-card-only", c3["task_ids"])
+            self.assertTrue(bool(c3["takeaway"]))
+
     def test_live_repository_distillation_builds_cleanly_without_hardcoded_counts_in_md(self) -> None:
         data = DK.build_distillation_index(REPO_ROOT, upstream_root=None)
         self.assertEqual(data["generation_mode"], "repo_only_reproducible")
+        self.assertIsNotNone(data["repo_commit"])
         self.assertGreaterEqual(data["summary"]["total_lean_modules"], 50)
         self.assertGreaterEqual(data["summary"]["general_lean_l1_modules"], 12)
+        self.assertGreaterEqual(data["summary"]["attempt_index_shards_linked"], 5)
         md = DK.render_distillation_markdown(data)
         self.assertIn("L1 · 全 Lean 社区通用纯 Mathlib 数学层", md)
+        self.assertIn("docs/attempts/index.d/", md)
         self.assertIsNone(re.search(r"共\s*`?\d+`?\s*个模块", md))
         self.assertNotIn("已收录形式化模块总数", md)
 
