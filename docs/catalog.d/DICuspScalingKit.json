@@ -1,0 +1,21 @@
+{
+  "id": "DICuspScalingKit",
+  "kind": "lean",
+  "stage": "harmonic",
+  "summary": "DI cusp 缩放矩阵、正模数纤维与实际尖点稳定子的分类",
+  "path": "lean/GoldbachCircleToolkit/DICuspScalingKit.lean",
+  "symbols": [
+    "CuspParameters.cuspScaling",
+    "CuspParameters.cuspConjugate",
+    "CuspParameters.hasCuspCoordinates_iff_entries",
+    "CuspParameters.exists_hasCuspCoordinates_of_lower",
+    "CuspParameters.fixesCusp",
+    "CuspParameters.cuspConjugate_of_fixesCusp",
+    "CuspParameters.exists_fixesCusp_of_translation"
+  ],
+  "import": "GoldbachCircleToolkit.DICuspScalingKit",
+  "imports": [
+    "GoldbachCircleToolkit.DICuspKloostermanKit",
+    "Mathlib.NumberTheory.ModularForms.CongruenceSubgroups"
+  ]
+}

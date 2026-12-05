@@ -1,0 +1,22 @@
+{
+  "id": "DICuspDoubleCosetKit",
+  "kind": "lean",
+  "stage": "harmonic",
+  "summary": "实际尖点稳定子双陪集、剩余类参数化及 DI (1.26) 估计",
+  "path": "lean/GoldbachCircleToolkit/DICuspDoubleCosetKit.lean",
+  "symbols": [
+    "CuspParameters.cuspFiber_rel_iff_stabilizer_double_orbit",
+    "CuspParameters.stabilizerDoubleCosetEquivDelta",
+    "CuspParameters.stabilizerDoubleCosetPhase",
+    "CuspParameters.stabilizerKloosterman",
+    "CuspParameters.geometricKloosterman_eq_phase_mul_finite",
+    "CuspParameters.stabilizerProposition3B",
+    "CuspParameters.exists_norm_stabilizerProposition3B_le"
+  ],
+  "import": "GoldbachCircleToolkit.DICuspDoubleCosetKit",
+  "imports": [
+    "GoldbachCircleToolkit.DICuspScalingKit",
+    "GoldbachCircleToolkit.FejerSamplingKit",
+    "GoldbachCircleToolkit.KloostermanDispersionKit"
+  ]
+}

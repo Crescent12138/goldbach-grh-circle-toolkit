@@ -104,11 +104,12 @@ third for every positive `ε`,
 |Bₐ(θ,c,N)| ≪ε θ^(-1/2) c^(1/2+ε) N^(1/2+ε) ‖b_N‖₂²,
 ```
 
-where the last estimate assumes `θ < 2` and `c < N`. None of the three
-inequalities is yet formalized with the paper's original hypotheses and its
-actual cusp Kloosterman sum. `DICuspKloostermanKit` records the finite residue
-sum and phase factor of Lemma 2.5, with the cusp parameters and admissible
-residue classes represented explicitly. It constructs both residues of (2.16)
+where the last estimate assumes `θ < 2` and `c < N`. For the moduli
+`c = γ q / gcd(w,q/w)` in `CuspParameters`, (1.26) is proved for the
+actual cusp stabilizer double cosets in the normalization of DI (2.3).
+`DICuspKloostermanKit` records the finite residue sum and phase convention
+used to obtain this bound, with the admissible residue classes represented
+explicitly. It constructs both residues of (2.16)
 from the determinant congruences, proves CRT compatibility from (2.15),
 and proves uniqueness of the representative in `[0,c)`.
 `cuspProposition3BPaper` uses this construction without an external selector.
@@ -120,12 +121,10 @@ For the first Proposition 3 estimate, the positive
 gcd-kernel summation step is now proved in `DIHybridLargeSieveKit`: a divisor
 decomposition, a row-sum bound on the real dyadic interval, and a symmetric
 Schur estimate reduce a pointwise Weil-type kernel bound to the stated
-`τ(c)^2 c^(1/2) N` energy shape. Lemma 2.6 itself and the identification of
-the recorded cusp residue sum with its paper-specific arithmetic hypotheses
-remain unproved. The conditional reduction is `DIProposition3.norm_proposition3B_le_weil_gcd_energy`.
-For the second estimate, the full bound is proved for the finite model.
-Identifying that model with the geometric cusp sum is still needed.
-The third estimate needs the oscillatory/Poisson summation argument.
+`τ(c)^2 c^(1/2) N` energy shape. The conditional reduction is
+`DIProposition3.norm_proposition3B_le_weil_gcd_energy`. Closing (1.25)
+requires the arithmetic bound of Lemma 2.6. Estimate (1.27) still
+needs the oscillatory and Poisson summation argument.
 
 The next finite-frequency reduction is now machine-checked in
 `DICuspKloostermanKit`. `cuspSeparatedForm_eq_sum_amplitude_mul` expands the
@@ -162,8 +161,18 @@ Two integrations by parts bound the transform there by `K/t²`, with
 gives at most `K/T ≤ K`. As a result,
 `exists_norm_cuspProposition3BPaper_le` proves the full finite-model
 estimate at the scale of (1.26), with one absolute constant independent of
-the cusp parameters, `N`, `θ` and the coefficients. It does not identify
-this finite model with the geometric double-coset sum.
+the cusp parameters, `N`, `θ` and the coefficients.
+
+`DICuspScalingKit` uses Mathlib's `Γ₀(q)` and classifies each cusp
+stabilizer after conjugation by its scaling matrix as all signed integer
+translations. `DICuspDoubleCosetKit` proves that the admissible residue
+classes parametrize the actual stabilizer double cosets at the indicated
+positive moduli. The representative-independent geometric phase in the
+normalization of (2.3) equals the finite-model phase times
+`e(-2(m-n)g/(u q))`, where `g = gcd(w,q/w)` here and `e(x) = exp(2πix)`.
+The associated linear twist preserves the coefficient energy.
+`CuspParameters.exists_norm_stabilizerProposition3B_le` transfers the
+absolute-constant bound of (1.26) to the geometric sum at these moduli.
 
 `DIProposition3Kit` defines the finite DI-shaped bilinear form with the phase
 `e(2θ√(mn)/c)` and proves its elementary energy bound under an explicit
@@ -183,8 +192,8 @@ are units there, so this determines the second residue as
 `γ′(u′)⁻¹ + u′(v′)⁻¹`. This equivalence is proved by
 `CuspParameters.determinant_modEq_iff_residueTwo`. The two original
 congruences together are handled by `CuspParameters.existsUnique_alpha_of_determinant`.
-This proves the residue arithmetic, not the equality with a double-coset
-definition of the geometric cusp sum or the norm bound in Lemma 2.6.
+These congruence lemmas supply the residue arithmetic for the
+double-coset parametrization above.
 
 The symbol `≪` in (1.25) is essential: it denotes an estimate up to an
 absolute implied constant, not a coefficient-one inequality. The paper states
