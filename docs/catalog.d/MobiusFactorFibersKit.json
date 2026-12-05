@@ -1,0 +1,26 @@
+{
+  "id": "MobiusFactorFibersKit",
+  "kind": "lean",
+  "stage": "sieve-linnik",
+  "summary": "固定乘积纤维的符号、互素加权双线性和与局部筛计数。",
+  "path": "lean/GoldbachCircleToolkit/MobiusFactorFibersKit.lean",
+  "symbols": [
+    "GoldbachCircleToolkit.MobiusFactorFibersKit.MobiusParityFiber.complex_fiber",
+    "GoldbachCircleToolkit.MobiusFactorFibersKit.ModularProductSieve.prime_unit_pairs_avoid",
+    "GoldbachCircleToolkit.MobiusFactorFibersKit.CoprimePairEnergy.coprime_bilinear"
+  ],
+  "references": [
+    "docs/attribution.d/MobiusFactorFibersKit.md",
+    "lean/Examples/MobiusFactorFibersKitDemo.lean"
+  ],
+  "import": "GoldbachCircleToolkit.MobiusFactorFibersKit",
+  "imports": [
+    "Mathlib.NumberTheory.ArithmeticFunction.Liouville",
+    "Mathlib.NumberTheory.ArithmeticFunction.Moebius",
+    "Mathlib.Analysis.Complex.Basic",
+    "Mathlib.Tactic.Ring",
+    "Mathlib.Data.Nat.Basic",
+    "Mathlib.Data.Nat.Totient",
+    "Mathlib.Algebra.BigOperators.Group.Finset.Basic"
+  ]
+}
