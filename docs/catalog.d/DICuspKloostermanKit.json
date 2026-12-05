@@ -16,6 +16,7 @@
     "CuspParameters.determinant_modEq_iff_residueTwo",
     "CuspParameters.residueTwo_compatibility",
     "CuspParameters.lcm_cusp_crt_moduli_eq_modulusC",
+    "CuspParameters.deltaAdmissible_modEq",
     "CuspParameters.paperSelector",
     "CuspParameters.existsUnique_alpha_of_determinant",
     "CuspParameters.paperSelector_alpha_injOn",

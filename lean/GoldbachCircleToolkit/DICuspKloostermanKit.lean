@@ -504,6 +504,76 @@ theorem lcm_cusp_crt_moduli_eq_modulusC (P : CuspParameters) :
       ring
     _ = P.reducedGamma * P.gcdWQ * P.modulusC := by rw [mul_assoc, hc]
 
+/-- Admissibility in (2.15) depends only on the residue class modulo the
+Kloosterman modulus. This makes the admissible parameters a genuine subset of
+`ZMod modulusC`, ready for Chinese-remainder localization. -/
+theorem deltaAdmissible_modEq (P : CuspParameters) {δ δ' : ℕ}
+    (hδ : Nat.ModEq P.modulusC δ δ') :
+    P.deltaAdmissible δ ↔ P.deltaAdmissible δ' := by
+  have h₁ : Nat.ModEq P.modulusOne δ δ' :=
+    Nat.ModEq.of_dvd P.modulusOne_dvd_modulusC hδ
+  have hw₂ : P.w ∣ P.modulusTwo := by
+    rw [P.modulusTwo_eq_reducedGamma_mul_w]
+    exact dvd_mul_left P.w P.reducedGamma
+  have h₂ : Nat.ModEq P.w δ δ' :=
+    Nat.ModEq.of_dvd (dvd_trans hw₂ P.modulusTwo_dvd_modulusC) hδ
+  have hgM₁ : P.gcdWQ ∣ P.modulusOne := by
+    unfold modulusOne
+    exact dvd_mul_of_dvd_right (Nat.gcd_dvd_right _ _) _
+  have h₃ : Nat.ModEq P.gcdWQ δ δ' :=
+    Nat.ModEq.of_dvd (dvd_trans hgM₁ P.modulusOne_dvd_modulusC) hδ
+  have hcast₁ : (δ : ZMod P.modulusOne) = (δ' : ZMod P.modulusOne) :=
+    (ZMod.natCast_eq_natCast_iff _ _ _).2 h₁
+  have hcop₁ : Nat.Coprime δ P.modulusOne ↔ Nat.Coprime δ' P.modulusOne := by
+    have hu : IsUnit (δ : ZMod P.modulusOne) ↔ IsUnit (δ' : ZMod P.modulusOne) := by
+      rw [hcast₁]
+    simpa only [ZMod.isUnit_iff_coprime] using hu
+  have hδwInt : Int.ModEq (P.w : ℤ) (δ : ℤ) (δ' : ℤ) :=
+    Int.natCast_modEq_iff.mpr h₂
+  have hlinearW : Int.ModEq (P.w : ℤ)
+      ((P.γ : ℤ) + P.u * δ) ((P.γ : ℤ) + P.u * δ') := by
+    exact Int.ModEq.add_left (P.γ : ℤ) (hδwInt.mul_left P.u)
+  have hlinearCast :
+      (((P.γ : ℤ) + P.u * δ : ℤ) : ZMod P.w) =
+        (((P.γ : ℤ) + P.u * δ' : ℤ) : ZMod P.w) := by
+    exact (ZMod.intCast_eq_intCast_iff _ _ _).2 hlinearW
+  have hcop₂ : IsCoprime ((P.γ : ℤ) + P.u * δ) (P.w : ℤ) ↔
+      IsCoprime ((P.γ : ℤ) + P.u * δ') (P.w : ℤ) := by
+    have hu :
+        IsUnit (((P.γ : ℤ) + P.u * δ : ℤ) : ZMod P.w) ↔
+          IsUnit (((P.γ : ℤ) + P.u * δ' : ℤ) : ZMod P.w) := by
+      rw [hlinearCast]
+    have hrev : IsCoprime (P.w : ℤ) ((P.γ : ℤ) + P.u * δ) ↔
+        IsCoprime (P.w : ℤ) ((P.γ : ℤ) + P.u * δ') := by
+      simpa only [ZMod.isUnit_intCast_iff_isCoprime] using hu
+    constructor
+    · intro h
+      exact (hrev.mp h.symm).symm
+    · intro h
+      exact (hrev.mpr h.symm).symm
+  have hδg : Int.ModEq (P.gcdWQ : ℤ) (δ : ℤ) (δ' : ℤ) :=
+    Int.natCast_modEq_iff.mpr h₃
+  have hlinearG : Int.ModEq (P.gcdWQ : ℤ)
+      ((P.γ : ℤ) + P.u * δ) ((P.γ : ℤ) + P.u * δ') := by
+    exact Int.ModEq.add_left (P.γ : ℤ) (hδg.mul_left P.u)
+  have hproduct : Int.ModEq (P.gcdWQ : ℤ)
+      ((δ : ℤ) * ((P.γ : ℤ) + P.u * δ))
+      ((δ' : ℤ) * ((P.γ : ℤ) + P.u * δ')) := hδg.mul hlinearG
+  have hcongruence :
+      Int.ModEq (P.gcdWQ : ℤ) ((δ : ℤ) * ((P.γ : ℤ) + P.u * δ)) P.u ↔
+        Int.ModEq (P.gcdWQ : ℤ)
+          ((δ' : ℤ) * ((P.γ : ℤ) + P.u * δ')) P.u := by
+    constructor
+    · intro h
+      exact hproduct.symm.trans h
+    · intro h
+      exact hproduct.trans h
+  constructor
+  · rintro ⟨hcop, hlinear, hcong⟩
+    exact ⟨hcop₁.mp hcop, hcop₂.mp hlinear, hcongruence.mp hcong⟩
+  · rintro ⟨hcop, hlinear, hcong⟩
+    exact ⟨hcop₁.mpr hcop, hcop₂.mpr hlinear, hcongruence.mpr hcong⟩
+
 /-- The common factor of `γ` and `u` can be cancelled from the last condition
 in (2.15) because it is coprime to the cusp width. -/
 theorem normalized_deltaAdmissible_modEq (P : CuspParameters) (δ : ℕ)
