@@ -1,0 +1,25 @@
+{
+  "id": "AnchoredShapeMomentsKit",
+  "kind": "lean",
+  "stage": "assemble",
+  "summary": "Normalize finite tuples by their minimum coordinate and count valid translations.",
+  "path": "lean/GoldbachCircleToolkit/AnchoredShapeMomentsKit.lean",
+  "symbols": [
+    "GoldbachCircleToolkit.AnchoredShapeMomentsKit.AnchoredShape.tupleEquiv",
+    "GoldbachCircleToolkit.AnchoredShapeMomentsKit.AnchoredShape.sum_tuples_of_shape"
+  ],
+  "references": [
+    "docs/attribution.d/AnchoredShapeMomentsKit.md",
+    "lean/Examples/AnchoredShapeMomentsKitDemo.lean"
+  ],
+  "imports": [
+    "Mathlib.Algebra.Order.BigOperators.Ring.Finset",
+    "Mathlib.Basic.Real.Basic",
+    "Mathlib.Tactic.Linarith",
+    "Mathlib.Tactic.NormNum",
+    "Mathlib.Tactic.Ring",
+    "Mathlib.Data.Finset.Max",
+    "Mathlib.Data.Fintype.BigOperators"
+  ],
+  "import": "GoldbachCircleToolkit.AnchoredShapeMomentsKit"
+}
