@@ -1657,6 +1657,97 @@ theorem completeFareyHybridIntegrand_eq_card_mul_residueClassEnergy
   have hre := congrArg Complex.re h
   simpa [ZMod.card] using hre
 
+/-- A pointwise full-residue estimate for the Mellin tail. Each residue fiber
+contains at most `1 + 2N/c` indices, and Parseval then gives the scale `c + 2N`. -/
+theorem completeFareyHybridIntegrand_le_pointwise {N : ℝ} (hN : 0 < N)
+    (b : ℕ → ℂ) (t : ℝ) :
+    completeFareyHybridIntegrand (c := c) N b t ≤
+      ((c : ℝ) + 2 * N) * dyadicCoefficientEnergy N b := by
+  classical
+  have hc : 0 < c := Nat.pos_of_ne_zero (NeZero.ne c)
+  have hcR : 0 < (c : ℝ) := Nat.cast_pos.mpr hc
+  let s (r : ZMod c) := (dyadicIndices N).filter (fun n : ℕ ↦ (n : ZMod c) = r)
+  have hcard (r : ZMod c) : ((s r).card : ℝ) ≤ 1 + 2 * N / (c : ℝ) := by
+    have hinj : Set.InjOn (fun n : ℕ ↦ n / c) (↑(s r) : Set ℕ) := by
+      intro m hm n hn he
+      have hmod : m % c = n % c := (ZMod.natCast_eq_natCast_iff' m n c).mp
+        (((Finset.mem_filter.mp hm).2).trans ((Finset.mem_filter.mp hn).2).symm)
+      change m / c = n / c at he
+      calc
+        m = m % c + c * (m / c) := (Nat.mod_add_div m c).symm
+        _ = n % c + c * (n / c) := by rw [hmod, he]
+        _ = n := Nat.mod_add_div n c
+    have hsub : (s r).image (fun n : ℕ ↦ n / c) ⊆ Finset.range (⌊2 * N⌋₊ / c + 1) := by
+      intro k hk
+      obtain ⟨n, hn, rfl⟩ := Finset.mem_image.mp hk
+      have hn' := (Finset.mem_filter.mp (Finset.mem_filter.mp hn).1).1
+      exact Finset.mem_range.mpr (Nat.lt_succ_of_le
+        (Nat.div_le_div_right (Finset.mem_Icc.mp hn').2))
+    have himage : (s r).card = ((s r).image (fun n : ℕ ↦ n / c)).card := by
+      symm
+      exact Finset.card_image_iff.mpr (by
+        intro m hm n hn he
+        exact hinj hm hn he)
+    have hnat : (s r).card ≤ ⌊2 * N⌋₊ / c + 1 := by
+      rw [himage]
+      simpa only [Finset.card_range] using Finset.card_le_card hsub
+    calc
+      _ ≤ ((⌊2 * N⌋₊ / c + 1 : ℕ) : ℝ) := by exact_mod_cast hnat
+      _ ≤ 1 + (⌊2 * N⌋₊ : ℝ) / (c : ℝ) := by
+        have hd : ((⌊2 * N⌋₊ / c : ℕ) : ℝ) ≤ (⌊2 * N⌋₊ : ℝ) / (c : ℝ) :=
+          Nat.cast_div_le
+        simpa only [Nat.cast_add, Nat.cast_one, add_comm] using add_le_add hd (le_refl (1 : ℝ))
+      _ ≤ _ := by
+        apply add_le_add le_rfl
+        change (Nat.floor (2 * N) : ℝ) / (c : ℝ) ≤ 2 * N / (c : ℝ)
+        exact div_le_div_of_nonneg_right (Nat.floor_le (by positivity)) hcR.le
+  have hpoly (r : ZMod c) : Complex.normSq (logarithmicResiduePolynomial N b t r) ≤
+      (1 + 2 * N / (c : ℝ)) * ∑ n ∈ s r, ‖b n‖ ^ 2 := by
+    have hcs := MixedLargeSieve.mixed_cauchy (s r) b
+      (fun n ↦ Complex.exp (Complex.I * ((t * Real.log (n : ℝ) : ℝ) : ℂ)))
+    have hphase : MixedLargeSieve.energy (s r)
+        (fun n ↦ Complex.exp (Complex.I * ((t * Real.log (n : ℝ) : ℝ) : ℂ))) =
+        ((s r).card : ℝ) := by
+      unfold MixedLargeSieve.energy
+      calc
+        _ = ∑ _n ∈ s r, (1 : ℝ) := by
+          apply Finset.sum_congr rfl
+          intro n _
+          simp only [Complex.norm_exp_I_mul_ofReal, one_pow]
+        _ = _ := by simp
+    rw [hphase] at hcs
+    rw [Complex.normSq_eq_norm_sq]
+    change ‖logarithmicResiduePolynomial N b t r‖ ≤ _ at hcs
+    unfold MixedLargeSieve.energy at hcs
+    have hE : 0 ≤ ∑ n ∈ s r, ‖b n‖ ^ 2 :=
+      Finset.sum_nonneg fun _ _ ↦ sq_nonneg _
+    calc
+      _ ≤ (Real.sqrt (∑ n ∈ s r, ‖b n‖ ^ 2) * Real.sqrt ((s r).card : ℝ)) ^ 2 :=
+        pow_le_pow_left₀ (norm_nonneg _) hcs 2
+      _ = ((s r).card : ℝ) * ∑ n ∈ s r, ‖b n‖ ^ 2 := by
+        rw [mul_pow, Real.sq_sqrt hE, Real.sq_sqrt (Nat.cast_nonneg _), mul_comm]
+      _ ≤ _ := mul_le_mul_of_nonneg_right (hcard r) hE
+  rw [completeFareyHybridIntegrand_eq_card_mul_residueClassEnergy]
+  calc
+    _ ≤ (c : ℝ) * ∑ r : ZMod c, (1 + 2 * N / (c : ℝ)) * ∑ n ∈ s r, ‖b n‖ ^ 2 :=
+      mul_le_mul_of_nonneg_left (Finset.sum_le_sum fun r _ ↦ hpoly r) hcR.le
+    _ = _ := by
+      rw [← Finset.mul_sum, ← mul_assoc]
+      change (c : ℝ) * (1 + 2 * N / (c : ℝ)) *
+          (∑ r : ZMod c, ∑ n ∈ (dyadicIndices N).filter
+            (fun n : ℕ ↦ (n : ZMod c) = r), ‖b n‖ ^ 2) = _
+      have hfiber :
+          (∑ r : ZMod c,
+            ∑ n ∈ (dyadicIndices N).filter (fun n : ℕ ↦ (n : ZMod c) = r),
+              ‖b n‖ ^ 2) = dyadicCoefficientEnergy N b := by
+        unfold dyadicCoefficientEnergy
+        simpa using
+          (Finset.sum_fiberwise_eq_sum_filter (dyadicIndices N)
+            (Finset.univ : Finset (ZMod c)) (fun n : ℕ ↦ (n : ZMod c))
+            (fun n : ℕ ↦ ‖b n‖ ^ 2))
+      rw [hfiber]
+      field_simp [hcR.ne']
+
 omit [NeZero c] in
 /-- Each logarithmic residue polynomial is a finite sum of continuous
 exponentials, hence is continuous in the real parameter. -/

@@ -123,10 +123,9 @@ Schur estimate reduce a pointwise Weil-type kernel bound to the stated
 `τ(c)^2 c^(1/2) N` energy shape. Lemma 2.6 itself and the identification of
 the recorded cusp residue sum with its paper-specific arithmetic hypotheses
 remain unproved. The conditional reduction is `DIProposition3.norm_proposition3B_le_weil_gcd_energy`.
-The second estimate still needs the separated oscillatory kernel estimates
-and their integration with equation (5.1), and the third needs the
-oscillatory/Poisson summation argument. No opaque assumption is used in place
-of those missing results.
+For the second estimate, the main band is proved for the finite model.
+What remains there is a uniform bound for one scalar Mellin tail (see below).
+The third estimate needs the oscillatory/Poisson summation argument.
 
 The next finite-frequency reduction is now machine-checked in
 `DICuspKloostermanKit`. `cuspSeparatedForm_eq_sum_amplitude_mul` expands the
@@ -140,9 +139,26 @@ then applies the toolkit's proved full-residue Gaussian hybrid-energy bound
 to each coefficient sequence and integrates on a finite symmetric interval.
 The coefficient sequences are arbitrary, so this controls their linear phase
 twists without extra coprimality assumptions. This is a finite-frequency
-reduction toward (1.26), not yet a proof of that paper estimate: composing it
-with the exact Mellin integrand requires the Mellin-line weights, its half
-frequency change of variables, and uniform estimates in the paper's parameters.
+reduction toward (1.26). The theorem
+`DICuspKloosterman.cuspProposition3BPaper_eq_mellin` now gives the exact
+inverse Mellin formula on `Re(s) = 1` for the finite cusp model, including
+the factor `(N/n)^(1/2)` in each coefficient sequence, their common
+frequency `-t/2`, and the scalar normalisation. The weights contract
+the dyadic coefficient energy. Set `ξ = 2θN/c` and `T = 1 + 8πξ`.
+`setIntegral_norm_cuspMellinIntegrand_central_le` proves the absolute
+main-band bound on `[-2T,2T]` at scale
+`(c + N + sqrt(θ c N)) ‖b_N‖₂²`. It uses both the uniform trivial
+bound and the van der Corput second-derivative bound for the Mellin
+transform on `Re(s) = 1`.
+
+On the complement, `completeFareyHybridIntegrand_le_pointwise` uses
+Parseval and the cardinalities of the individual residue fibers, giving
+the uniform bound `(c + 2N) ‖b_N‖₂²`. The theorem
+`norm_cuspProposition3BPaper_le_of_mellin_tail_mass` thus reduces the
+complete finite-model estimate to a uniform bound for the scalar
+`L1` tail mass of the Mellin transform outside `[-2T,2T]`.
+Such a bound, and the identification with the geometric double-coset
+sum, are not proved here.
 
 `DIProposition3Kit` defines the finite DI-shaped bilinear form with the phase
 `e(2θ√(mn)/c)` and proves its elementary energy bound under an explicit
@@ -176,10 +192,9 @@ would be false in that range.
 weight satisfying the exact convergence, vertical-integrability, and
 continuity hypotheses of Mathlib's Mellin inversion theorem. It proves
 algebraically that the Mellin power at `√(mn)/N` factors into separate powers
-of `m` and `n`, and applies this termwise to every finite bilinear form. This
-is a reduction step toward (1.26); the paper-specific smooth cutoff and
-oscillatory weight still need their Mellin convergence and uniform decay
-estimates, followed by the arithmetic expansion that permits applying (5.1).
+of `m` and `n`, and applies this termwise to every finite bilinear form.
+The concrete cutoff and the finite cusp application are described below
+and in the preceding cusp analysis, respectively.
 
 `DIMellinSchwartzKit` identifies a vertical Mellin transform with the Fourier
 transform of its logarithmic profile. It proves vertical integrability when
@@ -197,10 +212,13 @@ abscissa. Its continuity and these two analytic facts now discharge
 Mathlib's hypotheses for Mellin inversion, and the concrete theorem writes the
 resulting integral with the two arithmetic variables separated. A finite
 bilinear theorem applies that identity termwise to the complete finite form.
-The paper requires more specific estimates uniform in `θ`, including the
-second-decay regime after its parameter cutoff. Those estimates and the
-subsequent arithmetic use of (5.1) remain open obligations; the derivative
-norm bound here does not by itself prove (1.26).
+On the line `Re(s) = 1`, the phase in logarithmic coordinates has a second
+derivative independent of the Mellin frequency. The fixed cutoff and the
+existing van der Corput test yield a bound that is uniform in that frequency
+and decays as `ξ^(-1/2)` for positive `ξ`. This handles the main band as
+described above. The paper's uniform second-power decay in the
+nonstationary tail is not a consequence of the profile-dependent derivative
+norm bound and remains to be proved.
 
 ## Verification
 

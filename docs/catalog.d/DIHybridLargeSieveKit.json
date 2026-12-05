@@ -20,6 +20,7 @@
     "gaussian_kernel_quadratic_bound",
     "intervalIntegral_phasePoly_energy_le",
     "completeFareyHybridIntegrand_eq_residueClassEnergy",
+    "completeFareyHybridIntegrand_le_pointwise",
     "logarithmicResiduePolynomial_energy_le",
     "completeFareyHybridEnergy_le_explicit_gaussian_bound",
     "fareyHybridEnergy_le_explicit_gaussian_bound",

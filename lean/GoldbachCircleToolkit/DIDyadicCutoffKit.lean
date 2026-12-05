@@ -1,6 +1,7 @@
 import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
 import GoldbachCircleToolkit.DIMellinSeparationKit
 import GoldbachCircleToolkit.DIMellinSchwartzKit
+import GoldbachCircleToolkit.OscillatoryIntegralSmoothingKit
 
 /-!
 # A smooth dyadic cutoff for the DI Mellin weight
@@ -14,7 +15,7 @@ vertical line.
 public section
 
 open Set Real
-open scoped ContDiff
+open scoped ContDiff FourierTransform
 
 namespace GoldbachCircleToolkit
 namespace DIMellinSeparation
@@ -238,6 +239,122 @@ theorem finite_bilinear_dyadicOscillatoryWeight_separation
   exact div_pos
     (Real.sqrt_pos.2
       (mul_pos (Nat.cast_pos.mpr (hpos m hm)) (Nat.cast_pos.mpr (hpos n hn)))) hN
+
+/-! ## Uniform bounds on the line Re(s) = 1 -/
+
+open MeasureTheory
+
+private noncomputable def lineOneAmplitude (u : ℝ) : ℝ :=
+  Real.exp (-u) * dyadicLogBump u
+
+private theorem contDiff_lineOneAmplitude : ContDiff ℝ ∞ lineOneAmplitude := by
+  exact (by fun_prop : ContDiff ℝ ∞ (fun u : ℝ ↦ Real.exp (-u))).mul contDiff_dyadicLogBump
+
+private theorem lineOneAmplitude_eq_zero {u : ℝ}
+    (hu : u ∉ Icc (-(2 * Real.log 2)) (2 * Real.log 2)) : lineOneAmplitude u = 0 := by
+  unfold lineOneAmplitude
+  suffices h : dyadicLogBump u = 0 by rw [h, mul_zero]
+  by_contra h
+  have hb := dyadicLogBump_tsupport_subset (subset_tsupport (f := ⇑dyadicLogBump) h)
+  rw [Metric.mem_closedBall, Real.dist_eq, abs_le] at hb
+  apply hu
+  constructor <;> linarith [hb.1, hb.2, log_two_pos]
+
+private theorem mellin_lineOne_eq_intervalIntegral (θ t : ℝ) :
+    mellin (dyadicOscillatoryWeight θ) (1 + (t : ℂ) * Complex.I) =
+      ∫ u in -(2 * Real.log 2)..(2 * Real.log 2),
+        (lineOneAmplitude u : ℂ) *
+          Complex.exp (((2 * Real.pi * θ * Real.exp (-u) - t * u : ℝ) : ℂ) * Complex.I) := by
+  rw [← Complex.ofReal_one, mellin_line_eq_fourier_schwartzLogProfile _ 1 t
+    (hasCompactSupport_dyadicOscillatoryLogProfile 1 θ |>.toSchwartzMap
+      (contDiff_dyadicOscillatoryLogProfile 1 θ))
+    (logMellinProfile_dyadicOscillatoryWeight 1 θ).symm]
+  rw [Real.fourier_real_eq_integral_exp_smul]
+  rw [intervalIntegral.integral_of_le (by linarith [log_two_pos]), ← integral_Icc_eq_integral_Ioc,
+    setIntegral_eq_integral_of_forall_compl_eq_zero
+      (fun u hu ↦ by rw [lineOneAmplitude_eq_zero hu, Complex.ofReal_zero, zero_mul])]
+  apply integral_congr_ae
+  filter_upwards [] with u
+  change Complex.exp (↑(-2 * Real.pi * u * (t / (2 * Real.pi))) * Complex.I) •
+      dyadicOscillatoryLogProfile 1 θ u = _
+  unfold dyadicOscillatoryLogProfile lineOneAmplitude
+  simp only [neg_mul, one_mul, Complex.real_smul, smul_eq_mul]
+  rw [show -(2 * Real.pi * u * (t / (2 * Real.pi))) = -(t * u) by
+    field_simp [Real.pi_ne_zero]]
+  rw [Complex.ofReal_sub, sub_mul, ← neg_mul, sub_eq_add_neg, Complex.exp_add]
+  push_cast
+  ring_nf
+
+/-- A uniform upper bound for the real amplitude on the fixed integration interval. -/
+private theorem abs_lineOneAmplitude_le {u : ℝ}
+    (hu : u ∈ Icc (-(2 * Real.log 2)) (2 * Real.log 2)) :
+    |lineOneAmplitude u| ≤ Real.exp (2 * Real.log 2) := by
+  unfold lineOneAmplitude
+  rw [abs_of_nonneg (mul_nonneg (Real.exp_pos _).le dyadicLogBump.nonneg)]
+  exact (mul_le_of_le_one_right (Real.exp_pos _).le dyadicLogBump.le_one).trans
+    (Real.exp_le_exp.mpr (by linarith [hu.1]))
+
+/-- The Mellin transform is bounded on the whole vertical line by one constant
+independent of both the oscillation and the frequency. -/
+theorem mellin_norm_lineOne_dyadicOscillatoryWeight_le (θ t : ℝ) :
+    ‖mellin (dyadicOscillatoryWeight θ) (1 + (t : ℂ) * Complex.I)‖ ≤
+      (4 * Real.log 2) * Real.exp (2 * Real.log 2) := by
+  rw [mellin_lineOne_eq_intervalIntegral]
+  have hab : -(2 * Real.log 2) ≤ 2 * Real.log 2 := by linarith [log_two_pos]
+  rw [intervalIntegral.integral_of_le hab]
+  calc
+    _ ≤ Real.exp (2 * Real.log 2) *
+        (volume (Ioc (-(2 * Real.log 2)) (2 * Real.log 2))).toReal := by
+      refine norm_setIntegral_le_of_norm_le_const (by simp) fun u hu ↦ ?_
+      rw [norm_mul, Complex.norm_exp_ofReal_mul_I, mul_one, Complex.norm_real, Real.norm_eq_abs]
+      exact abs_lineOneAmplitude_le (Ioc_subset_Icc_self hu)
+    _ = _ := by
+      rw [Real.volume_Ioc, ENNReal.toReal_ofReal (sub_nonneg.mpr hab)]
+      ring
+
+/-- The variation term of the fixed logarithmic cutoff on Re(s) = 1. -/
+noncomputable def dyadicLineOneVariation : ℝ :=
+  ∫ u in -(2 * Real.log 2)..(2 * Real.log 2), |deriv lineOneAmplitude u|
+
+/-- The phase in log coordinates has a second derivative independent of the
+Mellin frequency. For positive oscillation this gives uniform square-root
+decay by the van der Corput second-derivative test. -/
+theorem mellin_norm_lineOne_dyadicOscillatoryWeight_le_vdc {θ : ℝ}
+    (hθ : 0 < θ) (t : ℝ) :
+    ‖mellin (dyadicOscillatoryWeight θ) (1 + (t : ℂ) * Complex.I)‖ ≤
+      (10 * Real.exp (2 * Real.log 2) + 2 * dyadicLineOneVariation) /
+        Real.sqrt (2 * Real.pi * θ * Real.exp (-(2 * Real.log 2))) := by
+  rw [mellin_lineOne_eq_intervalIntegral]
+  let k := 2 * Real.pi * θ
+  let φ (u : ℝ) := k * Real.exp (-u) - t * u
+  let g (u : ℝ) := -k * Real.exp (-u) - t
+  let g' (u : ℝ) := k * Real.exp (-u)
+  have hk : 0 < k := by unfold k; positivity
+  have hA (u : ℝ) : HasDerivAt lineOneAmplitude (deriv lineOneAmplitude u) u :=
+    (contDiff_lineOneAmplitude.differentiable (by simp) u).hasDerivAt
+  have hA' : Continuous (deriv lineOneAmplitude) :=
+    contDiff_lineOneAmplitude.continuous_deriv (by simp)
+  have hexp (u : ℝ) : HasDerivAt (fun x : ℝ ↦ Real.exp (-x)) (-Real.exp (-u)) u := by
+    have hneg : HasDerivAt (fun x : ℝ ↦ -x) (-1) u := (hasDerivAt_id' u).neg
+    exact (Real.hasDerivAt_exp (-u)).comp u hneg |> fun h ↦ by
+      rwa [mul_neg_one] at h
+  have hφ (u : ℝ) : HasDerivAt φ (g u) u := by
+    have hl : HasDerivAt (fun x : ℝ ↦ t * x) t u := by
+      simpa only [mul_one] using (hasDerivAt_id' u).const_mul t
+    have h := ((hexp u).const_mul k).sub hl
+    rw [mul_neg, ← neg_mul] at h
+    exact h
+  have hg (u : ℝ) : HasDerivAt g (g' u) u := by
+    have h := ((hexp u).const_mul (-k)).sub (hasDerivAt_const u t)
+    rw [neg_mul_neg, sub_zero] at h
+    exact h
+  have hg' : Continuous g' := by unfold g'; fun_prop
+  change ‖∫ u in -(2 * Real.log 2)..(2 * Real.log 2),
+      (lineOneAmplitude u : ℂ) * Complex.exp ((φ u : ℂ) * Complex.I)‖ ≤ _
+  exact vdc_second_deriv_bound (by linarith [log_two_pos]) hA hφ hg hA' hg'
+    (mul_pos hk (Real.exp_pos _))
+    (fun u hu ↦ mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr (neg_le_neg hu.2)) hk.le)
+    (fun _ hu ↦ abs_lineOneAmplitude_le hu) le_rfl
 
 end DIMellinSeparation
 end GoldbachCircleToolkit

@@ -221,4 +221,18 @@ theorem kuznetsovBesselCompactSupportIntegrabilityDemo
     GoldbachCircleToolkit.KuznetsovBesselTransforms.besselKKernel_integrable_of_compact_support
       r φ hφ ha hsupp⟩
 
+/-- The main-band bound, stated using the original dyadic cusp parameters,
+needs no analytic hypothesis on the Mellin transform. -/
+theorem diCuspMellinCentralBandDemo
+    (P : GoldbachCircleToolkit.DICuspKloosterman.CuspParameters)
+    {N θ : ℝ} (hN : 0 < N) (hθ : 0 < θ) (b : ℕ → ℂ) :
+    let T := 1 + 8 * Real.pi * (2 * θ * N / (P.modulusC : ℝ))
+    (∫ t in Set.Icc (-(2 * T)) (2 * T),
+      ‖GoldbachCircleToolkit.DICuspKloosterman.cuspMellinIntegrand P N θ b t‖) ≤
+      GoldbachCircleToolkit.DICuspKloosterman.cuspMellinBandConstant *
+        ((P.modulusC : ℝ) + N + Real.sqrt (θ * (P.modulusC : ℝ) * N)) *
+        GoldbachCircleToolkit.DIHybridLargeSieve.dyadicCoefficientEnergy N b :=
+  GoldbachCircleToolkit.DICuspKloosterman.setIntegral_norm_cuspMellinIntegrand_central_le
+    P hN hθ b
+
 end GoldbachCircleToolkitExamples

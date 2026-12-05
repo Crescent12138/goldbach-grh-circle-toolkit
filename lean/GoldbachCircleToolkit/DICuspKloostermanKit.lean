@@ -1,4 +1,5 @@
 import GoldbachCircleToolkit.DIProposition3Kit
+import GoldbachCircleToolkit.DIDyadicCutoffKit
 import Mathlib
 
 set_option maxHeartbeats 1000000
@@ -1062,6 +1063,488 @@ theorem cuspProposition3B_eq_double_sum (P : CuspParameters)
             DIProposition3.diOscillatoryPhase θ (P.modulusC : ℝ) m n := by
   exact DIProposition3.proposition3B_eq_double_sum N θ (P.modulusC : ℝ) b
     (cuspKloostermanSum P A)
+
+/-! ## Mellin inversion for the canonical cusp form -/
+
+open DIMellinSeparation MeasureTheory
+
+/-- The real weight `(N/n)^(1/2)` from the real part of the Mellin line. -/
+noncomputable def cuspMellinCoefficient (N : ℝ) (b : ℕ → ℂ) (n : ℕ) : ℂ :=
+  b n * (Real.exp ((Real.log N - Real.log (n : ℝ)) / 2) : ℂ)
+
+/-- The real weight on the line Re(s) = 1 only decreases dyadic energy. -/
+theorem energy_cuspMellinCoefficient_le {N : ℝ} (hN : 0 < N) (b : ℕ → ℂ) :
+    dyadicCoefficientEnergy N (cuspMellinCoefficient N b) ≤ dyadicCoefficientEnergy N b := by
+  apply Finset.sum_le_sum
+  intro n hn
+  have hNn : N < (n : ℝ) := (Finset.mem_filter.mp hn).2.1
+  have hlog := Real.log_le_log hN hNn.le
+  have hw : Real.exp ((Real.log N - Real.log (n : ℝ)) / 2) ≤ 1 := by
+    rw [← Real.exp_zero]
+    exact Real.exp_le_exp.mpr (by linarith)
+  have hb : ‖cuspMellinCoefficient N b n‖ ≤ ‖b n‖ := by
+    rw [cuspMellinCoefficient, norm_mul, Complex.norm_real, Real.norm_of_nonneg (by positivity)]
+    exact mul_le_of_le_one_right (norm_nonneg _) hw
+  exact pow_le_pow_left₀ (norm_nonneg _) hb 2
+
+/-- The concrete Mellin transform on Re(s) = 1, with the phase parameter
+scaled so that the original weight is `e(2θ√(mn)/c)`. -/
+noncomputable def cuspMellinTransform (P : CuspParameters) (N θ t : ℝ) : ℂ :=
+  mellin (dyadicOscillatoryWeight (2 * θ * N / (P.modulusC : ℝ))) (1 + (t : ℂ) * Complex.I)
+
+private theorem integrable_cuspMellinTransform (P : CuspParameters) (N θ : ℝ) :
+    Integrable (cuspMellinTransform P N θ) := by
+  have h := verticalIntegrable_mellin_dyadicOscillatoryWeight 1 (2 * θ * N / (P.modulusC : ℝ))
+  unfold Complex.VerticalIntegrable at h
+  unfold cuspMellinTransform
+  convert h using 2
+
+private theorem dyadicOscillatoryWeight_eq_diPhase
+    (P : CuspParameters) {N : ℝ} (hN : 0 < N) (θ : ℝ) {m n : ℕ}
+    (hm : m ∈ dyadicIndices N) (hn : n ∈ dyadicIndices N) :
+    dyadicOscillatoryWeight (2 * θ * N / (P.modulusC : ℝ))
+        (geometricMeanScale (m : ℝ) (n : ℝ) N) =
+      DIProposition3.diOscillatoryPhase θ (P.modulusC : ℝ) m n := by
+  obtain ⟨hm₁, hm₂⟩ := (Finset.mem_filter.mp hm).2
+  obtain ⟨hn₁, hn₂⟩ := (Finset.mem_filter.mp hn).2
+  have hroot₁ : N ≤ Real.sqrt ((m : ℝ) * n) := by
+    rw [← Real.sqrt_sq hN.le]
+    apply Real.sqrt_le_sqrt
+    simpa [pow_two] using mul_le_mul hm₁.le hn₁.le hN.le (hN.trans hm₁).le
+  have hroot₂ : Real.sqrt ((m : ℝ) * n) ≤ 2 * N := by
+    rw [← Real.sqrt_sq (show 0 ≤ 2 * N by positivity)]
+    apply Real.sqrt_le_sqrt
+    simpa [pow_two] using mul_le_mul hm₂ hn₂ (Nat.cast_nonneg n)
+      (show 0 ≤ 2 * N by positivity)
+  have h₁ : 1 ≤ geometricMeanScale (m : ℝ) (n : ℝ) N := by
+    exact (le_div_iff₀ hN).2 (by simpa using hroot₁)
+  have h₂ : geometricMeanScale (m : ℝ) (n : ℝ) N ≤ 2 :=
+    (div_le_iff₀ hN).2 hroot₂
+  have hpos : 0 < geometricMeanScale (m : ℝ) (n : ℝ) N := by linarith
+  have hb : dyadicLogBump (-Real.log (geometricMeanScale (m : ℝ) (n : ℝ) N)) = 1 := by
+    simpa only [dyadicCutoff, ite_eq_left hpos] using dyadicCutoff_eq_one h₁ h₂
+  rw [dyadicOscillatoryWeight, ite_eq_left hpos, hb, Complex.ofReal_one, one_mul]
+  unfold DIProposition3.diOscillatoryPhase geometricMeanScale
+  rw [mul_comm _ Complex.I]
+  congr 2
+  have hc : (P.modulusC : ℝ) ≠ 0 := (Nat.cast_pos.mpr P.modulusC_pos).ne'
+  field_simp [hN.ne', hc]; ring_nf
+
+private theorem separatedLineOne_identity {x y N : ℝ}
+    (hx : 0 < x) (hy : 0 < y) (hN : 0 < N) (M : ℂ → ℂ) (t : ℝ) :
+    separatedMellinIntegrand M x y N 1 t =
+      (Complex.exp (Complex.I * ((t * Real.log N : ℝ) : ℂ)) *
+        M (1 + (t : ℂ) * Complex.I)) *
+      (((Real.exp ((Real.log N - Real.log x) / 2) : ℝ) : ℂ) *
+        ((Real.exp ((Real.log N - Real.log y) / 2) : ℝ) : ℂ) *
+        (Complex.exp (Complex.I * (((-t / 2) * Real.log x : ℝ) : ℂ)) *
+          Complex.exp (Complex.I * (((-t / 2) * Real.log y : ℝ) : ℂ)))) := by
+  unfold separatedMellinIntegrand
+  simp only [Complex.ofReal_one]
+  rw [Complex.cpow_def_of_ne_zero (Complex.ofReal_ne_zero.mpr hN.ne'),
+    Complex.cpow_def_of_ne_zero (Complex.ofReal_ne_zero.mpr hx.ne'),
+    Complex.cpow_def_of_ne_zero (Complex.ofReal_ne_zero.mpr hy.ne'),
+    ← Complex.ofReal_log hN.le, ← Complex.ofReal_log hx.le, ← Complex.ofReal_log hy.le,
+    Complex.ofReal_exp, Complex.ofReal_exp]
+  generalize M (1 + (t : ℂ) * Complex.I) = z
+  calc
+    _ = Complex.exp
+          ((Real.log N : ℂ) * (1 + (t : ℂ) * Complex.I) +
+            (Real.log x : ℂ) * (-(1 + (t : ℂ) * Complex.I) / 2) +
+            (Real.log y : ℂ) * (-(1 + (t : ℂ) * Complex.I) / 2)) * z := by
+      rw [Complex.exp_add, Complex.exp_add]
+    _ = _ := by
+      rw [show (Complex.exp (Complex.I * ↑(t * Real.log N)) * z) *
+          (Complex.exp ↑((Real.log N - Real.log x) / 2) *
+            Complex.exp ↑((Real.log N - Real.log y) / 2) *
+            (Complex.exp (Complex.I * ↑(-t / 2 * Real.log x)) *
+              Complex.exp (Complex.I * ↑(-t / 2 * Real.log y)))) =
+          (Complex.exp (Complex.I * ↑(t * Real.log N)) *
+            Complex.exp ↑((Real.log N - Real.log x) / 2) *
+            Complex.exp ↑((Real.log N - Real.log y) / 2) *
+            Complex.exp (Complex.I * ↑(-t / 2 * Real.log x)) *
+            Complex.exp (Complex.I * ↑(-t / 2 * Real.log y))) * z by ring]
+      simp only [← Complex.exp_add]
+      congr 2
+      push_cast
+      ring
+
+/-- The exact integrand for the canonical finite cusp form. The half-frequency
+and scalar rotation keep the Mellin normalisation explicit. -/
+noncomputable def cuspMellinIntegrand (P : CuspParameters) (N θ : ℝ)
+    (b : ℕ → ℂ) (t : ℝ) : ℂ :=
+  (Complex.exp (Complex.I * ((t * Real.log N : ℝ) : ℂ)) * cuspMellinTransform P N θ t) *
+    cuspSeparatedForm P N (cuspMellinCoefficient N b)
+      (cuspMellinCoefficient N (fun n ↦ star (b n))) (-t / 2)
+
+/-- The canonical finite cusp form is the Mellin integral of the same
+separated form controlled by the full-residue hybrid large sieve. -/
+theorem cuspProposition3BPaper_eq_mellin (P : CuspParameters) {N : ℝ}
+    (hN : 0 < N) (θ : ℝ) (b : ℕ → ℂ) :
+    cuspProposition3BPaper P N θ b =
+      (1 / (2 * Real.pi) : ℝ) • ∫ t : ℝ, cuspMellinIntegrand P N θ b t := by
+  let θ' := 2 * θ * N / (P.modulusC : ℝ)
+  let M := mellin (dyadicOscillatoryWeight θ')
+  let F (m n : ℕ) (t : ℝ) := separatedMellinIntegrand M (m : ℝ) (n : ℝ) N 1 t
+  let K (m n : ℕ) := b m * star (b n) * cuspKloostermanSum P P.paperSelector m n
+  have hpos {n : ℕ} (hn : n ∈ dyadicIndices N) : 0 < (n : ℝ) :=
+    hN.trans (Finset.mem_filter.mp hn).2.1
+  have hF {m n : ℕ} (hm : m ∈ dyadicIndices N) (hn : n ∈ dyadicIndices N) :
+      Integrable (F m n) := by
+    let W (k : ℕ) : ℂ := Real.exp ((Real.log N - Real.log (k : ℝ)) / 2)
+    let E (x t : ℝ) := Complex.exp (Complex.I * ((t * Real.log x : ℝ) : ℂ))
+    let G (t : ℝ) := E N t * (W m * W n * (E m (-t / 2) * E n (-t / 2)))
+    have hG : Continuous G := by unfold G E; fun_prop
+    have hGnorm (t : ℝ) : ‖G t‖ = ‖W m‖ * ‖W n‖ := by
+      simp only [G, E, norm_mul, Complex.norm_exp_I_mul_ofReal, one_mul, mul_one]
+    have hEq : F m n = fun t ↦ G t * cuspMellinTransform P N θ t := by
+      funext t
+      unfold F
+      rw [separatedLineOne_identity (hpos hm) (hpos hn) hN]
+      change (E N t * cuspMellinTransform P N θ t) * _ = G t * _
+      unfold G W E
+      ring
+    rw [hEq]
+    exact (integrable_cuspMellinTransform P N θ).bdd_mul hG.aestronglyMeasurable
+      (.of_forall fun t ↦ (hGnorm t).le)
+  have hsum (t : ℝ) :
+      (∑ m ∈ dyadicIndices N, ∑ n ∈ dyadicIndices N, K m n * F m n t) =
+        cuspMellinIntegrand P N θ b t := by
+    unfold cuspMellinIntegrand cuspSeparatedForm
+    simp only [Finset.mul_sum]
+    refine Finset.sum_congr rfl fun m hm ↦ Finset.sum_congr rfl fun n hn ↦ ?_
+    rw [show F m n t = separatedMellinIntegrand M (m : ℝ) (n : ℝ) N 1 t from rfl,
+      separatedLineOne_identity (hpos hm) (hpos hn) hN]
+    change _ = (_ * M (1 + (t : ℂ) * Complex.I)) * _
+    unfold K cuspMellinCoefficient
+    ring
+  rw [cuspProposition3BPaper, cuspProposition3B_eq_double_sum]
+  calc
+    _ = ∑ m ∈ dyadicIndices N, ∑ n ∈ dyadicIndices N,
+          (1 / (2 * Real.pi) : ℝ) • ∫ t : ℝ, K m n * F m n t := by
+      refine Finset.sum_congr rfl fun m hm ↦ Finset.sum_congr rfl fun n hn ↦ ?_
+      rw [← dyadicOscillatoryWeight_eq_diPhase P hN θ hm hn,
+        mellinInversion_geometricMean_dyadicOscillatoryWeight 1 θ'
+          (m : ℝ) (n : ℝ) N (hpos hm) (hpos hn) hN, integral_const_mul]
+      exact mul_smul_comm _ _ _
+    _ = _ := by
+      simp only [← Finset.smul_sum]
+      congr 1
+      calc
+        _ = ∑ m ∈ dyadicIndices N, ∫ t : ℝ,
+              ∑ n ∈ dyadicIndices N, K m n * F m n t := by
+          refine Finset.sum_congr rfl fun m hm ↦ ?_
+          exact (integral_finsetSum _ fun n hn ↦ (hF hm hn).const_mul (K m n)).symm
+        _ = ∫ t : ℝ, ∑ m ∈ dyadicIndices N, ∑ n ∈ dyadicIndices N,
+              K m n * F m n t := by
+          exact (integral_finsetSum _ fun m hm ↦ integrable_finsetSum _
+            fun n hn ↦ (hF hm hn).const_mul (K m n)).symm
+        _ = _ := integral_congr_ae (.of_forall hsum)
+
+private theorem continuous_cuspSeparatedForm (P : CuspParameters) (N : ℝ)
+    (a b : ℕ → ℂ) : Continuous (cuspSeparatedForm P N a b) := by
+  unfold cuspSeparatedForm
+  refine continuous_finsetSum _ fun m _ ↦ continuous_finsetSum _ fun n _ ↦ ?_
+  exact continuous_const.mul (by fun_prop)
+
+/-- The Mellin integrand is absolutely integrable. This justifies splitting
+the inverse Mellin integral into a central band and its complement. -/
+theorem integrable_cuspMellinIntegrand (P : CuspParameters) (N θ : ℝ) (b : ℕ → ℂ) :
+    Integrable (cuspMellinIntegrand P N θ b) := by
+  let a := cuspMellinCoefficient N b
+  let d := cuspMellinCoefficient N (fun n ↦ star (b n))
+  let E (t : ℝ) := Complex.exp (Complex.I * ((t * Real.log N : ℝ) : ℂ))
+  let G (t : ℝ) := E t * cuspSeparatedForm P N a d (-t / 2)
+  have hG : Continuous G := by
+    unfold G E
+    exact (by fun_prop : Continuous E).mul
+      ((continuous_cuspSeparatedForm P N a d).comp (by fun_prop))
+  have hGnorm (t : ℝ) :
+      ‖G t‖ ≤ ∑ m ∈ dyadicIndices N, ∑ n ∈ dyadicIndices N,
+        ‖a m * d n * cuspKloostermanSum P P.paperSelector m n‖ := by
+    rw [show G t = E t * cuspSeparatedForm P N a d (-t / 2) from rfl, norm_mul]
+    simp only [E, Complex.norm_exp_I_mul_ofReal, one_mul]
+    unfold cuspSeparatedForm
+    refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun m _ ↦ ?_)
+    refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun n _ ↦ ?_)
+    simp only [norm_mul, Complex.norm_exp_I_mul_ofReal, mul_one]
+    rfl
+  have heq : cuspMellinIntegrand P N θ b = fun t ↦ G t * cuspMellinTransform P N θ t := by
+    funext t
+    unfold cuspMellinIntegrand G E
+    ring
+  rw [heq]
+  exact (integrable_cuspMellinTransform P N θ).bdd_mul hG.aestronglyMeasurable
+    (.of_forall hGnorm)
+
+/-- The central Mellin band is controlled by the Gaussian large-sieve
+constant at the half-frequency width. The hypothesis bounds the transform
+itself on the band. -/
+theorem setIntegral_norm_cuspMellinIntegrand_le (P : CuspParameters)
+    {N T : ℝ} (hN : 0 < N) (hT : 0 < T) (θ : ℝ) (b : ℕ → ℂ) {M : ℝ}
+    (hM : 0 ≤ M) (hbound : ∀ t ∈ Set.Icc (-(2 * T)) (2 * T),
+      ‖cuspMellinTransform P N θ t‖ ≤ M) :
+    (∫ t in Set.Icc (-(2 * T)) (2 * T), ‖cuspMellinIntegrand P N θ b t‖) ≤
+      2 * M * ((P.modulusC : ℝ) * gaussianHybridResidueConstant P.modulusC N T) *
+        dyadicCoefficientEnergy N b := by
+  let _ : NeZero P.modulusC := ⟨P.modulusC_pos.ne'⟩
+  let a := cuspMellinCoefficient N b
+  let d := cuspMellinCoefficient N (fun n ↦ star (b n))
+  let F (t : ℝ) := ‖cuspSeparatedForm P N a d t‖
+  have hcont : Continuous F := (continuous_cuspSeparatedForm P N a d).norm
+  have hband (t : ℝ) (ht : t ∈ Set.Icc (-(2 * T)) (2 * T)) :
+      ‖cuspMellinIntegrand P N θ b t‖ ≤ M * F (-t / 2) := by
+    unfold cuspMellinIntegrand
+    simp only [norm_mul, Complex.norm_exp_I_mul_ofReal, one_mul]
+    exact mul_le_mul_of_nonneg_right (hbound t ht) (norm_nonneg _)
+  have hchange :
+      (∫ t in Set.Icc (-(2 * T)) (2 * T), F (-t / 2)) =
+        2 * ∫ t in -T..T, F t := by
+    rw [integral_Icc_eq_integral_Ioc, ← intervalIntegral.integral_of_le (by linarith : -(2 * T) ≤ 2 * T)]
+    have heq : (fun t : ℝ ↦ F (-t / 2)) = fun t ↦ F ((-1 / 2) * t) := by
+      funext t
+      congr 1
+      ring
+    rw [heq]
+    rw [intervalIntegral.integral_comp_mul_left F (by norm_num : (-1 / 2 : ℝ) ≠ 0)]
+    rw [show (-1 / 2 : ℝ) * -(2 * T) = T by ring,
+      show (-1 / 2 : ℝ) * (2 * T) = -T by ring, intervalIntegral.integral_symm]
+    norm_num [smul_eq_mul]
+  have hE : (dyadicCoefficientEnergy N a + dyadicCoefficientEnergy N d) / 2 ≤
+      dyadicCoefficientEnergy N b := by
+    have ha := energy_cuspMellinCoefficient_le hN b
+    have hd := energy_cuspMellinCoefficient_le hN (fun n ↦ star (b n))
+    have hstar : dyadicCoefficientEnergy N (fun n ↦ star (b n)) =
+        dyadicCoefficientEnergy N b := by simp [dyadicCoefficientEnergy]
+    rw [hstar] at hd
+    change (dyadicCoefficientEnergy N (cuspMellinCoefficient N b) +
+      dyadicCoefficientEnergy N (cuspMellinCoefficient N (fun n ↦ star (b n)))) / 2 ≤ _
+    linarith
+  have hC : 0 ≤ (P.modulusC : ℝ) * gaussianHybridResidueConstant P.modulusC N T := by
+    rw [mul_gaussianHybridResidueConstant_eq hN hT]
+    positivity
+  calc
+    _ ≤ ∫ t in Set.Icc (-(2 * T)) (2 * T), M * F (-t / 2) :=
+      setIntegral_mono_on (integrable_cuspMellinIntegrand P N θ b).norm.integrableOn
+        ((continuous_const.mul (hcont.comp (by fun_prop))).integrableOn_Icc)
+        measurableSet_Icc hband
+    _ = (2 * M) * ∫ t in -T..T, F t := by
+      rw [integral_const_mul, hchange]
+      ring
+    _ ≤ (2 * M) * (((P.modulusC : ℝ) * gaussianHybridResidueConstant P.modulusC N T) *
+        ((dyadicCoefficientEnergy N a + dyadicCoefficientEnergy N d) / 2)) := by
+      gcongr
+      exact intervalIntegral_norm_cuspSeparatedForm_le P hN hT a d
+    _ ≤ _ := by
+      rw [← mul_assoc]
+      exact mul_le_mul_of_nonneg_left hE (by positivity)
+
+/-- Main-band and tail reduction for the finite canonical cusp form.
+The tail is an absolutely convergent integral. -/
+theorem norm_cuspProposition3BPaper_le_mellin_band_add_tail (P : CuspParameters)
+    {N T : ℝ} (hN : 0 < N) (hT : 0 < T) (θ : ℝ) (b : ℕ → ℂ) {M : ℝ}
+    (hM : 0 ≤ M) (hbound : ∀ t ∈ Set.Icc (-(2 * T)) (2 * T),
+      ‖cuspMellinTransform P N θ t‖ ≤ M) :
+    ‖cuspProposition3BPaper P N θ b‖ ≤
+      (1 / (2 * Real.pi)) *
+        (2 * M * ((P.modulusC : ℝ) * gaussianHybridResidueConstant P.modulusC N T) *
+          dyadicCoefficientEnergy N b +
+          ∫ t in (Set.Icc (-(2 * T)) (2 * T))ᶜ, ‖cuspMellinIntegrand P N θ b t‖) := by
+  rw [cuspProposition3BPaper_eq_mellin P hN, norm_smul, Real.norm_of_nonneg (by positivity)]
+  apply mul_le_mul_of_nonneg_left _ (by positivity)
+  refine (norm_integral_le_integral_norm _).trans ?_
+  rw [← integral_add_compl (s := Set.Icc (-(2 * T)) (2 * T)) measurableSet_Icc
+    (integrable_cuspMellinIntegrand P N θ b).norm]
+  exact add_le_add (setIntegral_norm_cuspMellinIntegrand_le P hN hT θ b hM hbound) le_rfl
+
+/-- An absolute constant for the central Mellin band. It only depends on
+the fixed dyadic cutoff and the proved Gaussian large-sieve constant. -/
+noncomputable def cuspMellinBandConstant : ℝ :=
+  2 * (6 * Real.exp 1 * Real.sqrt Real.pi + 8 * Real.exp 1 * Real.pi) *
+    ((4 * Real.log 2) * Real.exp (2 * Real.log 2) +
+      8 * Real.pi * Real.sqrt 2 *
+        ((10 * Real.exp (2 * Real.log 2) + 2 * dyadicLineOneVariation) /
+          Real.sqrt (2 * Real.pi * Real.exp (-(2 * Real.log 2)))))
+
+/-- The central part of the canonical inverse Mellin integral has the scale
+`c + N + sqrt(θ*c*N)` of DI (1.26), without a transform-bound hypothesis.
+The half-width is chosen to put the complementary band past the range in
+which the logarithmic phase can have a stationary point. -/
+theorem setIntegral_norm_cuspMellinIntegrand_central_le (P : CuspParameters)
+    {N θ : ℝ} (hN : 0 < N) (hθ : 0 < θ) (b : ℕ → ℂ) :
+    let T := 1 + 8 * Real.pi * (2 * θ * N / (P.modulusC : ℝ))
+    (∫ t in Set.Icc (-(2 * T)) (2 * T), ‖cuspMellinIntegrand P N θ b t‖) ≤
+      cuspMellinBandConstant *
+        ((P.modulusC : ℝ) + N + Real.sqrt (θ * (P.modulusC : ℝ) * N)) *
+        dyadicCoefficientEnergy N b := by
+  let _ : NeZero P.modulusC := ⟨P.modulusC_pos.ne'⟩
+  let c : ℝ := P.modulusC
+  let ξ := 2 * θ * N / c
+  let T := 1 + 8 * Real.pi * ξ
+  let B := (4 * Real.log 2) * Real.exp (2 * Real.log 2)
+  let V := (10 * Real.exp (2 * Real.log 2) + 2 * dyadicLineOneVariation) /
+    Real.sqrt (2 * Real.pi * Real.exp (-(2 * Real.log 2)))
+  let M := min B (V / Real.sqrt ξ)
+  let A := 6 * Real.exp 1 * Real.sqrt Real.pi + 8 * Real.exp 1 * Real.pi
+  have hc : 0 < c := Nat.cast_pos.mpr P.modulusC_pos
+  have hξ : 0 < ξ := by unfold ξ; positivity
+  have hT : 0 < T := by unfold T; positivity
+  have hB : 0 ≤ B := by unfold B; positivity
+  have hV : 0 ≤ V := by
+    have hvar : 0 ≤ dyadicLineOneVariation := by
+      unfold dyadicLineOneVariation
+      exact intervalIntegral.integral_nonneg (by linarith [Real.log_pos (by norm_num : 1 < (2 : ℝ))])
+        fun _ _ ↦ abs_nonneg _
+    unfold V
+    positivity
+  have hM : 0 ≤ M := le_min hB (by positivity)
+  have hbound (t : ℝ) : ‖cuspMellinTransform P N θ t‖ ≤ M := by
+    apply le_min (mellin_norm_lineOne_dyadicOscillatoryWeight_le ξ t)
+    have hv := mellin_norm_lineOne_dyadicOscillatoryWeight_le_vdc hξ t
+    have hprod : 2 * Real.pi * ξ * Real.exp (-(2 * Real.log 2)) =
+        (2 * Real.pi * Real.exp (-(2 * Real.log 2))) * ξ := by ring
+    rw [hprod, Real.sqrt_mul (by positivity : 0 ≤ 2 * Real.pi * Real.exp (-(2 * Real.log 2)))] at hv
+    exact hv.trans (by unfold V; rw [div_div])
+  have hmain := setIntegral_norm_cuspMellinIntegrand_le P hN hT θ b hM fun t _ ↦ hbound t
+  have hC := mul_gaussianHybridResidueConstant_le (c := P.modulusC) hN hT
+  have hsqrt : c * Real.sqrt ξ = Real.sqrt 2 * Real.sqrt (θ * c * N) := by
+    rw [← Real.sqrt_mul (by norm_num : (0 : ℝ) ≤ 2)]
+    calc
+      c * Real.sqrt ξ = Real.sqrt (c ^ 2 * ξ) := by
+        rw [Real.sqrt_mul (sq_nonneg c), Real.sqrt_sq hc.le]
+      _ = _ := by congr 1; unfold ξ; field_simp [hc.ne']
+  have hMξ : M * ξ ≤ V * Real.sqrt ξ := by
+    calc
+      M * ξ ≤ V / Real.sqrt ξ * ξ := mul_le_mul_of_nonneg_right (min_le_right _ _) hξ.le
+      _ = _ := by
+        apply (div_mul_eq_mul_div _ _ _).trans
+        apply (div_eq_iff (Real.sqrt_pos.mpr hξ).ne').2
+        rw [mul_assoc, ← pow_two, Real.sq_sqrt hξ.le]
+  have hcentral : M * (c * T + N) ≤
+      (B + 8 * Real.pi * Real.sqrt 2 * V) * (c + N + Real.sqrt (θ * c * N)) := by
+    have hfirst := mul_le_mul_of_nonneg_right (min_le_left B (V / Real.sqrt ξ))
+      (show 0 ≤ c + N by positivity)
+    have hsecond := mul_le_mul_of_nonneg_left hMξ
+      (show 0 ≤ 8 * Real.pi * c by positivity)
+    have hsecond' : 8 * Real.pi * c * (M * ξ) ≤
+        (8 * Real.pi * Real.sqrt 2 * V) * Real.sqrt (θ * c * N) := by
+      refine hsecond.trans_eq ?_
+      rw [show 8 * Real.pi * c * (V * Real.sqrt ξ) =
+        8 * Real.pi * V * (c * Real.sqrt ξ) by ring, hsqrt]
+      ring
+    calc
+      _ = M * (c + N) + 8 * Real.pi * c * (M * ξ) := by unfold T; ring
+      _ ≤ B * (c + N) + (8 * Real.pi * Real.sqrt 2 * V) * Real.sqrt (θ * c * N) :=
+        add_le_add hfirst hsecond'
+      _ ≤ _ := by
+        have hX : 0 ≤ 8 * Real.pi * Real.sqrt 2 * V := by positivity
+        have h₁ : 0 ≤ B * Real.sqrt (θ * c * N) := by positivity
+        have h₂ : 0 ≤ (8 * Real.pi * Real.sqrt 2 * V) * (c + N) := by positivity
+        linarith only [h₁, h₂]
+  change (∫ t in Set.Icc (-(2 * T)) (2 * T), ‖cuspMellinIntegrand P N θ b t‖) ≤ _
+  refine hmain.trans ?_
+  calc
+    _ ≤ 2 * M * (A * (c * T + N)) * dyadicCoefficientEnergy N b :=
+      mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hC (by positivity))
+        (dyadicCoefficientEnergy_nonneg N b)
+    _ = (2 * A) * (M * (c * T + N)) * dyadicCoefficientEnergy N b := by ring
+    _ ≤ _ := by
+      unfold cuspMellinBandConstant
+      rw [show (2 * A) * (B + 8 * Real.pi * Real.sqrt 2 * V) * (c + N + Real.sqrt (θ * c * N)) =
+          (2 * A) * ((B + 8 * Real.pi * Real.sqrt 2 * V) *
+            (c + N + Real.sqrt (θ * c * N))) by ring]
+      exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hcentral
+        (by unfold A; positivity)) (dyadicCoefficientEnergy_nonneg N b)
+
+/-- A tail bound using the pointwise complete-residue estimate, rather than
+the hybrid integral bound. The remaining quantity is just the L1 mass of
+the scalar Mellin transform on the specified measurable set. -/
+theorem setIntegral_norm_cuspMellinIntegrand_le_tail_mass
+    (P : CuspParameters) {N : ℝ} (hN : 0 < N) (θ : ℝ) (b : ℕ → ℂ)
+    (s : Set ℝ) (hs : MeasurableSet s) :
+    (∫ t in s, ‖cuspMellinIntegrand P N θ b t‖) ≤
+      ((P.modulusC : ℝ) + 2 * N) * dyadicCoefficientEnergy N b *
+        ∫ t in s, ‖cuspMellinTransform P N θ t‖ := by
+  let _ : NeZero P.modulusC := ⟨P.modulusC_pos.ne'⟩
+  let a := cuspMellinCoefficient N b
+  let d := cuspMellinCoefficient N (fun n ↦ star (b n))
+  let C := (P.modulusC : ℝ) + 2 * N
+  let E := dyadicCoefficientEnergy N b
+  have hC : 0 ≤ C := by unfold C; positivity
+  have ha : dyadicCoefficientEnergy N a ≤ E := energy_cuspMellinCoefficient_le hN b
+  have hd : dyadicCoefficientEnergy N d ≤ E := by
+    have hstar : dyadicCoefficientEnergy N (fun n ↦ star (b n)) = E := by
+      simp [E, dyadicCoefficientEnergy]
+    exact hstar ▸ energy_cuspMellinCoefficient_le hN (fun n ↦ star (b n))
+  have hF (t : ℝ) : ‖cuspSeparatedForm P N a d t‖ ≤ C * E := by
+    refine (norm_cuspSeparatedForm_le_mean_integrand P N a d t).trans ?_
+    have h₁ := completeFareyHybridIntegrand_le_pointwise (c := P.modulusC) hN
+      (twistCuspCoefficient P a 1) t
+    have h₂ := completeFareyHybridIntegrand_le_pointwise (c := P.modulusC) hN
+      (twistCuspCoefficient P d (-1)) t
+    have htw (z : ℕ → ℂ) (sign : ℝ) :
+        dyadicCoefficientEnergy N (twistCuspCoefficient P z sign) =
+          dyadicCoefficientEnergy N z := by simp [dyadicCoefficientEnergy]
+    rw [htw] at h₁ h₂
+    have h₁' := h₁.trans (mul_le_mul_of_nonneg_left ha hC)
+    have h₂' := h₂.trans (mul_le_mul_of_nonneg_left hd hC)
+    linarith only [h₁', h₂']
+  have hbound (t : ℝ) : ‖cuspMellinIntegrand P N θ b t‖ ≤
+      (C * E) * ‖cuspMellinTransform P N θ t‖ := by
+    unfold cuspMellinIntegrand
+    simp only [norm_mul, Complex.norm_exp_I_mul_ofReal, one_mul]
+    rw [mul_comm ‖cuspMellinTransform P N θ t‖]
+    exact mul_le_mul_of_nonneg_right (hF _) (norm_nonneg _)
+  rw [← integral_const_mul]
+  exact setIntegral_mono_on (integrable_cuspMellinIntegrand P N θ b).norm.integrableOn
+    (((integrable_cuspMellinTransform P N θ).norm.const_mul (C * E)).integrableOn) hs
+    (fun t _ ↦ hbound t)
+
+/-- The finite-model version of (1.26) reduced to one scalar estimate.
+A uniform choice of `L` for the indicated Mellin tail makes the constant
+on the right absolute. No arithmetic kernel estimate is assumed. -/
+theorem norm_cuspProposition3BPaper_le_of_mellin_tail_mass (P : CuspParameters)
+    {N θ : ℝ} (hN : 0 < N) (hθ : 0 < θ) (b : ℕ → ℂ) {L : ℝ} (hL : 0 ≤ L)
+    (htail :
+      let T := 1 + 8 * Real.pi * (2 * θ * N / (P.modulusC : ℝ))
+      (∫ t in (Set.Icc (-(2 * T)) (2 * T))ᶜ, ‖cuspMellinTransform P N θ t‖) ≤ L) :
+    ‖cuspProposition3BPaper P N θ b‖ ≤
+      ((cuspMellinBandConstant + 2 * L) / (2 * Real.pi)) *
+        ((P.modulusC : ℝ) + N + Real.sqrt (θ * (P.modulusC : ℝ) * N)) *
+        dyadicCoefficientEnergy N b := by
+  let T := 1 + 8 * Real.pi * (2 * θ * N / (P.modulusC : ℝ))
+  let s := Set.Icc (-(2 * T)) (2 * T)
+  let c : ℝ := P.modulusC
+  let R := c + N + Real.sqrt (θ * c * N)
+  let E := dyadicCoefficientEnergy N b
+  have hE : 0 ≤ E := dyadicCoefficientEnergy_nonneg N b
+  have hc : 0 ≤ c := Nat.cast_nonneg _
+  have hC : 0 ≤ c + 2 * N := by positivity
+  have hCR : c + 2 * N ≤ 2 * R := by
+    have hroot : 0 ≤ Real.sqrt (θ * c * N) := Real.sqrt_nonneg _
+    unfold R
+    linarith only [hroot, hc]
+  have hs : MeasurableSet s := measurableSet_Icc
+  have hmain : (∫ t in s, ‖cuspMellinIntegrand P N θ b t‖) ≤
+      cuspMellinBandConstant * R * E :=
+    setIntegral_norm_cuspMellinIntegrand_central_le P hN hθ b
+  have hrem :=
+    (setIntegral_norm_cuspMellinIntegrand_le_tail_mass P hN θ b sᶜ hs.compl).trans
+      (mul_le_mul_of_nonneg_left htail (mul_nonneg hC hE))
+  have hrem' : (∫ t in sᶜ, ‖cuspMellinIntegrand P N θ b t‖) ≤ 2 * L * R * E := by
+    refine hrem.trans ?_
+    calc
+      _ ≤ (2 * R) * E * L := mul_le_mul_of_nonneg_right
+        (mul_le_mul_of_nonneg_right hCR hE) hL
+      _ = _ := by ring
+  rw [cuspProposition3BPaper_eq_mellin P hN, norm_smul, Real.norm_of_nonneg (by positivity)]
+  calc
+    _ ≤ (1 / (2 * Real.pi)) * ∫ t : ℝ, ‖cuspMellinIntegrand P N θ b t‖ :=
+      mul_le_mul_of_nonneg_left (norm_integral_le_integral_norm _) (by positivity)
+    _ ≤ (1 / (2 * Real.pi)) * (cuspMellinBandConstant * R * E + 2 * L * R * E) := by
+      rw [← integral_add_compl hs (integrable_cuspMellinIntegrand P N θ b).norm]
+      exact mul_le_mul_of_nonneg_left (add_le_add hmain hrem') (by positivity)
+    _ = _ := by change _ = ((cuspMellinBandConstant + 2 * L) / (2 * Real.pi)) * R * E; ring
 
 /-- The elementary modulus-cardinality bound for the actual cusp form.  This
 is not one of the three Proposition 3 estimates: its kernel input is the
