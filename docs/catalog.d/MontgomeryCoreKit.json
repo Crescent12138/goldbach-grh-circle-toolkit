@@ -1,0 +1,34 @@
+{
+  "id": "MontgomeryCoreKit",
+  "kind": "lean",
+  "stage": "harmonic",
+  "summary": "Montgomery (1973) 对关联核心工具：高斯傅里叶缩放、s=1 极点 L² 积分、L² 显式公式推出至少 2/3 简单零点及 von Mangoldt 均值桥接",
+  "path": "lean/GoldbachCircleToolkit/MontgomeryCoreKit.lean",
+  "import": "GoldbachCircleToolkit.MontgomeryCoreKit",
+  "imports": [
+    "Mathlib.Analysis.SpecialFunctions.Gaussian.FourierTransform",
+    "Mathlib.Analysis.SpecialFunctions.Log.Basic",
+    "Mathlib.Analysis.SpecialFunctions.Pow.Real",
+    "Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus",
+    "Mathlib.NumberTheory.ArithmeticFunction.VonMangoldt",
+    "Mathlib.Analysis.Complex.CauchyIntegral",
+    "Mathlib.Analysis.Complex.RemovableSingularity",
+    "Mathlib.Analysis.Fourier.Inversion",
+    "Mathlib.Analysis.SpecialFunctions.Trigonometric.ArctanDeriv",
+    "Mathlib.MeasureTheory.Integral.IntegralEqImproper",
+    "Mathlib.NumberTheory.LSeries.Dirichlet",
+    "Mathlib.NumberTheory.LSeries.ZetaZeros",
+    "Mathlib.Tactic"
+  ],
+  "symbols": [
+    "MontgomeryPairCorrelation.gaussian_fourier_scaled",
+    "MontgomeryPairCorrelation.montgomery_pole_one_l2_integral",
+    "MontgomeryPairCorrelation.montgomery_zeta_two_thirds_simple_zeros",
+    "MontgomeryPairCorrelation.montgomery_zeta_two_thirds_from_l2_explicit_formula",
+    "MontgomeryPairCorrelation.vonMangoldt_normalized_mean_value_from_psi2"
+  ],
+  "references": [
+    "lean/Examples/ZetaPerronMontgomeryExplicitDemo.lean",
+    "docs/attribution.d/MontgomeryCoreKit.md"
+  ]
+}

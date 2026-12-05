@@ -1,0 +1,24 @@
+{
+  "id": "MontgomeryFormulaProofKit",
+  "kind": "lean",
+  "stage": "residue",
+  "summary": "ζ(s) 在 Re(s)=0 非零性与临界带零点刻画、极点极限、水平带无零点估计及亚纯函数矩形围道留数定理",
+  "path": "lean/GoldbachCircleToolkit/MontgomeryFormulaProofKit.lean",
+  "import": "GoldbachCircleToolkit.MontgomeryFormulaProofKit",
+  "imports": [
+    "GoldbachCircleToolkit.MontgomeryExplicitFormulaKit"
+  ],
+  "symbols": [
+    "ZetaZeroDensityFoundation.montgomeryKernel_partial_fraction",
+    "ZetaZeroDensityFoundation.montgomeryKernel_critical_line",
+    "ZetaZeroDensityFoundation.montgomeryKernel_at_one",
+    "ZetaZeroDensityFoundation.montgomery_right_kernel_fourier",
+    "ZetaZeroDensityFoundation.montgomery_right_vertical_integral_eq",
+    "ZetaZeroDensityFoundation.montgomery_right_integral_sub_residue_eq",
+    "ZetaZeroDensityFoundation.montgomery_left_vertical_integral_bound"
+  ],
+  "references": [
+    "lean/Examples/ZetaPerronMontgomeryExplicitDemo.lean",
+    "docs/attribution.d/MontgomeryFormulaProofKit.md"
+  ]
+}

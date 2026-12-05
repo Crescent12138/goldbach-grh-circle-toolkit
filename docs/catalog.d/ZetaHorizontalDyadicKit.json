@@ -1,0 +1,23 @@
+{
+  "id": "ZetaHorizontalDyadicKit",
+  "kind": "lean",
+  "stage": "explicit-bounds",
+  "summary": "鸽巢水平线高度选取 T' ∈ [T, T+1]、Hadamard 部分分式水平线界、二进 Selberg L² 和与显式公式二阶矩桥接",
+  "path": "lean/GoldbachCircleToolkit/ZetaHorizontalDyadicKit.lean",
+  "import": "GoldbachCircleToolkit.ZetaHorizontalDyadicKit",
+  "imports": [
+    "GoldbachCircleToolkit.ZetaSelbergMeanValueKit",
+    "GoldbachCircleToolkit.ZetaMultiplicityHadamardKit"
+  ],
+  "symbols": [
+    "ZetaZeroDensityFoundation.exists_pigeonhole_horizontal_height",
+    "ZetaZeroDensityFoundation.hadamardPartialFractionMult_horizontal_line_bound",
+    "ZetaZeroDensityFoundation.dyadic_inv_pow_two_sum_le",
+    "ZetaZeroDensityFoundation.selberg_dyadic_zero_sum_l2_sum_le",
+    "ZetaZeroDensityFoundation.selberg_dyadic_second_moment_of_explicit_formula"
+  ],
+  "references": [
+    "lean/Examples/ZetaPerronMontgomeryExplicitDemo.lean",
+    "docs/attribution.d/ZetaHorizontalDyadicKit.md"
+  ]
+}
