@@ -262,6 +262,103 @@ theorem reducedCuspLinear_factorization (P : CuspParameters) (δ : ℕ) :
   simp only [reducedCuspLinear]
   ring
 
+/-- Removing the full common gcd from `γ` and `u` leaves coprime parameters.
+This is the arithmetic reason the reduced numerator can be inverted modulo
+the reduced `γ` factor. -/
+theorem reducedGamma_coprime_reducedU_abs (P : CuspParameters) :
+    Nat.Coprime P.reducedGamma P.reducedU.natAbs := by
+  have huabs : P.u.natAbs = P.cuspGcd * P.reducedU.natAbs := by
+    rw [P.reducedU_factorization, Int.natAbs_mul]
+    simp
+  let d := Nat.gcd P.reducedGamma P.reducedU.natAbs
+  have hdγ : P.cuspGcd * d ∣ P.γ := by
+    rw [P.gamma_eq_cuspGcd_mul_reducedGamma]
+    exact Nat.mul_dvd_mul_left _ (Nat.gcd_dvd_left _ _)
+  have hdu : P.cuspGcd * d ∣ P.u.natAbs := by
+    rw [huabs]
+    exact Nat.mul_dvd_mul_left _ (Nat.gcd_dvd_right _ _)
+  have hdiv : P.cuspGcd * d ∣ P.cuspGcd := by
+    change P.cuspGcd * d ∣ Nat.gcd P.γ P.u.natAbs
+    exact Nat.dvd_gcd hdγ hdu
+  have hd1 : d ∣ 1 := by
+    apply Nat.dvd_of_mul_dvd_mul_left P.cuspGcd_pos
+    simpa using hdiv
+  rw [Nat.coprime_iff_gcd_eq_one]
+  exact Nat.dvd_one.mp hd1
+
+/-- The reduced signed numerator remains coprime to the cusp width. -/
+theorem reducedU_coprime_w (P : CuspParameters) :
+    Nat.Coprime P.reducedU.natAbs P.w := by
+  have huabs : P.u.natAbs = P.cuspGcd * P.reducedU.natAbs := by
+    rw [P.reducedU_factorization, Int.natAbs_mul]
+    simp
+  have hu : Nat.Coprime P.u.natAbs P.w := by
+    simpa using (Int.isCoprime_iff_nat_coprime.mp P.huw)
+  have hdiv : P.reducedU.natAbs ∣ P.u.natAbs := by
+    refine ⟨P.cuspGcd, ?_⟩
+    simpa [Nat.mul_comm] using huabs
+  exact Nat.Coprime.of_dvd_left hdiv hu
+
+/-- Under (2.15), the reduced linear factor is coprime to `γ/g`. -/
+theorem reducedCuspLinear_coprime_reducedGamma (P : CuspParameters) (δ : ℕ)
+    (hδ : P.deltaAdmissible δ) :
+    IsCoprime (P.reducedCuspLinear δ) (P.reducedGamma : ℤ) := by
+  have hred : IsCoprime P.reducedU (P.reducedGamma : ℤ) := by
+    rw [Int.isCoprime_iff_nat_coprime]
+    simpa using P.reducedGamma_coprime_reducedU_abs.symm
+  have hgammaDvd : P.reducedGamma ∣ P.modulusOne := by
+    apply dvd_mul_of_dvd_left
+    rw [P.gamma_eq_cuspGcd_mul_reducedGamma]
+    exact ⟨P.cuspGcd, Nat.mul_comm _ _⟩
+  have hδred : Nat.Coprime δ P.reducedGamma :=
+    Nat.Coprime.of_dvd_right hgammaDvd hδ.1
+  have hδ' : IsCoprime (δ : ℤ) (P.reducedGamma : ℤ) := by
+    rw [Int.isCoprime_iff_nat_coprime]
+    simpa using hδred
+  have hprod : IsCoprime (P.reducedU * (δ : ℤ)) (P.reducedGamma : ℤ) :=
+    IsCoprime.mul_left_iff.mpr ⟨hred, hδ'⟩
+  have hsum := hprod.add_mul_left_left (1 : ℤ)
+  simpa [reducedCuspLinear, mul_comm, add_comm] using hsum
+
+/-- Under (2.15), the reduced linear factor is coprime to the cusp width. -/
+theorem reducedCuspLinear_coprime_w (P : CuspParameters) (δ : ℕ)
+    (hδ : P.deltaAdmissible δ) :
+    IsCoprime (P.reducedCuspLinear δ) (P.w : ℤ) := by
+  have hdiv : P.reducedCuspLinear δ ∣ (P.γ : ℤ) + P.u * δ := by
+    refine ⟨(P.cuspGcd : ℤ), ?_⟩
+    rw [P.reducedCuspLinear_factorization]
+    ring
+  exact IsCoprime.of_isCoprime_of_dvd_left hδ.2.1 hdiv
+
+/-- The reduced numerator is a unit modulo the second congruence modulus. -/
+theorem reducedU_isUnit_modulusTwo (P : CuspParameters) :
+    IsUnit (P.reducedU : ZMod P.modulusTwo) := by
+  have hγ : IsCoprime P.reducedU (P.reducedGamma : ℤ) := by
+    rw [Int.isCoprime_iff_nat_coprime]
+    simpa using P.reducedGamma_coprime_reducedU_abs.symm
+  have hw : IsCoprime P.reducedU (P.w : ℤ) := by
+    rw [Int.isCoprime_iff_nat_coprime]
+    exact P.reducedU_coprime_w
+  have hcop : IsCoprime P.reducedU (P.modulusTwo : ℤ) := by
+    rw [P.modulusTwo_eq_reducedGamma_mul_w]
+    exact IsCoprime.mul_right_iff.mpr ⟨hγ, hw⟩
+  rw [ZMod.isUnit_intCast_iff_isCoprime]
+  exact hcop.symm
+
+/-- The reduced linear factor is a unit modulo the second congruence modulus.
+The numerator and linear-factor inverses in a canonical cusp selector can
+therefore be formed in this quotient ring. -/
+theorem reducedCuspLinear_isUnit_modulusTwo (P : CuspParameters) (δ : ℕ)
+    (hδ : P.deltaAdmissible δ) :
+    IsUnit (P.reducedCuspLinear δ : ZMod P.modulusTwo) := by
+  have hγ := P.reducedCuspLinear_coprime_reducedGamma δ hδ
+  have hw := P.reducedCuspLinear_coprime_w δ hδ
+  have hcop : IsCoprime (P.reducedCuspLinear δ) (P.modulusTwo : ℤ) := by
+    rw [P.modulusTwo_eq_reducedGamma_mul_w]
+    exact IsCoprime.mul_right_iff.mpr ⟨hγ, hw⟩
+  rw [ZMod.isUnit_intCast_iff_isCoprime]
+  exact hcop.symm
+
 end CuspParameters
 
 /-! ## A checked finite CRT step for equation (2.16) -/
