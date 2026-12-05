@@ -1,0 +1,25 @@
+{
+  "id": "CenteredSignCoupling",
+  "kind": "lean",
+  "stage": "assemble",
+  "summary": "Rewrite a finite signed test as paired differences using any nonnegative coupling of its positive and negative masses. Balanced classes admit a canonical coupling, and pairs with equal responses contribute zero.",
+  "path": "lean/GoldbachCircleToolkit/CenteredSignCoupling.lean",
+  "symbols": [
+    "GoldbachCircleToolkit.CenteredSignCoupling.IsCoupling",
+    "GoldbachCircleToolkit.CenteredSignCoupling.productCoupling",
+    "GoldbachCircleToolkit.CenteredSignCoupling.isCoupling_product",
+    "GoldbachCircleToolkit.CenteredSignCoupling.sum_signed_eq_coupled_diff",
+    "GoldbachCircleToolkit.CenteredSignCoupling.sum_coupled_diff_eq_filter_ne",
+    "GoldbachCircleToolkit.CenteredSignCoupling.sum_signed_eq_sum_balanced_class_diff",
+    "GoldbachCircleToolkit.CenteredSignCoupling.sum_signed_eq_sum_class_coupled_diff",
+    "GoldbachCircleToolkit.CenteredSignCoupling.sum_posPart_eq_sum_negPart"
+  ],
+  "references": [
+    "docs/attribution.d/CenteredSignCoupling.md",
+    "lean/Examples/CenteredSignCouplingDemo.lean"
+  ],
+  "import": "GoldbachCircleToolkit.CenteredSignCoupling",
+  "imports": [
+    "Mathlib"
+  ]
+}
