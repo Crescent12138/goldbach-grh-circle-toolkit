@@ -1,0 +1,33 @@
+{
+  "id": "SharedHalfCircle",
+  "kind": "lean",
+  "stage": "assemble",
+  "summary": "Count exact half-circle collisions and refine weighted rows by a common cut.",
+  "path": "lean/GoldbachCircleToolkit/SharedHalfCircle.lean",
+  "symbols": [
+    "GoldbachCircleToolkit.SharedHalfCircle.HalfCircleCollision.collisionAverage_even",
+    "GoldbachCircleToolkit.SharedHalfCircle.HalfCircleCollision.collisionAverage_odd",
+    "GoldbachCircleToolkit.SharedHalfCircle.HalfCircleCollision.gridCollisions_card_le",
+    "GoldbachCircleToolkit.SharedHalfCircle.SignedBucketBound.gap_eq_sum_offDiagonal",
+    "GoldbachCircleToolkit.SharedHalfCircle.TableCollisionBudget.exists_positive_choice_rows_le",
+    "GoldbachCircleToolkit.SharedHalfCircle.exists_shared_cut"
+  ],
+  "references": [
+    "docs/attribution.d/SharedHalfCircle.md",
+    "lean/Examples/SharedHalfCircleDemo.lean"
+  ],
+  "import": "GoldbachCircleToolkit.SharedHalfCircle",
+  "imports": [
+    "Mathlib.Algebra.BigOperators.Field",
+    "Mathlib.Algebra.BigOperators.Intervals",
+    "Mathlib.Algebra.Order.BigOperators.Ring.Finset",
+    "Mathlib.Basic.Real.Basic",
+    "Mathlib.Tactic.FieldSimp",
+    "Mathlib.Tactic.Linarith",
+    "Mathlib.Tactic.NormNum",
+    "Mathlib.Tactic.Positivity",
+    "Mathlib.Tactic.Ring",
+    "Mathlib.Data.Fintype.BigOperators",
+    "Mathlib.Analysis.Complex.Basic"
+  ]
+}
