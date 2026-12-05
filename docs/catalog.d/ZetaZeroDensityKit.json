@@ -1,0 +1,44 @@
+{
+  "id": "ZetaZeroDensityKit",
+  "kind": "lean",
+  "stage": "explicit-bounds",
+  "summary": "Riemann ζ 函数 Re(s)=2 下界、Jensen 圆盘几何、一阶 Euler–Maclaurin 公式、整函数 riemannXi(s)=s(s-1)Λ(s)=2ξ(s) 及临界线零点无条件局部 O(log T) 与全局 O(T log T) 计数界",
+  "path": "lean/GoldbachCircleToolkit/ZetaZeroDensityKit.lean",
+  "import": "GoldbachCircleToolkit.ZetaZeroDensityKit",
+  "imports": [
+    "Mathlib.Analysis.Calculus.ParametricIntegral",
+    "Mathlib.Analysis.SpecialFunctions.Gaussian.FourierTransform",
+    "Mathlib.Analysis.Complex.AbsMax",
+    "Mathlib.Analysis.Complex.JensenFormula",
+    "Mathlib.Analysis.SpecialFunctions.Integrals.Basic",
+    "Mathlib.MeasureTheory.Integral.IntegralEqImproper",
+    "Mathlib.NumberTheory.LSeries.RiemannZeta",
+    "Mathlib.NumberTheory.LSeries.ZetaZeros",
+    "Mathlib.Tactic"
+  ],
+  "symbols": [
+    "ZetaZeroDensityFoundation.riemannZeta_norm_ge_quarter_re_two",
+    "ZetaZeroDensityFoundation.riemannZeta_analyticOnNhd_jensen_ball",
+    "ZetaZeroDensityFoundation.critical_strip_box_subset_jensen_ball",
+    "ZetaZeroDensityFoundation.jensen_zeta_unit_strip_zero_count",
+    "ZetaZeroDensityFoundation.jensen_zeta_unit_strip_poly_bound",
+    "ZetaZeroDensityFoundation.riemann_von_mangoldt_local_card_le",
+    "ZetaZeroDensityFoundation.riemann_von_mangoldt_global_card_le",
+    "ZetaZeroDensityFoundation.differentiable_riemannXi",
+    "ZetaZeroDensityFoundation.riemannXi_one_sub",
+    "ZetaZeroDensityFoundation.riemannXi_eq_mul_completedRiemannZeta",
+    "ZetaZeroDensityFoundation.riemannXi_zero_iff_riemannZeta_zero",
+    "ZetaZeroDensityFoundation.zetaFractIntegral_norm_le",
+    "ZetaZeroDensityFoundation.differentiableOn_zetaFractIntegral",
+    "ZetaZeroDensityFoundation.riemannZeta_eq_euler_maclaurin_of_one_lt_re",
+    "ZetaZeroDensityFoundation.riemannZeta_eq_euler_maclaurin_of_re_pos",
+    "ZetaZeroDensityFoundation.riemannZeta_norm_le_of_re_pos",
+    "ZetaZeroDensityFoundation.riemannZeta_norm_le_on_jensen_sphere",
+    "ZetaZeroDensityFoundation.criticalLineZeros_card_le_log",
+    "ZetaZeroDensityFoundation.criticalLineZeros_global_card_le"
+  ],
+  "references": [
+    "lean/Examples/ZetaHadamardFoundationDemo.lean",
+    "docs/attribution.d/ZetaZeroDensityKit.md"
+  ]
+}
