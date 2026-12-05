@@ -9,12 +9,12 @@ open Finset Filter MeasureTheory
 /-- A gate disjoint from its half-turn gets at most half the fourth moment
 of a half-turn-invariant norm, even when the norm is evaluated after a shift. -/
 theorem halfTurnFourthMoment {E : Set UnitAddCircle} (hE : MeasurableSet E)
-    (hsep : ∀ x ∈ E, x + LateFormal.CircleGate.step 2 ∉ E)
+    (hsep : ∀ x ∈ E, x + CircleGate.step 2 ∉ E)
     (F : UnitAddCircle → ℂ) (hF : Integrable (fun x => ‖F x‖ ^ 4))
-    (hperiod : Function.Periodic (fun x => ‖F x‖) (LateFormal.CircleGate.step 2))
+    (hperiod : Function.Periodic (fun x => ‖F x‖) (CircleGate.step 2))
     (v : UnitAddCircle) :
     (∫ x in E, ‖F (x + v)‖ ^ 4) ≤ (1/2 : ℝ) * ∫ x, ‖F x‖ ^ 4 := by
-  apply LateFormal.CircleGate.setIntegral_translate_le_of_equidistant_average
+  apply CircleGate.setIntegral_translate_le_of_equidistant_average
     (m := 2) (by decide) hE hF
     (Eventually.of_forall fun x => pow_nonneg (norm_nonneg (F x)) 4)
     (fun x => congrArg (fun z : ℝ => z ^ 4) (hperiod x)) _ v
@@ -22,7 +22,7 @@ theorem halfTurnFourthMoment {E : Set UnitAddCircle} (hE : MeasurableSet E)
   simp only [sum_range_succ, sum_range_zero, zero_add, zero_nsmul, one_nsmul, add_zero]
   by_cases hx : x ∈ E
   · norm_num [hx, hsep x hx]
-  · by_cases h : x + LateFormal.CircleGate.step 2 ∈ E <;> norm_num [hx, h]
+  · by_cases h : x + CircleGate.step 2 ∈ E <;> norm_num [hx, h]
 
 private def bump (i t : ℕ) : ℂ := if i = t then 2 else 0
 private noncomputable def signedHalf (i : ℕ) : ℂ := if i = 0 then (1/2 : ℂ) else -(1/2 : ℂ)
@@ -72,14 +72,14 @@ theorem retainOutsideMidpoint (f : ℕ → ℂ) :
 /-- The stencil sampled at a translated two-dimensional configuration
 annihilates an affine function. -/
 theorem affineStencilAtFive :
-    LateFormal.StencilAverage.stencil (fun t : ℝ => 3 + 2*t) 5
+    StencilAverage.stencil (fun t : ℝ => 3 + 2*t) 5
       (fun i : Fin 2 => if i = 0 then 3 else 4) = 0 := by
   let linear : ℝ →+ ℝ := {
     toFun := fun t => 2*t
     map_zero' := mul_zero _
     map_add' := fun _ _ => mul_add _ _ _
   }
-  exact LateFormal.StencilAverage.stencil_eq_zero_of_affine _ _ _ 0 3 linear (fun _ => rfl)
+  exact StencilAverage.stencil_eq_zero_of_affine _ _ _ 0 3 linear (fun _ => rfl)
 
 /-- Of the primes 3 and 5, the step 3 leaves only 5 active. A selected
 partition combines its condition with the dyadic row into one class mod 20. -/
@@ -107,7 +107,7 @@ theorem combineActivePrimeWithDyadicRow :
 theorem signedFiberTranslationSum :
     (∑ a : Fin 2, ∑ x : Fin 2, (if x = 0 then (2 : ℝ) else -1) *
       (if x + a = 0 then (2 : ℝ) else -1)) = 1 := by
-  rw [LateProgress.FiberPairs.sum_translation_pairs (fun x : Fin 2 => if x = 0 then 2 else -1)]
+  rw [FiberPairs.sum_translation_pairs (fun x : Fin 2 => if x = 0 then 2 else -1)]
   norm_num [Fin.sum_univ_two]
 
 /-- Two shells supported in the same cell have total second moment at most `1/4`. -/

@@ -1,22 +1,9 @@
-import Mathlib.Analysis.Fourier.AddCircle
-import Mathlib.MeasureTheory.Group.Integral
-import Mathlib.Analysis.Complex.Basic
-import Mathlib.Algebra.Order.BigOperators.Ring.Finset
-import Mathlib.Tactic.Ring
-import Mathlib.Tactic.Linarith
-import Mathlib.Data.Fintype.BigOperators
-import Mathlib.Logic.Equiv.Prod
-import Mathlib.Tactic.NormNum
 import Mathlib
-import Mathlib.Algebra.Group.Units.Equiv
-import Mathlib.Basic.Real.Basic
-import Mathlib.Algebra.Order.Chebyshev
-import Mathlib.MeasureTheory.Integral.Bochner.Set
 /-! 从给定格密度、测试能量或逐壳预算控制门内积分、删区费用和剩余能量。 Source and attribution: see the module card. -/
 
 namespace GoldbachCircleToolkit.DigitGateMomentsKit
 section
-namespace LateFormal.CircleGate
+namespace CircleGate
 
 open Finset MeasureTheory Set Filter
 
@@ -171,7 +158,7 @@ theorem setIntegral_translate_le_of_equidistant_cover {ι : Type*}
   rw [sum_mul]
   exact setIntegral_le_of_subset_biUnion blocks hE gates hgates hcover hwint hwn _ hcost
 
-end LateFormal.CircleGate
+end CircleGate
 end
 
 section
@@ -402,7 +389,7 @@ end
 section
 open Finset
 
-namespace LateFormal.StencilAverage
+namespace StencilAverage
 
 section ProductAverage
 
@@ -713,7 +700,7 @@ theorem exists_admissible_direction (lo hi h S : ℤ) (hlo : lo ≤ h) (hhi : h 
 
 end IntegerDirection
 
-end LateFormal.StencilAverage
+end StencilAverage
 end
 
 section
@@ -1017,7 +1004,7 @@ end
 section
 open scoped BigOperators
 
-namespace LateProgress.FiberPairs
+namespace FiberPairs
 
 variable {T G : Type*} [Fintype G] [AddGroup G]
 
@@ -1066,7 +1053,7 @@ theorem sq_pointwise_masked_mass_le_total_pairs [Fintype T]
   simp_rw [masked_mass, ← Finset.sum_filter]
   exact sq_masked_mass_le_total_pairs _ f
 
-end LateProgress.FiberPairs
+end FiberPairs
 end
 
 section
@@ -1108,7 +1095,7 @@ theorem sum_sq_shell_sum_le (shells : Finset Shell) (cells : Finset Cell)
       exact (sum_sq_le_cap_mul_sum cells (mass k) (cap k) (hnonneg k hk) (hcap k hk)).trans
         (mul_le_mul_of_nonneg_left (htotal k hk) (hcap_nonneg k hk))
 
-/-- Two shells of mass `1/4` in the same cell attain the second moment bound `1/4`. -/
+/-- Two shells of mass `1/4` in the same cell have second moment at most `1/4`. -/
 theorem two_shells_single_occupied_cell :
     (∑ i ∈ Finset.range 2, (∑ _k ∈ Finset.range 2, if i = 0 then (1 / 4 : ℝ) else 0) ^ 2) ≤
       1 / 4 := by
@@ -1148,7 +1135,8 @@ theorem sub_le_weighted_posPart {ι : Type*} (s : Finset ι) (w x v : ι → ℝ
     _ ≤ _ := Finset.sum_le_sum fun i hi =>
       mul_le_mul_of_nonneg_left (le_max_right 0 (v i - c)) (hw i hi)
 
-/-- The normalized block estimate at the thresholds used in the late-level reduction. -/
+/-- A weighted average above one half, with correction at most one eighth, leaves
+more than one eighth of weighted positive excess above the one-quarter threshold. -/
 theorem signed_threshold {ι : Type*} (s : Finset ι) (w x v : ι → ℝ)
     (hw : ∀ i ∈ s, 0 ≤ w i) (hmass : (∑ i ∈ s, w i) = 1)
     (havg : 1 / 2 < ∑ i ∈ s, w i * x i)
