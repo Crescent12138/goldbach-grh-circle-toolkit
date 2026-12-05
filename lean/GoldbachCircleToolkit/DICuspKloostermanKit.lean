@@ -887,6 +887,138 @@ theorem cuspKloostermanSum_norm_le_modulusC (P : CuspParameters)
 
 /-! ## A concrete DI finite quadratic form using the cusp kernel -/
 
+/-- Absorb either sign of the linear phase in (2.14) into one coefficient. -/
+noncomputable def twistCuspCoefficient (P : CuspParameters) (a : ℕ → ℂ)
+    (sign : ℝ) (n : ℕ) : ℂ :=
+  a n * phase (sign * (n : ℝ) * (P.gcdWQ : ℝ) / ((P.u * (P.q : ℤ) : ℤ) : ℝ))
+
+@[simp] theorem norm_twistCuspCoefficient (P : CuspParameters) (a : ℕ → ℂ)
+    (sign : ℝ) (n : ℕ) : ‖twistCuspCoefficient P a sign n‖ = ‖a n‖ := by
+  rw [twistCuspCoefficient, norm_mul, norm_phase, mul_one]
+
+private theorem summand_eq_stdAddChar (P : CuspParameters) [NeZero P.modulusC]
+    (A : AlphaSelector P) (m n δ : ℕ) :
+    summand P A m n δ =
+      ZMod.stdAddChar ((m : ZMod P.modulusC) * (A.alpha P δ : ZMod P.modulusC)) *
+      ZMod.stdAddChar ((n : ZMod P.modulusC) * (δ : ZMod P.modulusC)) := by
+  rw [← AddChar.map_add_eq_mul]
+  rw [show (m : ZMod P.modulusC) * (A.alpha P δ : ZMod P.modulusC) +
+      (n : ZMod P.modulusC) * (δ : ZMod P.modulusC) =
+      (((m : ℤ) * (A.alpha P δ : ℤ) + (n : ℤ) * (δ : ℤ) : ℤ) : ZMod P.modulusC)
+    from by push_cast; rfl, stdAddChar_intCast_eq_phase]
+  unfold summand
+  push_cast
+  rfl
+
+private theorem prefactor_eq_phase_mul (P : CuspParameters) (m n : ℕ) :
+    prefactor P m n =
+      phase (1 * (m : ℝ) * (P.gcdWQ : ℝ) / ((P.u * (P.q : ℤ) : ℤ) : ℝ)) *
+      phase ((-1) * (n : ℝ) * (P.gcdWQ : ℝ) / ((P.u * (P.q : ℤ) : ℤ) : ℝ)) := by
+  rw [prefactor, ← phase_add, ← add_div]
+  congr 1
+  ring
+
+open DIHybridLargeSieve
+
+/-- The cusp sum with the two equal logarithmic frequencies left by Mellin
+separation. The second coefficient may already include complex conjugation. -/
+noncomputable def cuspSeparatedForm (P : CuspParameters) (N : ℝ)
+    (a b : ℕ → ℂ) (t : ℝ) : ℂ :=
+  ∑ m ∈ dyadicIndices N, ∑ n ∈ dyadicIndices N,
+    a m * b n * cuspKloostermanSum P P.paperSelector m n *
+      (Complex.exp (Complex.I * ((t * Real.log (m : ℝ) : ℝ) : ℂ)) *
+        Complex.exp (Complex.I * ((t * Real.log (n : ℝ) : ℝ) : ℂ)))
+
+/-- Equation (2.14) separates the Mellin integrand into two Dirichlet
+polynomials on the paired residues of (2.16). -/
+theorem cuspSeparatedForm_eq_sum_amplitude_mul (P : CuspParameters) [NeZero P.modulusC]
+    (N : ℝ) (a b : ℕ → ℂ) (t : ℝ) :
+    cuspSeparatedForm P N a b t =
+      ∑ δ ∈ P.deltaSet,
+        completeFareyHybridAmplitude N (twistCuspCoefficient P a 1) t
+          (P.paperSelector.alpha P δ : ZMod P.modulusC) *
+        completeFareyHybridAmplitude N (twistCuspCoefficient P b (-1)) t
+          (δ : ZMod P.modulusC) := by
+  classical
+  unfold cuspSeparatedForm cuspKloostermanSum completeFareyHybridAmplitude
+  simp only [Finset.sum_mul, Finset.mul_sum]
+  rw [Finset.sum_comm (s := P.deltaSet) (t := dyadicIndices N)]
+  conv_rhs => enter [2, m]; rw [Finset.sum_comm]
+  conv_rhs => rw [Finset.sum_comm]
+  refine Finset.sum_congr rfl fun m _ ↦ ?_
+  refine Finset.sum_congr rfl fun n _ ↦ Finset.sum_congr rfl fun δ _ ↦ ?_
+  rw [prefactor_eq_phase_mul, summand_eq_stdAddChar]
+  unfold twistCuspCoefficient
+  ring
+
+/-- At each Mellin frequency the paired cusp sum is dominated by the
+arithmetic mean of the two complete-residue energies. -/
+theorem norm_cuspSeparatedForm_le_mean_integrand (P : CuspParameters) [NeZero P.modulusC]
+    (N : ℝ) (a b : ℕ → ℂ) (t : ℝ) :
+    ‖cuspSeparatedForm P N a b t‖ ≤
+      (completeFareyHybridIntegrand (c := P.modulusC) N (twistCuspCoefficient P a 1) t +
+        completeFareyHybridIntegrand (c := P.modulusC) N (twistCuspCoefficient P b (-1)) t) /
+        2 := by
+  let F := completeFareyHybridAmplitude (c := P.modulusC) N (twistCuspCoefficient P a 1) t
+  let G := completeFareyHybridAmplitude (c := P.modulusC) N (twistCuspCoefficient P b (-1)) t
+  let E := ∑ d : ZMod P.modulusC, ‖F d‖ ^ 2
+  let D := ∑ d : ZMod P.modulusC, ‖G d‖ ^ 2
+  have hE : 0 ≤ E := Finset.sum_nonneg fun _ _ ↦ sq_nonneg _
+  have hD : 0 ≤ D := Finset.sum_nonneg fun _ _ ↦ sq_nonneg _
+  change ‖cuspSeparatedForm P N a b t‖ ≤ (E + D) / 2
+  rw [cuspSeparatedForm_eq_sum_amplitude_mul]
+  refine (norm_cuspResiduePairing_le P F G).trans ?_
+  nlinarith only [sq_nonneg (Real.sqrt E - Real.sqrt D), Real.sq_sqrt hE, Real.sq_sqrt hD]
+
+/-- Applying the full-residue version of (5.1) to the separated cusp form on
+`[-T,T]`. The linear twists preserve the input coefficient energies. -/
+theorem intervalIntegral_norm_cuspSeparatedForm_le
+    (P : CuspParameters) [NeZero P.modulusC] {N T : ℝ} (hN : 0 < N) (hT : 0 < T)
+    (a b : ℕ → ℂ) :
+    (∫ t in -T..T, ‖cuspSeparatedForm P N a b t‖) ≤
+      ((P.modulusC : ℝ) * gaussianHybridResidueConstant P.modulusC N T) *
+        ((dyadicCoefficientEnergy N a + dyadicCoefficientEnergy N b) / 2) := by
+  let F := completeFareyHybridIntegrand (c := P.modulusC) N (twistCuspCoefficient P a 1)
+  let G := completeFareyHybridIntegrand (c := P.modulusC) N (twistCuspCoefficient P b (-1))
+  let C := (P.modulusC : ℝ) * gaussianHybridResidueConstant P.modulusC N T
+  have hF : IntervalIntegrable F MeasureTheory.volume (-T) T :=
+    completeFareyHybridIntegrand_intervalIntegrable N T _
+  have hG : IntervalIntegrable G MeasureTheory.volume (-T) T :=
+    completeFareyHybridIntegrand_intervalIntegrable N T _
+  have hcont : Continuous fun t : ℝ ↦ ‖cuspSeparatedForm P N a b t‖ := by
+    have hAmp (z : ℕ → ℂ) (d : ZMod P.modulusC) :
+        Continuous fun t : ℝ ↦ completeFareyHybridAmplitude N
+          z t d := by
+      classical
+      unfold completeFareyHybridAmplitude
+      refine continuous_finsetSum _ fun n _ ↦ ?_
+      exact continuous_const.mul (by fun_prop)
+    simp only [cuspSeparatedForm_eq_sum_amplitude_mul]
+    apply Continuous.norm
+    refine continuous_finsetSum _ fun δ _ ↦ ?_
+    exact (hAmp (twistCuspCoefficient P a 1) _).mul
+      (hAmp (twistCuspCoefficient P b (-1)) _)
+  have h₁ : (∫ t in -T..T, F t) ≤ C * dyadicCoefficientEnergy N a := by
+    simpa [F, C, completeFareyHybridEnergy, dyadicCoefficientEnergy] using
+      completeFareyHybridEnergy_le_explicit_gaussian_bound (c := P.modulusC) hN hT
+        (twistCuspCoefficient P a 1)
+  have h₂ : (∫ t in -T..T, G t) ≤ C * dyadicCoefficientEnergy N b := by
+    simpa [G, C, completeFareyHybridEnergy, dyadicCoefficientEnergy] using
+      completeFareyHybridEnergy_le_explicit_gaussian_bound (c := P.modulusC) hN hT
+        (twistCuspCoefficient P b (-1))
+  calc
+    (∫ t in -T..T, ‖cuspSeparatedForm P N a b t‖) ≤ ∫ t in -T..T, (F t + G t) / 2 :=
+      intervalIntegral.integral_mono_on (by linarith) (hcont.intervalIntegrable _ _)
+        ((hF.add hG).div_const _) (fun t _ ↦ norm_cuspSeparatedForm_le_mean_integrand P N a b t)
+    _ = ((∫ t in -T..T, F t) + ∫ t in -T..T, G t) / 2 := by
+      rw [intervalIntegral.integral_div, intervalIntegral.integral_add hF hG]
+    _ ≤ C * ((dyadicCoefficientEnergy N a + dyadicCoefficientEnergy N b) / 2) := by
+      calc
+        ((∫ t in -T..T, F t) + ∫ t in -T..T, G t) / 2 ≤
+            (C * dyadicCoefficientEnergy N a + C * dyadicCoefficientEnergy N b) / 2 :=
+          div_le_div_of_nonneg_right (add_le_add h₁ h₂) (by norm_num)
+        _ = C * ((dyadicCoefficientEnergy N a + dyadicCoefficientEnergy N b) / 2) := by ring
+
 noncomputable def bilinearForm (P : CuspParameters) (A : AlphaSelector P)
     (s : Finset ℕ) (b : ℕ → ℂ) (θ : ℝ) : ℂ :=
   DIProposition3.quadraticForm s b

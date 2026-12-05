@@ -128,6 +128,22 @@ and their integration with equation (5.1), and the third needs the
 oscillatory/Poisson summation argument. No opaque assumption is used in place
 of those missing results.
 
+The next finite-frequency reduction is now machine-checked in
+`DICuspKloostermanKit`. `cuspSeparatedForm_eq_sum_amplitude_mul` expands the
+finite sum (2.14) after its scalar linear phase is absorbed into the two
+coefficient sequences. The resulting sum is over all `δ` in the canonical
+admissible set and pairs two additive Dirichlet polynomials on the full
+residue ring `ZMod c`. `norm_cuspSeparatedForm_le_mean_integrand` applies the
+proved injectivity of both residue coordinates, Cauchy--Schwarz, and the
+arithmetic--geometric mean inequality. `intervalIntegral_norm_cuspSeparatedForm_le`
+then applies the toolkit's proved full-residue Gaussian hybrid-energy bound
+to each coefficient sequence and integrates on a finite symmetric interval.
+The coefficient sequences are arbitrary, so this controls their linear phase
+twists without extra coprimality assumptions. This is a finite-frequency
+reduction toward (1.26), not yet a proof of that paper estimate: composing it
+with the exact Mellin integrand requires the Mellin-line weights, its half
+frequency change of variables, and uniform estimates in the paper's parameters.
+
 `DIProposition3Kit` defines the finite DI-shaped bilinear form with the phase
 `e(2θ√(mn)/c)` and proves its elementary energy bound under an explicit
 pointwise kernel bound. It does not discharge the arithmetic kernel estimate
