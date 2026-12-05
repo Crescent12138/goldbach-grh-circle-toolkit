@@ -1,0 +1,28 @@
+{
+  "id": "DirichletLRealNonvanishingKit",
+  "kind": "lean",
+  "stage": "explicit-bounds",
+  "summary": "非主 Dirichlet 特征部分和的模 d 严格周期性、Dirichlet L 函数在整个右半平面 Re(s)>0 上的 Abel/Mellin 部分和积分表示与显式增长界（‖L(s,χ)‖≤‖s‖·d/Re(s)）、实轴正性与无 Siegel 零点通用判据（非负部分和 ⇒ Re(L(σ,χ))>0 且 L(σ,χ)≠0），以及 χ_{8,+} 四移位配对非零性与导体 d∈{4,7,8,16} 全部实本原特征在 σ>0 无实零点定理（L2 解析数论工具）",
+  "path": "lean/GoldbachCircleToolkit/DirichletLRealNonvanishingKit.lean",
+  "import": "GoldbachCircleToolkit.DirichletLRealNonvanishingKit",
+  "imports": [
+    "Mathlib",
+    "GoldbachCircleToolkit.DirichletLRightHalfPlaneKit"
+  ],
+  "references": [
+    "lean/Examples/DirichletLRealNonvanishingKitDemo.lean",
+    "docs/attribution.d/DirichletLRealNonvanishingKit.md"
+  ],
+  "symbols": [
+    "GoldbachCircleToolkit.DirichletLRealNonvanishing.char_partial_sum_mod",
+    "GoldbachCircleToolkit.DirichletLRealNonvanishing.nonprincipal_LFunction_eq_partial_integral",
+    "GoldbachCircleToolkit.DirichletLRealNonvanishing.nonprincipal_LFunction_norm_le_of_re_pos",
+    "GoldbachCircleToolkit.DirichletLRealNonvanishing.nonprincipal_LFunction_re_eq_partial_integral",
+    "GoldbachCircleToolkit.DirichletLRealNonvanishing.LFunction_re_pos_of_nonneg_partial_sums",
+    "GoldbachCircleToolkit.DirichletLRealNonvanishing.LFunction_ne_zero_of_nonneg_partial_sums",
+    "GoldbachCircleToolkit.DirichletLRealNonvanishing.LFunction_re_pos_mod8_even",
+    "GoldbachCircleToolkit.DirichletLRealNonvanishing.LFunction_ne_zero_mod8_even",
+    "GoldbachCircleToolkit.DirichletLRealNonvanishing.no_real_primitive_mod_16",
+    "GoldbachCircleToolkit.DirichletLRealNonvanishing.no_real_zero_for_real_primitive_mod_4_7_8_16"
+  ]
+}
