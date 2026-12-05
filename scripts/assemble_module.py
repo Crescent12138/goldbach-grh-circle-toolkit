@@ -116,11 +116,22 @@ def assemble(
     that are themselves being inlined (those would duplicate declarations). The base's
     header comments (copyright, module docstring) follow the imports, because upstream
     `local_check_proof` ends the import header at the first non-import line and refuses
-    any later `import`. Layer bodies keep their original order.
+    any later `import`, even in comments. As in the original assembler, comment
+    lines spelling exactly a base import (after whitespace normalization) are
+    removed. This is not a general comment sanitizer: validate the assembled
+    file with `local_check_proof` before submission. Layer bodies keep their
+    original order.
     """
     inlined = local_modules or set()
     base = normalize_lf(base_text)
     base_imports, comments, base_body = _scan_header(base)
+    # Preserve the legacy compatibility filter, but only on scanned comments.
+    # Upstream checks raw text after the import header, including comment lines.
+    base_import_set = set(base_imports)
+    comments = "\n".join(
+        line for line in comments.splitlines()
+        if " ".join(line.split()) not in base_import_set
+    )
     seen = set(base_imports)
     hoisted: list[str] = []
 

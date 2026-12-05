@@ -95,11 +95,36 @@ class AssembleTest(unittest.TestCase):
                 self.assertIn("theorem base_fact : True := trivial", merged)
                 self.assertIn("theorem layer_fact : True := trivial", merged)
 
-    def test_import_spelling_inside_base_comment_is_preserved(self) -> None:
-        comment = "/- Example:\nimport Mathlib\n-/"
-        merged = assemble(comment + "\nimport Mathlib\ndef x : Nat := 0\n", [])
-        self.assertIn(comment, merged)
-        self.assertTrue(merged.startswith("import Mathlib\n\n"))
+    def test_import_spelling_inside_base_comment_is_filtered(self) -> None:
+        for spelling in ("import Mathlib", "  import    Mathlib  ", "\timport\tMathlib\t"):
+            comment = "/- Example:\n" + spelling + "\n-/"
+            for header in (comment + "\nimport Mathlib\n", "import Mathlib\n" + comment + "\n"):
+                with self.subTest(spelling=spelling, header=header):
+                    body = "theorem keep_me : True := trivial"
+                    merged = assemble(header + body + "\n", [])
+                    self.assertIn("/- Example:\n-/", merged)
+                    self.assertTrue(merged.startswith("import Mathlib\n\n"))
+                    self.assertIn(body, merged)
+                    # Match the upstream guard's raw-text rule, including comments.
+                    self.assertNotRegex(
+                        merged.split("\n", 1)[1],
+                        r"(?:^|[^A-Za-z0-9_])import(?:[^A-Za-z0-9_]|$)",
+                    )
+
+    def test_comment_filter_only_removes_exact_base_import_duplicates(self) -> None:
+        comment = (
+            "/- Example:\nimport Mathlib\nimport Mathlib.Data.Nat.Basic\n"
+            "-- import Mathlib\nordinary text\n-/"
+        )
+        merged = assemble(
+            comment + "\nimport Mathlib\ntheorem base_fact : True := trivial\n",
+            ["import Mathlib.Data.Nat.Basic\ntheorem layer_fact : True := trivial\n"],
+        )
+        self.assertIn(
+            "/- Example:\nimport Mathlib.Data.Nat.Basic\n-- import Mathlib\nordinary text\n-/",
+            merged,
+        )
+        self.assertEqual(merged.splitlines()[:2], ["import Mathlib", "import Mathlib.Data.Nat.Basic"])
 
     def test_line_comment_delimiters_do_not_open_block_comments(self) -> None:
         merged = assemble("-- /- only a line comment\nimport Mathlib\n", [
@@ -270,6 +295,22 @@ class CliTest(unittest.TestCase):
             self.assertIn("Unterminated block comment", proc.stderr)
             self.assertNotIn("Traceback", proc.stderr)
             self.assertEqual(out.read_bytes(), b"keep existing output\n")
+
+    def test_cli_filters_base_import_example_and_keeps_inline_body(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            base = root / "Base.lean"
+            out = root / "Final.lean"
+            base.write_bytes(
+                b"\xef\xbb\xbfimport Mathlib\r\n/- Example:\r\n  import   Mathlib  \r\n"
+                b"-/ theorem keep_me : True := trivial\r\n"
+            )
+            proc = self.run_cli("--base", str(base), "--out", str(out), cwd=root)
+            self.assertEqual(proc.returncode, 0, proc.stderr)
+            self.assertEqual(
+                out.read_bytes(),
+                b"import Mathlib\n\n/- Example:\n-/\n\ntheorem keep_me : True := trivial\n",
+            )
 
     def test_cli_rejects_an_unpaired_statement_hash_option(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
