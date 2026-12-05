@@ -1,0 +1,23 @@
+{
+  "id": "MaskedDiagonalKit",
+  "kind": "lean",
+  "stage": "assemble",
+  "summary": "Bound the squared norm after masking finite terms by a diagonal part and ordered cross terms.",
+  "path": "lean/GoldbachCircleToolkit/MaskedDiagonalKit.lean",
+  "symbols": [
+    "GoldbachCircleToolkit.MaskedDiagonalKit.MaskedDiagonal.norm_sq_sum_subset_le",
+    "GoldbachCircleToolkit.MaskedDiagonalKit.MaskedDiagonal.norm_sq_sum_filter_le",
+    "GoldbachCircleToolkit.MaskedDiagonalKit.MaskedDiagonal.norm_sq_sum_except_le"
+  ],
+  "references": [
+    "docs/attribution.d/MaskedDiagonalKit.md",
+    "lean/Examples/MaskedDiagonalKitDemo.lean"
+  ],
+  "imports": [
+    "Mathlib.Algebra.Order.BigOperators.Ring.Finset",
+    "Mathlib.Analysis.Normed.Group.Basic",
+    "Mathlib.Analysis.Complex.Norm",
+    "Mathlib.Tactic.NormNum"
+  ],
+  "import": "GoldbachCircleToolkit.MaskedDiagonalKit"
+}
