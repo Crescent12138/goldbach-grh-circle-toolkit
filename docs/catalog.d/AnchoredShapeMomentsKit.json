@@ -2,10 +2,11 @@
   "id": "AnchoredShapeMomentsKit",
   "kind": "lean",
   "stage": "assemble",
-  "summary": "按最小坐标归一化元组并精确计数平移，或从带误差的矩下界抽取阈值。",
+  "summary": "Normalize finite tuples by their minimum coordinate and count valid translations.",
   "path": "lean/GoldbachCircleToolkit/AnchoredShapeMomentsKit.lean",
   "symbols": [
-    "GoldbachCircleToolkit.AnchoredShapeMomentsKit.SeparatedMomentFloor.floor_and_half_of_max_error"
+    "GoldbachCircleToolkit.AnchoredShapeMomentsKit.AnchoredShape.tupleEquiv",
+    "GoldbachCircleToolkit.AnchoredShapeMomentsKit.AnchoredShape.sum_tuples_of_shape"
   ],
   "references": [
     "docs/attribution.d/AnchoredShapeMomentsKit.md",

@@ -1,0 +1,25 @@
+{
+  "id": "SeparatedMomentFloorKit",
+  "kind": "lean",
+  "stage": "assemble",
+  "summary": "Extract a quantitative lower bound and a positive regime for an eighth moment.",
+  "path": "lean/GoldbachCircleToolkit/SeparatedMomentFloorKit.lean",
+  "symbols": [
+    "GoldbachCircleToolkit.SeparatedMomentFloorKit.SeparatedMomentFloor.floor_and_half",
+    "GoldbachCircleToolkit.SeparatedMomentFloorKit.SeparatedMomentFloor.half_pow_le_of_small_parameter"
+  ],
+  "references": [
+    "docs/attribution.d/SeparatedMomentFloorKit.md",
+    "lean/Examples/SeparatedMomentFloorKitDemo.lean"
+  ],
+  "imports": [
+    "Mathlib.Algebra.Order.BigOperators.Ring.Finset",
+    "Mathlib.Basic.Real.Basic",
+    "Mathlib.Tactic.Linarith",
+    "Mathlib.Tactic.NormNum",
+    "Mathlib.Tactic.Ring",
+    "Mathlib.Data.Finset.Max",
+    "Mathlib.Data.Fintype.BigOperators"
+  ],
+  "import": "GoldbachCircleToolkit.SeparatedMomentFloorKit"
+}
