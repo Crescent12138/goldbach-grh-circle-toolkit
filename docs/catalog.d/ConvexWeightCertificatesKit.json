@@ -5,7 +5,9 @@
   "summary": "保留原指标的凸组合稀疏化，以及盒约束线性系统的对偶证书。",
   "path": "lean/GoldbachCircleToolkit/ConvexWeightCertificatesKit.lean",
   "symbols": [
-    "GoldbachCircleToolkit.ConvexWeightCertificates.sparse_weights"
+    "GoldbachCircleToolkit.ConvexWeightCertificates.sparse_weights",
+    "GoldbachCircleToolkit.ConvexWeightCertificates.box_alternative",
+    "GoldbachCircleToolkit.ConvexWeightCertificates.positive_weights_of_infeasible"
   ],
   "references": [
     "docs/attribution.d/ConvexWeightCertificatesKit.md",

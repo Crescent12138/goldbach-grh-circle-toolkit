@@ -57,7 +57,7 @@ section
 open scoped BigOperators
 open Set
 
-namespace SquarePackingDual
+namespace ConvexWeightCertificates
 
 /-- A compact convex set of edge displacement vectors disjoint from the feasible
 orthant has a strict separating functional with nonnegative edge weights. -/
@@ -98,7 +98,7 @@ theorem positive_weights_of_infeasible {ι : Type*} [Fintype ι]
 
 
 
-/-- Exact dual for a finite infeasible covering system on a centered box. -/
+/-- An infeasibility certificate for a finite covering system on a centered box. -/
 theorem box_alternative {ι κ : Type*} [Fintype ι] [Fintype κ]
     (a : ι → κ → ℝ) (bound : ι → ℝ) (r : κ → ℝ) (hr : ∀ j, 0 ≤ r j)
     (hinf : ∀ x : κ → ℝ, (∀ j, |x j| ≤ r j) →
@@ -138,6 +138,6 @@ theorem box_alternative {ι κ : Type*} [Fintype ι] [Fintype κ]
       exact Finset.sum_comm
     _ < _ := hsep _ ⟨z,hz,rfl⟩
 
-end SquarePackingDual
+end ConvexWeightCertificates
 end
 end GoldbachCircleToolkit
