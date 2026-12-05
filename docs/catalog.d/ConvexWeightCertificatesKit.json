@@ -1,0 +1,28 @@
+{
+  "id": "ConvexWeightCertificatesKit",
+  "kind": "lean",
+  "stage": "assemble",
+  "summary": "保留原指标的凸组合稀疏化，以及盒约束线性系统的对偶证书。",
+  "path": "lean/GoldbachCircleToolkit/ConvexWeightCertificatesKit.lean",
+  "symbols": [
+    "GoldbachCircleToolkit.ConvexWeightCertificates.sparse_weights",
+    "GoldbachCircleToolkit.ConvexWeightCertificates.box_alternative",
+    "GoldbachCircleToolkit.ConvexWeightCertificates.positive_weights_of_infeasible"
+  ],
+  "references": [
+    "docs/attribution.d/ConvexWeightCertificatesKit.md",
+    "lean/Examples/ConvexWeightCertificatesKitDemo.lean"
+  ],
+  "import": "GoldbachCircleToolkit.ConvexWeightCertificatesKit",
+  "imports": [
+    "Mathlib.Analysis.Convex.Caratheodory",
+    "Mathlib.Basic.Real.Basic",
+    "Mathlib.LinearAlgebra.AffineSpace.FiniteDimensional",
+    "Mathlib.LinearAlgebra.Dimension.Constructions",
+    "Mathlib.Analysis.LocallyConvex.Separation",
+    "Mathlib.Analysis.Convex.Function",
+    "Mathlib.Topology.Instances.Real.Lemmas",
+    "Mathlib.Tactic.Linarith",
+    "Mathlib.Tactic.FieldSimp"
+  ]
+}
