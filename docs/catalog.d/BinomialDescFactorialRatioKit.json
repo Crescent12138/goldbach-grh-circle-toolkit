@@ -1,0 +1,25 @@
+{
+  "id": "BinomialDescFactorialRatioKit",
+  "kind": "lean",
+  "stage": "explicit-bounds",
+  "summary": "二项式与下降阶乘的比值恒等式（无除法、纯乘法形式）C(M−j,n−j)·(M)_j = C(M,n)·(n)_j，及其比值界 ρ_j ≤ (n/M)^j、ℚ 精确比值形式与 n 元子集计数接口",
+  "path": "lean/GoldbachCircleToolkit/BinomialDescFactorialRatioKit.lean",
+  "symbols": [
+    "GoldbachCircleToolkit.BinomialDescFactorialRatio.mul_choose_pred_pred",
+    "GoldbachCircleToolkit.BinomialDescFactorialRatio.descFactorial_mul_pow_le",
+    "GoldbachCircleToolkit.BinomialDescFactorialRatio.choose_sub_eq_choose_mul_ratio",
+    "GoldbachCircleToolkit.BinomialDescFactorialRatio.choose_sub_mul_pow_le",
+    "GoldbachCircleToolkit.BinomialDescFactorialRatio.choose_sub_eq_choose_mul_div_ratio",
+    "GoldbachCircleToolkit.BinomialDescFactorialRatio.descFactorial_ratio_le_pow",
+    "GoldbachCircleToolkit.BinomialDescFactorialRatio.choose_sub_le_choose_mul_div_pow",
+    "GoldbachCircleToolkit.BinomialDescFactorialRatio.card_filter_powersetCard_mul_pow_le"
+  ],
+  "references": [
+    "docs/attribution.d/BinomialDescFactorialRatioKit.md",
+    "lean/Examples/BinomialDescFactorialRatioKitDemo.lean"
+  ],
+  "import": "GoldbachCircleToolkit.BinomialDescFactorialRatioKit",
+  "imports": [
+    "Mathlib"
+  ]
+}
