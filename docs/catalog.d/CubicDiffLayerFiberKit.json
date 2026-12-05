@@ -1,0 +1,29 @@
+{
+  "id": "CubicDiffLayerFiberKit",
+  "kind": "lean",
+  "stage": "polynomial",
+  "summary": "整系数三次多项式的差层（a−b=c−d）纤维计数：三因子分解 P(a)−P(b)−P(c)+P(d)=s·(b−d)·(3α(b+s+d)+2β)、固定 (u,v)=(c−d,b−d) 后基点至多一解、退化层 q_U(0) ≤ 3|A|²、一般层 q_U(ℓ) ≤ 4τ(|ℓ|)²（ℓ≠0），并把 τ 界（复用仓内 ArithmeticDivisorConstantsKit）落地为 q_U(ℓ) ≪ |ℓ|^ε 与 |ℓ| ≤ 4BM³ 时的 q_U(ℓ) ≪ M^η（δ=η/6）",
+  "path": "lean/GoldbachCircleToolkit/CubicDiffLayerFiberKit.lean",
+  "symbols": [
+    "GoldbachCircleToolkit.CubicDiffLayerFiber.Qdiff",
+    "GoldbachCircleToolkit.CubicDiffLayerFiber.Qset",
+    "GoldbachCircleToolkit.CubicDiffLayerFiber.Qcard",
+    "GoldbachCircleToolkit.CubicDiffLayerFiber.cubic_factor",
+    "GoldbachCircleToolkit.CubicDiffLayerFiber.Qdiff_eq_factor",
+    "GoldbachCircleToolkit.CubicDiffLayerFiber.j_unique_on_fiber",
+    "GoldbachCircleToolkit.CubicDiffLayerFiber.mem_sdivSet",
+    "GoldbachCircleToolkit.CubicDiffLayerFiber.qU_zero_le",
+    "GoldbachCircleToolkit.CubicDiffLayerFiber.qU_le_tau",
+    "GoldbachCircleToolkit.CubicDiffLayerFiber.qU_le_rpow",
+    "GoldbachCircleToolkit.CubicDiffLayerFiber.qU_le_M_rpow"
+  ],
+  "references": [
+    "lean/Examples/CubicDiffLayerFiberKitDemo.lean",
+    "docs/attribution.d/CubicDiffLayerFiberKit.md"
+  ],
+  "import": "GoldbachCircleToolkit.CubicDiffLayerFiberKit",
+  "imports": [
+    "Mathlib",
+    "GoldbachCircleToolkit.ArithmeticDivisorConstantsKit"
+  ]
+}
