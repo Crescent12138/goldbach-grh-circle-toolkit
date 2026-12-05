@@ -1,0 +1,124 @@
+{
+  "schema_version": 1,
+  "id": "bhowmik-grimmelt-2026-goldbach-exceptional-set",
+  "track": "frontier",
+  "resource_type": "journal_paper",
+  "title": "The exceptional set of the Goldbach problem",
+  "authors": [
+    "Gautami Bhowmik",
+    "Lasse Grimmelt"
+  ],
+  "year": 2026,
+  "language": "en",
+  "venue": "Analysis Mathematica 52 (2026), 767–808",
+  "identifiers": {
+    "doi": "10.1007/s10476-026-00191-z",
+    "arxiv_base": "2607.27282"
+  },
+  "taxonomy": {
+    "domains": [
+      "goldbach-binary",
+      "circle-method",
+      "zero-density-grh"
+    ],
+    "methods": [
+      "hardy-littlewood-circle",
+      "explicit-formula-zeros",
+      "zero-density-large-values",
+      "mellin-plancherel"
+    ],
+    "hypotheses": [
+      "unconditional",
+      "conditional-other"
+    ],
+    "constants_effective": null,
+    "related_barriers": [
+      "B09-grh-pointwise-single-log-gap",
+      "B11-beyond-grh-zero-conjectures",
+      "B12-green-tao-and-moments"
+    ],
+    "related_toolkit_modules": [
+      "MajorArcSingular",
+      "MajorArcDesk",
+      "MajorArcGRH",
+      "OscillatoryIntegralSmoothingKit"
+    ]
+  },
+  "one_line_takeaway": "二元哥猜例外集综述和可拆分的平滑主弧公式。引用期刊版 Proposition 7.5 的 (log X)^9，arXiv v2 同式为 (log X)^5。",
+  "key_results": [
+    "Published Proposition 7.5, (7.17): a mean-square error bound for the smoothed von Mangoldt convolution after keeping the main, pole–zero and zero–zero terms.",
+    "Published Lemma 7.6, (7.19)–(7.20): decay and a weighted beta-integral approximation in its stated zero ranges.",
+    "Published Theorem 8.2: a sparse two-sided representation-count hypothesis on even multiples of the conductor excludes a sufficiently close real zero for that conductor."
+  ],
+  "digest_path": "docs/literature/digests/bhowmik-grimmelt-2026-goldbach-exceptional-set.md",
+  "audit": {
+    "status": "VERIFIED_WITH_CAVEATS",
+    "provenance_tier": "PEER_REVIEWED_RECENT",
+    "unrefereed": false,
+    "audited_at": "2026-12-05",
+    "auditor": "OpenAI GPT-6 系列 / Codex，原文和代数复核，待维护者独立复审",
+    "summary": "对照期刊 PDF 与 arXiv v2 的 Proposition 7.5，并核对 §7.5 的平滑项和 §8.2 所需的表示数假设。",
+    "caveats": [
+      "两版 (7.17) 日志幂不同。期刊版为 9，arXiv v2 为 5。本文献卡采用期刊版。",
+      "例外指均方误差超过给定门槛的点。需额外控制零点修正项和真素数幂，才能用于表示存在性。",
+      "Theorem 8.2 依赖指定区间内、导子倍数上的双侧表示数界，不能直接当作无条件统一无零区。"
+    ],
+    "checklist": {
+      "quantifiers_uniformity": "PASS",
+      "log_and_boundary_terms": "CAVEAT",
+      "sign_and_parity": "PASS",
+      "effectiveness_clarity": "CAVEAT",
+      "circularity_hidden_assumptions": "PASS",
+      "scaling_edge_cases": "PASS",
+      "citation_and_errata": "CAVEAT",
+      "empirical_or_formal_check": "PASS"
+    }
+  },
+  "acquisition": {
+    "access": "open_access",
+    "text_provenance": "born_digital",
+    "preferred_source": "oa_pdf",
+    "sources": [
+      {
+        "kind": "oa_pdf",
+        "url": "https://link.springer.com/content/pdf/10.1007/s10476-026-00191-z.pdf"
+      },
+      {
+        "kind": "publisher_doi",
+        "url": "https://doi.org/10.1007/s10476-026-00191-z"
+      },
+      {
+        "kind": "latex_src",
+        "url": "https://arxiv.org/e-print/2607.27282v2"
+      }
+    ],
+    "copyright_note": "本仓仅保存原创核查摘要和公开原文指针，原文许可见来源页。"
+  },
+  "lifecycle": {
+    "latest_version": "2026-published",
+    "versions": [
+      {
+        "version": "arXiv:2607.27282v1",
+        "date": "2026-07-29"
+      },
+      {
+        "version": "arXiv:2607.27282v2",
+        "date": "2026-08-13",
+        "note": "arXiv revision with typographic corrections."
+      },
+      {
+        "version": "2026-published",
+        "date": "2026-09-23",
+        "note": "Journal version, Proposition 7.5 uses log power 9."
+      }
+    ],
+    "superseded_by": [],
+    "last_checked_at": "2026-12-05",
+    "watch_for_updates": true,
+    "update_cadence": "monthly"
+  },
+  "crawl_state": {
+    "refs_expanded": false,
+    "cited_by_watermark": null
+  }
+}

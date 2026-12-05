@@ -1,0 +1,108 @@
+{
+  "schema_version": 1,
+  "id": "pintz-althoefer-2026-goldbach-seven-twelfths",
+  "track": "frontier",
+  "resource_type": "preprint",
+  "title": "The Goldbach exceptional set: an exponent 7/12 and conditional refinement",
+  "authors": [
+    "János Pintz",
+    "Ingo Althöfer"
+  ],
+  "year": 2026,
+  "language": "en",
+  "venue": "arXiv:2610.15559v1 (11 October 2026)",
+  "identifiers": {
+    "arxiv_base": "2610.15559"
+  },
+  "taxonomy": {
+    "domains": [
+      "goldbach-binary",
+      "circle-method",
+      "zero-density-grh",
+      "exponential-sums-dispersion"
+    ],
+    "methods": [
+      "hardy-littlewood-circle",
+      "explicit-formula-zeros",
+      "zero-density-large-values"
+    ],
+    "hypotheses": [
+      "conditional-other",
+      "grh"
+    ],
+    "constants_effective": null,
+    "related_barriers": [
+      "B09-grh-pointwise-single-log-gap",
+      "B11-beyond-grh-zero-conjectures",
+      "B12-green-tao-and-moments"
+    ],
+    "related_toolkit_modules": [
+      "MajorArcGRH",
+      "MajorArcSingular",
+      "CongruenceVarianceCircleKit"
+    ]
+  },
+  "one_line_takeaway": "固定全体 Dirichlet 零点边界加 MPR 指数和给出 E(X) ≪ X^(7/12+ε)。更强的边界 θ ≤ 2/3 可走独立的指数函数 g(θ) 路线。",
+  "key_results": [
+    "Theorem 1: H_theta0 for a fixed common theta0 < 1 implies E(X) ≪_(theta0,epsilon) X^(7/12+epsilon), using Maynard–Pandey–Radziwiłł Theorem 1.1.",
+    "Corollary 2 instantiates H_theta0 with theta0=7/8 using the cited OpenAI theorem, an external dependency.",
+    "Theorem 3: for 1/2 ≤ theta ≤ 2/3, H_theta gives g(theta)=theta(5−4theta)/(2(2−theta)) before epsilon loss. This proof uses a classical fixed-modulus density bound."
+  ],
+  "digest_path": "docs/literature/digests/pintz-althoefer-2026-goldbach-seven-twelfths.md",
+  "audit": {
+    "status": "VERIFIED_WITH_CAVEATS",
+    "provenance_tier": "ARXIV_PREPRINT",
+    "unrefereed": true,
+    "audited_at": "2026-12-05",
+    "auditor": "OpenAI GPT-6 系列 / Codex，原文和代数复核，待维护者独立复审",
+    "summary": "逐项对齐 Theorem 1、Corollary 2 和 Theorem 3 的前提。复算 Bessel–Parseval 指数和参数区间，并核对 MPR 原文与 7/8 输入的公开形式化范围。",
+    "caveats": [
+      "Theorem 1 对所有本原 Dirichlet 角色和所有高度使用同一个零点边界。仅有一个模数、有限高度或随模数变化的边界不够。",
+      "7/8 可以用于 Corollary 2，不能代入仅适用于 [1/2, 2/3] 的 Theorem 3。",
+      "所引用的 Lean 范围说明涉及上游无零区结论，并未覆盖本文的例外集应用。此处未独立重放 Lean 或重证解析输入。"
+    ],
+    "checklist": {
+      "quantifiers_uniformity": "PASS",
+      "log_and_boundary_terms": "PASS",
+      "sign_and_parity": "PASS",
+      "effectiveness_clarity": "CAVEAT",
+      "circularity_hidden_assumptions": "CAVEAT",
+      "scaling_edge_cases": "PASS",
+      "citation_and_errata": "CAVEAT",
+      "empirical_or_formal_check": "PASS"
+    }
+  },
+  "acquisition": {
+    "access": "open_access",
+    "text_provenance": "born_digital",
+    "preferred_source": "oa_pdf",
+    "sources": [
+      {
+        "kind": "oa_pdf",
+        "url": "https://arxiv.org/pdf/2610.15559v1"
+      },
+      {
+        "kind": "latex_src",
+        "url": "https://arxiv.org/e-print/2610.15559v1"
+      }
+    ],
+    "copyright_note": "本仓仅保存原创核查摘要和公开原文指针，原文许可见来源页。"
+  },
+  "lifecycle": {
+    "latest_version": "arXiv:2610.15559v1",
+    "versions": [
+      {
+        "version": "arXiv:2610.15559v1",
+        "date": "2026-10-11"
+      }
+    ],
+    "superseded_by": [],
+    "last_checked_at": "2026-12-05",
+    "watch_for_updates": true,
+    "update_cadence": "weekly"
+  },
+  "crawl_state": {
+    "refs_expanded": false,
+    "cited_by_watermark": null
+  }
+}

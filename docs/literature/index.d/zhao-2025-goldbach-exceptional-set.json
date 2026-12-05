@@ -1,0 +1,109 @@
+{
+  "schema_version": 1,
+  "id": "zhao-2025-goldbach-exceptional-set",
+  "track": "frontier",
+  "resource_type": "preprint",
+  "title": "The exceptional set of Goldbach problem and Linnik's constant",
+  "authors": [
+    "Genheng Zhao"
+  ],
+  "year": 2025,
+  "language": "en",
+  "venue": "arXiv:2511.05631v2 (23 January 2026)",
+  "identifiers": {
+    "arxiv_base": "2511.05631"
+  },
+  "taxonomy": {
+    "domains": [
+      "goldbach-binary",
+      "circle-method",
+      "zero-density-grh"
+    ],
+    "methods": [
+      "hardy-littlewood-circle",
+      "explicit-formula-zeros",
+      "zero-density-large-values"
+    ],
+    "hypotheses": [
+      "unconditional"
+    ],
+    "constants_effective": false,
+    "related_barriers": [
+      "B09-grh-pointwise-single-log-gap",
+      "B11-beyond-grh-zero-conjectures",
+      "B12-green-tao-and-moments"
+    ],
+    "related_toolkit_modules": [
+      "MajorArcSingular"
+    ]
+  },
+  "one_line_takeaway": "赵根恒 v2 的 Theorem 1.1 给出无附加零点假设的例外集 O(X^(7/10))，常数非有效。0.709 属于 v1。",
+  "key_results": [
+    "v2 Theorem 1.1: E(X)=O(X^(7/10)) with an ineffective implicit constant.",
+    "v2 Theorem 1.2: a fixed-modulus estimate for the squared mass of groups of low-lying zeros with weight exp(-(10/3) lambda), under the stated conductor and lambda hypotheses.",
+    "v2 Theorem 1.4 concerns primes in reduced residue classes up to q^vartheta for fixed vartheta >= 5. It is a separate result."
+  ],
+  "digest_path": "docs/literature/digests/zhao-2025-goldbach-exceptional-set.md",
+  "audit": {
+    "status": "VERIFIED_WITH_CAVEATS",
+    "provenance_tier": "ARXIV_PREPRINT",
+    "unrefereed": true,
+    "audited_at": "2026-12-05",
+    "auditor": "OpenAI GPT-6 系列 / Codex，原文和代数复核，待维护者独立复审",
+    "summary": "核对 v1/v2、Theorems 1.1–1.4 与 §4，保留 0.709 → 0.700 的版本链。记录单模数分组零点质量估计的前提与用途。",
+    "caveats": [
+      "两版有不同指数。引用近期论文转述的 0.709 时，须注明其对应 v1。",
+      "Theorem 1.1 的隐含常数非有效，结论不给定可执行的有限验证上界，也不保证逐个偶数。",
+      "§4 的数值分段及所有外部零点估计尚未独立复算或形式化。"
+    ],
+    "checklist": {
+      "quantifiers_uniformity": "PASS",
+      "log_and_boundary_terms": "CAVEAT",
+      "sign_and_parity": "PASS",
+      "effectiveness_clarity": "CAVEAT",
+      "circularity_hidden_assumptions": "CAVEAT",
+      "scaling_edge_cases": "PASS",
+      "citation_and_errata": "PASS",
+      "empirical_or_formal_check": "N/A"
+    }
+  },
+  "acquisition": {
+    "access": "open_access",
+    "text_provenance": "born_digital",
+    "preferred_source": "oa_pdf",
+    "sources": [
+      {
+        "kind": "oa_pdf",
+        "url": "https://arxiv.org/pdf/2511.05631v2"
+      },
+      {
+        "kind": "latex_src",
+        "url": "https://arxiv.org/e-print/2511.05631v2"
+      }
+    ],
+    "copyright_note": "本仓仅保存原创核查摘要和公开原文指针，原文许可见来源页。"
+  },
+  "lifecycle": {
+    "latest_version": "arXiv:2511.05631v2",
+    "versions": [
+      {
+        "version": "arXiv:2511.05631v1",
+        "date": "2025-11-07",
+        "note": "Original bound 0.709."
+      },
+      {
+        "version": "arXiv:2511.05631v2",
+        "date": "2026-01-23",
+        "note": "Bound 7/10 and Linnik application."
+      }
+    ],
+    "superseded_by": [],
+    "last_checked_at": "2026-12-05",
+    "watch_for_updates": true,
+    "update_cadence": "weekly"
+  },
+  "crawl_state": {
+    "refs_expanded": false,
+    "cited_by_watermark": null
+  }
+}
