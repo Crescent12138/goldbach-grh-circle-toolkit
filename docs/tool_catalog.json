@@ -99,8 +99,11 @@
       "id": "OscillatoryIntegralSmoothingKit",
       "kind": "lean",
       "stage": "harmonic",
-      "summary": "van der Corput 振荡积分、Bartlett 核、Type-II 近对角",
+      "summary": "van der Corput 振荡积分、非驻相二次分部积分界、Bartlett 核、Type-II 近对角",
       "path": "lean/GoldbachCircleToolkit/OscillatoryIntegralSmoothingKit.lean",
+      "symbols": [
+        "norm_oscIntegral_le_ibp_twice"
+      ],
       "import": "GoldbachCircleToolkit.OscillatoryIntegralSmoothingKit",
       "imports": [
         "Mathlib"

@@ -1,0 +1,31 @@
+{
+  "id": "DIDyadicCutoffKit",
+  "kind": "lean",
+  "stage": "harmonic",
+  "summary": "DI dyadic bump、振荡权 Mellin 反演、有限双线性和分离、主频带界及一致尾界",
+  "path": "lean/GoldbachCircleToolkit/DIDyadicCutoffKit.lean",
+  "symbols": [
+    "dyadicLogBump",
+    "dyadicCutoff",
+    "dyadicCutoff_eq_one",
+    "dyadicOscillatoryWeight",
+    "verticalIntegrable_mellin_dyadicOscillatoryWeight",
+    "mellin_norm_decay_dyadicOscillatoryWeight",
+    "mellinConvergent_dyadicOscillatoryWeight",
+    "continuousAt_dyadicOscillatoryWeight",
+    "mellinInversion_geometricMean_dyadicOscillatoryWeight",
+    "finite_bilinear_dyadicOscillatoryWeight_separation",
+    "mellin_norm_lineOne_dyadicOscillatoryWeight_le",
+    "mellin_norm_lineOne_dyadicOscillatoryWeight_le_vdc",
+    "exists_dyadicMellin_lineOne_uniform_tail_bound",
+    "exists_dyadicMellin_lineOne_uniform_tail_mass"
+  ],
+  "import": "GoldbachCircleToolkit.DIDyadicCutoffKit",
+  "imports": [
+    "Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension",
+    "Mathlib.Analysis.SpecialFunctions.ImproperIntegrals",
+    "GoldbachCircleToolkit.DIMellinSeparationKit",
+    "GoldbachCircleToolkit.DIMellinSchwartzKit",
+    "GoldbachCircleToolkit.OscillatoryIntegralSmoothingKit"
+  ]
+}

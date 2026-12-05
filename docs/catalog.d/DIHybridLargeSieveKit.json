@@ -1,0 +1,38 @@
+{
+  "id": "DIHybridLargeSieveKit",
+  "kind": "lean",
+  "stage": "harmonic",
+  "summary": "DI (5.1) 有限频率表达式、同余 Parseval、高斯 Fourier 核与已证明的初等界",
+  "path": "lean/GoldbachCircleToolkit/DIHybridLargeSieveKit.lean",
+  "symbols": [
+    "sum_normSq_addCharPolynomial_eq",
+    "integral_exp_neg_gaussian_mul_exp_I_frequency",
+    "norm_integral_exp_neg_gaussian_mul_exp_I_frequency",
+    "intervalIntegral_le_gaussian_weighted",
+    "phasePoly_gaussian_integral",
+    "log_gap_of_dyadic_indices",
+    "dyadicMultiplesCard_le_floor_div",
+    "dyadicMultiplesCard_le",
+    "sqrt_gcd_le_divisor_sum",
+    "sum_symmetric_weight_le_of_rows",
+    "dyadic_sqrt_gcd_row_sum_le",
+    "dyadic_gcd_weighted_energy_le",
+    "gaussian_kernel_quadratic_bound",
+    "intervalIntegral_phasePoly_energy_le",
+    "completeFareyHybridIntegrand_eq_residueClassEnergy",
+    "completeFareyHybridIntegrand_le_pointwise",
+    "logarithmicResiduePolynomial_energy_le",
+    "completeFareyHybridEnergy_le_explicit_gaussian_bound",
+    "fareyHybridEnergy_le_explicit_gaussian_bound",
+    "fareyHybridLargeSieveStatement_proved",
+    "fareyHybridEnergy_trivial_bound",
+    "fareyHybridLargeSieveStatement"
+  ],
+  "import": "GoldbachCircleToolkit.DIHybridLargeSieveKit",
+  "imports": [
+    "GoldbachCircleToolkit.KloostermanDispersionKit",
+    "GoldbachCircleToolkit.MixedLargeSieveKit",
+    "Mathlib",
+    "Mathlib.MeasureTheory.Measure.Lebesgue.Basic"
+  ]
+}

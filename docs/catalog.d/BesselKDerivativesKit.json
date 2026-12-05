@@ -1,0 +1,16 @@
+{
+  "id": "BesselKDerivativesKit",
+  "kind": "lean",
+  "stage": "harmonic",
+  "summary": "修正 Bessel K 积分对参数的一阶和二阶求导",
+  "path": "lean/GoldbachCircleToolkit/BesselKDerivativesKit.lean",
+  "symbols": [
+    "hasDerivAt_value",
+    "hasDerivAt_deriv_value"
+  ],
+  "import": "GoldbachCircleToolkit.BesselKDerivativesKit",
+  "imports": [
+    "GoldbachCircleToolkit.ModifiedBesselKKit",
+    "Mathlib.Analysis.Calculus.ParametricIntegral"
+  ]
+}

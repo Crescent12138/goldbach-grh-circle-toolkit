@@ -1,0 +1,16 @@
+{
+  "id": "ModifiedBesselKKit",
+  "kind": "lean",
+  "stage": "harmonic",
+  "summary": "修正 Bessel K 积分定义、收敛性、正性和 Gaussian 界",
+  "path": "lean/GoldbachCircleToolkit/ModifiedBesselKKit.lean",
+  "symbols": [
+    "value",
+    "convergent_of_pos",
+    "value_le_scaled_gaussian_tail"
+  ],
+  "import": "GoldbachCircleToolkit.ModifiedBesselKKit",
+  "imports": [
+    "Mathlib"
+  ]
+}

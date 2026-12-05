@@ -1,0 +1,21 @@
+{
+  "id": "DIMellinSchwartzKit",
+  "kind": "lean",
+  "stage": "harmonic",
+  "summary": "紧支撑光滑对数剖面的 Mellin 竖直可积性与显式多项式衰减",
+  "path": "lean/GoldbachCircleToolkit/DIMellinSchwartzKit.lean",
+  "symbols": [
+    "logMellinProfile",
+    "mellin_line_eq_fourier_schwartzLogProfile",
+    "verticalIntegrable_mellin_of_schwartzLogProfile",
+    "verticalIntegrable_mellin_of_smooth_compact_logProfile",
+    "mellin_norm_decay_of_smooth_compact_logProfile"
+  ],
+  "import": "GoldbachCircleToolkit.DIMellinSchwartzKit",
+  "imports": [
+    "Mathlib.Analysis.MellinInversion",
+    "Mathlib.Analysis.Distribution.SchwartzSpace.Fourier",
+    "Mathlib.Analysis.Fourier.FourierTransformDeriv",
+    "Mathlib.Data.ENat.Monoid"
+  ]
+}

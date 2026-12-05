@@ -1,0 +1,34 @@
+{
+  "id": "KuznetsovBesselTransformsKit",
+  "kind": "lean",
+  "stage": "harmonic",
+  "summary": "定义 DI Kuznetsov 三种 Bessel 变换，证明紧区间局部及紧支撑全轴可积与 Maass 谱参数偶性（J 支在零点外）",
+  "path": "lean/GoldbachCircleToolkit/KuznetsovBesselTransformsKit.lean",
+  "symbols": [
+    "holomorphicTransform",
+    "maassJTransform",
+    "maassKTransform",
+    "holomorphicPositiveAxisTransform",
+    "maassJPositiveAxisTransform",
+    "maassKPositiveAxisTransform",
+    "maassJKernel_zero",
+    "maassJKernel_neg",
+    "maassJTransform_neg",
+    "maassJPositiveAxisTransform_neg",
+    "besselKKernel_neg",
+    "maassKTransform_neg",
+    "maassKPositiveAxisTransform_neg",
+    "besselJKernel_integrableOn",
+    "maassJKernel_integrableOn",
+    "besselKKernel_integrableOn",
+    "besselJKernel_integrable_of_compact_support",
+    "maassJKernel_integrable_of_compact_support",
+    "besselKKernel_integrable_of_compact_support"
+  ],
+  "import": "GoldbachCircleToolkit.KuznetsovBesselTransformsKit",
+  "imports": [
+    "GoldbachCircleToolkit.BesselJAnalysisKit",
+    "GoldbachCircleToolkit.BesselKImaginaryOrderKit",
+    "Mathlib"
+  ]
+}

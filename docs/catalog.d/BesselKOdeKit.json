@@ -1,0 +1,17 @@
+{
+  "id": "BesselKOdeKit",
+  "kind": "lean",
+  "stage": "harmonic",
+  "summary": "积分定义的修正 Bessel K 微分方程与阶数递推",
+  "path": "lean/GoldbachCircleToolkit/BesselKOdeKit.lean",
+  "symbols": [
+    "modifiedBessel_differential_equation",
+    "order_recurrence"
+  ],
+  "import": "GoldbachCircleToolkit.BesselKOdeKit",
+  "imports": [
+    "GoldbachCircleToolkit.BesselKDerivativesKit",
+    "Mathlib.Analysis.SpecialFunctions.Gaussian.PoissonSummation",
+    "Mathlib.MeasureTheory.Integral.IntegralEqImproper"
+  ]
+}

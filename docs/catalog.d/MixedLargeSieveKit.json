@@ -1,0 +1,15 @@
+{
+  "id": "MixedLargeSieveKit",
+  "kind": "lean",
+  "stage": "harmonic",
+  "summary": "有限能量证书与混合 Cauchy 大筛接口",
+  "path": "lean/GoldbachCircleToolkit/MixedLargeSieveKit.lean",
+  "symbols": [
+    "mixed_cauchy",
+    "hybrid_large_sieve_of_certificate"
+  ],
+  "import": "GoldbachCircleToolkit.MixedLargeSieveKit",
+  "imports": [
+    "Mathlib"
+  ]
+}
