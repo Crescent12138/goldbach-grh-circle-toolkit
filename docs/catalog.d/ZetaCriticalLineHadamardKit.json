@@ -2,7 +2,7 @@
   "id": "ZetaCriticalLineHadamardKit",
   "kind": "lean",
   "stage": "residue",
-  "summary": "临界线零点平方倒数级数收敛性、Weierstrass 亏格 1 因子 E₁(z) 及其临界线正则乘积与对数导数部分分式全纯性",
+  "summary": "临界线零点（仅索引 γ ≥ 4 的临界线零点）平方倒数级数收敛性、Weierstrass 亏格 1 因子 E₁(z) 及其临界线正则乘积（仅覆盖 γ ≥ 4 临界线零点）与对数导数部分分式全纯性",
   "path": "lean/GoldbachCircleToolkit/ZetaCriticalLineHadamardKit.lean",
   "import": "GoldbachCircleToolkit.ZetaCriticalLineHadamardKit",
   "imports": [
