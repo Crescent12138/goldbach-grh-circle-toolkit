@@ -10,12 +10,16 @@
     "GoldbachCircleToolkit.CenteredSignCoupling.isCoupling_product",
     "GoldbachCircleToolkit.CenteredSignCoupling.sum_signed_eq_coupled_diff",
     "GoldbachCircleToolkit.CenteredSignCoupling.sum_coupled_diff_eq_filter_ne",
-    "GoldbachCircleToolkit.CenteredSignCoupling.sum_signed_eq_sum_balanced_class_diff"
+    "GoldbachCircleToolkit.CenteredSignCoupling.sum_signed_eq_sum_balanced_class_diff",
+    "GoldbachCircleToolkit.CenteredSignCoupling.sum_signed_eq_sum_class_coupled_diff",
+    "GoldbachCircleToolkit.CenteredSignCoupling.sum_posPart_eq_sum_negPart"
   ],
   "references": [
     "docs/attribution.d/CenteredSignCoupling.md",
     "lean/Examples/CenteredSignCouplingDemo.lean"
   ],
   "import": "GoldbachCircleToolkit.CenteredSignCoupling",
-  "imports": ["Mathlib"]
+  "imports": [
+    "Mathlib"
+  ]
 }
